@@ -34,8 +34,10 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .pipe{position:absolute;left:6px;top:6px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none;max-width:70%}
 .pipe span{font:700 11px Silkscreen,monospace;background:rgba(0,0,0,.66);padding:3px 6px;border-radius:4px;white-space:nowrap}
 .pipe .t{color:var(--ban)}.pipe .p{color:#fff}.pipe .p.grow{color:var(--cit)}.pipe .r{color:var(--rev)}
+.escb{position:absolute;left:6px;top:44px;max-width:52%;text-align:left;line-height:1.3;min-height:36px;padding:0 12px;border:2px solid #000;border-radius:8px;background:var(--bad);color:#2a0600;font:700 12px Silkscreen,monospace;animation:dz .5s ease-in-out infinite alternate;z-index:3}@media(prefers-reduced-motion:reduce){.escb{animation:none}}
 .vbtn{position:absolute;right:6px;top:6px;min-height:36px;padding:0 12px;border:1px solid var(--dim);border-radius:8px;background:rgba(0,0,0,.6);color:var(--chalk);font:700 12px Silkscreen,monospace}.room.hasv .buffs{top:48px}
 .buffs .mom{background:var(--ok);color:#06210f}.buffs .rst{background:#ffb36b;color:#2a1400}.buffs .dis{background:var(--bad);color:#2a0600;animation:dz 1s ease-in-out infinite alternate}@keyframes dz{to{transform:translateX(-3px)}}@media(prefers-reduced-motion:reduce){.buffs .dis{animation:none}}
+.room .buffs{max-width:46%}.room .buffs span{white-space:normal;text-align:right}
 .buffs{position:absolute;right:6px;top:6px;display:grid;gap:4px;justify-items:end;pointer-events:none}
 .buffs span{font:700 11px Silkscreen,monospace;color:#1a1000;padding:3px 6px;border-radius:4px;white-space:nowrap}
 .hint{position:absolute;bottom:30px;line-height:1.4;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;background:rgba(0,0,0,.75);border:1px solid var(--dim);border-radius:6px;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none}
@@ -312,6 +314,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
   <div class="buffs" id="buffs"></div>
   <button class="vbtn" id="vbtn" hidden>Campus</button>
+  <button class="escb" id="escb" hidden></button>
   <div class="hint" id="hint">Solve problems for bananas and hire monkeys to type. Tap the workshop to review pages yourself.</div>
   <button class="gold" id="gold" hidden aria-label="Golden banana! Tap it"><svg><use href="#gban"/></svg></button>
   <div class="tick"><span id="tick"></span></div></div>
@@ -701,7 +704,7 @@ const raw=()=>GENS.reduce((a,g)=>a+(S.g[g.id]||0)*g.r,0)*2**S.tw*(1+.5*S.br)*K()
 const insight=()=>(1+.15*totL())*1.25**mastered();
 const gMul=()=>2**S.tw*(1+.5*S.br)*K()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*focusM();
 const aMul=()=>K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM()*focusM();
-const rate=nf=>raw()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*(nf?1:focusM());
+const rate=nf=>(1-escFrac())*raw()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*(nf?1:focusM());
 const acR=g=>g.r*(has('cof')?2:1)*((g.id==='gs'||g.id==='pd')&&has('grn')?3:1)*(g.id==='pf'&&has('ten')?3:1);
 const revRate=()=>(2+ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0))*K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM()*focusM();
 const citM=()=>.1*(has('arx')?2:1)*(has('haw')?3:1)*S.rep;
@@ -741,7 +744,7 @@ const ACH=[
  ['dc','Decillion pages','Type 10³³ pages across all problems.',()=>S.typedAll>=1e33],['goo','Googol','Type a googol (10¹⁰⁰) pages.',()=>S.typedAll>=1e100]];
 function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach[id]=1;sfx('award');toast(`Award: ${n}${/[!.]$/.test(n)?'':'!'} All output +4%.`,1)}}
 /* offline progress */
-{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(r)} reviewed. Solve a problem to refocus them.`),400)}}
+{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(r)} reviewed. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
 function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
@@ -829,10 +832,14 @@ function showProb(){const cor=P.cor,tp=P.tp;inp='';mode='ask';$('corb').hidden=!
 function renderStars(){const L=P&&P.ls,a=L?0:autoTier(),t=L?P.t:tier();$('stars').innerHTML=[1,2,3,4].map(i=>`<button data-s="${i}" class="${i<=t?'on':''}" ${i>a?'disabled':''} aria-label="Difficulty ${i}${i>a?' (locked: type faster to unlock)':''}">★</button>`).join('')+`<span class="sm" style="align-self:center;margin-left:4px">×${TM[t-1]}</span>`;$('streak').textContent=S.streak?`Streak ${S.streak} (+${Math.min(S.streak,10)*10}%)`:'';$('streak').classList.toggle('hot',S.streak>=5)}
 $('stars').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.disabled||busy)return;S.sel=+b.dataset.s;if(S.sel>=autoTier())S.sel=4;newProb()});
 function showInp(){$('inp').innerHTML=inp?inp.replace('-','−'):'<span class="ph">?</span>'}
+/* seamless typing: keys pressed during the "correct!" pause are replayed into the next problem,
+ and typing a digit after a wrong answer moves straight on to the next problem */
+let kq=[];function flushQ(){const q=kq.splice(0);if(P&&!P.ch&&mode==='ask')q.forEach(key)}
 function key(k){
- if(busy||mode==='locked'||mode==='lswait')return;
+ if(busy){if(k!=='go'&&!LS&&kq.length<12)kq.push(k);return}
+ if(mode==='locked'||mode==='lswait')return;
+ if(mode==='fb'){if(k==='go')newProb();else if(!LS&&k!=='b'){newProb();if(P&&!P.ch&&mode==='ask')key(k)}return}
  if(k!=='go'){sfx('key',k);bump($('inp'))}
- if(mode==='fb'){if(k==='go')newProb();return}
  if(P.ch){if(/^[1-9]$/.test(k)&&+k<=P.ch.length)choose(+k-1);return}
  if(k==='go')return check();
  if(k==='b')inp=inp.slice(0,-1);
@@ -867,7 +874,7 @@ function result(ok){
   const rv=review(10+revRate()*4);
   $('inp').className='inp ok';$('fb').className='fb ok';$('fb').textContent=`Correct! +${fmt(r)} bananas${rv>=1?` · you also checked ${fmt(rv)} pages`:''}${fix}`;pop('+'+fmt(r));okFx(r,P.cor);
   const after=lvl(id);if(after>before){setTimeout(()=>{sfx('lvl');big(after===5?'MASTERED!':'LEVEL UP!','#86e3a6',P.tp.n)},450)}if(after>before)toast(after===5?`${P.tp.n} mastered! ${P.tp.pk} ×1.25 typing.`:`${P.tp.n}: ${LVN[after]}. Monkeys +15% typing.`);
-  busy=1;setTimeout(()=>{busy=0;newProb()},700);
+  busy=1;setTimeout(()=>{busy=0;newProb();flushQ()},700);
  }else{
   S.streak=0;S.mom=Math.floor((S.mom||0)*(st('ofh')?.75:.5));S.wrong++;{const q=S.tr[id]||[0,0];S.tr[id]=[q[0],q[1]+1]}mode='fb';
   const hit=Math.min(.2,.08*1.5**S.scand);S.scand++;const was=S.rep;S.rep=Math.max(.2,S.rep-hit);if(S.rep<.5)S.low=1;S.cor={id,t:Math.min(P.t,(S.cor&&S.cor.id===id)?S.cor.t:4),amt:Math.min(.8,((S.cor&&S.cor.id===id)?S.cor.amt:0)+(was-S.rep))};badFx();setTimeout(()=>headline(id),850);$('inp').className='inp bad';$('fb').className='fb bad';
@@ -968,7 +975,10 @@ function renderMast(){
  return`<button class="mrow${S.focus===t.id?' on':''}${enT().includes(t)?'':' off'}" data-f="${t.id}"><span>${t.n} <span class="cd">${t.c}</span></span><span class="lv">${LVN[l]}</span><div class="bar m"><i style="width:${pc}%"></i></div><span class="pk">${l>=5?'Perk: '+t.pk:`${x} xp · next level at ${hi}. Harder stars give more xp.`}</span></button>`}).join('');
 }
 $('units').addEventListener('click',e=>{const b=e.target.closest('.uchip');if(!b)return;if(cRoom&&(cRoom.units||cRoom.topics)){toast('Your teacher picked the topics for this class game.');return}const u=+b.dataset.u,i=S.units.indexOf(u);if(i>=0){if(S.units.length>1)S.units.splice(i,1)}else S.units.push(u);S.units.sort();save();renderMast();if(mode==='ask'&&!busy&&!inp)newProb()});
-$('pad').addEventListener('mousedown',e=>e.preventDefault());/* clicking keypad keys must not steal keyboard focus, so Enter keeps meaning Check */
+$('pad').addEventListener('mousedown',e=>e.preventDefault());
+/* a mouse click on any button hands the keyboard straight back to the problem, so Enter means Check, not "buy again" */
+document.addEventListener('click',e=>{if(!e.detail)return;const b=e.target.closest('button,a');if(b&&!b.closest('.ov')&&document.activeElement===b)b.blur()},true);
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&!e.target.closest('.ov'))setTimeout(()=>e.target.blur(),0)},true);/* clicking keypad keys must not steal keyboard focus, so Enter keeps meaning Check */
 $('cv').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();const r=$('cv').getBoundingClientRect();$('cv').dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+r.width/2,clientY:r.top+r.height*.6,bubbles:true}))});
 document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ts=[...document.querySelectorAll('.tab')].filter(b=>b.offsetParent),i=ts.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];n.click();n.focus()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('clsOv').classList.contains('on')&&$('jX'))$('clsOv').classList.remove('on')});
@@ -976,7 +986,7 @@ $('mast').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)r
 /* ---------- proof ---------- */
 const canPub=()=>S.stage<ST.length&&S.proof>=goal(S.stage)&&enL()>=req(ST[S.stage].m)&&S.rep>=.5;
 function renderProof(){
- $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the pile. Academics, and you tapping the workshop, peer-review them. Only reviewed pages count toward a lemma.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li><li>Every right answer adds <b>momentum</b>: ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${grace()/60===1?'a minute':'2 minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
+ $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the pile. Academics, and you tapping the workshop, peer-review them. Only reviewed pages count toward a lemma.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li><li>Every right answer adds <b>momentum</b>: ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${grace()/60===1?'a minute':'2 minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. A minute after that they make a run for the exit. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
  $('lems').innerHTML=`<p class="ptitle">Problem ${S.prob+1}: <b>${PROB().n}</b></p>`+ST.map((s,i)=>{const ln=lemName(i);if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${ln}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${ln}</span><span class="sm">${fmt(goal(i))} reviewed pages · ${req(s.m)} mastery</span></div>`;
  return`<div class="lem"><span class="nm">Lemma ${i+1}: ${ln}</span><div class="req"><span>Reviewed</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div><div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('')+medalBox();
  const n=Object.keys(S.ach).length;$('awIntro').textContent=`${n} of ${ACH.length} earned. Each award adds 4% to typing and reviewing (now ×${achM().toFixed(2)}).`;
@@ -984,7 +994,7 @@ function renderProof(){
  updProof();
 }
 function updProof(){
- $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.proof)],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Best streak',S.best],['Golden bananas',S.golds],['Review taps',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.proof)],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Best streak',S.best],['Golden bananas',S.golds],['Review taps',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
 $('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.stage++;const bonus=goal(S.stage-1)*.02*citM();S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
  if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.proof)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
@@ -1011,7 +1021,8 @@ let rsT=0;$('reset').onclick=()=>{if(!rsT){rsT=1;$('reset').textContent='Tap aga
 /* ---------- golden bananas and tapping ---------- */
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
-$('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;if(S.pile<1){sfx('empty');flo(x,y,'pile is empty','#fff');return}const n=review(tapAmt());S.taps++;sfx('tap');burst(e.clientX,e.clientY,6,['#fff','#5cc8ff','#f7f4ea'],45);if(S.taps%25===0)fly([e.clientX,e.clientY],$('cits').parentElement,2,'<svg><use href="#cit"/></svg>');flo(x,y,'+'+fmt(n)+' ✓');tapFx.push({x:e.clientX-b.left,y:e.clientY-b.top,t:performance.now()})});
+$('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+ if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=14;for(const[px,py,k]of escPos){const d=Math.hypot(px-bx,py-by);if(d<bd){bd=d;best=k}}if(best!==null){sendBack(best);sfx('fix');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}if(S.pile<1){sfx('empty');flo(x,y,'pile is empty','#fff');return}const n=review(tapAmt());S.taps++;sfx('tap');burst(e.clientX,e.clientY,6,['#fff','#5cc8ff','#f7f4ea'],45);if(S.taps%25===0)fly([e.clientX,e.clientY],$('cits').parentElement,2,'<svg><use href="#cit"/></svg>');flo(x,y,'+'+fmt(n)+' ✓');tapFx.push({x:e.clientX-b.left,y:e.clientY-b.top,t:performance.now()})});
 $('gold').addEventListener('click',()=>{{const r=$('gold').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30,undefined,130)}sfx('gold');big('GOLDEN!','#ffd23f');$('gold').hidden=true;goldAt=performance.now()+goldGap();S.golds++;const dur=has('hot')?2:1,r=Math.random(),b=$('gold').getBoundingClientRect(),rb=room.getBoundingClientRect(),x=b.left-rb.left+29,y=b.top-rb.top+29;let msg;
  if(r<.3){S.buffs.push({k:'fr',e:Date.now()+BUFF.fr.d*1000*dur});msg=`Banana frenzy! Typing ×7 for ${BUFF.fr.d*dur}s.`}
  else if(r<.55){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Reviewing ×10 for ${BUFF.eu.d*dur}s.`}
@@ -1075,10 +1086,10 @@ function drawRoom(t){
  const pIdx=Math.min(tiles.length-a-1,Math.max(m,Math.floor(tiles.length*.45))),pt=tiles[pIdx];
  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=pt[0]+dx,y=pt[1]+dy;if(x<0||y<0||x>=N||y>=N)continue;poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(dx||dy)?'#c8433a':'#a93530')}
  const occ=new Map();for(let k=0;k<m;k++)occ.set(k,['m',mk[k],k]);occ.set(pIdx,['p']);for(let j=0;j<a;j++)occ.set(tiles.length-1-j,['r',ac[j],j]);
- const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pileH=S.pile<1?0:Math.min(26,2+Math.log10(S.pile+1)*4),mPos=[],rPos=[];
+ const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pileH=S.pile<1?0:Math.min(26,2+Math.log10(S.pile+1)*4),mPos=[],rPos=[];
  const tc=TW[S.tw][1];
  tiles.forEach((tl,i)=>{const o=occ.get(i);if(!o)return;const c=iso(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
-  if(o[0]==='m'){monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,'#b07a48','#8a5a33','#6e4628');rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');mPos.push([X,Y])}
+  if(o[0]==='m'){const e=ESC[o[2]];if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,'#b07a48','#8a5a33','#6e4628');rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');mPos.push([X,Y])}
   else if(o[0]==='r'){person(X,Y+dropY('r',o[2],t)+jumpY(o[2]+5,t),o[1],o[2],t);desk(X,Y,'#e9e2d0','#b8ad95','#9a8f78');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+1,Y-7,1,1,'#e23b3b');rPos.push([X,Y])}
   else{const n=Math.min(5,Math.ceil(Math.log10(S.pile+1)));for(let s=0;s<n;s++){const sx=X+(s%2?4:-4)*(s>0)+(s>2?(s%2?-2:2):0),sh=Math.max(2,pileH*(1-s*.15));rect(sx-4,Y-4-sh,8,sh,'#f7f4ea');for(let l=2;l<sh;l+=3)rect(sx-4,Y-4-sh+l,8,1,'#d8d2c0');rect(sx-4,Y-5-sh,8,1,'#fff')}
    if(S.pile>=1&&rate()>revRate()*1.05){rect(X-1,Y-12-pileH,2,5,'#ff8f6b');rect(X-1,Y-6-pileH,2,1,'#ff8f6b')}}});
@@ -1087,6 +1098,11 @@ function drawRoom(t){
  mPos.forEach((p,k)=>{if(!typing||k%3)return;const q=(t*.45+k*.31)%1,x=p[0]+(PP[0]-p[0])*q,y=p[1]-12+(PP[1]-4-pileH-p[1]+12)*q-Math.sin(q*Math.PI)*10;rect(x-1,y,3,2,'#fffbe8')});
  rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=PP[0]+(p[0]-PP[0])*q,y=PP[1]-4-pileH+(p[1]-10-PP[1]+4+pileH)*q-Math.sin(q*Math.PI)*8;rect(x-1,y,3,2,'#fffbe8')}
   const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1});
+ // the exit, and monkeys running for it
+ {const ex=iso(N-.15,N-.15).map(Math.round);if(runs.length||escN){rect(ex[0]-8,ex[1]-30,16,7,'#1d8f3a');c2.font='bold 5px monospace';c2.fillStyle='#fff';c2.fillText('EXIT',ex[0]-6,ex[1]-25)}
+  escPos.length=0;for(const[X,Y,gi,k,e]of runs){const q=Math.min(1,e.p),j=e.st==='out'?Math.sin(t*25+k)*1.5:0,px=X+(ex[0]-X)*q+j,py=Y+(ex[1]-Y)*q-Math.abs(Math.sin(t*14+k))*3;
+   c2.globalAlpha=q>.9?Math.max(0,(1-q)*10):1;monkey(px,py,gi,k,t*3);if(e.st==='out'){rect(px-6,py-15-(t*8+k)%2,2,4,GENS[gi].col);rect(px+4,py-16+(t*8+k)%2,2,4,GENS[gi].col);c2.font='bold 7px monospace';c2.fillStyle=(t*4+k)%2<1?'#ff3b3b':'#ffd23f';c2.fillText('!',px-1,py-23)}c2.globalAlpha=1;
+   if(e.st==='out')escPos.push([px,py-10,k])}}
  // distracted monkeys doze, bored academics sigh
  if(focusM()<1){c2.font='6px monospace';c2.fillStyle='#e8f4ff';mPos.forEach((p,k)=>{if(k%2)return;const q=(t*.6+k*.37)%1;c2.globalAlpha=1-q;c2.fillText('z',p[0]+3+q*4,p[1]-20-q*8);c2.globalAlpha=1});rPos.forEach((p,j)=>{if(j%2)return;const n=1+Math.floor((t*2+j)%3);c2.fillText('.'.repeat(n),p[0]-3,p[1]-21)})}
  // lamp glow
@@ -1115,7 +1131,7 @@ const bFrac=h=>h<CAMPUS_AT?h/CAMPUS_AT:bCount(h)>=BMAX?1:bLog(h)-Math.floor(bLog
 const SP=(()=>{const a=[[0,0]];for(let r=1;r<=4;r++){const ring=[];for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)if(Math.max(Math.abs(x),Math.abs(y))===r)ring.push([x,y]);const ang=c=>(Math.atan2(c[1],c[0])-Math.PI/4+Math.PI*4)%(Math.PI*2);ring.sort((p,q)=>ang(p)-ang(q));a.push(...ring)}return a})();
 const ringOf=i=>Math.max(Math.abs(SP[i][0]),Math.abs(SP[i][1]));
 const bKind=i=>i<8?i:8+Math.floor(hsh(i*3.7)*3);/* 8 dorm, 9 office, 10 lab */
-let lastZ=0,Zv=0,lastDT=0,cam=null,bornAt=[],prevNb=null,viewOn=false;
+let escPos=[];let lastZ=0,Zv=0,lastDT=0,cam=null,bornAt=[],prevNb=null,viewOn=false;
 const TW_=8,TH_=4,isoW=(x,y)=>[(x-y)*TW_/2,(x+y)*TH_/2],upW=(p,d)=>[p[0],p[1]-d],lerpW=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
 function box(x,y,d1,d2,H,cl,cr,roof){const a=isoW(x,y+d2),b=isoW(x+d1,y+d2),c=isoW(x+d1,y),o=isoW(x,y);poly([a,b,upW(b,H),upW(a,H)],cl);poly([b,c,upW(c,H),upW(b,H)],cr);poly([upW(o,H),upW(c,H),upW(b,H),upW(a,H)],roof);return{a,b,c,o}}
 function wins(p,q,H,night,seed,lo=4,step=5,cols=0){const n=cols||Math.max(2,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/3.2));for(let z=lo;z<H-3;z+=step)for(let k=0;k<n;k++){const v=lerpW(p,q,(k+.5)/n),lit=hsh(seed+k*7+z*3)<(night?.65:.15);rect(v[0]-.5,v[1]-z-2,1,2,lit?'#ffe9a0':night?'#2a3350':'#8fb8e0')}}
@@ -1180,6 +1196,7 @@ function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
  if(Zv<=0){if(cv.width!==rc.width||cv.height!==rc.height){cv.width=rc.width;cv.height=rc.height}c2.setTransform(1,0,0,1,0,0);c2.drawImage(rc,0,0);fxOverlay(rc.width,rc.height,SC,t);
   const lbl='Your workshop. Tap, or press Enter, to peer-review pages yourself.';if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
  else drawCampus(t,Zv,hires)}
+$('escb').onclick=()=>{if(Zv>.5){S.view='inside';sfx('whoosh');save()}};
 $('vbtn').onclick=()=>{S.view=S.view==='inside'?'auto':'inside';sfx('whoosh');save()};
 /* ---------- ticker ---------- */
 const tk={i:0,buf:'',acc:0};
@@ -1240,9 +1257,29 @@ $('cls').onclick=()=>openCls(CLS?'info':'join');
 (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(j=>{if(j.app!=='monkeys-riemann')return;$('cls').hidden=false;clsChip();if(CLS){sync();let k=0;setInterval(()=>{if(LS||++k%2===0)sync()},1000)}else if(qCode)openCls('join')}).catch(()=>{if(CLS){cFail=3;clsChip()}});
 /* ---------- loop ---------- */
 let thunderOn=0,lt=performance.now(),hudT=0,saveT=0,achT=0,lastAuto=autoTier();
+/* ---------- runaway monkeys ----------
+ Left alone 2 minutes (+0–15 s, different for each monkey), a distracted monkey goes crazy and heads for the exit.
+ Click it to send it back; it types for 30–45 s more, then tries again. A right answer calls everyone back.
+ A monkey that reaches the exit quits for good. */
+var ESC=[],escN=0;let solvedSeen=-1,escFrozen=false;const ESC_WALK=24;
+const escDue=k=>grace()+60+hsh(k*7.3+1)*15;
+function escTick(dt){const m=Math.min(150,nGen());while(ESC.length<m)ESC.push({st:'desk',p:0,due:escDue(ESC.length)});if(ESC.length>m)ESC.length=m;
+ if(solvedSeen!==S.solved){solvedSeen=S.solved;ESC.forEach((e,k)=>{e.due=escDue(k);if(e.st==='out')e.st='back'})}
+ if(escFrozen)return;const idl=idleS();escN=0;
+ for(let k=0;k<ESC.length;k++){const e=ESC[k];
+  if(e.st==='desk'){if(idl>=e.due&&focusM()<1){e.st='out';e.p=0;if(!escAlert){escAlert=1;sfx('bad');toast('Your monkeys are making a run for the exit! Click them to send them back, or solve a problem.')}}}
+  else if(e.st==='back'){e.p-=dt*1.6;if(e.p<=0){e.p=0;e.st='desk'}}
+  else{e.p+=dt/ESC_WALK*(.8+hsh(k)*.4);escN++;
+   if(e.p>=1){let c=0,gi=0;for(;gi<GENS.length;gi++){c+=S.g[GENS[gi].id]||0;if(c>k)break}gi=Math.min(gi,GENS.length-1);const g=GENS[gi];
+    if(S.g[g.id]>0){S.g[g.id]--;S.quits=(S.quits||0)+1;sfx('nudge');toast(`A ${g.n.toLowerCase()} quit and walked out. Solve problems to keep them at their desks!`)}ESC.splice(k,1);k--}}}
+ if(!escN)escAlert=0;
+ const b=$('escb');b.hidden=!escN;if(escN){const v=Zv>.5;b.textContent=`${escN} monkey${escN>1?'s':''} escaping! ${v?'Go inside':'Click them'}`}}
+let escAlert=0;
+function escFrac(){if(!escN)return 0;const m=Math.min(150,nGen());return m?Math.min(1,escN/m):0}
+function sendBack(k){const e=ESC[k];if(!e||e.st!=='out')return;e.st='back';e.due=idleS()+e.p/1.6+30+Math.random()*15}
 let admT=0,distT=0,drainT=0;
 /* time doesn't count against you while the teacher has paused the class, during lockstep waiting, or while a dialog is open */
-function focusTick(dt){if(document.querySelector('.ov.on')||mode==='locked'||mode==='lswait'||(P&&P.ls&&mode==='ask')){S.lastOk=Math.max(S.lastOk||0,Date.now()-1000*Math.min(idleS(),grace()-1));return}
+function focusTick(dt){escFrozen=!!(document.querySelector('.ov.on')||mode==='locked'||mode==='lswait'||(P&&P.ls&&mode==='ask'));if(escFrozen){S.lastOk=Math.max(S.lastOk||0,Date.now()-1000*Math.min(idleS(),grace()-1));return}
  if(!nGen()&&!nAc()){S.lastOk=Date.now();return}
  if(focusM()<1){if(!distT){distT=1;sfx('nudge');toast('Your monkeys got distracted and your academics are bored. Solve a problem to get them back to work!')}drainT+=dt;while(drainT>=4){drainT-=4;if(S.mom>0)S.mom--}}else{distT=0;drainT=0}}
 function frame(now){
@@ -1251,7 +1288,7 @@ function frame(now){
  hudT+=dt;if(hudT>.12){hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
   $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`pile ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>rr*1.05&&S.pile>=1);$('pR').textContent=`review ${fmt(rr)}/s`;
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();
-  let fc='';if(fm<1)fc=`<span class="dis">${nGen()?'Monkeys distracted':'Distracted'} · output ×${fm.toFixed(2)} · solve a problem!</span>`;else if(idl>gr-15&&(nGen()||nAc()))fc=`<span class="rst">Monkeys getting restless · ${Math.ceil(gr-idl)}s</span>`;
+  let fc='';if(fm<1)fc=`<span class="dis" title="Solve a problem to refocus them">Distracted · output ×${fm.toFixed(2)}</span>`;else if(idl>gr-15&&(nGen()||nAc()))fc=`<span class="rst">Restless · ${Math.ceil(gr-idl)}s</span>`;
   $('buffs').innerHTML=fc+(S.mom>0?`<span class="mom">Momentum ${Math.min(S.mom,momCap())} · ×${fmt(momM())}</span>`:'')+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
   if(S.stage<ST.length){$('stgName').title=PROB().n;$('stgName').textContent=`${S.prob?'P'+(S.prob+1)+' · ':''}Lemma ${S.stage+1}: ${lemName(S.stage)}`;$('stgBar').style.width=Math.min(100,S.proof/goal(S.stage)*100)+'%'}else{$('stgName').textContent=`${PROB().sh}: proved`;$('stgBar').style.width='100%'}
   $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=nGen()||S.taps>2?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
@@ -1259,7 +1296,7 @@ function frame(now){
   const a=autoTier();if(a!==lastAuto){if(a>lastAuto&&a>S.seenTier){S.seenTier=a;sfx('tier');big('★'.repeat(a),'#ffd23f','harder problems unlocked');rain(50);toast(`Your monkeys type so fast that ${'★'.repeat(a)} problems unlocked: ×${TM[a-1]} bananas.`)}lastAuto=a;if(mode==='ask'&&!busy&&!inp)newProb();else renderStars()}
  }
  S.rep=Math.min(1,S.rep+dt*.01/60);const rp=$('pRep');rp.textContent=`rep ${Math.round(S.rep*100)}%`;rp.style.color=repCol();
- focusTick(dt);achT+=dt;if(achT>1){achT=0;sanitize();S.buffs=S.buffs.filter(b=>b.e>Date.now());checkAch()}
+ focusTick(dt);escTick(dt);achT+=dt;if(achT>1){achT=0;sanitize();S.buffs=S.buffs.filter(b=>b.e>Date.now());checkAch()}
  saveT+=dt;if(saveT>5){saveT=0;save()}
  requestAnimationFrame(frame);
 }

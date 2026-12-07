@@ -25,13 +25,14 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 | Fields Medals (prestige) | L = ⌊∛(W / 10¹²)⌋, each +25% |
 | Problem scale | K = 10^(15 · problem), capped at 10²⁴⁰ |
 
-- **Solving always wins:** bananas only come from problems, momentum multiplies everything, and idle labs get distracted. The **Study** shop (paid in bananas, never auto-bought) has upgrades that only make solving stronger, plus a repeatable Practice set worth ×1.5 per level. Class pauses, lockstep waiting and open dialogs don't count as idle.
+- **Solving always wins:** bananas only come from problems, momentum multiplies everything, and idle labs get distracted. The **Study** shop (paid in bananas, never auto-bought) has upgrades that only make solving stronger, plus a repeatable Practice set worth ×1.5 per level. Class pauses, lockstep waiting and open dialogs don't count as idle. After 2 minutes alone (plus 0–15 s, different for each monkey) monkeys run for the exit: click one to send it back (it tries again 30–45 s later), solve a problem to call them all back, and any that get out quit for good.
 - **Opening story** on first launch (reopen it from the Proof tab).
 - **Millennium Problems:** after the Riemann Hypothesis come P vs NP, Navier–Stokes, Yang–Mills, Hodge, Birch and Swinnerton-Dyer, the Poincaré conjecture (again), then open problems. Starting a new problem resets the lab and pays out Fields Medals.
 - **Department administrator:** a research upgrade after Lemma 2. It auto-buys monkeys and academics, with per-row toggles and a reserve setting, and it stays through every new problem.
 - **Campus:** at 60 hires the view zooms out from the workshop to a campus. Each 25% more hires adds a building. Landmarks come first, then dorms, offices and labs. The next building is a construction site that rises with every hire.
 - **Big numbers:** names run up to 10³⁰³ (Dc, UDc … DTg = 10⁹⁹ …). A sanity pass keeps every value finite.
 - **Laptop layout:** a side menu (Monkeys, Academics, Research, Study, Mastery, Proof) next to a full-height shop, with the workshop and problem on the right and the keypad beside the question. Phones keep the tab layout.
+- **Seamless typing:** clicking buttons hands the keyboard back to the problem, keys typed during the "correct!" pause carry into the next problem, and typing a digit after a wrong answer moves straight on.
 - **Things to do:** a white number in a red box on any tab or menu item that has something you can buy or publish right now.
 - The **Check** button shows how many bananas a right answer pays.
 
