@@ -31,6 +31,8 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 #cv{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:pointer}
 .tick{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;overflow:hidden;background:rgba(0,0,0,.6);padding:2px 10px;font:13px 'Courier Prime',monospace;color:#e9e4d0;pointer-events:none}
 .tick span{flex:none;white-space:pre}
+.tick.hot span{animation:tkj .12s steps(2) infinite;color:#fff3c4}.tick.mad span{animation-duration:.07s;color:#ffd9a8;text-shadow:0 0 4px rgba(255,140,60,.6)}
+@keyframes tkj{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,1px)}}
 .pipe{position:absolute;left:6px;top:6px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none;max-width:70%}
 .pipe span{font:700 11px Silkscreen,monospace;background:rgba(0,0,0,.66);padding:3px 6px;border-radius:4px;white-space:nowrap}
 .pipe .t{color:var(--ban)}.pipe .p{color:#fff}.pipe .p.grow{color:var(--cit)}.pipe .r{color:var(--rev)}.pipe .f{color:#f0a35e}
@@ -46,7 +48,7 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .buyall:disabled{background:#2b3a33;color:#9fb3a8;box-shadow:none;cursor:default}
 .buyall:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #000}.lgst .bad{color:var(--bad)}
 .escb{position:absolute;left:6px;top:44px;max-width:52%;text-align:left;line-height:1.3;min-height:36px;padding:0 12px;border:2px solid #000;border-radius:8px;background:var(--bad);color:#2a0600;font:700 12px Silkscreen,monospace;animation:dz .5s ease-in-out infinite alternate;z-index:3}@media(prefers-reduced-motion:reduce){.escb{animation:none}}
-.vbar{position:absolute;right:6px;bottom:28px;display:flex;gap:4px;z-index:2}.vbar button{min-height:32px;padding:0 8px;border:1px solid var(--dim);border-radius:8px;background:rgba(0,0,0,.6);color:var(--chalk);font:700 12px Silkscreen,monospace}.vbar button[aria-pressed=true]{background:var(--chalk);color:#111;border-color:var(--chalk)}
+.vbar{position:absolute;right:6px;bottom:28px;display:flex;gap:4px;z-index:2}.vbar button{min-height:32px;padding:0 8px;border:1px solid var(--dim);border-radius:8px;background:rgba(0,0,0,.6);color:var(--chalk);font:700 12px Silkscreen,monospace}.vbar button.alarm::after{content:' ' attr(data-n) '!'}.vbar button.alarm{animation:vba .5s steps(2) infinite;border-color:#ff3b3b}@keyframes vba{0%{background:#b0201c;color:#fff}100%{background:rgba(0,0,0,.6)}}.vbar button[aria-pressed=true]{background:var(--chalk);color:#111;border-color:var(--chalk)}
 .buffs .mom{background:var(--ok);color:#06210f}.buffs .rst{background:#ffb36b;color:#2a1400}.buffs .dis{background:var(--bad);color:#2a0600;animation:dz 1s ease-in-out infinite alternate}@keyframes dz{to{transform:translateX(-3px)}}@media(prefers-reduced-motion:reduce){.buffs .dis{animation:none}}
 .room .buffs{max-width:46%}.room .buffs span{white-space:normal;text-align:right}
 .buffs{position:absolute;right:6px;top:6px;display:grid;gap:4px;justify-items:end;pointer-events:none}
@@ -311,7 +313,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  .app{grid-template-columns:190px 430px minmax(0,1fr)!important}
  #p-solve .figbox{height:180px}
 }
-@media(prefers-reduced-motion:reduce){#p-solve::before,.bar i,.cur .bn,.buy::after,.gold::before,.room.frenzy #cv,.pub:not(:disabled),.enter,.figbox.draw svg *,.choices button,.panel.on{animation:none!important}.news.spin{animation:none}.pop,.flo{animation:none;opacity:0}.gold{animation:none}.toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#p-solve::before,.bar i,.cur .bn,.buy::after,.gold::before,.room.frenzy #cv,.tick span,.pub:not(:disabled),.enter,.figbox.draw svg *,.choices button,.panel.on{animation:none!important}.news.spin{animation:none}.pop,.flo{animation:none;opacity:0}.gold{animation:none}.toast{transition:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="ban" viewBox="0 0 24 24"><path d="M4 15c6 4 14 1 16-8l.6-3-2 .8C17 10 12 13 5 12.5c-1.6-.1-2.4 1.6-1 2.5z" fill="#ffd23f" stroke="#7a5a00" stroke-width="1.4"/><path d="M19 4.5l1.6-2.2" stroke="#5a4200" stroke-width="2"/></symbol>
 <symbol id="cit" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z" fill="#fff1ea" stroke="#ff8f6b" stroke-width="1.6"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="#ff8f6b" stroke-width="1.6"/></symbol>
@@ -1092,7 +1094,7 @@ $('mast').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)r
 /* ---------- proof ---------- */
 const canPub=()=>S.stage<ST.length&&S.proof>=goal(S.stage)&&enL()>=req(ST[S.stage].m)&&S.rep>=.5;
 function renderProof(){
- $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the outbox. Capuchin interns, and you, carry them to the ivory tower's inbox, where academics peer-review them. Only reviewed pages count toward a lemma. Let the outbox grow past ${fmt(topAt())} pages and it topples, scattering a tenth of it.</li><li>Every lemma you publish draws more unpaid capuchin interns: 5, then 9, 16, 29… for each one.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li><li>Every right answer within 20 seconds adds <b>momentum</b> (watch the ⚡ timer by the topic): ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${grace()/60===1?'a minute':'2 minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. A minute after that they make a run for the exit. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
+ $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the outbox. Capuchin interns, and you, carry them to the ivory tower's inbox, where academics peer-review them. Only reviewed pages count toward a lemma. Let the outbox grow past ${fmt(topAt())} pages and it topples, scattering a tenth of it.</li><li>Every lemma you publish draws more unpaid capuchin interns: 5, then 9, 16, 29… for each one.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li><li>Every right answer within 20 seconds adds <b>momentum</b> (watch the ⚡ timer by the topic): ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${grace()/60===1?'a minute':'2 minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. From 1¾ minutes idle they start making a run for the exit: most around 2 minutes, stragglers as late as 5. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
  $('lems').innerHTML=`<p class="ptitle">Problem ${S.prob+1}: <b>${PROB().n}</b></p>`+ST.map((s,i)=>{const ln=lemName(i);if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${ln}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${ln}</span><span class="sm">${fmt(goal(i))} reviewed pages · ${req(s.m)} mastery</span></div>`;
  return`<div class="lem"><span class="nm">Lemma ${i+1}: ${ln}</span><div class="req"><span>Reviewed</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div><div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('')+medalBox();
  const n=Object.keys(S.ach).length;$('awIntro').textContent=`${n} of ${ACH.length} earned. Each award adds 4% to typing and reviewing (now ×${achM().toFixed(2)}).`;
@@ -1258,6 +1260,21 @@ var THEMES=[
    D.win([.7]);const hz=D.up(D.iso(0,Math.min(N-2.2,3.2)),26);poly([[hz[0],hz[1]-7],[hz[0]+6,hz[1]+4],[hz[0]-6,hz[1]+4]],'#ffd23f');rect(hz[0],hz[1]-2,1,3,'#111');rect(hz[0],hz[1]+2,1,1,'#111')},
   onDesk(X,Y,t,k){if(k%3===0){rect(X+3,Y-13,2,5,'#e8f4ff');rect(X+3,Y-10,2,2,['#5cc8ff','#86e3a6','#ff7bb0'][k%3])}}}];
 function roomTheme(){return THEMES[bKind(curBld())]||THEMES[0]}
+/* ---------- text streams: the backdrop of every view fills with lines of typing, one per 100 primates hired.
+ Each line scrolls at its own pace; all of them speed up with typewriter and break-room upgrades. Lines are spread over the height
+ by the golden ratio, so new ones land between the old, and once there are more than fit, deeper lines are smaller and dimmer. */
+const STRM={k:'',L:[]};
+function typoLine(j){const tg=lemText(Math.min(S.stage,ST.length-1)),co=coher();let i=Math.floor(hsh(j*5.3)*tg.length),o='';
+ while(o.length<220){const c=tg[i%tg.length];o+=Math.random()<co||c===' '&&Math.random()<.5?c:'abcdefghijklmnopqrstuvwxyz,.;'[ri(0,28)];i++;if(i%tg.length===0)o+='  ¶  '}return o+'   '}
+const typeSpd=()=>(1+.6*S.tw)*(1+.25*S.br);
+function bgStreams(w,h,t,px){const n=Math.min(90,Math.floor(nGen()/100));if(!n)return;
+ const key=S.stage+'|'+Math.round(coher()*20);if(STRM.k!==key){STRM.k=key;STRM.L=[]}
+ while(STRM.L.length<n)STRM.L.push({s:typoLine(STRM.L.length),w:0});
+ const fit=Math.max(4,Math.floor(h*px/14)),sp=typeSpd()/px,ink=['#e9e4d0','#ffd23f','#86e3a6','#5cc8ff','#ff8f6b'];c2.save();c2.setTransform(1,0,0,1,0,0);c2.textBaseline='middle';
+ for(let j=0;j<n;j++){const L=STRM.L[j],deep=Math.floor(j/fit),fs=Math.max(3,Math.round((11-2*Math.min(3,deep))/px));c2.font=`${fs}px 'Courier Prime',monospace`;if(!L.w||L.fs!==fs){L.w=c2.measureText(L.s).width;L.fs=fs}
+  const y=((j*.6180339887+.31)%1)*(h-fs)+fs/2,v=(14+hsh(j*2.1)*46)*sp*(hsh(j*3.7)>.5?1:-1),x=((t*v)%L.w+L.w)%L.w;
+  c2.globalAlpha=Math.max(.06,.24-.05*deep);c2.fillStyle=ink[j%5===0?Math.floor(hsh(j)*5):0];c2.fillText(L.s,-x,y);c2.fillText(L.s,L.w-x,y);if(L.w-x<w)c2.fillText(L.s,2*L.w-x,y)}
+ c2.restore()}
 function drawRoom(t){
  const mk=seatMix();
  const ac=[];ACS.forEach((g,gi)=>{for(let i=0;i<(S.ac[g.id]||0)&&ac.length<90;i++)ac.push(gi)});
@@ -1273,7 +1290,7 @@ function drawRoom(t){
  const w=Math.max(1,Math.round(CW/sc)),h=Math.max(1,Math.round(CH/sc));if(rc.width!==w||rc.height!==h){rc.width=w;rc.height=h}
  const ox=Math.round(w/2-8*(G+M)),oy=Math.round((h-(bot0-top0+WH))/2+WH-2-top0),iso=(x,y)=>[ox+(x-y)*tw/2,oy+(x+y)*th/2],up=(p,d)=>[p[0],p[1]-d],lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
  const ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
- const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.55));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);
+ const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.55));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);bgStreams(w,h,t,sc);
  const A=iso(0,0),B=iso(N,0),C=iso(0,N);
  const TH=roomTheme(),bld=curBld();
  poly([A,C,up(C,WH),up(A,WH)],TH.wl);poly([A,B,up(B,WH),up(A,WH)],TH.wr);
@@ -1473,7 +1490,7 @@ function drawCampus(t,Z,hires){
  const nb=bCount(hires),fr=bFrac(hires),hasSite=nb<BMAX,last=hasSite?nb:nb-1,rMax=Math.max(1,ringOf(last));
  if(prevNb===null)prevNb=nb;if(nb>prevNb){for(let i=prevNb;i<nb;i++){bornAt[i]=t;if(i<8&&i>0)toast(`New on campus: ${LANDMARKS[i]}!`,1)}sfx('tier');prevNb=nb}else if(nb<prevNb)prevNb=nb;
  const ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
- c2.setTransform(1,0,0,1,0,0);const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.45));bg.addColorStop(1,'#0b1a12');c2.fillStyle=bg;c2.fillRect(0,0,w,h);
+ c2.setTransform(1,0,0,1,0,0);const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.45));bg.addColorStop(1,'#0b1a12');c2.fillStyle=bg;c2.fillRect(0,0,w,h);bgStreams(w,h,t,2);
  if(night)for(let q=0;q<30;q++)rect(hsh(q)*w,hsh(q+50)*h*.5,1,1,'rgba(255,255,255,.7)');
  // camera: zoom from the math building (Z=0) out to the whole campus (Z=1)
  const L=-rMax*4,Rr=rMax*4+4,cs=[isoW(L,L),isoW(Rr,L),isoW(L,Rr),isoW(Rr,Rr)],bx0=Math.min(...cs.map(p=>p[0])),bx1=Math.max(...cs.map(p=>p[0])),by0=Math.min(...cs.map(p=>p[1]))-44,by1=Math.max(...cs.map(p=>p[1]));
@@ -1516,8 +1533,12 @@ function drawCampus(t,Z,hires){
  if(night){c2.fillStyle='rgba(20,24,70,.25)';c2.fillRect(0,0,w,h)}
  // alarms: a flashing light and a red count over every building with runaways still inside
  if(Z>.6)for(let b=0;b<Math.min(nb,escByB.length);b++){const n=escByB[b];if(!n)continue;const[cx,cy]=SP[b],p=toScr(upW(isoW(cx*4+1,cy*4+1),b?26:34),S_,CX,CY,w,h),on=(t*3+b)%1<.5;
+  /* a pulsing red ring on the ground around the building */const g0=toScr(isoW(cx*4+1.5,cy*4+1.5),S_,CX,CY,w,h),pu=(t*1.5+b*.3)%1;
+  c2.strokeStyle='#ff3b3b';c2.lineWidth=1.5;c2.globalAlpha=.9*(1-pu);c2.beginPath();c2.ellipse(g0[0],g0[1],(9+pu*9)*S_,(4.5+pu*4.5)*S_,0,0,7);c2.stroke();c2.globalAlpha=.25;c2.fillStyle='#ff3b3b';c2.beginPath();c2.ellipse(g0[0],g0[1],9*S_,4.5*S_,0,0,7);c2.fill();c2.globalAlpha=1;
   c2.fillStyle=on?'#ff3b3b':'#ffd23f';c2.beginPath();c2.arc(p[0],p[1],2.5,0,7);c2.fill();if(on){c2.globalAlpha=.3;c2.beginPath();c2.arc(p[0],p[1],6,0,7);c2.fill();c2.globalAlpha=1}
-  c2.font='bold 5px monospace';const tx=fmt(n),tw_=Math.ceil(c2.measureText(tx).width);rect(p[0]+4,p[1]-4,tw_+4,7,'#e23b3b');c2.fillStyle='#fff';c2.fillText(tx,p[0]+6,p[1]+2)}
+  /* a bouncing arrow with the count, pointing down at the building */const by_=p[1]-10-Math.abs(Math.sin(t*5+b))*4;c2.font='bold 8px monospace';const tx=fmt(n)+'!',tw_=Math.ceil(c2.measureText(tx).width);
+  rect(p[0]-tw_/2-3,by_-12,tw_+6,10,'#000');rect(p[0]-tw_/2-2,by_-11,tw_+4,8,on?'#e23b3b':'#b0201c');c2.fillStyle='#fff';c2.fillText(tx,p[0]-tw_/2,by_-4);poly([[p[0]-3,by_-2],[p[0]+3,by_-2],[p[0],by_+2]],on?'#e23b3b':'#b0201c')}
+ if(escN+yardN>0&&Z>.6){/* red edge pulse while anyone is on the run */const a=.18+.14*Math.sin(t*6),vg=c2.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.7);vg.addColorStop(0,'rgba(255,40,40,0)');vg.addColorStop(1,`rgba(255,40,40,${a})`);c2.fillStyle=vg;c2.fillRect(0,0,w,h)}
  // the workshop shrinks into the math building
  if(Z<1&&rc.width){const k=Math.min(1,e/.75),al=1-k;if(al>0){const r0=[0,0,w,h],bx=w/2+(mb.x0-CX)*S_,by=h/2+(mb.y0-CY)*S_,r1=[bx,by,(mb.x1-mb.x0)*S_,(mb.y1-mb.y0)*S_],rr=r0.map((v,j)=>v+(r1[j]-v)*e);c2.globalAlpha=al;c2.imageSmoothingEnabled=false;c2.drawImage(rc,rr[0],rr[1],rr[2],rr[3]);c2.globalAlpha=1}}
  fxOverlay(w,h,PX,t);
@@ -1572,7 +1593,7 @@ const G25=[...Array(25).keys()].map(k=>[k%5,Math.floor(k/5)]);
 function drawWing(t){
  const PX=1,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  const RN=roomsN(),R=Math.min(100,RN),cols=Math.ceil(Math.sqrt(R)),rows=Math.ceil(R/cols),F=towerF(),ng=nGen(),ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
- c2.setTransform(1,0,0,1,0,0);const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.5));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);
+ c2.setTransform(1,0,0,1,0,0);const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.5));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);bgStreams(w,h,t,2);
  /* layout in tile units: room i fills RS×RS tiles at (gx·P, gy·P); the tower stands off the right-hand corner of the grid */
  const RS=7,P=RS+2,TU=Math.max(6,Math.round(Math.max(cols,rows)*P*.28)),kk=TU/6,tu=cols*P+1,tv=-TU-2,fh=6,WALL=9;
  const raw=(u,v)=>[(u-v)*2,(u+v)];
@@ -1622,7 +1643,7 @@ function drawWing(t){
 var worldImg=null,worldC=document.createElement('canvas');
 function drawWorld(t,hires){
  const PX=2,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
- c2.setTransform(1,0,0,1,0,0);c2.fillStyle='#05060f';c2.fillRect(0,0,w,h);
+ c2.setTransform(1,0,0,1,0,0);c2.fillStyle='#05060f';c2.fillRect(0,0,w,h);bgStreams(w,h,t,2);
  for(let q=0;q<60;q++){const tw=Math.sin(t*2+q)>.7;rect(hsh(q*1.3)*w,hsh(q*2.9)*h,1,1,tw?'#ffffff':'#7a7f9a')}
  const r=Math.max(10,Math.floor(Math.min(w,h)*.38)),cx=Math.round(w/2),cy=Math.round(h/2)-2,D=2*r;if(!worldImg||worldImg.width!==D){worldImg=c2.createImageData(D,D);worldC.width=worldC.height=D}
  const dat=worldImg.data,rot=RM?0:t*.05,dens=Math.min(.75,.06+.09*Math.log2(hires/2000+1)),mk=seatMix(),hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
@@ -1653,7 +1674,8 @@ var VHOV=null;$('cv').addEventListener('pointermove',e=>{if(!VH.length){VHOV=nul
 const tk={i:0,buf:'',acc:0};
 function tickText(dt){
  const r=rate();if(!nGen()){$('tick').textContent='No monkeys yet. Solve a problem to earn bananas.';return}
- tk.acc+=dt*Math.min(28,3+Math.log10(r+1)*4);const tg=lemText(Math.min(S.stage,ST.length-1)),co=coher();let ch=0;
+ /* frantic: faster as you hire (log of the headcount) and with every typing upgrade; the bar jitters once it races */
+ const cps=Math.min(120,(3+Math.log10(nGen()+1)*2.5+Math.log10(r+1))*(1+.25*S.tw)*(1+.1*S.br));tk.acc+=dt*cps;{const e=$('tick').parentNode;e.classList.toggle('hot',cps>40);e.classList.toggle('mad',cps>70)}const tg=lemText(Math.min(S.stage,ST.length-1)),co=coher();let ch=0;
  while(tk.acc>=1){tk.acc--;ch=1;const want=tg[tk.i];tk.buf+=Math.random()<co||want===' '&&Math.random()<.5?want:'abcdefghijklmnopqrstuvwxyz,.;'[ri(0,28)];tk.i++;if(tk.i>=tg.length){tk.i=0;tk.buf+='  ¶  '}}
  if(ch){tk.buf=tk.buf.slice(-160);$('tick').textContent=tk.buf}
 }
@@ -1729,7 +1751,12 @@ function seatMix(){const cnt=GENS.map(g=>S.g[g.id]||0),T=cnt.reduce((a,b)=>a+b,0
  Each seat stands for a crew of crew() monkeys, so a big lab still loses real monkeys. A runaway walks to its room's exit;
  once you have a campus it then crosses the campus to the main gate (YARD_WALK s), and only quits when it gets there. */
 var ESCB=[[]],ESC=ESCB[0],escN=0,escByB=[0],yardN=0;let solvedSeen=-1,escFrozen=false;const ESC_WALK=24,YARD_WALK=30;
-const escDue=(k,b=0)=>grace()+60+hsh(k*7.3+1+b*13.7)*15;
+/* when each monkey makes its run, in seconds idle: 105 s plus a log-normal delay (mode 15 s, σ = 0.9) truncated at 300 s:
+ nobody before 1:45, the bulk around 2:00 (median ≈ 2:18), and a long tail of stragglers out to 5:00. Coffee-grace study shifts it all later. */
+const iNorm=p=>{const q=p<.5?p:1-p,t=Math.sqrt(-2*Math.log(q)),z=t-(2.515517+.802853*t+.010328*t*t)/(1+1.432788*t+.189269*t*t+.001308*t*t*t);return p<.5?-z:z};
+const nCdf=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+const ESC_MU=Math.log(15)+.81,ESC_UM=nCdf((Math.log(195)-ESC_MU)/.9);
+const escDue=(k,b=0)=>grace()-60+105+Math.exp(ESC_MU+.9*iNorm((.0005+hsh(k*7.3+1+b*13.7)*.999)*ESC_UM));
 function nB(){return bCount(nGen()+nAc())}
 function crew(){return Math.max(1,Math.round(nGen()/Math.max(1,nB()*perRoom())))}
 function hasYard(){return nGen()+nAc()>=CAMPUS_AT}
@@ -1750,7 +1777,10 @@ function escTick(dt){const nb=nB(),m=perRoom(),yard=hasYard();
 let escAlert=0,escbAct=null;
 const bName=b=>b?BNAME[bKind(b)]:'Workshop';
 /* the escape button says where the trouble is and takes you there: the worst building first, then the next */
-function escbSync(){const el=$('escb');el.hidden=!escN;if(!escN){escbAct=null;return}
+function escbSync(){const el=$('escb');
+ /* the Campus button flashes red with a count of runaways you can't see from here */
+ {const cbn=document.querySelector('#vbar button[data-v=campus]');if(cbn){const lv=prevLv,away=lv==='campus'?0:escN-(lv==='inside'?(escByB[curBld()]||0):0);cbn.classList.toggle('alarm',away>0);if(away>0)cbn.dataset.n=fmt(away)}}
+ el.hidden=!escN;if(!escN){escbAct=null;return}
  const nb=escByB.length,inside=prevLv==='inside'&&Zv<.5,cb=curBld(),here=inside?(escByB[cb]||0):0,T=escByB.map((n,b)=>[n,b]).filter(x=>x[0]>0&&!(inside&&x[1]===cb)).sort((a,b)=>b[0]-a[0]),go=b=>()=>{S.vbld=b;S.view='inside';sfx('whoosh');save()};let tx;
  if(nb<=1&&!yardN){tx=`${escN} monkey${escN>1?'s':''} escaping! ${inside?'Click a runaway':'Go inside'}`;escbAct=inside?null:go(0)}
  else if(inside&&here){tx=`${here} escaping here!${T.length?` Next: ${bName(T[0][1])} (${T[0][0]})`:yardN?` ${yardN} outside`:''}`;escbAct=T.length?go(T[0][1]):yardN?()=>{S.view='campus';sfx('whoosh');save()}:null}
