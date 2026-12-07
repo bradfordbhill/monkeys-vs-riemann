@@ -1409,7 +1409,7 @@ function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
  /* the old view shrinks away (zooming out) or swells and fades (zooming in) over the new one */
  const k=RM?1:(t-snapT)/.45;if(k>=0&&k<1&&snapC.width){const w=cv.width,h=cv.height,sc=snapDir>0?1-.65*k:1+1.6*k,dw=w*sc,dh=h*sc;c2.setTransform(1,0,0,1,0,0);c2.imageSmoothingEnabled=false;c2.globalAlpha=1-k*k;c2.drawImage(snapC,(w-dw)/2,(h-dh)/2,dw,dh);c2.globalAlpha=1}}
 /* paper weather for the zoomed-out views: tiny sheets tumbling across the sky */
-function skyPaper(w,h,t,n){for(let i=0;i<n;i++){const q=(t*(.03+hsh(i*3.1)*.05)+hsh(i*9.2))%1,x=((hsh(i*4.7)*w+t*(6+hsh(i)*10))%(w+10))-5,y=q*h*.9,f=Math.sin(t*5+i)>0;rect(x,y,f?2:1,1,f?'#fffbe8':'#cfc8b4')}}
+function skyPaper(w,h,t,n,z=1){for(let i=0;i<n;i++){const q=(t*(.03+hsh(i*3.1)*.05)+hsh(i*9.2))%1,x=((hsh(i*4.7)*w+t*(6+hsh(i)*10))%(w+10))-5,y=q*h*.9,f=Math.sin(t*5+i)>0;rect(x,y,(f?2:1)*z,z,f?'#fffbe8':'#cfc8b4')}}
 function toScr(p,S_,CX,CY,w,h){return[w/2+(p[0]-CX)*S_,h/2+(p[1]-CY)*S_]}
 /* academic colours in proportion to the academics you have (for lit tower windows) */
 function acMix(){const out=[],T=nAc()||1;ACS.forEach(g=>{const n=Math.round((S.ac[g.id]||0)/T*12);for(let i=0;i<n;i++)out.push(g.col)});return out.length?out:['#ffe9a0']}
@@ -1420,42 +1420,57 @@ function plusTower(x,y,u,F,fh,night,t,seed){const arm=Math.max(1,F*fh),cen=arm+f
   for(let fl=0;fl<F;fl++){const z=fl*fh;if(fl){poly([upW(f.a,z),upW(f.b,z),upW(f.b,z+.6),upW(f.a,z+.6)],'#c4b48a');poly([upW(f.b,z),upW(f.c,z),upW(f.c,z+.6),upW(f.b,z+.6)],'#b3a37a')}
    for(const[p,q,s2]of[[f.a,f.b,1],[f.b,f.c,2]])for(let j=0;j<2;j++){const v=lerpW(p,q,(j+.5)/2),lit=hsh(seed+fl*13+j*7+s2*3+px*1.7+py)<(night?.8:.55);rect(v[0]-.5,v[1]-z-fh*.75,1,Math.max(1,fh*.45),lit?mix[Math.floor(hsh(fl*7+j+px*3+py)*mix.length)]:night?'#2a3350':'#8fb8e0')}}}
  const top=upW(isoW(x+1.5*u,y+1.5*u),cen);poly([[top[0]-1.5*u,top[1]],[top[0],top[1]-4*u],[top[0]+1.5*u,top[1]]],'#ffd23f');rect(top[0]-.5,top[1]-4*u-2,1,2,'#fff')}
+/* the wing: every workshop room as a little diorama: rows of tiny monkeys at desks (in your species mix), an outbox each,
+ and capuchins carrying paper to the plus-shaped ivory tower. Drawn in screen pixels at a whole-number scale s so the sprites stay crisp. */
 function drawWing(t){
- const PX=2,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const PX=1,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  const RN=roomsN(),R=Math.min(100,RN),cols=Math.ceil(Math.sqrt(R)),rows=Math.ceil(R/cols),F=towerF(),ng=nGen(),ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
  c2.setTransform(1,0,0,1,0,0);const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.5));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);
- const tx=cols*5+1,ty=-6,fh=6;
- const cs=[isoW(-1,-1),isoW(cols*5,-1),isoW(-1,rows*5),isoW(cols*5,rows*5),isoW(tx+7,ty-1),isoW(tx-1,ty+7)],x0=Math.min(...cs.map(p=>p[0])),x1=Math.max(...cs.map(p=>p[0])),y0=Math.min(...cs.map(p=>p[1]),isoW(tx+3,ty+3)[1]-F*fh-14)-6,y1=Math.max(...cs.map(p=>p[1]))+4;
- const S_=Math.min(w/(x1-x0+8),(h-20)/(y1-y0+8)),CX=(x0+x1)/2,CY=(y0+y1)/2+8/S_;c2.setTransform(S_,0,0,S_,w/2-CX*S_,h/2-CY*S_);
- // the quad between the rooms and the tower
- poly([isoW(-1,-1),isoW(cols*5,-1),isoW(cols*5,rows*5),isoW(-1,rows*5)],'#3d4a3a');
- const mk=seatMix(),pf=Math.min(1,S.pile/topAt()),door=isoW(tx+3,ty+6.2),fr=ferryRate()>0,occOf=i=>i<RN?perRoom()/ROOMV:0;
- // paper paths first (under the rooms): from each room's outbox to the tower door
- c2.strokeStyle='rgba(205,191,152,.5)';c2.lineWidth=.6;c2.beginPath();for(let i=0;i<R;i++){const a=isoW((i%cols)*5+4,Math.floor(i/cols)*5+2);c2.moveTo(a[0],a[1]);c2.lineTo(door[0],door[1])}c2.stroke();
+ /* layout in tile units: room i fills RS×RS tiles at (gx·P, gy·P); the tower stands off the right-hand corner of the grid */
+ const RS=7,P=RS+2,TU=Math.max(6,Math.round(Math.max(cols,rows)*P*.28)),kk=TU/6,tu=cols*P+1,tv=-TU-2,fh=6,WALL=9;
+ const raw=(u,v)=>[(u-v)*2,(u+v)];
+ const pts=[raw(-1,-1),raw(cols*P,-1),raw(-1,rows*P),raw(cols*P,rows*P),raw(tu+TU,tv),raw(tu,tv+TU)],bx0=Math.min(...pts.map(p=>p[0]))-2,bx1=Math.max(...pts.map(p=>p[0]))+2;
+ const towH=(F*fh+fh*.8+9)*kk/2+3,by0=Math.min(Math.min(...pts.map(p=>p[1]))-WALL,raw(tu+TU/2,tv+TU/2)[1]-towH)-2,by1=Math.max(...pts.map(p=>p[1]))+2;
+ /* keep clear of the stats chips at the top and the labels and zoom buttons at the bottom */
+ const nar=w<660,pe=$('room').querySelector('.pipe'),topR=nar?Math.round((pe?pe.offsetHeight:0)*.35):12,LYr=nar?64:30,fit=Math.min(w/(bx1-bx0),Math.max(20,h-LYr-topR)/(by1-by0)),s=fit>=1?Math.min(10,Math.floor(fit)):fit;
+ const ox=Math.round(w/2-(bx0+bx1)/2*s),oy=Math.round((topR+h-LYr)/2-(by0+by1)/2*s),iso=(u,v)=>[ox+(u-v)*2*s,oy+(u+v)*s];
+ const px=(x,y,ww,hh,col)=>rect(x,y,Math.max(1,ww*s),Math.max(1,hh*s),col);
+ const mk=seatMix(),fill=Math.round(25*perRoom()/ROOMV),pf=Math.min(1,S.pile/topAt()),door=iso(tu+TU/2,tv+TU),typing=rate()>0;
+ // the quad, and dotted paper paths from every outbox to the tower door
+ poly([iso(-1,-1),iso(cols*P,-1),iso(cols*P,rows*P),iso(-1,rows*P)],'#34402f');
+ const obu=i=>{const gx=i%cols,gy=Math.floor(i/cols);return iso(gx*P+RS-1.2,gy*P+1.2)};
+ for(let i=0;i<R;i++){const a=obu(i),n=Math.max(2,Math.round(Math.hypot(door[0]-a[0],door[1]-a[1])/(3*Math.max(1,s))));for(let k=0;k<n;k++){const p=lerpW(a,door,k/n);rect(p[0],p[1],Math.max(1,s),Math.max(1,s/2),'#8f8778')}}
  const order=[...Array(R).keys()].sort((p,q)=>(p%cols+Math.floor(p/cols))-(q%cols+Math.floor(q/cols)));
- for(const i of order){const gx=i%cols,gy=Math.floor(i/cols),x=gx*5,y=gy*5,occ=occOf(i);
-  poly([isoW(x,y),isoW(x+4,y),isoW(x+4,y+4),isoW(x,y+4)],occ>0?((i%2)?'#c88a52':'#b9793f'):'#6e5a44');
-  // back walls: teal on the left, mustard on the right, like the workshop
-  poly([isoW(x,y),isoW(x,y+4),upW(isoW(x,y+4),5),upW(isoW(x,y),5)],occ>0?'#2f8f8a':'#3a5a58');poly([isoW(x,y),isoW(x+4,y),upW(isoW(x+4,y),5),upW(isoW(x,y),5)],occ>0?'#e2a93f':'#8a7250');
-  // primates as tiny pixel stacks, coloured by the mix you own
-  for(let c=0;c<9;c++){const p=isoW(x+.8+(c%3)*1.15,y+.8+Math.floor(c/3)*1.15),hh=Math.round(occ*7*(.6+.4*hsh(c*3.3+i))),gi=mk.length?mk[Math.floor(hsh(c*7.1+i*1.7)*mk.length)]:0,g=GENS[gi]||GENS[0],bob=hh&&Math.sin(t*9+c+i)>.6?1:0;
-   rect(p[0]-1,p[1]-1,2,1,'#6e4628');for(let z=0;z<hh;z++)rect(p[0]-1,p[1]-2-z-bob,2,1,z%2?g.col:g.sh);if(hh)rect(p[0]-1,p[1]-3-hh-bob,2,1,'#e8c49a')}
-  // its outbox: a white stack in the front corner
-  const ob=isoW(x+3.4,y+1.2),oh=occ>0&&S.pile>=1?1+Math.round(pf*6):0;for(let z=0;z<oh;z++)rect(ob[0]-1.5,ob[1]-1-z,3,1,z%2?'#fffbe8':'#e6e0cc');
-  const sp=toScr(isoW(x+2,y+2),S_,CX,CY,w,h);VH.push([sp[0]-16*S_,sp[1]-13*S_,sp[0]+16*S_,sp[1]+8*S_,()=>goLv('inside',i),`Room ${i+1}`])}
- // capuchins on the paths: tiny brown dots, carrying white on the way to the tower
- if(fr){const per=Math.min(4,Math.max(1,Math.ceil(capN()/R))),tv=Math.max(1.4,Math.min(8,tripS()));for(let i=0;i<R;i++){if(occOf(i)<=0)continue;const a=isoW((i%cols)*5+4,Math.floor(i/cols)*5+2);
-  for(let k=0;k<per;k++){const q=(t/tv+k/per+i*.137)%1,go=q<.5,u=go?q*2:2-q*2,p=lerpW(a,door,u);rect(p[0]-.5,p[1]-1.5,1,1.5,'#6b4426');if(go)rect(p[0]-.5,p[1]-2.5,1,1,'#fffbe8')}}}
- plusTower(tx,ty,2,F,fh,night,t,3);
- {const ts=toScr(isoW(tx+3,ty+3),S_,CX,CY,w,h);VH.push([ts[0]-14*S_,ts[1]-(F*fh+14)*S_,ts[0]+14*S_,ts[1]+6*S_,()=>goLv('inside'),'Ivory tower'])}
- c2.setTransform(1,0,0,1,0,0);
+ for(const i of order){const gx=i%cols,gy=Math.floor(i/cols),u0=gx*P,v0=gy*P,lit=i<RN;
+  // floor (checkerboard), then the two back walls, like the workshop: teal on the left, mustard on the right
+  for(let a=0;a<RS;a++)for(let b=0;b<RS;b++)poly([iso(u0+a,v0+b),iso(u0+a+1,v0+b),iso(u0+a+1,v0+b+1),iso(u0+a,v0+b+1)],(a+b)%2?'#c88a52':'#b9793f');
+  const A=iso(u0,v0),B=iso(u0+RS,v0),C=iso(u0,v0+RS),H=WALL*s;
+  poly([A,C,[C[0],C[1]-H],[A[0],A[1]-H]],'#2f8f8a');poly([A,B,[B[0],B[1]-H],[A[0],A[1]-H]],'#e2a93f');
+  poly([[A[0],A[1]-H],[C[0],C[1]-H],[C[0],C[1]-H-s],[A[0],A[1]-H-s]],'#7a3e2b');poly([[A[0],A[1]-H],[B[0],B[1]-H],[B[0],B[1]-H-s],[A[0],A[1]-H-s]],'#8f4a33');
+  {const wv=iso(u0,v0+RS*.45);px(wv[0]-s,wv[1]-H*.75,2,3,night?'#f4efd0':'#9fd4ff');const bb=iso(u0+RS*.4,v0);px(bb[0]-2*s,bb[1]-H*.75,5,3,'#1d4a37');px(bb[0]-s,bb[1]-H*.7,3,1,'#cfe8d8')}
+  // the outbox: a red mat with a stack of paper
+  const ob=obu(i);px(ob[0]-2*s,ob[1]-s,4,2,'#a93530');const oh=S.pile>=1?1+Math.round(pf*5):0;for(let z=0;z<oh;z++)px(ob[0]-1.5*s,ob[1]-(2+z)*s,3,1,z%2?'#fffbe8':'#e6e0cc');
+  // 25 seats on a 5×5 grid, filled from the back; each seat: a monkey behind a desk with a typewriter
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const k=r*5+c,p=iso(u0+1.1+c*1.15,v0+1.1+r*1.15).map(Math.round),X=p[0],Y=p[1];
+   if(k<fill){const gi=mk.length?mk[Math.floor(hsh(k*7.1+i*1.7)*mk.length)]:0,g=GENS[gi]||GENS[0],bob=typing&&Math.sin(t*(9+gi)+k*1.7+i)>.5?s:0;
+    px(X-s,Y-4*s,2,3,g.col);px(X-s,Y-6*s-bob,2,2,g.col);px(X,Y-5*s-bob,1,1,'#e8c49a');if(gi)px(X-s,Y-7*s-bob,2,1,g.sh);
+    if(typing&&(t*2+k*.37+i*.21)%1<.12)px(X+s,Y-9*s,1,1,'#fffbe8')}
+   px(X-2*s,Y-2*s,4,1,k<fill?'#b07a48':'#9a6c42');px(X-2*s,Y-s,4,1,'#6e4628');px(X-s,Y-3*s,2,1,k<fill?TW[S.tw][1]:'#77736b')}
+  if(!lit){c2.globalAlpha=.45;poly([iso(u0,v0),iso(u0+RS,v0),iso(u0+RS,v0+RS),iso(u0,v0+RS)],'#000');c2.globalAlpha=1}
+  const cc=iso(u0+RS/2,v0+RS/2);VH.push([cc[0]-RS*2*s,cc[1]-RS*s-H,cc[0]+RS*2*s,cc[1]+RS*s,()=>goLv('inside',i),`Room ${i+1}`])}
+ // capuchins on the paths: brown with a white armful on the way to the tower
+ if(ferryRate()>0){const per=Math.min(3,Math.max(1,Math.ceil(capN()/R))),tv_=Math.max(1.4,Math.min(8,tripS()));for(let i=0;i<R;i++){const a=obu(i);
+  for(let k=0;k<per;k++){const q=(t/tv_+k/per+i*.137)%1,go=q<.5,u=go?q*2:2-q*2,p=lerpW(a,door,u),hop=Math.abs(Math.sin(u*40))>.5?s:0;px(p[0]-s,p[1]-3*s-hop,2,2,'#6b4426');px(p[0]-s,p[1]-4*s-hop,2,1,'#f0dcb4');if(go)px(p[0]-1.5*s,p[1]-6*s-hop,3,2,'#fffbe8')}}}
+ // the plus-shaped ivory tower, drawn with the campus helper at this scale
+ {const o=iso(tu,tv);c2.setTransform(s/2*kk,0,0,s/2*kk,o[0],o[1]);plusTower(0,0,2,F,fh,night,t,3);c2.setTransform(1,0,0,1,0,0);
+  const tc=iso(tu+TU/2,tv+TU/2);VH.push([tc[0]-TU*2*s,tc[1]-towH*s,tc[0]+TU*2*s,tc[1]+TU*s,()=>goLv('inside'),'Ivory tower'])}
  if(night){c2.fillStyle='rgba(20,24,70,.22)';c2.fillRect(0,0,w,h)}
- skyPaper(w,h,t,weatherN(rate(),30,3));
- c2.font='bold 5px monospace';const l1=`WING · ${fmt(RN)} ROOMS · ${fmt(ng)} PRIMATES`,l2=`IVORY TOWER · ${F} FLOOR${F>1?'S':''} · ${fmt(nAc())} ACADEMICS`;
- const LY=h-(w<330?44:24);c2.fillStyle='rgba(0,0,0,.55)';c2.fillRect(2,LY-7,Math.max(c2.measureText(l1).width,c2.measureText(l2).width)+6,16);c2.fillStyle='#ffd23f';c2.fillText(l1,5,LY);c2.fillStyle='#e8f4ff';c2.fillText(l2,5,LY+7);
- if(RN>R){c2.fillStyle='#86e3a6';c2.fillText(`+${fmt(RN-R)} more rooms`,5,LY-11)}
+ skyPaper(w,h,t,weatherN(rate(),30,3),2);
+ c2.font='bold 10px monospace';const l1=`WING · ${fmt(RN)} ROOMS · ${fmt(ng)} PRIMATES`,l2=`IVORY TOWER · ${F} FLOOR${F>1?'S':''} · ${fmt(nAc())} ACADEMICS`;
+ if(!nar){const LY=h-48;c2.fillStyle='rgba(0,0,0,.55)';c2.fillRect(4,LY-13,Math.max(c2.measureText(l1).width,c2.measureText(l2).width)+12,31);c2.fillStyle='#ffd23f';c2.fillText(l1,10,LY);c2.fillStyle='#e8f4ff';c2.fillText(l2,10,LY+13);
+ if(RN>R){c2.fillStyle='#86e3a6';c2.fillText(`+${fmt(RN-R)} more rooms`,10,LY-20)}}
  fxOverlay(w,h,PX,t);
- const lbl=`The wing: ${fmt(RN)} workshop rooms holding ${fmt(ng)} primates, sending paper to the ivory tower, which has ${F} floor${F>1?'s':''} for ${fmt(nAc())} academics. Click a room to go inside.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
+ const lbl=`The wing: ${fmt(RN)} workshop rooms with about ${fmt(perRoom())} primates each, sending paper to the ivory tower, which has ${F} floor${F>1?'s':''} for ${fmt(nAc())} academics. Click a room to go inside.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
 /* the world: your monkeys seen from orbit, as lights spreading over a slowly turning planet */
 var worldImg=null,worldC=document.createElement('canvas');
 function drawWorld(t,hires){
