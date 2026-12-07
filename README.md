@@ -46,6 +46,14 @@ Each topic in units 1–3 mixes its original problems with new problem types (ab
   - Radicals: simplify √n (√54 = 3√6), products √a · √b, and rationalize k/√m and √a/√b. The checker already rejects an unsimplified radical with "simplify" and a decimal with "give the exact answer".
 - **Pythagorean Theorem (3C–3D):** the triangle-inequality range, the area of a tilted square from its coordinates, and the altitude to the hypotenuse.
 
+## Ivory tower floors
+
+The tower has one floor per 90 academics. Each kind of academic is spread across the floors in proportion to how many you have, so the floors add up to exactly your faculty. The Room view shows one floor at a time, with a ▼/▲ floor picker bottom-left. Hover it to see who sits on that floor. The Wing view's caption gives the total floor count. On campus the tower's height still grows by one storey per order of magnitude of academics.
+
+## Wishlist
+
+- A personnel file for every monkey: a name from a list of about 200 (Mr. Bubbles, Fuzzy, Silly Goober, Bart …), hire date, lines typed and escape attempts. Grad students and the other academics get the same, with their own stats.
+
 ## The slush pile (flavour)
 
 The academics don't peer-review the monkeys' pages. They sift them. Almost every page is gibberish: it gets crumpled and lobbed into the recycling bin beside each desk. Once in a while a page holds a usable sentence. That page glows gold and flies to the DRAFT manuscript stand, whose stack grows as finds pile up.
@@ -61,7 +69,8 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 | What | Formula |
 |---|---|
 | Price of the next hire | P(n) = P₀ · K · r · 1.15^min(n,25) · 1.2^max(0,n−25): +15% each for the first 25 of a kind, +20% each after that (primates, academics, capuchins) |
-| Price ramp | r = 10^(lemmas published ÷ 6), capped at 10 (and 10 on every problem after the first); applies to every price in the game, so lemma 1 is unchanged and costs climb as you go |
+| Hiring prices | the nth of a kind costs P0·K·s(n): ×1.15 each up to the 10th, ×1.204 to the 25th, ×1.257 to the 60th, then ×1.2 (the old ×10 lemma ramp, built into the count so a price only rises when you hire). Later problems: ×10 base, ×1.15 then ×1.2 after the 25th |
+| Upgrade ramp | research and other one-off upgrades: r = 10^(lemmas published ÷ 6), capped at 10 (and 10 on every problem after the first) |
 | Buying k at once | P₀ · K · 1.15ⁿ · (1.15ᵏ − 1) / 0.15 |
 | "Max" button | n_max = ⌊log₁.₁₅(0.15 · C / P₀ + 1)⌋ |
 | Production | sum over hires, then multiply: R = M · Σ nᵢ · rᵢ |

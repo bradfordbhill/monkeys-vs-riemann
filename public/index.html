@@ -48,6 +48,7 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .buyall:disabled{background:#2b3a33;color:#9fb3a8;box-shadow:none;cursor:default}
 .buyall:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #000}.lgst .bad{color:var(--bad)}
 .escb{position:absolute;left:6px;top:44px;max-width:52%;text-align:left;line-height:1.3;min-height:36px;padding:0 12px;border:2px solid #000;border-radius:8px;background:var(--bad);color:#2a0600;font:700 12px Silkscreen,monospace;animation:dz .5s ease-in-out infinite alternate;z-index:3}@media(prefers-reduced-motion:reduce){.escb{animation:none}}
+.tflr{position:absolute;left:6px;bottom:28px;display:flex;gap:4px;align-items:center;z-index:2;background:rgba(0,0,0,.6);border:1px solid var(--dim);border-radius:8px;padding:2px 4px;font:700 11px Silkscreen,monospace;color:var(--chalk)}.tflr button{min-height:28px;min-width:28px;border:0;border-radius:6px;background:#2a2340;color:#ffd23f;font:inherit}.tflr button:disabled{opacity:.35}
 .vbar{position:absolute;right:6px;bottom:28px;display:flex;gap:4px;z-index:2}.vbar button{min-height:32px;padding:0 8px;border:1px solid var(--dim);border-radius:8px;background:rgba(0,0,0,.6);color:var(--chalk);font:700 12px Silkscreen,monospace}.vbar button.alarm::after{content:' ' attr(data-n) '!'}.vbar button.alarm{animation:vba .5s steps(2) infinite;border-color:#ff3b3b}@keyframes vba{0%{background:#b0201c;color:#fff}100%{background:rgba(0,0,0,.6)}}.vbar button[aria-pressed=true]{background:var(--chalk);color:#111;border-color:var(--chalk)}
 .buffs .mom{background:var(--ok);color:#06210f}.buffs .rst{background:#ffb36b;color:#2a1400}.buffs .dis{background:var(--bad);color:#2a0600;animation:dz 1s ease-in-out infinite alternate}@keyframes dz{to{transform:translateX(-3px)}}@media(prefers-reduced-motion:reduce){.buffs .dis{animation:none}}
 .room .buffs{max-width:46%}.room .buffs span{white-space:normal;text-align:right}
@@ -330,7 +331,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">outbox 0</span><span class="f" id="pF">ferry 0/s</span><span class="p" id="pI">slush 0</span><span class="r" id="pR">sifting 0/s</span><span id="pRep">rep 100%</span></div>
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
   <div class="buffs" id="buffs"></div>
-  <div class="vbar" id="vbar" role="group" aria-label="Zoom level" hidden></div>
+  <div class="vbar" id="vbar" role="group" aria-label="Zoom level" hidden></div><div class="tflr" id="tflr" role="group" aria-label="Ivory tower floor" hidden><button type="button" data-d="-1" aria-label="Floor down">▼</button><span id="tflrT"></span><button type="button" data-d="1" aria-label="Floor up">▲</button></div>
   <button class="escb" id="escb" hidden></button>
   <div class="hint" id="hint">Click the paper stack, then the purple slush tray.</div>
   <button class="gold" id="gold" hidden aria-label="Golden banana! Tap it"><svg><use href="#gban"/></svg></button>
@@ -882,8 +883,8 @@ const PROB=()=>S.prob<PROBS.length?PROBS[S.prob]:{n:`Open problem #${S.prob-PROB
 const lemName=i=>{const P_=PROB();return P_.lem?P_.lem[i]:ST[i].n};
 const lemText=i=>{const P_=PROB();return i<2?ST[i].t:P_.t?P_.t[i-2]:ST[i].t};
 const K=()=>10**(15*Math.min(S.prob||0,MAXP));
-/* prices ramp up as the proof goes on: ×1 for lemma 1, then ×10^(1/6) more per lemma published, ×10 from lemma 7 and on every later problem.
- The early game is unchanged; rewards, goals and output still scale with K alone. */
+/* upgrade prices (research, typewriters, gorillas, sinks …) ramp up as the proof goes on: ×1 for lemma 1, then ×10^(1/6) more per lemma
+ published, ×10 from lemma 7 and on every later problem. Staff prices (unitP) build the same steepness into the count instead. */
 const priceRamp=(st=S.stage||0)=>S.prob>0?10:10**Math.min(1,st/6),CK=()=>K()*priceRamp();
 const goal=i=>ST[i].g*K();
 const JOURNALS=['the Annals of Simian Mathematics','Inventiones Bananae','the Journal of Primate Number Theory','Acta Monkeyca','Primates of Mathematics','Duke Mathematical Jungle Journal','Publications Mathématiques de l’IHÉS (Institut des Hautes Études Simiennes)','the Annals of Mathematics, somehow'];
@@ -969,16 +970,24 @@ const lglCost=r=>r.c*r.g**lgl(r.id)*CK(),lgoCost=r=>r.c*CK();
 function ferry(n){n=Math.max(0,Math.min(n,S.pile));S.pile-=n;S.inbox+=n;return n}
 const autoTier=()=>{const r=rate(1)/momM()/K();return r<5?1:r<300?2:r<3e4?3:4};
 const tier=()=>Math.min(S.sel,autoTier());
-/* prices: the nth of a kind costs P0 · CK · 1.15^n for the first 25, then the step steepens to 20%:
- P(n) = P0 · CK · 1.15^min(n,25) · 1.2^max(0,n−25). Bulk costs sum the two geometric runs; maxAff inverts them. */
+/* prices for staff (every primate, capuchin and academic): the nth of a kind costs P0 · K · s(n), where s is a chain of
+ geometric runs. The first problem's curve has the steepness the old per-lemma price ramp gave (×10 in all, between the
+ 10th and the 60th of a kind) built into the count itself, so a price only rises when you buy, never when you publish:
+   n < 10: ×1.15 each · 10–25: ×1.15·10^(1/50) ≈ 1.204 · 25–60: ×1.2·10^(1/50) ≈ 1.257 · 60 and on: ×1.2
+ Later problems start at ×10 (as before) with 1.15, then 1.2 after the 25th. Bulk costs sum the runs; maxAff inverts them. */
 const nice=x=>x<1e15?Math.ceil(x):x;
-const BEND=25,G1=1.15,G2=1.2;
-const unitP=(p0,n)=>p0*CK()*G1**Math.min(n,BEND)*G2**Math.max(0,n-BEND);
+const RMP=10**(1/50);
+const SEGS=()=>S.prob>0?[[0,1.15],[25,1.2]]:[[0,1.15],[10,1.15*RMP],[25,1.2*RMP],[60,1.2]];
+const UB=()=>K()*(S.prob>0?10:1);
+/* the multiplier s(n): product of each run's ratio over the part of [0,n) it covers */
+const sMul=n=>{const sg=SEGS();let m=1;for(let i=0;i<sg.length;i++){const a=sg[i][0],b=i+1<sg.length?sg[i+1][0]:Infinity;if(n<=a)break;m*=sg[i][1]**(Math.min(n,b)-a)}return m};
+const unitP=(p0,n)=>p0*UB()*sMul(n);
 const geo=(b,g,k)=>k<=0?0:b*(g**k-1)/(g-1);
-function rawBulk(p0,n,k){const k1=Math.max(0,Math.min(k,BEND-n));return geo(unitP(p0,n),G1,k1)+geo(unitP(p0,n+k1),G2,k-k1)}
+/* walk the runs from n: the run holding the current count covers up to its end (or forever) */
+function runs(n){const sg=SEGS(),o=[];for(let i=0;i<sg.length;i++){const b=i+1<sg.length?sg[i+1][0]:Infinity;if(b<=n)continue;o.push([Math.max(n,sg[i][0]),b,sg[i][1]])}return o}
+function rawBulk(p0,n,k){let c=0,at=n,left=k;for(const[a,b,g]of runs(n)){if(left<=0)break;const take=Math.min(left,b-at);c+=geo(unitP(p0,at),g,take);at+=take;left-=take}return c}
 const bulkCost=(p0,n,k)=>nice(rawBulk(p0,n,k));
-const maxAff=(p0,n,C)=>{let q=0;const k1=Math.max(0,BEND-n),b1=unitP(p0,n);if(k1>0){if(C<b1)return 0;const c1=geo(b1,G1,k1);if(C<c1)return Math.floor(Math.log((G1-1)*C/b1+1)/Math.log(G1));C-=c1;q=k1}
- const b2=unitP(p0,n+q);if(C<b2)return q;return q+Math.floor(Math.log((G2-1)*C/b2+1)/Math.log(G2))};
+const maxAff=(p0,n,C)=>{let q=0,at=n;for(const[a,b,g]of runs(n)){const b1=unitP(p0,at);if(C<b1)return q;const span=b-at,full=span===Infinity?Infinity:geo(b1,g,span);if(C<full)return q+Math.floor(Math.log((g-1)*C/b1+1)/Math.log(g));C-=full;q+=span;at=b}return q};
 const gcost=g=>bulkCost(g.c,S.g[g.id]||0,1),acost=g=>bulkCost(g.c,S.ac[g.id]||0,1);
 /* the workshop seats 20 × 2^L primates; each expansion costs 25 · 5^L · CK citations (CK = K × the price ramp) */
 const roomCap=()=>20*2**(S.room||0),roomCost=()=>25*5**(S.room||0)*CK(),roomLeft=()=>Math.max(0,roomCap()-nGen());
@@ -1177,7 +1186,7 @@ const admBar=()=>has('adm')?`<div class="adm"><button class="aut${S.auto.on?' on
 function renderShop(){
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.stab));
  let h='';
- if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last, 20% after the 25th of a kind.${priceRamp()>1.01?` Prices on every tab are ×${priceRamp().toFixed(1)} now: they rise with each lemma you publish.`:''}</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
+ if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs more than the last: 15% at first, about 20% from the 10th of a kind, 25% from the 25th, 20% again after the 60th${S.prob>0?' (on later problems: 15%, then 20% from the 25th)':''}. A price only goes up when you hire.</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
   for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.g[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} ${fmt(g.r*gMul())} pg/s each.`,'g:'+g.id,'',lock,!lock&&has('adm'))}
   if(sinkOn())h+=row('#ffd23f','Golden monkey',S.gm||'',`Types like ${SINK} ${bestG().n.toLowerCase()}s: ${fmt(SINK*bestG().r*gMul()/focusM())} pg/s each. Brings its own golden desk, never gets distracted, never runs off. Each costs 2× the last.`,'gm','');
   h+=row('#7d5cff','Expand the workshop',S.room||'',roomCap()*2>ROOMV?`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}: ${fmt(roomCap()*2/ROOMV)} rooms in the wing. Paid in citations.`:`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}. A bigger room. Paid in citations.`,'room','ac');
@@ -1297,7 +1306,7 @@ function renderProof(){
 function updProof(){
  $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages sifted',fmt(S.revRun||0)],['Usable sentences found',fmt(finds(S.revRun||0))],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;if($('pfind')){const nf=finds(S.proof);$('pfind').textContent=`Manuscript: ${fmt(nf)} usable sentence${nf===1?'':'s'} found so far (about 1 in every ${fmt(Math.round(120/coher()))} pages).`}$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
-$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.proof=Math.max(0,S.proof-goal(S.stage));S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();if(!S.prob&&S.stage<=6)setTimeout(()=>toast(`Harder lemmas, pricier help: everything now costs ×${priceRamp().toFixed(1)} what it did at the start.`),2500);
+$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.proof=Math.max(0,S.proof-goal(S.stage));S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();if(!S.prob&&S.stage<=6)setTimeout(()=>toast(`Harder lemmas, pricier upgrades: upgrades now cost ×${priceRamp().toFixed(1)} what they did at the start. Hiring prices don’t change when you publish.`),2500);
  if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.revRun||0)} pages sifted (${fmt(finds(S.revRun||0))} usable sentences) and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
  else{const g=GENS.find(x=>x.s===S.stage),a=ACS.find(x=>x.s===S.stage);toast(`Accepted by ${j}! +${fmt(bonus)} citations, ×1.6 output, ${fc} capuchins want an internship.${g?' New hire: '+g.n+'.':''}${a?' New sifter: '+a.n+'.':''}`)}
  renderProof();renderShop();renderStars()});
@@ -1470,7 +1479,7 @@ function bgStreams(w,h,t,px){const n=Math.min(90,Math.floor(nGen()/100));if(!n)r
  c2.restore()}
 function drawRoom(t){
  const mk=seatMix();
- const ac=[];ACS.forEach((g,gi)=>{for(let i=0;i<(S.ac[g.id]||0)&&ac.length<90;i++)ac.push(gi)});
+ const ac=floorAc(curFl());
  /* two rooms on one isometric grid: the monkey workshop at x,y ∈ [0,N], the ivory tower at x ∈ [N+G, N+G+M], y ∈ [−G−M, −G],
   which puts the tower beside the workshop on screen, a path of G tiles between them */
  /* the floor is sized for every seat you've paid for (up to ROOMV), so expanding the workshop visibly grows the room; unfilled seats are empty desks */
@@ -1534,7 +1543,7 @@ function drawRoom(t){
   const pr=S.stage<ST.length?Math.min(1,S.proof/goal(S.stage)):1;poly([up(b0,14),up(b1,14),up(b1,16),up(b0,16)],'#0f2a1f');poly([up(b0,14),up(lerp(b0,b1,pr),14),up(lerp(b0,b1,pr),16),up(b0,16)],'#5cc8ff');
   // carpet, and a plaque
   for(let x=0;x<M;x++)for(let y=0;y<M;y++)poly([isoT(x,y),isoT(x+1,y),isoT(x+1,y+1),isoT(x,y+1)],(x+y)%2?'#4b3d7a':'#433670');
-  const pl=lerp(up(A,WH-4),up(C,WH-4),.5);c2.font='bold 5px monospace';const tw_=Math.ceil(c2.measureText('IVORY TOWER').width);rect(pl[0]-tw_/2-3,pl[1]-6,tw_+6,8,'#2a2340');c2.fillStyle='#ffd23f';c2.fillText('IVORY TOWER',Math.round(pl[0]-tw_/2),pl[1])}
+  const pl=lerp(up(A,WH-4),up(C,WH-4),.5);c2.font='bold 5px monospace';const tw_=Math.ceil(c2.measureText('IVORY TOWER').width);rect(pl[0]-tw_/2-3,pl[1]-6,tw_+6,8,'#2a2340');c2.fillStyle='#ffd23f';c2.fillText('IVORY TOWER',Math.round(pl[0]-tw_/2),pl[1]);const TF=towerFl();if(TF>1){const ft=`FLOOR ${curFl()+1} OF ${fmt(TF)}`,fw=Math.ceil(c2.measureText(ft).width);rect(pl[0]-fw/2-3,pl[1]+3,fw+6,8,'#2a2340');c2.fillStyle='#86e3a6';c2.fillText(ft,Math.round(pl[0]-fw/2),pl[1]+9)}}
  // assign tiles: monkeys from the back, reviewers from the front, the pile in between
  const tiles=[];for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){const y=s-x;if(y>=0&&y<N)tiles.push([x,y])}
  /* the paper tower stands on the right side of the room, by the bookshelf, across from the exit door */
@@ -1768,16 +1777,27 @@ function weatherN(r,max,per){return Math.min(max,Math.floor(Math.max(0,Math.log1
 function perRoom(){return Math.min(ROOMV,Math.ceil(nGen()/roomsN()))}
 function roomsN(){return Math.max(1,Math.ceil(Math.max(nGen(),roomCap())/ROOMV))}
 function towerF(){return 1+Math.floor(Math.log10(Math.max(1,nAc())))}
+/* the tower's real floors: ACV desks a floor. Each kind of academic is spread over the floors in proportion
+ (floor f holds cum(end) − cum(start) of each kind, cum(x) = ⌊count·x/total⌋), so the floors add up to exactly the faculty
+ you have and a rare hire, like one AI among thousands of grad students, sits on exactly one floor. */
+const ACV=90;
+function towerFl(){return Math.max(1,Math.ceil(nAc()/ACV))}
+function curFl(){return Math.min(S.vfl||0,towerFl()-1)}
+function floorAc(f){const T=nAc(),out=[];if(!T)return out;const a=f*ACV,b=Math.min(T,a+ACV);ACS.forEach((g,gi)=>{const c=S.ac[g.id]||0,n=Math.floor(c*b/T)-Math.floor(c*a/T);for(let i=0;i<n;i++)out.push(gi)});return out}
+function floorTxt(f){const ac=floorAc(f);return ACS.map((g,gi)=>[g,ac.filter(x=>x===gi).length]).filter(x=>x[1]).map(([g,n])=>`${n} ${n===1?g.n.toLowerCase():g.pl||g.n.toLowerCase()+'s'}`).join(', ')}
 function lvAvail(){const h=nGen()+nAc();return{inside:1,wing:roomsN()>1,campus:h>=CAMPUS_AT,world:bCount(h)>=WORLD_AT}}
 function curLv(av){const v=S.view;if(v&&v!=='auto'&&av[v])return v;return av.campus?'campus':'inside'}
 var prevLv=null,vbarK='',snapC=document.createElement('canvas'),snapT=-9,snapDir=1,VH=[];
 function vbarSync(av,lv){const L=VL.filter(l=>av[l[0]]),cb=curBld(),k=L.map(l=>l[0]).join()+'|'+lv+'|'+cb;if(k===vbarK)return;vbarK=k;const b=$('vbar');b.hidden=L.length<2;$('room').classList.toggle('hasv',L.length>=2);
  b.innerHTML=L.map(([id,nm])=>`<button type="button" data-v="${id}" aria-pressed="${id===lv}">${id==='inside'&&cb?BNAME[bKind(cb)]:nm}</button>`).join('')}
+$('tflr').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const F=towerFl();S.vfl=Math.max(0,Math.min(F-1,curFl()+ +x.dataset.d));sfx('tab');save();tflrK=''});
+let tflrK='';function tflrSync(lv){const F=towerFl(),on=lv==='inside'&&F>1,e=$('tflr');if(e.hidden===on)e.hidden=!on;if(!on)return;const f=curFl(),k=f+'|'+F+'|'+nAc();if(k===tflrK)return;tflrK=k;
+ $('tflrT').textContent=`Tower floor ${f+1}/${fmt(F)}`;e.title=`Floor ${f+1}: ${floorTxt(f)}. ${fmt(nAc())} academics on ${fmt(F)} floors of ${ACV}.`;e.children[0].disabled=f<=0;e.children[2].disabled=f>=F-1}
 $('vbar').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;S.view=x.dataset.v;sfx('whoosh');save()});
 function goLv(v,ri){if(ri!=null){S.vroom=ri;S.vbld=0}S.view=v;sfx('whoosh');save()}
 const lvI=v=>VL.findIndex(l=>l[0]===v);
 function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
- const hires=nGen()+nAc(),av=lvAvail(),lv=curLv(av),want=lv==='inside'?0:1;vbarSync(av,lv);
+ const hires=nGen()+nAc(),av=lvAvail(),lv=curLv(av),want=lv==='inside'?0:1;vbarSync(av,lv);tflrSync(lv);
  if(lv!==prevLv){const pair=['inside','campus'];if(prevLv&&!(pair.includes(lv)&&pair.includes(prevLv))){snapC.width=cv.width;snapC.height=cv.height;snapC.getContext('2d').drawImage(cv,0,0);snapT=t;snapDir=lvI(lv)>lvI(prevLv)?1:-1;Zv=want}prevLv=lv}
  if(!dt&&!lastZ){Zv=want;lastZ=1}Zv+=(want-Zv)*Math.min(1,dt*(RM?99:1.4));if(Math.abs(want-Zv)<.003)Zv=want;
  VH=[];if(lv!=='campus')YPOS=[];
@@ -1849,7 +1869,7 @@ function drawWing(t){
   const tc=iso(tu+TU/2,tv+TU/2);VH.push([tc[0]-TU*2*s,tc[1]-towH*s,tc[0]+TU*2*s,tc[1]+TU*s,()=>{S.vbld=0;goLv('inside')},'Ivory tower'])}
  if(night){c2.fillStyle='rgba(20,24,70,.22)';c2.fillRect(0,0,w,h)}
  skyPaper(w,h,t,weatherN(rate(),30,3),2);
- c2.font='bold 10px monospace';const l1=`WING · ${fmt(RN)} ROOMS · ${fmt(ng)} PRIMATES`,l2=`IVORY TOWER · ${F} FLOOR${F>1?'S':''} · ${fmt(nAc())} ACADEMICS`;
+ c2.font='bold 10px monospace';const l1=`WING · ${fmt(RN)} ROOMS · ${fmt(ng)} PRIMATES`,l2=`IVORY TOWER · ${fmt(towerFl())} FLOOR${towerFl()>1?'S':''} · ${fmt(nAc())} ACADEMICS`;
  if(!nar){const LY=h-48;c2.fillStyle='rgba(0,0,0,.55)';c2.fillRect(4,LY-13,Math.max(c2.measureText(l1).width,c2.measureText(l2).width)+12,31);c2.fillStyle='#ffd23f';c2.fillText(l1,10,LY);c2.fillStyle='#e8f4ff';c2.fillText(l2,10,LY+13);
  if(RN>R){c2.fillStyle='#86e3a6';c2.fillText(`+${fmt(RN-R)} more rooms`,10,LY-20)}}
  fxOverlay(w,h,PX,t);
