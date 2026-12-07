@@ -809,6 +809,8 @@ const ACH=[
  ['b2','Campus expansion','Build a second building.',()=>bCount(nGen()+nAc())>=2],['b20','University town','Grow your campus to 20 buildings.',()=>bCount(nGen()+nAc())>=20],
  ['dc','Decillion pages','Type 10³³ pages across all problems.',()=>S.typedAll>=1e33],['goo','Googol','Type a googol (10¹⁰⁰) pages.',()=>S.typedAll>=1e100]];
 function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach[id]=1;sfx('award');toast(`Award: ${n}${/[!.]$/.test(n)?'':'!'} All output +4%.`,1)}}
+/* pages actually reviewed per second (smoothed); the HUD shows this, not the academics' capacity */
+var revAct=0,ferAct=0;
 /* offline progress */
 {const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} reviewed. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
@@ -1135,7 +1137,7 @@ $('gold').addEventListener('click',()=>{{const r=$('gold').getBoundingClientRect
  else if(r<.42){S.buffs.push({k:'cs',e:Date.now()+BUFF.cs.d*1000*dur});msg=`Capuchin stampede! Ferrying ×10 for ${BUFF.cs.d*dur}s.`}
  else if(r<.58){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Reviewing ×10 for ${BUFF.eu.d*dur}s.`}
  else if(r<.75){const g=Math.max(30*K(),reward(tier())*6);S.coins+=g;msg=`Lucky bunch! +${fmt(g)} bananas.`}
- else if(r<.9){const c=Math.max(20*K(),revRate()*citM()*150);S.cit+=c;S.citTot+=c;msg=`Citation storm! +${fmt(c)} citations.`}
+ else if(r<.9){const c=Math.max(20*K(),revAct*citM()*150);S.cit+=c;S.citTot+=c;msg=`Citation storm! +${fmt(c)} citations.`}
  else{S.insp+=5;msg='Inspiration! Your next 5 correct answers pay ×3 bananas.';$('insp').hidden=false;$('insp').textContent=`Inspired ×3 (${S.insp} left)`}
  flo(x,y,'golden!','#ffd23f');toast(msg,1);checkAch();save()});
 const goldGap=()=>ri(50,120)*1000/(has('plt')?2:1);
@@ -1707,10 +1709,11 @@ function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCoo
  if(S.topples===1||S.topples%10===0)toast('The outbox toppled! A tenth of the pages scattered. Carry pages, hire capuchins, or buy paperweights.')}
 function planeTick(dt){if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=0;const n=ferry(rate()*30);if(n<1)return;planeFx=performance.now();sfx('plane');const b=room.getBoundingClientRect();flo(b.width*.5,b.height*.25,`✈ +${fmt(n)} pages by air`,'#f4efe2')}
 function frame(now){
- const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;ferry(fr*dt);toppleTick(dt);planeTick(dt);review(rr*dt);sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
+ const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
  hudT+=dt;if(hudT>.12){hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
-  $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);$('pF').textContent=`ferry ${fmt(fr)}/s`;$('pI').textContent=`inbox ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);$('pR').textContent=`review ${fmt(rr)}/s`;
+  $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);{const idle=ferAct<fr*.9;$('pF').textContent=`ferry ${fmt(ferAct)}/s${idle?` · can do ${fmt(fr)}`:''}`;$('pF').title=idle?'The capuchins can only carry what the monkeys have typed into the outbox.':''}$('pI').textContent=`inbox ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);/* what the academics actually review: limited by what reaches their inbox; their spare capacity shows only when they're waiting */
+  {const starved=revAct<rr*.9;$('pR').textContent=`review ${fmt(revAct)}/s${starved?` · can do ${fmt(rr)}`:''}`;$('pR').title=starved?'The academics review only pages in their inbox, so ferrying is the limit right now.':''}
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();
   let fc='';if(fm<1)fc=`<span class="dis" title="Solve a problem to refocus them">Distracted · output ×${fm.toFixed(2)}</span>`;else if(idl>gr-15&&(nGen()||nAc()))fc=`<span class="rst">Restless · ${Math.ceil(gr-idl)}s</span>`;
   $('buffs').innerHTML=fc+(S.mom>0?`<span class="mom">Momentum ${Math.min(S.mom,momCap())} · ×${fmt(momM())}</span>`:'')+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
