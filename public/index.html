@@ -852,6 +852,8 @@ const SND={
  thunder:()=>nz(1.6,{ft:'lowpass',f:400,to:40,v:.25}),
  whoosh:()=>nz(.3,{f:600,to:4000,v:.12,q:3}),
  smack:()=>{nz(.12,{ft:'lowpass',f:1800,to:200,v:.35});tn(140,.12,{type:'square',to:60,v:.18});tn(NT(84),.15,{type:'triangle',v:.08,at:.08})},
+ /* a fighting-game hit: a crunchy thwack, a pitch-dropping punch and a bright ping */
+ bonk:()=>{nz(.09,{ft:'bandpass',f:2400,to:600,v:.45,q:1.5});tn(220,.14,{type:'square',to:55,v:.2});tn(NT(96),.12,{type:'triangle',v:.09,at:.06});tn(NT(103),.18,{type:'sine',v:.06,at:.1})},
  whiff:()=>{nz(.25,{f:400,to:3000,v:.1,q:4});tn(300,.25,{type:'sine',to:150,v:.06,at:.05})}};
 function sfx(k,...a){if(S.mute)return;try{SND[k](...a)}catch(e){}}
 let clk=0;function ambient(dt){if(!AC||S.mute||!nGen()||document.hidden)return;clk+=dt*Math.min(11,1.5+Math.log2(nGen()+1)*1.3)*(buffOn('fr')?2:1);while(clk>=1){clk--;SND.type();if(Math.random()<.025)SND.ding()}}
@@ -1118,10 +1120,10 @@ $('rsYes').onclick=()=>{wiping=true;try{localStorage.removeItem(KEY);localStorag
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
 $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
- if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best);sfx('fix');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
+ if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best);sfx('bonk');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
  if(Zv>=.5)return;const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;PTR=[bx,by];
  if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it at the inbox','#fff')}return}
- if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}else flo(x,y,'click the paper stack','#fff')});
+ if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}});
 /* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
 var MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
 var PHITS=[],IHITS=[];
@@ -1148,7 +1150,9 @@ const cro=new ResizeObserver(()=>{const b=cv.getBoundingClientRect();CW=b.width|
 const hsh=n=>{n=Math.sin(n*127.1+.3)*43758.5453;return n-Math.floor(n)};
 const SKIN=['#f1c7a1','#d9a066','#a86b3c','#6e4325','#ffdbb5'],HAIR=['#2b1b10','#5a3a1a','#c9a040','#1a1a1a','#b5452a','#d8d8d8'],HOOD=['#e85d75','#4fb3bf','#f6a54c','#7d5cff','#5bbf6b','#ff7bb0'];
 function poly(p,col){c2.fillStyle=col;c2.beginPath();c2.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)c2.lineTo(p[i][0],p[i][1]);c2.closePath();c2.fill()}
-function rect(x,y,w,h,col){c2.fillStyle=col;c2.fillRect(Math.round(x),Math.round(y),w,h)}
+/* RECTOV paints every pixel one colour (the white hit flash on a runaway you send back) */
+var RECTOV=null;
+function rect(x,y,w,h,col){c2.fillStyle=RECTOV||col;c2.fillRect(Math.round(x),Math.round(y),w,h)}
 const lerpC=(a,b,k)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
 const SKY=['#7ec8ff','#ffb36b','#2a2f6b','#141838','#ff9fc0'];
 function skyAt(ph){const i=Math.floor(ph*5),k=ph*5-i;return lerpC(SKY[i],SKY[(i+1)%5],k)}
@@ -1354,8 +1358,10 @@ function drawRoom(t){
   if(!open){const kn=up(lerp(d0,d1,.8),12);rect(kn[0],kn[1],1,1,'#ffd23f')}const sg=up(lerp(d0,d1,.5),33);rect(sg[0]-7,sg[1]-3,14,6,'#1d8f3a');c2.font='bold 5px monospace';c2.fillStyle='#fff';c2.fillText('EXIT',sg[0]-6,sg[1]+2);
   var ex=iso(.35,N-.7).map(Math.round)}
  {
-  escPos.length=0;for(const[X,Y,gi,k,e]of runs){const q=Math.min(1,e.p),j=e.st==='out'?Math.sin(t*25+k)*1.5:0,px=X+(ex[0]-X)*q+j,py=Y+(ex[1]-Y)*q-Math.abs(Math.sin(t*14+k))*3;
-   c2.globalAlpha=q>.9?Math.max(0,(1-q)*10):1;monkey(px,py,gi,k,t*3);if(e.st==='out'){rect(px-6,py-15-(t*8+k)%2,2,4,GENS[gi].col);rect(px+4,py-16+(t*8+k)%2,2,4,GENS[gi].col);c2.font='bold 7px monospace';c2.fillStyle=(t*4+k)%2<1?'#ff3b3b':'#ffd23f';c2.fillText('!',px-1,py-23)}c2.globalAlpha=1;
+  escPos.length=0;for(const[X,Y,gi,k,e]of runs){const hs=e.hit?(performance.now()-e.hit)/HITSTUN:1,stun=hs<1,q=Math.min(1,e.p),j=e.st==='out'?Math.sin(t*25+k)*1.5:stun?(Math.random()-.5)*5*(1-hs):0,px=X+(ex[0]-X)*q+j,py=Y+(ex[1]-Y)*q-(stun?(Math.random()-.5)*3*(1-hs):Math.abs(Math.sin(t*14+k))*3);
+   if(stun&&hs<.35){c2.strokeStyle='#fff';c2.lineWidth=1;c2.beginPath();for(let i=0;i<8;i++){const a=i/8*6.283+.3,r0=6+hs*20,r1=r0+5;c2.moveTo(px+Math.cos(a)*r0,py-10+Math.sin(a)*r0);c2.lineTo(px+Math.cos(a)*r1,py-10+Math.sin(a)*r1)}c2.stroke()}
+   if(stun&&Math.floor(hs*8)%2===0)RECTOV='#ffffff';
+   c2.globalAlpha=q>.9?Math.max(0,(1-q)*10):1;monkey(px,py,gi,k,t*3);RECTOV=null;if(e.st==='out'){rect(px-6,py-15-(t*8+k)%2,2,4,GENS[gi].col);rect(px+4,py-16+(t*8+k)%2,2,4,GENS[gi].col);c2.font='bold 7px monospace';c2.fillStyle=(t*4+k)%2<1?'#ff3b3b':'#ffd23f';c2.fillText('!',px-1,py-23)}c2.globalAlpha=1;
    if(e.st==='out')escPos.push([px,py-10,k])}
   drawGorilla(t,ex)}
  // distracted monkeys doze, bored academics sigh
@@ -1666,7 +1672,7 @@ function escTick(dt){const m=perRoom();while(ESC.length<m)ESC.push({st:'desk',p:
  if(escFrozen)return;const idl=idleS();escN=0;
  for(let k=0;k<ESC.length;k++){const e=ESC[k];
   if(e.st==='desk'){if(idl>=e.due&&focusM()<1){e.st='out';e.p=0;if(!escAlert){escAlert=1;sfx('bad');toast('Your monkeys are making a run for the exit! Click them to send them back, or solve a problem.')}}}
-  else if(e.st==='back'){e.p-=dt*1.6;if(e.p<=0){e.p=0;e.st='desk'}}
+  else if(e.st==='back'){if(e.hit&&performance.now()-e.hit<HITSTUN)continue;e.p-=dt*1.6;if(e.p<=0){e.p=0;e.st='desk'}}
   else{e.p+=dt/ESC_WALK*(.8+hsh(k)*.4);escN++;
    if(e.p>=1){const gi=seatMix()[k]??0,g=GENS[gi];seatK='';
     if(S.g[g.id]>0){S.g[g.id]--;S.quits=(S.quits||0)+1;sfx('nudge');toast(`A ${g.n.toLowerCase()} quit and walked out. Solve problems to keep them at their desks!`)}ESC.splice(k,1);k--}}}
@@ -1682,7 +1688,9 @@ function gorTick(dt){if(!S.gor||escFrozen)return;const e=ESC[G.tgt];
  G.t+=dt;if(G.t<1.1)return;const ok=Math.random()>=gFail();G.fx.push({k:G.tgt,ok,at:performance.now()});if(G.fx.length>6)G.fx.shift();
  if(ok){sendBack(G.tgt);S.smacks=(S.smacks||0)+1;sfx('smack')}else sfx('whiff');G.tgt=-1;G.cool=ok?.35:1.1}
 function escFrac(){if(!escN)return 0;const m=Math.min(150,nGen());return m?Math.min(1,escN/m):0}
-function sendBack(k){const e=ESC[k];if(!e||e.st!=='out')return;e.st='back';e.due=idleS()+e.p/1.6+30+Math.random()*15}
+/* sending a runaway back: a fighting-game hit, so it freezes, flashes white and shakes for HITSTUN ms before trudging back */
+const HITSTUN=380;
+function sendBack(k){const e=ESC[k];if(!e||e.st!=='out')return;e.st='back';e.hit=performance.now();e.due=idleS()+e.p/1.6+30+Math.random()*15}
 let admT=0,distT=0,drainT=0;
 /* time doesn't count against you while the teacher has paused the class, during lockstep waiting, or while a dialog is open */
 function focusTick(dt){escFrozen=!!(document.querySelector('.ov.on')||mode==='locked'||mode==='lswait'||(P&&P.ls&&mode==='ask'));if(escFrozen){S.lastOk=Math.max(S.lastOk||0,Date.now()-1000*Math.min(idleS(),grace()-1));return}
