@@ -52,20 +52,26 @@ The tower has one floor per 90 academics. Each kind of academic is spread across
 
 ## The carrier ladder
 
-Ferrying works like typing: a ladder of carriers, each unlocked by a lemma and priced on the same steepening curve.
+Ferrying works like typing: a ladder of carriers, one unlocked per lemma, each priced on the same steepening curve.
 
-| Carrier | Unlocks | Base | Pages per trip | Price | Animation |
+| Carrier | Unlocks | Base | Price | Own upgrade | Animation |
 |---|---|---|---|---|---|
-| Capuchin intern | start | 25 pages / 8 s | armful | 15 | walks the cobbles with a bundle on its head |
-| Paper-airplane folder | lemma 2 | 438 pages / 2 s | plane | 3,300 | a monkey folding at a table outside the workshop; planes arc into the tower |
-| Catapult crew | lemma 4 | 75K pages / 12 s | bale | 300K | on a patch of grass, the arm winches back, a bale loads, it snaps forward, and the bale lands in the tower with a burst of paper |
-| Pneumatic tube | lemma 6 | 250K pages / 1 s | capsule | 45M | a glass tube on stilts from the outbox to the IN tray, capsules whooshing through |
+| Capuchin intern | start | 25 pages / 8 s | 15 | (Intern union) | walks the cobbles with a bundle on its head |
+| Carrier pigeon coop | lemma 1 | 78 pages / 3 s | 220 | Homing instinct | a dovecote on a post; pigeons fly pages into the tower |
+| Paper-airplane folder | lemma 2 | 438 pages / 2 s | 3,300 | Origami club, Tailwind | a monkey folding at a table; planes arc into the tower |
+| Hot-air balloon | lemma 3 | 23K pages / 20 s | 31K | Bigger basket | the balloon inflates on its tether as the basket fills, then floats the whole load over (one in the air at a time) |
+| Catapult crew | lemma 4 | 75K pages / 12 s | 300K | Counterweight, Flaming bales | the arm winches back, a bale loads, it snaps forward, and the bale lands with a burst of paper |
+| Cannonball monkey | lemma 5 | 237K pages / 6 s | 3.7M | Safety net | a helmeted monkey clutching a ream, fired spinning from a circus cannon |
+| Pneumatic tube | lemma 6 | 250K pages / 1 s | 45M | Express capsules | a glass tube on stilts with capsules whooshing through |
+| Wormhole | lemma 7 | 790K pages / 0.5 s | 550M | Stable wormhole | pages spiral into a portal by the outbox and out of its twin by the IN tray |
 
-Each step matches the primate ladder's price-to-output step: planes ≈ orangutans, catapults sit between silverbacks and cyber-baboons, tubes ≈ multiverse monkeys. Bigger armfuls, Running shoes, Wheelbarrows, Rope bridge and Zip line now help every carrier. Each new carrier has its own upgrades: Origami club and Tailwind for planes, Counterweight and Flaming bales for catapults, Express capsules for tubes.
+Each own upgrade is ×3 for that carrier. The base rates step up like the primate ladder's: pigeons and balloons sit halfway, on a log scale, between the tiers around them. Bigger armfuls, Running shoes, Wheelbarrows, Rope bridge and Zip line help every carrier.
+
+**Mail rocket (the ferry sink).** It appears with the other sinks after the first lemma. Each rocket carries like 100 of your best unlocked carrier and costs 150× that carrier's base price, doubling with each one. Rockets reset with each new problem, like golden monkeys. The rocket lifts off from its pad, leaves the screen, and its payload parachutes into the tower in a crate.
 
 The old flat ferrying ×5, ×10 and ×25 (Pneumatic tubes, Conveyor belt, Quantum courier) and the Paper-airplane express were retired. Saves that owned them are refunded at today's prices.
 
-In the room, the ferry flow is split between the carriers in proportion to what each can carry, all at the same pages per sheet. A plane carries several sheets once there would be more than about 6 planes a second. One catapult on screen fires for the whole crew, at most 1.2 shots a second, each bale holding every sheet since the last shot. Capsules carry several sheets once there would be more than 8 a second.
+In the room, the stations sit on a two-row grid below the capuchin lanes, and the scene grows to fit only once you own them. The ferry flow is split between carriers (and rockets) in proportion to what each can carry, all at the same pages per sheet. Planes, pigeons, capsules and wormhole gulps carry several sheets each once there would otherwise be too many. One balloon, catapult, cannon or rocket on screen fires for all of its kind, and each shot holds every sheet since the last.
 
 ## Conservation of paper
 
