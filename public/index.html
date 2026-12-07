@@ -1345,7 +1345,7 @@ $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),
  if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it on the slush pile','#fff')}return}
  if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}});
 /* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
-var PFX=[],PFt=null,PFw=0,PFa=0,PFb=0,PFU=1,MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
+var PFg=0,PFX=[],PFt=null,PFw=0,PFa=0,PFb=0,PFU=1,MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
 var PHITS=[],IHITS=[];
 const overPile=(bx,by)=>PHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[2]-8&&by<=h[1]+6);
 const overIn=(bx,by)=>IHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[1]-18&&by<=h[1]+8);
@@ -1596,7 +1596,9 @@ function drawRoom(t){
   c2.fillStyle=fl>0?'#fffbe8':'#d8d2c0';c2.fillRect(-3,-2,6,4);if(fl>0){c2.fillStyle='#9aa3ad';c2.fillRect(-2,-1,4,.6);c2.fillRect(-2,.4,3,.6)}c2.restore()};
  /* conservation of paper: every sheet drawn in flight stands for the same U pages, at every stage. Monkeys throw T/U sheets a second
   onto the outbox, capuchins carry F/U a second (their bundles are cut to fit), and the tower's inbox hands V/U a second to the
-  academics, who bin each one or, rarely, send it to the manuscript. T, F, V are the real typing, ferrying and sifting rates, so a
+  academics, who bin each one or send it to the manuscript. Gold and crumpled split those same sheets: exactly coher/120 of
+  them go gold (an accumulator, not a dice roll), the share of pages holding a usable sentence (finds()), so a gold sheet
+  carries U usable sentences and each crumpled ball U pages of junk. T, F, V are the real typing, ferrying and sifting rates, so a
   starved ferry, an outbox piling up or idle academics all show. The biggest flow gets 1 sheet per page up to a budget that grows
   with the crowd on screen (4 sheets/s plus 0.6 per monkey, at most 40); U rises above that, or when a capuchin's bundle would pass 36 sheets. */
  const tvC=Math.max(1.4,Math.min(8,tripS())),perC=Math.min(LN>1?8:12,Math.ceil(capN()/LN)),nC=perC*LN,Tr=rate(),Fr=ferAct,Vr=revAct;
@@ -1607,10 +1609,10 @@ function drawRoom(t){
   if(Tr>0&&mPos.length&&room_){PFa+=Tr/U*dt;while(PFa>=1){PFa--;const k=Math.floor(Math.random()*mPos.length),p=mPos[k];PFX.push({k:0,x0:p[0],y0:p[1]-12,x1:PP[0],y1:PP[1]-4-pileH,t0:now,d:1.3+Math.random()*.4,h:12+Math.random()*8,i:k})}}else PFa=0;
   if(Vr>0&&rPos.length&&room_){PFb+=Vr/U*dt;while(PFb>=1){PFb--;const k=Math.floor(Math.random()*rPos.length),p=rPos[k];PFX.push({k:1,x0:RP[0],y0:RP[1]-14,x1:p[0],y1:p[1]-10,t0:now,d:.8+Math.random()*.3,h:10+Math.random()*6,i:k,j:k})}}else PFb=0;
   for(let n=PFX.length-1;n>=0;n--){const f=PFX[n],q=(now-f.t0)/f.d;if(q>=1){PFX.splice(n,1);
-    if(f.k===1){const p=rPos[f.j];if(!p)continue;const gold=MB&&Math.random()<.015+.08*coher();
-     if(gold){PFX.push({k:3,x0:p[0],y0:p[1]-12,x1:MB[0],y1:MB[1],t0:now,d:1.4,h:22+Math.random()*10,i:f.j});PFX.push({k:4,x0:p[0]-15,y0:p[1]-24,t0:now,d:.5})}
+    if(f.k===1){const p=rPos[f.j];if(!p)continue;PFg+=coher()/120;const gold=MB&&PFg>=1;if(gold)PFg--;
+     if(gold){PFX.push({k:3,x0:p[0],y0:p[1]-12,x1:MB[0],y1:MB[1],t0:now,d:1.4,h:22+Math.random()*10,i:f.j});PFX.push({k:4,x0:p[0]-15,y0:p[1]-24,t0:now,d:.9,u:U})}
      else PFX.push({k:2,x0:p[0],y0:p[1]-12,x1:p[0]+9,y1:p[1]-9,t0:now,d:.45,h:8,i:f.j})}continue}
-   if(f.k===4){c2.globalAlpha=1-q;c2.font='bold 6px monospace';c2.fillStyle='#ffd23f';c2.fillText('found one!',f.x0,f.y0-q*10);c2.globalAlpha=1;continue}
+   if(f.k===4){c2.globalAlpha=1-q;c2.font='bold 6px monospace';c2.fillStyle='#ffd23f';c2.fillText(f.u>1.5?`+${fmt(Math.round(f.u))} sentences!`:'found one!',f.x0,f.y0-q*10);c2.globalAlpha=1;continue}
    const x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q-Math.sin(q*Math.PI)*f.h;
    if(f.k===2){rect(x-1,y-1,3,3,'#e6e0cc');rect(x,y-1,1,1,'#fffbe8');rect(x-1,y+1,1,1,'#b9b2a0')}
    else if(f.k===3){c2.globalAlpha=(q>.9?(1-q)*10:1)*.35;c2.fillStyle='#ffd23f';c2.beginPath();c2.arc(x,y,6,0,7);c2.fill();c2.globalAlpha=q>.9?(1-q)*10:1;rect(x-3,y-2,6,4,'#ffe58a');rect(x-2,y-1,4,1,'#b8860b');rect(x-2,y+.5,3,1,'#b8860b');c2.globalAlpha=1}
@@ -1618,7 +1620,7 @@ function drawRoom(t){
  rPos.forEach((p,j)=>{if(!canRev)return;
   const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1});
  /* each academic's recycling bin, filling up over the lemma */
- {const full=Math.min(3,Math.floor(Math.log10(1+(S.proof||0))/3));rPos.forEach(p=>{const bx=p[0]+9,by=p[1]-3;rect(bx-2,by-5,5,6,'#4f6f82');rect(bx-2,by-5,5,1,'#7a9aad');rect(bx-1,by-3,1,3,'#3f5a6a');rect(bx+1,by-3,1,3,'#3f5a6a');
+ {const full=Math.min(3,Math.floor(Math.log10(1+(S.proof||0)-finds(S.proof||0))/3));rPos.forEach(p=>{const bx=p[0]+9,by=p[1]-3;rect(bx-2,by-5,5,6,'#4f6f82');rect(bx-2,by-5,5,1,'#7a9aad');rect(bx-1,by-3,1,3,'#3f5a6a');rect(bx+1,by-3,1,3,'#3f5a6a');
   for(let z=0;z<full;z++)rect(bx-2+z*2-(z>1?1:0),by-6-(z===2?1:0),2,1,z%2?'#e6e0cc':'#fffbe8')})}
  /* paper weather, part 2: loose sheets drifting down through the room */
  {const na=weatherN(rate(),40,4);for(let i=0;i<na;i++){const q=(t*(.05+hsh(i*2.1)*.06)+hsh(i*8.8))%1,x=w*(.1+.8*hsh(i*4.4))+Math.sin(t*.8+i)*14,y=-10+q*(h*.85);c2.globalAlpha=Math.min(1,(1-q)*4);fsheet(x,y,(t*.3+i*.13)%1,i);c2.globalAlpha=1}}
