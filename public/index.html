@@ -770,10 +770,16 @@ const lglCost=r=>r.c*r.g**lgl(r.id)*CK(),lgoCost=r=>r.c*CK();
 function ferry(n){n=Math.max(0,Math.min(n,S.pile));S.pile-=n;S.inbox+=n;return n}
 const autoTier=()=>{const r=rate(1)/momM()/K();return r<5?1:r<300?2:r<3e4?3:4};
 const tier=()=>Math.min(S.sel,autoTier());
-/* prices: P(n) = P0 · K · 1.15^n. Buying k from n: P0 · K · 1.15^n · (1.15^k − 1) / 0.15 */
+/* prices: the nth of a kind costs P0 · CK · 1.15^n for the first 25, then the step steepens to 20%:
+ P(n) = P0 · CK · 1.15^min(n,25) · 1.2^max(0,n−25). Bulk costs sum the two geometric runs; maxAff inverts them. */
 const nice=x=>x<1e15?Math.ceil(x):x;
-const bulkCost=(p0,n,k)=>nice(p0*CK()*1.15**n*(1.15**k-1)/.15);
-const maxAff=(p0,n,C)=>{const b=p0*CK()*1.15**n;return C<b?0:Math.floor(Math.log(.15*C/b+1)/Math.log(1.15))};
+const BEND=25,G1=1.15,G2=1.2;
+const unitP=(p0,n)=>p0*CK()*G1**Math.min(n,BEND)*G2**Math.max(0,n-BEND);
+const geo=(b,g,k)=>k<=0?0:b*(g**k-1)/(g-1);
+function rawBulk(p0,n,k){const k1=Math.max(0,Math.min(k,BEND-n));return geo(unitP(p0,n),G1,k1)+geo(unitP(p0,n+k1),G2,k-k1)}
+const bulkCost=(p0,n,k)=>nice(rawBulk(p0,n,k));
+const maxAff=(p0,n,C)=>{let q=0;const k1=Math.max(0,BEND-n),b1=unitP(p0,n);if(k1>0){if(C<b1)return 0;const c1=geo(b1,G1,k1);if(C<c1)return Math.floor(Math.log((G1-1)*C/b1+1)/Math.log(G1));C-=c1;q=k1}
+ const b2=unitP(p0,n+q);if(C<b2)return q;return q+Math.floor(Math.log((G2-1)*C/b2+1)/Math.log(G2))};
 const gcost=g=>bulkCost(g.c,S.g[g.id]||0,1),acost=g=>bulkCost(g.c,S.ac[g.id]||0,1);
 /* the workshop seats 20 × 2^L primates; each expansion costs 25 · 5^L · CK citations (CK = K × the price ramp) */
 const roomCap=()=>20*2**(S.room||0),roomCost=()=>25*5**(S.room||0)*CK(),roomLeft=()=>Math.max(0,roomCap()-nGen());
@@ -965,7 +971,7 @@ const admBar=()=>has('adm')?`<div class="adm"><button class="aut${S.auto.on?' on
 function renderShop(){
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.stab));
  let h='';
- if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last.${priceRamp()>1.01?` Prices on every tab are ×${priceRamp().toFixed(1)} now: they rise with each lemma you publish.`:''}</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
+ if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last, 20% after the 25th of a kind.${priceRamp()>1.01?` Prices on every tab are ×${priceRamp().toFixed(1)} now: they rise with each lemma you publish.`:''}</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
   for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.g[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} ${fmt(g.r*gMul())} pg/s each.`,'g:'+g.id,'',lock,!lock&&has('adm'))}
   h+=row('#7d5cff','Expand the workshop',S.room||'',roomCap()*2>ROOMV?`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}: ${fmt(roomCap()*2/ROOMV)} rooms in the wing. Paid in citations.`:`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}. A bigger room. Paid in citations.`,'room','ac');
   h+=S.tw<5?row(TW[S.tw+1][1],'Typewriter: '+TW[S.tw+1][0],'',`Doubles every primate's typing. Needs ${twReq()} mastery in your active units (you have ${enL()}).`,'tw',''):`<div class="row"><span class="sw" style="background:${TW[5][1]}"></span><div class="nm">Typewriter: ${TW[5][0]}</div><div class="ds">There is no better typewriter. ×32 typing.</div></div>`;
@@ -988,7 +994,7 @@ function renderShop(){
   const own=RES.filter(r=>has(r.id));if(!has('adm')&&!S.prob)h+=`<p class="sm">Prove the Riemann Hypothesis to unlock a department administrator who hires for you.</p>`;if(own.length)h+=`<div class="owned">${own.map(r=>`<span>${r.n}</span>`).join('')}</div>`}
  h=h.replace(/(<\/p>)/,'$1<button class="buyall" id="buyAll">Buy all <small>from the bottom up</small></button>');$('shop').innerHTML=h;updShop();if(typeof railSync==='function')railSync();
 }
-/* how many a buy button buys: 1, 10, 100, or the most you can afford (n_max = floor(log_1.15(0.15·C/P0 + 1))) */
+/* how many a buy button buys: 1, 10, 100, or the most you can afford (maxAff: the geometric sums inverted) */
 function qty(id){const[k,x]=id.split(':');if(k==='g'){const gs=GENS.find(g=>g.id===x),n=S.g[x]||0,want=S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,S.coins));return Math.max(1,Math.min(want,roomLeft()))}if(k==='c')return S.bulk?S.bulk:Math.max(1,maxAff(capCost0,S.cap||0,S.coins));if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
 function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='gor')return[gorCost(),'b'];if(id==='gfeed')return[feedCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];if(id==='room')return[roomCost(),'c'];const[k,x]=id.split(':');q=q||qty(id);if(k==='c')return[bulkCost(capCost0,S.cap||0,q),'b'];if(k==='l')return[lglCost(LGL.find(r=>r.id===x)),'b'];if(k==='o')return[lgoCost(LGO.find(r=>r.id===x)),'b'];if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
 function updShop(){const ba=$('buyAll');if(ba){let any=false;queueMicrotask(()=>{for(const b of document.querySelectorAll('#shop .buy'))if(!b.disabled){any=true;break}ba.disabled=!any})}for(const b of document.querySelectorAll('#shop .buy')){const id=b.dataset.b,[c,cur]=costOf(id);const q=qty(id);b.lastElementChild.textContent=(q>1?`×${fmt(q)} `:'')+fmt(c);b.setAttribute('aria-label',`Buy ${q>1?fmt(q)+' ':''}for ${fmt(c)} ${cur==='b'?'bananas':'citations'}`);const[k,x]=id.split(':'),gs=k==='g'?GENS.find(g=>g.id===x):k==='a'?ACS.find(g=>g.id===x):null;b.disabled=(cur==='b'?S.coins:S.cit)<c||(id==='tw'&&enL()<twReq())||(gs&&gs.s>S.stage)||(k==='g'&&!roomLeft())||(k==='o'&&LGO.find(r=>r.id===x).s>S.stage)}}

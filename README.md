@@ -14,7 +14,7 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 
 | What | Formula |
 |---|---|
-| Price of the next hire | P(n) = P₀ · K · r · 1.15ⁿ |
+| Price of the next hire | P(n) = P₀ · K · r · 1.15^min(n,25) · 1.2^max(0,n−25): +15% each for the first 25 of a kind, +20% each after that (primates, academics, capuchins) |
 | Price ramp | r = 10^(lemmas published ÷ 6), capped at 10 (and 10 on every problem after the first); applies to every price in the game, so lemma 1 is unchanged and costs climb as you go |
 | Buying k at once | P₀ · K · 1.15ⁿ · (1.15ᵏ − 1) / 0.15 |
 | "Max" button | n_max = ⌊log₁.₁₅(0.15 · C / P₀ + 1)⌋ |
