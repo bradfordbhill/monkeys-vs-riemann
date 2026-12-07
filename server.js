@@ -47,7 +47,7 @@ const score = st => st.stage + st.prog;
 function roomMeta(r) {
   let ls = null;
   if (r.ls) { let answered = 0; for (const p of r.players.values()) if (p.st.ls && p.st.ls.n === r.ls.n) answered++; ls = { ...r.ls, answered }; }
-  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, units: r.units, n: r.players.size, ls, now: now() };
+  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, units: r.units, topics: r.topics || null, n: r.players.size, ls, now: now() };
 }
 function ranks(r) {
   const ps = [...r.players.values()].sort((a, b) => score(b.st) - score(a.st) || b.st.solved - a.st.solved);
@@ -76,7 +76,8 @@ const routes = {
       case 'lock': r.locked = !!b.on; break;
       case 'pause': r.paused = !!b.on; break;
       case 'end': r.ended = !!b.on; r.paused = false; break;
-      case 'units': r.units = Array.isArray(b.units) ? [...new Set(b.units.map(u => Math.round(num(u, 1, 7))))].sort() : null; if (r.units && !r.units.length) r.units = null; break;
+      case 'units': r.units = Array.isArray(b.units) ? [...new Set(b.units.map(u => Math.round(num(u, 1, 7))))].sort() : null; if (r.units && !r.units.length) r.units = null; r.topics = null; break;
+      case 'topics': r.topics = Array.isArray(b.topics) ? TOPIC_IDS.filter(id => b.topics.includes(id)) : null; if (r.topics && !r.topics.length) r.topics = null; r.units = null; break;
       case 'ls': // lockstep: everyone gets the same seeded problem
         if (!b.on) { r.ls = null; break; }
         if (!TOPIC_IDS.includes(b.topic)) return [400, { error: 'unknown topic' }];

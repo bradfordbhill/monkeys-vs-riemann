@@ -14,7 +14,7 @@ A geometry incremental game for UHS Honors Geometry: solve problems, hire typewr
 2. Students open `https://YOUR-SITE` on a phone or Chromebook, tap **Join class**, and type the code and their name. A link like `https://YOUR-SITE/?c=ABCD` skips typing the code.
 3. Each student gets a tile on the projector. Their monkeys' text streams faster as they hire more monkeys, and makes more sense as they publish lemmas and master topics: from `qjx;v` to "every nontrivial zero lies in the strip…". Tiles flash green on correct answers, shake on wrong ones and glow gold on publishing.
 4. Teacher controls:
-   - **Lockstep:** the whole class works the same problem at the same time, Kahoot-style. Pick a topic (or mixed from the units in play), a difficulty and a time limit (or none), then send it.
+   - **Lockstep:** the whole class works the same problem at the same time, Kahoot-style. Check any mix of topics (each problem picks one of them at random), a difficulty and a time limit (or none), then send it.
      - Every device builds the identical problem, and the projector shows it big with a countdown and how many have answered.
      - Answers lock in. Students don't see right or wrong until the reveal.
      - Tiles show ✓ and an answer time, then turn green or red at the reveal.
@@ -22,9 +22,9 @@ A geometry incremental game for UHS Honors Geometry: solve problems, hire typewr
      - The reveal shows the answer, the explanation, the percent correct, the fastest three, and every answer students gave, with counts. Common wrong answers show up at a glance, or the vote for each choice on multiple choice.
      - Then **Next problem**, **Change settings**, or **Back to free play**.
    - **Pause** blacks out every student screen with "Eyes up front".
-   - **Units** pushes a set of units to everyone.
+   - **Topics** picks exactly which topics are in play, from a checklist grouped by unit. Whole-unit checkboxes and one-click buttons cover All, Semester 1 (Units 1–3) and Semester 2 (Units 4–7). Your pick becomes every student's mixed practice and locks their unit toggles. **Let students choose** hands control back.
    - **Lock** stops new joins.
-   - **Topics** shows class accuracy by topic, weakest first, and flags anything below 70%.
+   - **Accuracy** shows class accuracy by topic, weakest first, and flags anything below 70%.
    - Tap a tile to see one student's topic breakdown or remove them.
    - **End** shows a podium and class totals.
 5. Class games start each student fresh. Their solo game stays saved separately on the device.

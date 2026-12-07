@@ -78,6 +78,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 #board.ls .lsb{display:inline-block}
 .lsb.th{background:#0007;color:var(--dim)}.lsb.in{background:var(--rev);color:#06202d}.lsb.ok{background:var(--ok);color:#06301a}.lsb.no{background:var(--bad);color:#300}
 #board.ls .tile .lm{display:none}
+.pq{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}.pq button{min-height:36px;border:1px solid #4d6b5d;background:none;border-radius:8px;padding:0 12px;color:var(--chalk);font-size:14px}.pq .pc{margin-left:auto;font:700 13px Silkscreen;color:var(--ban)}
+.pu{background:var(--board2);border-radius:8px;padding:4px 12px;margin:6px 0}
+.uh{display:flex;gap:10px;align-items:center;min-height:42px;font-weight:700;font-size:16px;color:var(--chalk);cursor:pointer}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 14px;padding:0 0 4px 32px}
+.pl label{display:flex;gap:8px;align-items:center;min-height:38px;font-size:15px;color:var(--chalk);cursor:pointer}
+.pl .cd{color:var(--dim);font-size:12px}
+.pu input{width:20px;height:20px;accent-color:var(--ban);flex:none}
+.perr{color:var(--bad);min-height:20px;margin:6px 0 0}
 .seg4{display:flex;gap:6px;flex-wrap:wrap}.seg4 button{min-height:44px;min-width:60px;border:2px solid #4d6b5d;background:var(--board2);border-radius:8px;font:700 16px Silkscreen;color:var(--ban)}.seg4 button.on{background:var(--ban);color:#2a1d00;border-color:var(--ban)}
 .fld{display:grid;gap:6px;margin:12px 0;font-size:14px;color:var(--dim)}
 .fld select{min-height:46px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:500 17px Rubik;padding:0 10px}
@@ -174,7 +182,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <span class="sp"></span>
   <div class="ctl">
    <select id="sort" aria-label="Sort students"><option value="rank">Sort: progress</option><option value="solved">Sort: solved</option><option value="acc">Sort: accuracy</option><option value="streak">Sort: streak</option><option value="name">Sort: name</option></select>
-   <button id="bLs">Lockstep</button><button id="bTopics">Topics</button><button id="bUnits">Units</button><button id="bLock">Lock</button><button id="bPause">Pause</button><button id="bSnd" aria-label="Sound">♪ on</button><button id="bFull">⛶</button><button class="warn" id="bEnd">End</button>
+   <button id="bLs">Lockstep</button><button id="bTopics">Accuracy</button><button id="bUnits">Topics</button><button id="bLock">Lock</button><button id="bPause">Pause</button><button id="bSnd" aria-label="Sound">♪ on</button><button id="bFull">⛶</button><button class="warn" id="bEnd">End</button>
   </div>
  </div>
  <div id="main"><section id="lsP" hidden aria-live="polite"></section>
@@ -184,13 +192,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="feed" aria-live="polite"></div>
 
 <div class="ov" id="topics"><div class="card"><button class="x" data-close>×</button><h2>Class topics</h2><p style="color:var(--dim);margin-top:0">Accuracy across every student this game, weakest first. Topics with 10+ attempts below 70% are flagged.</p><div id="tBody"></div></div></div>
-<div class="ov" id="units"><div class="card" style="max-width:520px"><button class="x" data-close>×</button><h2>Units in play</h2><p style="color:var(--dim);margin-top:0">Pushes to every student's mixed practice and locks their unit toggles. Clear all to let students choose.</p><div class="uopts" id="uBody"></div><div class="row2"><button class="ghost" id="uFree">Let students choose</button><button class="big" id="uSet" style="margin:0">Set units</button></div></div></div>
+<div class="ov" id="units"><div class="card" style="max-width:780px"><button class="x" data-close>×</button><h2>Topics in play</h2><p style="color:var(--dim);margin-top:0">Pick any mix of topics. They become every student's mixed practice and lock their unit toggles. Lemma mastery goals scale to the number of topics.</p><div id="uBody"></div><p class="perr" id="uErr" role="alert"></p><div class="row2"><button class="ghost" id="uFree">Let students choose</button><button class="big" id="uSet" style="margin:0">Set topics</button></div></div></div>
 <div class="ov" id="detail"><div class="card"><button class="x" data-close>×</button><h2 id="dName"></h2><div class="dstats" id="dStats"></div><div id="dBody"></div><div class="row2"><button class="ghost warn" id="dKick">Remove from game</button></div></div></div>
-<div class="ov" id="lsDlg"><div class="card" style="max-width:560px"><button class="x" data-close>×</button><h2>Lockstep</h2><p style="color:var(--dim);margin-top:0">Everyone gets the same problem at the same moment. Answers lock in, and nobody sees right or wrong until you reveal.</p>
-<label class="fld">Topic<select id="lsTopic"></select></label>
+<div class="ov" id="lsDlg"><div class="card" style="max-width:780px"><button class="x" data-close>×</button><h2>Lockstep</h2><p style="color:var(--dim);margin-top:0">Everyone gets the same problem at the same moment. Answers lock in, and nobody sees right or wrong until you reveal.</p>
+<div class="fld">Topics: each problem picks one of the checked topics at random<div id="lsPick"></div></div>
 <div class="fld">Difficulty<div class="seg4" id="lsTier"><button data-v="1">★</button><button data-v="2">★★</button><button data-v="3">★★★</button><button data-v="4">★★★★</button></div></div>
 <label class="fld">Time limit<select id="lsDur"><option value="0">No limit</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label>
-<div class="row2"><button class="big" id="lsGo" style="margin:0">Send to the class</button></div></div></div>
+<p class="perr" id="lsErr" role="alert"></p><div class="row2"><button class="big" id="lsGo" style="margin:0">Send to the class</button></div></div></div>
 <div class="ov" id="podium"><div class="card"><h2 style="text-align:center">Q.E.D. for today</h2><div class="pod" id="pod"></div><div class="totals" id="totals"></div><div class="row2" style="justify-content:center"><button class="ghost" id="pBack">Back to the board</button><button class="big alt" id="pResume" style="margin:0">Reopen the game</button></div></div></div>
 <canvas id="cf"></canvas>
 
@@ -235,7 +243,7 @@ function Demo(){
   for(const b of bots)if(now>=b.joinAt&&!b.gone)demoAns(b);
   for(const b of bots){if(now<b.joinAt||b.gone)continue;const s=b.st;
    if(!(room.ls&&!room.ls.reveal)&&Math.random()<dt*(.12+.3*b.sk)){const ti=Math.floor(Math.random()*TOP.length);
-    if(room.units&&!room.units.includes(TOP[ti][1]))continue;
+    if(room.units&&!room.units.includes(TOP[ti][1])||room.topics&&!room.topics.includes(TIDS[ti]))continue;
     if(Math.random()<b.acc){s.solved++;s.streak++;s.best=Math.max(s.best,s.streak);s.tr[ti][0]++;s.rep=Math.min(1,s.rep+.03);if(Math.random()<.18)s.lv[ti]=Math.min(5,s.lv[ti]+1);if(!s.monkeys)s.monkeys=1;else if(Math.random()<.5)s.monkeys++}
     else{s.wrong++;s.streak=0;s.tr[ti][1]++;s.rep=Math.max(.2,s.rep-.1)}}
    if(s.monkeys){b.sc+=dt*.006*(.4+b.sk)*(1+s.monkeys*.02)*(.5+s.rep);s.stage=Math.min(8,Math.floor(b.sc));s.prog=s.stage>=8?1:b.sc%1}
@@ -246,7 +254,7 @@ function Demo(){
   state:async()=>{step();const ps=bots.filter(b=>Date.now()>=b.joinAt&&!b.gone);room.n=ps.length;const rk=[...ps].sort((a,b)=>score(b.st)-score(a.st)||b.st.solved-a.st.solved);
    if(room.ls)room.ls.answered=ps.filter(b=>b.st.ls&&b.st.ls.n===room.ls.n).length;
    return{room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,st:JSON.parse(JSON.stringify(b.st))}))}},
-  cmd:async(cmd,x={})=>{if(cmd==='lock')room.locked=x.on;if(cmd==='pause')room.paused=x.on;if(cmd==='end'){room.ended=x.on;room.paused=false}if(cmd==='units')room.units=x.units&&x.units.length?x.units:null;if(cmd==='ls')room.ls=x.on?{n:++lsN,seed:Math.floor(Math.random()*2**31),topic:x.topic,tier:x.tier,start:Date.now(),dur:x.dur,reveal:false,answered:0}:null;if(cmd==='reveal'&&room.ls)room.ls.reveal=true;if(cmd==='kick'){const b=bots.find(b=>b.id===x.id);if(b)b.gone=1}return{room:{...room}}}};
+  cmd:async(cmd,x={})=>{if(cmd==='lock')room.locked=x.on;if(cmd==='pause')room.paused=x.on;if(cmd==='end'){room.ended=x.on;room.paused=false}if(cmd==='units'){room.units=x.units&&x.units.length?x.units:null;room.topics=null}if(cmd==='topics'){room.topics=x.topics&&x.topics.length?x.topics:null;room.units=null}if(cmd==='ls')room.ls=x.on?{n:++lsN,seed:Math.floor(Math.random()*2**31),topic:x.topic,tier:x.tier,start:Date.now(),dur:x.dur,reveal:false,answered:0}:null;if(cmd==='reveal'&&room.ls)room.ls.reveal=true;if(cmd==='kick'){const b=bots.find(b=>b.id===x.id);if(b)b.gone=1}return{room:{...room}}}};
 }
 
 /* ---------- board ---------- */
@@ -263,7 +271,7 @@ async function poll(){clearTimeout(pollT);
 
 function update(j){R={...j.room,polled};
  $('count').textContent=`${j.players.length}/36`;$('bLock').classList.toggle('on',R.locked);$('bLock').textContent=R.locked?'Locked':'Lock';
- $('bPause').classList.toggle('on',R.paused);$('bPause').textContent=R.paused?'Resume':'Pause';$('pausePill').hidden=!R.paused;$('bUnits').classList.toggle('on',!!R.units);
+ $('bPause').classList.toggle('on',R.paused);$('bPause').textContent=R.paused?'Resume':'Pause';$('pausePill').hidden=!R.paused;$('bUnits').classList.toggle('on',!!(R.units||R.topics));
  const seen=new Set();
  for(const p of j.players){seen.add(p.id);let T=tiles.get(p.id);
   if(!T){T=mkTile(p);tiles.set(p.id,T);$('grid').append(T.el);if(R.polled){T.el.classList.add('newj');SND.join()}}
@@ -333,9 +341,10 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.o
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='podium')o.classList.remove('on')}));
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(o=>{if(o.id!=='podium')o.classList.remove('on')})});
 
-$('bUnits').onclick=()=>{const on=R.units||[];$('uBody').innerHTML=Object.entries(UNITS).map(([u,n])=>`<label><input type="checkbox" value="${u}"${on.includes(+u)?' checked':''}> Unit ${u}: ${n}</label>`).join('');$('units').classList.add('on')};
-$('uSet').onclick=()=>{const u=[...document.querySelectorAll('#uBody input:checked')].map(i=>+i.value);cmd('units',{units:u.length?u:null});$('units').classList.remove('on')};
-$('uFree').onclick=()=>{cmd('units',{units:null});$('units').classList.remove('on')};
+let uGet=null;
+$('bUnits').onclick=()=>{$('uErr').textContent='';uGet=picker($('uBody'),new Set(R.topics||R.units?inPlay():TIDS));$('units').classList.add('on')};
+$('uSet').onclick=()=>{const ids=uGet();if(!ids.length){$('uErr').textContent='Check at least one topic, or let students choose.';return}cmd('topics',{topics:ids});$('units').classList.remove('on')};
+$('uFree').onclick=()=>{cmd('topics',{topics:null});$('units').classList.remove('on')};
 
 $('bTopics').onclick=()=>{const rows=TOP.map(([n,u],i)=>{let r=0,w=0,lv=0,m=0;for(const p of players){r+=p.st.tr[i][0];w+=p.st.tr[i][1];lv+=p.st.lv[i];if(p.st.lv[i]>=5)m++}return{n,u,r,w,a:r+w?r/(r+w):-1,lv:players.length?lv/players.length:0,m}}).sort((a,b)=>(a.a<0)-(b.a<0)||a.a-b.a);
  $('tBody').innerHTML='<div class="trow h"><span>Topic</span><span>Class accuracy</span><span>Tries</span><span>Masters</span></div>'+rows.map(x=>{const pc=Math.round(x.a*100),col=x.a<0?'#4d6b5d':x.a<.6?'#ff8a7a':x.a<.8?'#ffd23f':'#86e3a6';
@@ -365,13 +374,26 @@ genF=document.createElement('iframe');genF.src='index.html?gen';genF.hidden=true
 const gen=(id,t,seed)=>new Promise((res,rej)=>{const rid=Math.random();const h=e=>{if(e.source===genF.contentWindow&&e.data&&e.data.rid===rid){removeEventListener('message',h);res(e.data.p)}};addEventListener('message',h);
  gReady.then(()=>genF.contentWindow.postMessage({gen:[id,t,seed],rid},'*'));setTimeout(()=>rej(new Error('generator timeout')),8000)});
 const TIDS=['ang','cong','quad','sim','pyt','spec','trig','uc','law','vol','coord','circ'];
-const lsCfg=Object.assign({topic:'mix',tier:2,dur:60},JSON.parse(localStorage.getItem('monkeys-host-ls')||'{}'));
-function openLsDlg(){$('lsTopic').innerHTML='<option value="mix">Mixed: units in play</option>'+Object.entries(UNITS).map(([u,n])=>`<optgroup label="Unit ${u}: ${n}">`+TOP.map((t,i)=>t[1]==u?`<option value="${TIDS[i]}">${t[0]}</option>`:'').join('')+'</optgroup>').join('');
- $('lsTopic').value=lsCfg.topic;$('lsDur').value=lsCfg.dur;document.querySelectorAll('#lsTier button').forEach(b=>b.classList.toggle('on',+b.dataset.v===lsCfg.tier));$('lsDlg').classList.add('on')}
+const lsCfg=Object.assign({topics:null,tier:2,dur:60},JSON.parse(localStorage.getItem('monkeys-host-ls')||'{}'));
+const CODES=['1B–1D','2A–2B','2C–2D','3A–3B, 3D','3C','4A','4B–4C','4D.13–15','4D.16–21','5A–5E','6A–6C','7A–7E'];
+/* topics in play right now: the teacher's pick, else their units, else everything */
+const inPlay=()=>R.topics?R.topics.slice():R.units?TIDS.filter((id,i)=>R.units.includes(TOP[i][1])):TIDS.slice();
+/* checkbox list of every topic grouped by unit, with whole-unit toggles; returns a getter for the checked ids */
+function picker(el,sel){
+ el.innerHTML=`<div class="pq"><button type="button" data-q="all">All</button><button type="button" data-q="s1">Semester 1 (Units 1–3)</button><button type="button" data-q="s2">Semester 2 (Units 4–7)</button><button type="button" data-q="none">None</button><span class="pc"></span></div>`+
+  Object.entries(UNITS).map(([u,n])=>`<div class="pu"><label class="uh"><input type="checkbox" data-u="${u}"> Unit ${u}: ${n}</label><div class="pl">${TOP.map((t,i)=>t[1]==u?`<label><input type="checkbox" value="${TIDS[i]}"${sel.has(TIDS[i])?' checked':''}>${t[0]} <span class="cd">${CODES[i]}</span></label>`:'').join('')}</div></div>`).join('');
+ const tops=()=>[...el.querySelectorAll('.pl input')];
+ const sync=()=>{for(const ub of el.querySelectorAll('input[data-u]')){const ts=[...ub.closest('.pu').querySelectorAll('.pl input')],k=ts.filter(t=>t.checked).length;ub.checked=k===ts.length;ub.indeterminate=k>0&&k<ts.length}const k=tops().filter(t=>t.checked).length;el.querySelector('.pc').textContent=`${k} of ${TIDS.length} topics`};
+ el.onchange=e=>{const ub=e.target.closest('input[data-u]');if(ub)ub.closest('.pu').querySelectorAll('.pl input').forEach(t=>t.checked=ub.checked);sync()};
+ el.querySelector('.pq').onclick=e=>{const q=e.target.closest('button')?.dataset.q;if(!q)return;tops().forEach(t=>{const u=TOP[TIDS.indexOf(t.value)][1];t.checked=q==='all'||q==='s1'&&u<=3||q==='s2'&&u>=4});sync()};
+ sync();return()=>tops().filter(t=>t.checked).map(t=>t.value)}
+let lsGet=null;
+function openLsDlg(){$('lsErr').textContent='';lsGet=picker($('lsPick'),new Set(lsCfg.topics&&lsCfg.topics.length?lsCfg.topics:inPlay()));
+ $('lsDur').value=lsCfg.dur;document.querySelectorAll('#lsTier button').forEach(b=>b.classList.toggle('on',+b.dataset.v===lsCfg.tier));$('lsDlg').classList.add('on')}
 $('lsTier').onclick=e=>{const b=e.target.closest('button');if(!b)return;lsCfg.tier=+b.dataset.v;document.querySelectorAll('#lsTier button').forEach(x=>x.classList.toggle('on',x===b))};
-function sendLs(){const units=R.units||[1,2,3,4,5,6,7],pool=TIDS.filter((id,i)=>units.includes(TOP[i][1]));let topic=lsCfg.topic;if(topic==='mix'){topic=pick(pool.length?pool:TIDS);if(LSP&&pool.length>1)while(topic===LSP.tp.id)topic=pick(pool)}
+function sendLs(){const pool=lsCfg.topics&&lsCfg.topics.length?lsCfg.topics:inPlay();let topic=pick(pool);if(LSP&&pool.length>1)while(topic===LSP.tp.id)topic=pick(pool)
  cmd('ls',{on:true,topic,tier:lsCfg.tier,dur:lsCfg.dur})}
-$('lsGo').onclick=()=>{lsCfg.topic=$('lsTopic').value;lsCfg.dur=+$('lsDur').value;localStorage.setItem('monkeys-host-ls',JSON.stringify(lsCfg));$('lsDlg').classList.remove('on');sendLs()};
+$('lsGo').onclick=()=>{const ids=lsGet();if(!ids.length){$('lsErr').textContent='Check at least one topic.';return}lsCfg.topics=ids;lsCfg.dur=+$('lsDur').value;localStorage.setItem('monkeys-host-ls',JSON.stringify(lsCfg));$('lsDlg').classList.remove('on');sendLs()};
 $('bLs').onclick=()=>R.ls?cmd('ls',{on:false}):openLsDlg();
 async function lsSync(){const L=R.ls;$('board').classList.toggle('ls',!!L);$('bLs').classList.toggle('on',!!L);$('bLs').textContent=L?'Free play':'Lockstep';
  if(!L){if(lsShown){lsShown=0;LSP=null;$('lsP').hidden=true;layout()}return}
