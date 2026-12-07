@@ -422,7 +422,8 @@ const rtF=(a,b,c,aB,aT)=>SV(PG([[40,125],[185,125],[40,25]],'fill')+`<path d="M4
 const gridF=(pts,seg)=>{const X=x=>110+6.5*x,Y=y=>75-6.5*y;let s='';for(let i=-10;i<=10;i++)s+=L(X(i),Y(-10),X(i),Y(10),'gr')+L(X(-10),Y(i),X(10),Y(i),'gr');s+=L(X(-10),75,X(10),75,'ax')+L(110,Y(-10),110,Y(10),'ax');if(seg)s+=L(X(pts[0][0]),Y(pts[0][1]),X(pts[1][0]),Y(pts[1][1]));for(const[p,q]of pts)s+=CI(X(p),Y(q),3.5,'dot')+T(Math.min(186,Math.max(34,X(p))),Math.min(142,Math.max(8,Y(q)+(q>=0?-11:12))),`(${nm(p)}, ${nm(q)})`,'s');return SV(s)};
 const ngon=n=>Array.from({length:n},(_,i)=>pol(110,76,62,90+360*i/n));
 const simF=(a,b,c,d,rt)=>rt?SV(PG([[20,125],[70,125],[20,90]],'fill')+PG([[95,125],[205,125],[95,25]],'fill')+T(45,138,a)+T(8,107,b)+T(150,138,c)+T(82,75,d)):SV(PG([[15,125],[75,125],[35,80]],'fill')+PG([[100,125],[205,125],[135,45]],'fill')+T(45,138,a)+T(13,100,b)+T(152,138,c)+T(104,82,d));
-const paraF=(o={})=>SV(PG([[30,120],[160,120],[195,35],[65,35]],'fill')+(o.dg?L(30,120,195,35)+L(160,120,65,35):'')+T(20,131,'A','s')+T(170,131,'B','s')+T(204,27,'C','s')+T(57,26,'D','s')+(o.A?T(58,110,o.A):'')+(o.B?T(146,110,o.B):'')+(o.C?T(172,46,o.C):'')+(o.D?T(86,46,o.D):'')+(o.dg?CI(112.5,77.5,3,'dot')+T(113,95,'E','s'):''));
+/* rh: a true rhombus (side 100 at 60°), so its diagonals really cross at right angles */
+const paraF=(o={})=>{const[A,B,C,D]=o.rh?[[35,125],[135,125],[185,38.4],[85,38.4]]:[[30,120],[160,120],[195,35],[65,35]],E=[(A[0]+C[0])/2,(A[1]+C[1])/2];return SV(PG([A,B,C,D],'fill')+(o.dg?L(...A,...C)+L(...B,...D):'')+T(A[0]-10,A[1]+11,'A','s')+T(B[0]+10,B[1]+11,'B','s')+T(C[0]+9,C[1]-8,'C','s')+T(D[0]-8,D[1]-9,'D','s')+(o.A?T(58,110,o.A):'')+(o.B?T(146,110,o.B):'')+(o.C?T(172,46,o.C):'')+(o.D?T(86,46,o.D):'')+(o.dg?CI(E[0],E[1],3,'dot')+T(E[0],E[1]+17,'E','s'):''))};
 const eqF=(s,h)=>SV(PG([[40,130],[180,130],[110,9]],'fill')+L(110,9,110,130,'dash')+`<path d="M110 120h10v10"/>`+T(62,64,s)+T(122,84,h));
 const sqF=(s,d)=>SV(PG([[55,20],[165,20],[165,130],[55,130]],'fill')+L(55,130,165,20,'dash')+T(110,142,s)+T(100,70,d));
 const ucF=d=>{const p=pol(110,75,58,d),q=pol(110,75,16,d);return SV(L(30,75,190,75,'ax')+L(110,5,110,145,'ax')+CI(110,75,58)+L(110,75,p[0],p[1])+CI(p[0],p[1],3.5,'dot')+(d%360?`<path d="M126 75A16 16 0 ${d>180?1:0} 0 ${q[0]} ${q[1]}"/>`:'')+T(132+(d>90?6:0),62,d+'°','s'))};
@@ -475,7 +476,7 @@ function gQuad(t){
  if(t===2){if(Math.random()<.5){let x,a,b,c,d,A;do{x=ri(5,30);a=ri(2,6);c=ri(1,a-1)||1;b=ri(-20,20);d=a*x+b-c*x;A=a*x+b}while(a===c||A<35||A>145);return{q:`In parallelogram ABCD, m∠A = (${cx1(a)}${sg(b)})° and m∠C = (${cx1(c)}${sg(d)})°. Find m∠A.`,a:A,u:'°',ex:`Opposite angles are congruent: ${cx1(a)}${sg(b)} = ${cx1(c)}${sg(d)}, so x = ${x} and m∠A = ${A}°.`,f:paraF({A:'∠A',C:'∠C'})}}
   const x=ri(2,10),a=ri(2,5),c=a+ri(1,3),b=ri(1,12),d=a*x+b-c*x,AE=a*x+b;return{q:`The diagonals of parallelogram ABCD meet at E. AE = ${cx1(a)}${sg(b)} and EC = ${cx1(c)}${sg(d)}. Find AC.`,a:2*AE,u:'',ex:`Diagonals of a parallelogram bisect each other, so AE = EC: x = ${x}, AE = ${AE}, and AC = 2 × ${AE} = ${2*AE}.`,f:paraF({dg:1})}}
  if(t===3){const k=ri(0,3);
-  if(k===0){let x,a,b;do{x=ri(5,25);a=ri(2,6);b=90-a*x}while(Math.abs(b)>60);return{q:`The diagonals of rhombus ABCD meet at E. m∠AEB = (${cx1(a)}${sg(b)})°. Find x.`,a:x,u:'',ex:`The diagonals of a rhombus are perpendicular, so ${cx1(a)}${sg(b)} = 90 and x = ${x}.`,f:paraF({dg:1})}}
+  if(k===0){let x,a,b;do{x=ri(5,25);a=ri(2,6);b=90-a*x}while(Math.abs(b)>60);return{q:`The diagonals of rhombus ABCD meet at E. m∠AEB = (${cx1(a)}${sg(b)})°. Find x.`,a:x,u:'',ex:`The diagonals of a rhombus are perpendicular, so ${cx1(a)}${sg(b)} = 90 and x = ${x}.`,f:paraF({dg:1,rh:1})}}
   if(k===1){const x=ri(2,10),a=ri(2,5),c=a+ri(1,3),b=ri(1,15),d=a*x+b-c*x;return{q:`In rectangle ABCD, AC = ${cx1(a)}${sg(b)} and BD = ${cx1(c)}${sg(d)}. Find AC.`,a:a*x+b,u:'',ex:`The diagonals of a rectangle are congruent: ${cx1(a)}${sg(b)} = ${cx1(c)}${sg(d)}, x = ${x}, AC = ${a*x+b}.`}}
   if(k===2){const a=ri(50,80),w=pick(['B','D']);return{q:`ABCD is an isosceles trapezoid with bases AB and CD. m∠A = ${a}°. Find m∠${w}.`,a:w==='B'?a:180-a,u:'°',ex:w==='B'?`Base angles of an isosceles trapezoid are congruent: ${a}°.`:`AB ∥ CD, so ∠A and ∠D are same-side interior angles along leg AD: 180 − ${a} = ${180-a}°.`,f:SV(PG([[30,120],[190,120],[150,40],[70,40]],'fill')+T(22,131,'A','s')+T(198,131,'B','s')+T(158,32,'C','s')+T(62,32,'D','s')+T(54,110,a+'°')+T(w==='B'?166:78,w==='B'?110:52,'?'))}}
   const b=ri(70,130),a=ri(30,150-b>30?150-b:40),c=360-a-2*b;return{q:`ABCD is a kite with AB = AD and CB = CD. m∠A = ${a}° and m∠B = ${b}°. Find m∠C.`,a:c,u:'°',ex:`In a kite the angles between the non-congruent sides are congruent: m∠D = m∠B = ${b}°. Angles of a quadrilateral sum to 360°: 360 − ${a} − 2 × ${b} = ${c}°.`}}
@@ -731,13 +732,19 @@ const medM=()=>1+.25*(S.medals||0);
 const medalsAt=w=>Math.floor(Math.cbrt(Math.max(0,w)/1e12));
 const medalGain=()=>Math.max(0,medalsAt((S.lifeW||0)+(S.revRun||0)/K())-(S.medals||0));
 /* production: sum over hires, then multiply (R = M · Σ n_i r_i u_i) */
+/* sinks: each costs 2× the last, so they soak up spare bananas and citations.
+ A golden monkey types like 100 of your best monkey, needs no seat, and is never distracted and never runs off.
+ A tenured professor reviews like 100 of your best academic, is never bored, and stays through every new problem. */
+const sinkOn=()=>S.stage>=1||S.prob>0||(S.gm||0)+(S.tn||0)>0,SINK=100,bestG=()=>GENS.filter(g=>g.s<=S.stage).pop(),bestA=()=>ACS.filter(g=>g.s<=S.stage).pop();
+const gmCost=()=>150*bestG().c*CK()*2**(S.gm||0),tnCost=()=>150*bestA().c*CK()*2**(S.tn||0);
+const gmU=()=>SINK*bestG().r*2**S.tw*(1+.5*S.br)*K(),tnU=()=>SINK*bestA().r*(has('cof')?2:1)*(lgo('ms')?1.5:1);
 const raw=()=>GENS.reduce((a,g)=>a+(S.g[g.id]||0)*g.r,0)*2**S.tw*(1+.5*S.br)*K();
 const insight=()=>(1+.15*totL())*1.25**mastered();
 const gMul=()=>2**S.tw*(1+.5*S.br)*K()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*focusM();
 const aMul=()=>K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM()*focusM();
-const rate=nf=>(1-escFrac())*raw()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*(nf?1:focusM());
+const rate=nf=>((1-escFrac())*raw()*(nf?1:focusM())+(S.gm||0)*gmU())*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM();
 const acR=g=>g.r*(has('cof')?2:1)*((g.id==='gs'||g.id==='pd')&&has('grn')?3:1)*(g.id==='gs'&&has('pen')?2:1)*(g.id==='pf'&&has('ten')?3:1)*(lgo('ms')?1.5:1);
-const revRate=()=>(ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0))*K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM()*focusM();
+const revRate=()=>(ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0)*focusM()+(S.tn||0)*tnU())*K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM();
 const citM=()=>.1*(has('arx')?2:1)*(has('haw')?3:1)*S.rep;
 const repCol=()=>S.rep>=.8?'#86e3a6':S.rep>=.5?'#ffd23f':'#ff8a7a';
 /* ---------- logistics: monkeys type into the outbox, capuchin interns carry pages to the ivory tower's inbox ----------
@@ -792,7 +799,7 @@ const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No'];{const U=['','U','D
 function fmt(n){if(!Number.isFinite(n))return n>0?'∞':'0';if(n<0)return'−'+fmt(-n);if(n<1000)return n<10&&n%1?n.toFixed(1):''+Math.floor(n);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length||S.numf==='sci')return n.toExponential(2).replace('+','');const v=n/10**(3*i);return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+SUF[i]}
 const banI='<svg class="bn"><use href="#ban"/></svg>',citI='<svg class="bn"><use href="#cit"/></svg>';
 $('room').append($('toast'));
-let toastT;function toast(m,g){const e=$('toast');e.textContent=m;e.className='toast on'+(g?' g':'');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)}
+let toastT;function toast(m,g){const e=$('toast');if(!e)return;e.textContent=m;e.className='toast on'+(g?' g':'');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)}
 const ACH=[
  ['s1','First steps','Solve a problem.',()=>S.solved>=1],['s25','Homework done','Solve 25 problems.',()=>S.solved>=25],['s100','Problem set','Solve 100 problems.',()=>S.solved>=100],['s500','Qualifying exam','Solve 500 problems.',()=>S.solved>=500],
  ['k10','On a roll','Reach a 10-answer streak.',()=>S.best>=10],['k25','Unstoppable','Reach a 25-answer streak.',()=>S.best>=25],
@@ -977,12 +984,15 @@ function renderShop(){
  let h='';
  if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last, 20% after the 25th of a kind.${priceRamp()>1.01?` Prices on every tab are ×${priceRamp().toFixed(1)} now: they rise with each lemma you publish.`:''}</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
   for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.g[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} ${fmt(g.r*gMul())} pg/s each.`,'g:'+g.id,'',lock,!lock&&has('adm'))}
+  if(sinkOn())h+=row('#ffd23f','Golden monkey',S.gm||'',`Types like ${SINK} ${bestG().n.toLowerCase()}s: ${fmt(SINK*bestG().r*gMul()/focusM())} pg/s each. Brings its own golden desk, never gets distracted, never runs off. Each costs 2× the last.`,'gm','');
   h+=row('#7d5cff','Expand the workshop',S.room||'',roomCap()*2>ROOMV?`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}: ${fmt(roomCap()*2/ROOMV)} rooms in the wing. Paid in citations.`:`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}. A bigger room. Paid in citations.`,'room','ac');
   h+=S.tw<5?row(TW[S.tw+1][1],'Typewriter: '+TW[S.tw+1][0],'',`Doubles every primate's typing. Needs ${twReq()} mastery in your active units (you have ${enL()}).`,'tw',''):`<div class="row"><span class="sw" style="background:${TW[5][1]}"></span><div class="nm">Typewriter: ${TW[5][0]}</div><div class="ds">There is no better typewriter. ×32 typing.</div></div>`;
   h+=row('#f6a54c','Banana break room',S.br,'Well-fed primates type faster: +50% per level.','br','');
-  h+=S.gor?row('#3a3d42','Feed the gorilla',S.gfeed,`Your bodyguard misses ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed',''):row('#3a3d42','Gorilla bodyguard','','Smacks runaway monkeys back to their desks. Misses 50% of the time until you feed it.','gor','')}
+  h+=row('#3a3d42',S.gor?'Hire another gorilla':'Gorilla bodyguard',S.gor||'',S.gor?(S.gor>=GMAX?`A full team of ${GMAX} gorillas patrols the campus.`:`${S.gor} gorilla${S.gor>1?'s':''} on patrol. Each one chases its own runaway, in any building or out on the campus.`):'Smacks runaway monkeys back to their desks. Misses 50% of the time until you feed it.','gor','');
+  if(S.gor)h+=row('#3a3d42',S.gor>1?'Feed the gorillas':'Feed the gorilla',S.gfeed,`Your ${S.gor>1?'gorillas miss':'bodyguard misses'} ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed','')}
  else if(S.stab==='ac'){h=`<p class="lede">Pages only count once they pass peer review. Academics review the pages in the ivory tower's inbox; reviewed pages earn citations. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
-  for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Reviews ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}}
+  for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Reviews ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}
+  if(sinkOn())h+=row('#9b7b5a','Tenured professor',S.tn||'',`Reviews like ${SINK} ${bestA().n.toLowerCase()}s: ${fmt(tnU()*aMul()/focusM())} pg/s each. Never bored, and stays through every new problem: tenure is forever. Each costs 2× the last.`,'tn','ac')}
  else if(S.stab==='lg'){const F=ferryRate(),T=rate(),bott=F<T*.95;
   h=`<p class="lede">Monkeys type into the outbox. Capuchin interns carry pages to the ivory tower's inbox, where the academics review them. Paid in bananas. Click the paper stack to carry ${fmt(curCap())} pages yourself.</p><p class="sm lgst">Ferrying <b>${fmt(F)}</b>/s vs typing <b>${fmt(T)}</b>/s${bott?' · <b class="bad">the capuchins are the bottleneck</b>':' · keeping up'}. Outbox topples at ${fmt(topAt())} pages.</p>`+bulkBar()+admBar();
   h+=row('#c98a4b','Capuchin intern',capN(),`Carries ${fmt(capC())} pages per ${tripS()<1?tripS().toFixed(2):tripS().toFixed(1)}s round trip: ${fmt(capC()/tripS()*frMul())} pg/s each.${S.capF?` ${fmt(S.capF)} joined free after your papers.`:''}`,'c:cap','',false,has('adm'));
@@ -1000,7 +1010,7 @@ function renderShop(){
 }
 /* how many a buy button buys: 1, 10, 100, or the most you can afford (maxAff: the geometric sums inverted) */
 function qty(id){const[k,x]=id.split(':');if(k==='g'){const gs=GENS.find(g=>g.id===x),n=S.g[x]||0,want=S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,S.coins));return Math.max(1,Math.min(want,roomLeft()))}if(k==='c')return S.bulk?S.bulk:Math.max(1,maxAff(capCost0,S.cap||0,S.coins));if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
-function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='gor')return[gorCost(),'b'];if(id==='gfeed')return[feedCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];if(id==='room')return[roomCost(),'c'];const[k,x]=id.split(':');q=q||qty(id);if(k==='c')return[bulkCost(capCost0,S.cap||0,q),'b'];if(k==='l')return[lglCost(LGL.find(r=>r.id===x)),'b'];if(k==='o')return[lgoCost(LGO.find(r=>r.id===x)),'b'];if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
+function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='gor')return[gorCost(),'b'];if(id==='gm')return[gmCost(),'b'];if(id==='tn')return[tnCost(),'c'];if(id==='gfeed')return[feedCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];if(id==='room')return[roomCost(),'c'];const[k,x]=id.split(':');q=q||qty(id);if(k==='c')return[bulkCost(capCost0,S.cap||0,q),'b'];if(k==='l')return[lglCost(LGL.find(r=>r.id===x)),'b'];if(k==='o')return[lgoCost(LGO.find(r=>r.id===x)),'b'];if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
 function updShop(){const ba=$('buyAll');if(ba){let any=false;queueMicrotask(()=>{for(const b of document.querySelectorAll('#shop .buy'))if(!b.disabled){any=true;break}ba.disabled=!any})}for(const b of document.querySelectorAll('#shop .buy')){const id=b.dataset.b,[c,cur]=costOf(id);const q=qty(id);b.lastElementChild.textContent=(q>1?`×${fmt(q)} `:'')+fmt(c);b.setAttribute('aria-label',`Buy ${q>1?fmt(q)+' ':''}for ${fmt(c)} ${cur==='b'?'bananas':'citations'}`);const[k,x]=id.split(':'),gs=k==='g'?GENS.find(g=>g.id===x):k==='a'?ACS.find(g=>g.id===x):null;b.disabled=(cur==='b'?S.coins:S.cit)<c||(id==='tw'&&enL()<twReq())||(gs&&gs.s>S.stage)||(k==='g'&&!roomLeft())||(k==='o'&&LGO.find(r=>r.id===x).s>S.stage)}}
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');S.stab=b.dataset.s;renderShop()});
 $('shop').addEventListener('change',e=>{if(e.target.id==='aRes'){S.auto.res=+e.target.value;save()}});
@@ -1011,7 +1021,9 @@ $('shop').addEventListener('click',e=>{const bk=e.target.closest('.bulk button')
 /* one purchase of whatever a buy button sells, at the current ×1/×10/×100/Max setting */
 function buyId(id){const q=qty(id),[c,cur]=costOf(id,q);if(cur==='b'){S.coins-=c;S.potB=Math.min(S.potB,S.coins)}else{S.cit-=c;S.potC=Math.min(S.potC,S.cit)}
  if(id==='tw'){S.tw++;toast(`New typewriters: ${TW[S.tw][0]}!`)}else if(id==='br')S.br++;
- else if(id==='gor'){S.gor=1;toast('Hired a gorilla bodyguard. Runaway monkeys, beware.',1)}else if(id==='gfeed'){S.gfeed++;toast(`The gorilla munches happily. It now misses ${Math.round(gFail()*100)}% of the time.`)}else if(id==='p:pp'){S.pp=(S.pp||0)+1;toast(`Practice set ${S.pp}: problems now pay ×${(1.5**S.pp).toFixed(2)}.`)}else if(id.startsWith('s:')){S.st[id.slice(2)]=1;toast(`Study: ${STUDY.find(r=>r.id===id.slice(2)).n}`,1)}
+ else if(id==='gm'){S.gm=(S.gm||0)+1;sfx('gold');toast(S.gm>1?`Golden monkey #${S.gm} takes its golden desk.`:'A golden monkey! It brings its own desk and never leaves it.',1)}
+ else if(id==='tn'){S.tn=(S.tn||0)+1;toast(S.tn>1?`Professor #${S.tn} gets tenure.`:'You granted tenure. This professor is never bored and will never, ever leave.',1)}
+ else if(id==='gor'){S.gor=(S.gor||0)+1;toast(S.gor>1?`Gorilla #${S.gor} joins the security team.`:'Hired a gorilla bodyguard. Runaway monkeys, beware.',1)}else if(id==='gfeed'){S.gfeed++;toast(`The gorilla munches happily. It now misses ${Math.round(gFail()*100)}% of the time.`)}else if(id==='p:pp'){S.pp=(S.pp||0)+1;toast(`Practice set ${S.pp}: problems now pay ×${(1.5**S.pp).toFixed(2)}.`)}else if(id.startsWith('s:')){S.st[id.slice(2)]=1;toast(`Study: ${STUDY.find(r=>r.id===id.slice(2)).n}`,1)}
  else if(id==='room'){S.room=(S.room||0)+1;toast(`The workshop now seats ${roomCap()} primates.`,1)}
  else if(id.startsWith('c:')){S.cap=(S.cap||0)+q;toast(q>1?`${fmt(q)} more capuchin interns. Unpaid, but enthusiastic.`:'Another capuchin intern signs up. Unpaid, but enthusiastic.')}
  else if(id.startsWith('l:')){const x=id.slice(2);S.lg[x+'L']=lgl(x)+1;toast(`${LGL.find(r=>r.id===x).n}, level ${lgl(x)}.`)}
@@ -1038,14 +1050,14 @@ function admTick(dt){if(!has('adm')||!S.auto.on)return;const res=(S.auto.res||0)
 let admFx=0;
 /* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
 function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
- for(const k of['room','revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
+ for(const k of['room','revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks','gm','tn'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
  for(const o of[S.g,S.ac,S.xp,S.lg])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
 /* ---------- things to do: how many things in each section you can click right now ---------- */
 function todo(){const c={mk:0,ac:0,lg:0,rs:0,st:0,proof:0};
  if(S.coins>=bulkCost(capCost0,S.cap||0,1))c.lg++;for(const r of LGL)if(S.coins>=lglCost(r))c.lg++;for(const r of LGO.filter(r=>!lgo(r.id)&&r.s<=S.stage).slice(0,5))if(S.coins>=lgoCost(r))c.lg++;
  for(const g of GENS)if(g.s<=S.stage&&roomLeft()&&S.coins>=bulkCost(g.c,S.g[g.id]||0,1))c.mk++;if(S.cit>=roomCost())c.mk++;
- if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;if(S.coins>=(S.gor?feedCost():gorCost()))c.mk++;
+ if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;if(S.coins>=gorCost())c.mk++;if(S.gor&&S.coins>=feedCost())c.mk++;if(sinkOn()&&S.coins>=gmCost())c.mk++;if(sinkOn()&&S.cit>=tnCost())c.ac++;
  for(const g of ACS)if(g.s<=S.stage&&S.cit>=bulkCost(g.c,S.ac[g.id]||0,1))c.ac++;
  for(const r of RES.filter(r=>!has(r.id)&&(r.s||0)<=S.stage&&(r.p||0)<=S.prob).sort((x,y)=>(y.id==='adm')-(x.id==='adm')).slice(0,6))if(S.cit>=rsCost(r))c.rs++;
  if(S.coins>=ppCost())c.st++;for(const r of STUDY.filter(r=>!st(r.id)).slice(0,6))if(S.coins>=stCost(r))c.st++;
@@ -1096,7 +1108,7 @@ $('winBtn').onclick=()=>$('win').classList.remove('on');
 function medalBox(){const done=S.stage>=ST.length,g=medalGain();if(!done&&!S.medals&&!S.prob)return`<p class="sm mbox">Prove all 8 lemmas to move on to the next Millennium Problem and earn Fields Medals.</p>`;
  return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, reviewing and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever reviewed: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale.</p>${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
 function nextProblem(){S.lifeW=(S.lifeW||0)+(S.revRun||0)/K();S.revRun=0;SK.b.length=SK.p.length=SK.i.length=SK.r.length=0;const got=medalsAt(S.lifeW)-S.medals;S.medals=medalsAt(S.lifeW);S.probsDone=(S.probsDone||0)+1;S.prob++;
- Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,room:0,lastOk:Date.now(),inbox:0,cap:0,capF:0,lg:{}});S.ac={gs:1};lastB=null;
+ Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,gm:0,room:0,lastOk:Date.now(),inbox:0,cap:0,capF:0,lg:{}});S.ac={gs:1};lastB=null;
  $('win').classList.remove('on');confetti();sfx('pub');big(`${got} medal${got===1?'':'s'}`,'#ffd23f',PROB().n);toast(`New problem: ${PROB().n}. Everything costs and earns 10¹⁵× more, and your medals give ×${medM().toFixed(2)}.`,1);checkAch();save();renderProof();renderShop();newProb()}
 $('lems').addEventListener('click',e=>{if(e.target.id==='nextP')nextProblem()});
 $('winNext').onclick=nextProblem;
@@ -1120,7 +1132,8 @@ $('rsYes').onclick=()=>{wiping=true;try{localStorage.removeItem(KEY);localStorag
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
 $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
- if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best);sfx('bonk');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
+ if(YPOS.length&&Zv>=.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const q of YPOS){const d=Math.hypot(q[0]-bx,q[1]-by);if(d<bd){bd=d;best=q}}if(best&&bd<=Math.max(9,cv.width/45)){sendBack(best[3],best[2]);YHIT=performance.now();sfx('bonk');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
+ if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best,curBld());sfx('bonk');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
  if(Zv>=.5)return;const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;PTR=[bx,by];
  if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it at the inbox','#fff')}return}
  if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}});
@@ -1165,6 +1178,9 @@ function capuchin(X,Y,dir,load,t){const st=Math.sin(t*16)>0?1:0;rect(X-2,Y-6,5,4
   const sw=Math.round(Math.sin(t*5)*load*.06);rect(X+sw*0,Y-10-load+1,1,Math.min(4,load),'#c8433a');if(load>=6)rect(X-3,Y-10-Math.floor(load/2),7,1,'#c8433a')}}
 /* sheets a capuchin's bundle is drawn with: 4, plus 4 per Bigger armfuls level and 8 for wheelbarrows, up to 36 */
 function loadH(){return Math.min(36,4+4*lgl('arm')+(lgo('wb')?8:0))}
+/* how full each armful really is: actual pages ferried ÷ what the capuchins could carry. Idle capacity shows as empty arms */
+function armFill(){const f=ferryRate();return f>0?Math.min(1,ferAct/f):0}
+function loadNow(){const k=armFill();return k<.005?0:Math.max(1,Math.round(loadH()*k))}
 function monkey(X,Y,gi,k,t){const g=GENS[gi],bob=Math.sin(t*(10+gi*2)+k*1.7)>0?1:0;
  rect(X-3,Y-14,6,7,g.col);rect(X-3,Y-11,6,3,g.sh);rect(X-3,Y-19,6,5,g.col);rect(X-2,Y-17,4,3,'#e8c49a');rect(X-2,Y-17,1,1,'#222');rect(X+1,Y-17,1,1,'#222');
  if(gi===1){rect(X-3,Y-17,6,1,'#111')}if(gi===2){rect(X-4,Y-21,8,1,'#222');rect(X-1,Y-22,2,1,'#222');rect(X+3,Y-21,1,3,'#ffd23f')}if(gi===3)rect(X-3,Y-20,6,2,'#5bbf6b');if(gi===4){rect(X+1,Y-17,2,1,'#ff3b3b')}if(gi===5)rect(X-1,Y-22,2,2,`hsl(${(t*120+k*40)%360},90%,65%)`);
@@ -1300,14 +1316,22 @@ function drawRoom(t){
  /* the paper tower stands on the right side of the room, by the bookshelf, across from the exit door */
  const pIdx=tiles.findIndex(q=>q[0]===N-2&&q[1]===1),pt=tiles[pIdx];
  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=pt[0]+dx,y=pt[1]+dy;if(x<0||y<0||x>=N||y>=N)continue;poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(dx||dy)?'#c8433a':'#a93530')}
- const occ=new Map();occ.set(pIdx,['p']);for(let j=1;j<LN;j++){const oi=tiles.findIndex(q=>q[0]===N-1&&q[1]===1+j);if(oi>=0)occ.set(oi,['o',j])}{let i=0;for(let k=0;k<m;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['m',mk[k],k])}for(let k=m;k<V;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['e'])}}
+ const occ=new Map();occ.set(pIdx,['p']);for(let j=1;j<LN;j++){const oi=tiles.findIndex(q=>q[0]===N-1&&q[1]===1+j);if(oi>=0)occ.set(oi,['o',j])}{let i=0;if(!bld)for(let k=0;k<Math.min(8,S.gm||0);k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['g',k])}for(let k=0;k<m;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['m',mk[k],k])}for(let k=m;k<V;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['e'])}}
  const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pf=Math.min(1,S.pile/topAt()),pileH=S.pile<1?0:Math.round(2+32*Math.sqrt(pf)),mPos=[],rPos=[];let IP=null;PHIT=[PP[0],PP[1],PP[1]-4-pileH];const OBs=[PP],IBs=[];PHITS=[PHIT];IHITS=[];
  const tc=TW[S.tw][1];
  /* the tower: the inbox in the front-left corner, where the path comes in; academics fill the room from the back */
  const tilesT=[];for(let s=0;s<2*M-1;s++)for(let x=0;x<M;x++){const y=s-x;if(y>=0&&y<M)tilesT.push([x,y])}
- const occT=new Map();{const mi=tilesT.findIndex(q=>q[0]===M-1&&q[1]===0);if(mi>=0)occT.set(mi,['x'])}for(let j=0;j<LN;j++){const ii=tilesT.findIndex(q=>q[0]===j&&q[1]===M-1);if(ii>=0)occT.set(ii,['i',j])}{let i=0;for(let j=0;j<a;j++){while(occT.has(i))i++;if(i>=tilesT.length)break;occT.set(i++,['r',ac[j],j])}}
+ const occT=new Map();{const mi=tilesT.findIndex(q=>q[0]===M-1&&q[1]===0);if(mi>=0)occT.set(mi,['x'])}for(let j=0;j<LN;j++){const ii=tilesT.findIndex(q=>q[0]===j&&q[1]===M-1);if(ii>=0)occT.set(ii,['i',j])}{let i=0;for(let j=0;j<Math.min(8,S.tn||0);j++){while(occT.has(i))i++;if(i>=tilesT.length)break;occT.set(i++,['t',j])}for(let j=0;j<a;j++){while(occT.has(i))i++;if(i>=tilesT.length)break;occT.set(i++,['r',ac[j],j])}}
  const place=(TL,OC,IS)=>TL.forEach((tl,i)=>{const o=OC.get(i);if(!o)return;const c=IS(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
-  if(o[0]==='m'){const e=ESC[o[2]];if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,...TH.dk);rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');if(TH.onDesk)TH.onDesk(X,Y,t,o[2]);mPos.push([X,Y])}
+  if(o[0]==='m'){const e=(ESCB[bld]||[])[o[2]];if(e&&e.st==='yard'){}else if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,...TH.dk);rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');if(TH.onDesk)TH.onDesk(X,Y,t,o[2]);mPos.push([X,Y])}
+  else if(o[0]==='g'){/* a golden monkey at its gilded desk, glinting */const k=o[1],bob=Math.sin(t*12+k*1.7)>0?1:0;
+   rect(X-3,Y-14,6,7,'#e0a800');rect(X-3,Y-11,6,3,'#fff1a8');rect(X-3,Y-19,6,5,'#f2c230');rect(X-2,Y-17,4,3,'#ffe9a8');rect(X-2,Y-17,1,1,'#3a2a00');rect(X+1,Y-17,1,1,'#3a2a00');rect(X-4,Y-21,8,1,'#ffd23f');rect(X-3,Y-22,1,1,'#ffd23f');rect(X,Y-23,1,2,'#ffd23f');rect(X+2,Y-22,1,1,'#ffd23f');
+   rect(X-5,Y-11+bob,2,4,'#e0a800');rect(X+3,Y-10-bob,2,4,'#e0a800');desk(X,Y,'#ffd23f','#c99a10','#a87f08');rect(X-3,Y-8,6,3,'#fff1a8');rect(X-2,Y-11,4,3,'#f4f1e6');
+   if((t*1.3+k*.37)%1<.15){const sx=X-6+Math.round(hsh(k+Math.floor(t*1.3))*12),sy=Y-24+Math.round(hsh(k*3+Math.floor(t*1.3))*14);rect(sx,sy-1,1,3,'#fff');rect(sx-1,sy,3,1,'#fff')}mPos.push([X,Y])}
+  else if(o[0]==='t'){/* a tenured professor: white hair and beard, tweed with elbow patches, a leather armchair, never leaving */const j=o[1],dz=Math.sin(t*.7+j)>.85;
+   rect(X-6,Y-15,12,9,'#6e2e1e');rect(X-6,Y-15,12,2,'#8a3c27');rect(X-3,Y-13,6,6,'#7a6a48');rect(X-3,Y-11,1,2,'#5a4a30');rect(X+2,Y-11,1,2,'#5a4a30');rect(X-2,Y-18,5,5,'#f0c9a0');rect(X-3,Y-20,7,2,'#f4f4f0');rect(X-3,Y-18,1,3,'#f4f4f0');rect(X+3,Y-18,1,3,'#f4f4f0');rect(X-1,Y-14,3,2,'#f4f4f0');
+   if(dz){rect(X-1,Y-16,1,1,'#222');rect(X+1,Y-16,1,1,'#222');c2.font='bold 4px monospace';c2.fillStyle='#cfe8ff';c2.fillText('z',X+4,Y-20-(t*3%3))}else{rect(X-1,Y-16,1,1,'#222');rect(X+1,Y-16,1,1,'#222')}rect(X-2,Y-16,2,1,'rgba(255,255,255,.6)');rect(X+1,Y-16,2,1,'rgba(255,255,255,.6)');
+   desk(X,Y,'#5a3a22','#3f2816','#33200f');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+2,Y-9,2,2,'#e9e2d0');rPos.push([X,Y])}
   else if(o[0]==='e'){/* an empty seat: a desk with its typewriter under a dust cover */desk(X,Y,...TH.dk);c2.globalAlpha=.35;desk(X,Y,'#000','#000','#000');c2.globalAlpha=1;rect(X-3,Y-8,6,3,'#77736b');rect(X-3,Y-8,6,1,'#8e8a80')}
   else if(o[0]==='r'){person(X,Y+dropY('r',o[2],t)+jumpY(o[2]+5,t),o[1],o[2],t);desk(X,Y,'#e9e2d0','#b8ad95','#9a8f78');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+1,Y-7,1,1,'#e23b3b');rPos.push([X,Y])}
   else if(o[0]==='x'){/* the mailbox reviewed papers are posted into: blue, on a post, its red flag up while mail is arriving */
@@ -1344,11 +1368,11 @@ function drawRoom(t){
  // capuchin interns run armfuls from each outbox to its inbox and back (up to 12 sprites a lane)
  if(IP){const tv=Math.max(1.4,Math.min(8,tripS())),busy=S.pile>=1||rate()>0;/* pages are flowing whenever monkeys type, even if the capuchins keep the outbox empty */
   /* along the path: out of the workshop, along the cobbles, up into the tower */
-  const per=Math.min(LN>1?8:12,Math.ceil(capN()/LN)),lh=loadH();
+  const per=Math.min(LN>1?8:12,Math.ceil(capN()/LN)),lh=loadNow();
   for(let j=0;j<LN;j++){const A0=OBs[j]||PP,B0=IBs[j]||IP;if(!A0||!B0)continue;
   const pts=[A0,iso(N+G+.5+j,1.5+j),B0],L1=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]),L2=Math.hypot(pts[2][0]-pts[1][0],pts[2][1]-pts[1][1]),at=u=>{const d=u*(L1+L2);if(d<=L1){const k=d/Math.max(1,L1);return lerp(pts[0],pts[1],k)}const k=(d-L1)/Math.max(1,L2);return lerp(pts[1],pts[2],k)};
   for(let k=0;k<per;k++){const q=(t/tv+k/per+j*.137)%1,go=q<.5,u=go?q*2:1-(q-.5)*2,pa=at(u),pb=at(Math.min(1,u+.01)),dir=(pb[0]-pa[0])*(go?1:-1)>=0?1:-1,side=(k%3-1)*2;
-   const x=Math.round(pa[0]+side),y=Math.round(pa[1]-Math.abs(Math.sin(u*Math.PI*8))*2+(k%2)*2);capuchin(x,y,dir,go&&busy?lh:0,t+k+j)}}}
+   const x=Math.round(pa[0]+side),y=Math.round(pa[1]-Math.abs(Math.sin(u*Math.PI*8))*2+(k%2)*2);capuchin(x,y,dir,go?lh:0,t+k+j)}}}
  // toppled sheets and paper airplanes
  {const now=performance.now();topFx=topFx.filter(f=>now-f.t<1800);for(const f of topFx){const k=(now-f.t)/1000;for(let i=0;i<26;i++){const vx=(hsh(i*3.7+f.t)-.5)*90,vy=-30-hsh(i*1.3+f.t)*50,x=PP[0]+vx*k,y=Math.min(PP[1]+6+hsh(i)*6,PP[1]-10-pileH*.5+vy*k+70*k*k);c2.globalAlpha=Math.max(0,1-k/1.8);fsheet(x,y,(k*2+i*.1)%1,i);c2.globalAlpha=1}}
   if(planeFx&&now-planeFx<2500){const k=(now-planeFx)/2500;for(let i=0;i<7;i++){const u=Math.min(1,Math.max(0,k*1.4-i*.06)),x=PP[0]+(RP[0]-PP[0])*u+(i%3-1)*5,y=PP[1]-30+(RP[1]-PP[1])*u-Math.sin(u*Math.PI)*25+i*2;if(u>0&&u<1)poly([[x-4,y],[x+4,y-1],[x-1,y+2]],'#fffbe8')}}}
@@ -1421,16 +1445,18 @@ function tree(x,y,s){const p=isoW(x,y);rect(p[0]-.4,p[1]-3,.8,3,'#6b4426');c2.fi
 function walker(x,y,col,t,k){const p=isoW(x,y),b=Math.sin(t*12+k)>0?.5:0;rect(p[0]-.6,p[1]-3-b,1.2,2.2,col);rect(p[0]-.5,p[1]-4.2-b,1,1,'#e8c49a')}
 /* the gorilla stands guard by the door, lumbers to the runaway closest to escaping, and smacks it (or whiffs) */
 let GP=null,gLast=0;
-function drawGorilla(t,ex){if(!S.gor)return;const home=[ex[0]+12,ex[1]+5],now=performance.now(),dt=Math.min(.1,(now-(gLast||now))/1000);gLast=now;
- const tg=G.tgt>=0?escPos.find(p=>p[2]===G.tgt):null,to=tg?[tg[0]+7,tg[1]+11]:home;if(!GP)GP=[...home];
- GP[0]+=(to[0]-GP[0])*Math.min(1,dt*(tg?5:2));GP[1]+=(to[1]-GP[1])*Math.min(1,dt*(tg?5:2));
- const X=Math.round(GP[0]),Y=Math.round(GP[1]),wind=tg&&G.t>.8,arm=wind?-5:Math.sin(t*6)>0?0:1;
- rect(X-6,Y-14,12,10,'#3a3d42');rect(X-4,Y-12,8,6,'#5d6268');rect(X-4,Y-21,8,7,'#3a3d42');rect(X-3,Y-18,6,3,'#7a7f86');rect(X-3,Y-19,6,1,'#111');rect(X-2,Y-19,1,1,'#555');
- rect(X-8,Y-13+arm,3,8,'#3a3d42');rect(X+5,Y-13+(wind?-6:-arm),3,8,'#3a3d42');rect(X-5,Y-4,4,4,'#2c2f33');rect(X+1,Y-4,4,4,'#2c2f33');
- c2.font='bold 4px monospace';c2.fillStyle='#ffd23f';c2.fillText('SEC',X-3,Y-7);
- for(const f of G.fx){const a=(now-f.at)/700;if(a>1)continue;const p=escPos.find(q=>q[2]===f.k)||[X-6,Y-14];c2.globalAlpha=1-a;
-  if(f.ok){c2.fillStyle='#ffd23f';for(let i=0;i<8;i++){const an=i/8*6.283,r=6+a*6;rect(p[0]+Math.cos(an)*r,p[1]+Math.sin(an)*r,2,2,'#ffd23f')}c2.font='bold 7px monospace';c2.fillStyle='#fff';c2.fillText('SMACK!',p[0]-12,p[1]-12-a*8)}
-  else{c2.font='bold 7px monospace';c2.fillStyle='#c5ccd2';c2.fillText('whiff',p[0]-9,p[1]-12-a*8)}c2.globalAlpha=1}}
+function drawGorilla(t,ex){const n=Math.min(GMAX,S.gor||0);if(!n)return;const now=performance.now(),dt=Math.min(.1,(now-(gLast||now))/1000);gLast=now;const bld=curBld(),nb=Math.max(1,nB());
+ for(let i=0;i<n;i++){const g=GT[i];if(!g)continue;
+  for(const f of g.fx){if(f.b!==bld||f.yard)continue;const a=(now-f.at)/700;if(a>1)continue;const p=escPos.find(q=>q[2]===f.k)||(g.gp?[g.gp[0]-6,g.gp[1]-14]:[ex[0],ex[1]-14]);c2.globalAlpha=1-a;
+   if(f.ok){for(let q=0;q<8;q++){const an=q/8*6.283,r=6+a*6;rect(p[0]+Math.cos(an)*r,p[1]+Math.sin(an)*r,2,2,'#ffd23f')}c2.font='bold 7px monospace';c2.fillStyle='#fff';c2.fillText('SMACK!',p[0]-12,p[1]-12-a*8)}
+   else{c2.font='bold 7px monospace';c2.fillStyle='#c5ccd2';c2.fillText('whiff',p[0]-9,p[1]-12-a*8)}c2.globalAlpha=1}
+  const e=g.tgt>=0?(ESCB[g.b]||[])[g.tgt]:null,busy=e&&g.b===bld&&e.st==='out',idle=g.tgt<0&&(g.at>=0?g.at:i%nb)===bld;if(!busy&&!idle)continue;
+  const home=[ex[0]+12+(i%4)*10,ex[1]+5+Math.floor(i/4)*6],tg=busy?escPos.find(p=>p[2]===g.tgt):null,to=tg?[tg[0]+7,tg[1]+11]:home;if(!g.gp)g.gp=[...home];
+  g.gp[0]+=(to[0]-g.gp[0])*Math.min(1,dt*(tg?5:2));g.gp[1]+=(to[1]-g.gp[1])*Math.min(1,dt*(tg?5:2));
+  const X=Math.round(g.gp[0]),Y=Math.round(g.gp[1]),wind=tg&&g.t>(g.need||1.1)-.3,arm=wind?-5:Math.sin(t*6+i)>0?0:1;
+  rect(X-6,Y-14,12,10,'#3a3d42');rect(X-4,Y-12,8,6,'#5d6268');rect(X-4,Y-21,8,7,'#3a3d42');rect(X-3,Y-18,6,3,'#7a7f86');rect(X-3,Y-19,6,1,'#111');rect(X-2,Y-19,1,1,'#555');
+  rect(X-8,Y-13+arm,3,8,'#3a3d42');rect(X+5,Y-13+(wind?-6:-arm),3,8,'#3a3d42');rect(X-5,Y-4,4,4,'#2c2f33');rect(X+1,Y-4,4,4,'#2c2f33');
+  c2.font='bold 4px monospace';c2.fillStyle='#ffd23f';c2.fillText('SEC',X-3,Y-7)}}
 function drawCampus(t,Z,hires){
  const PX=2,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  const nb=bCount(hires),fr=bFrac(hires),hasSite=nb<BMAX,last=hasSite?nb:nb-1,rMax=Math.max(1,ringOf(last));
@@ -1454,12 +1480,33 @@ function drawCampus(t,Z,hires){
  for(let cx=-rMax;cx<=rMax;cx++)for(let cy=-rMax;cy<=rMax;cy++)for(let q=0;q<4;q++){const s_=hsh(cx*31+cy*17+q*5);if(s_>.55)continue;const lx=q<2?2.5:.5+q%2,ly=q<2?.5+q%2:2.5,X=cx*4+lx,Y=cy*4+ly;obj.push([X+Y,()=>tree(X,Y,s_)])}
  const nw=Math.min(70,6+nb*4),span=(2*rMax+1)*4,cols=[...GENS.map(g=>g.col),...ACS.map(g=>g.col)];
  for(let k=0;k<nw;k++){const lane=-rMax+Math.floor(hsh(k*3)*(2*rMax+1)),dir=hsh(k*5)>.5,sp=.6+hsh(k*7)*.8,u=((t*sp+hsh(k)*span)%span),pos=-rMax*4+(dir?u:span-u),X=k%2?pos:lane*4+3.5,Y=k%2?lane*4+3.5:pos;obj.push([X+Y,()=>walker(X,Y,cols[k%cols.length],t,k)])}
+ // the main gate at the front corner of campus, where runaways leave for good
+ const GW=gateW();obj.push([GW[0]+GW[1],()=>{const a=isoW(GW[0]-1.2,GW[1]+.2),b=isoW(GW[0]+.2,GW[1]-1.2);for(const p of[a,b]){rect(p[0]-1,p[1]-9,2,9,'#8a8f98');rect(p[0]-1.5,p[1]-10,3,1,'#5d6268')}c2.strokeStyle='#5d6268';c2.lineWidth=1;c2.beginPath();c2.moveTo(a[0],a[1]-9);c2.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-14,b[0],b[1]-9);c2.stroke();
+  const m=[(a[0]+b[0])/2,(a[1]+b[1])/2-12];rect(m[0]-6,m[1]-2.5,12,4,'#1d2b2b');c2.font='bold 3px monospace';c2.fillStyle='#ffd23f';c2.fillText('GATE',m[0]-4,m[1]+.8)}]);
+ // runaways crossing the campus (up to 150 drawn), flailing, with a red "!"
+ YPOS=[];{let nd=0;for(let b=0;b<ESCB.length&&nd<150;b++){const A=ESCB[b];for(let k=0;k<A.length&&nd<150;k++){const e=A[k];if(e.st!=='yard')continue;nd++;const w=yardPos(b,k,e),gi=(seatMix()[k]??0),gc=(GENS[gi]||GENS[0]).col;
+  obj.push([w[0]+w[1],()=>{const p=isoW(w[0],w[1]),bob=Math.sin(t*16+k)>0?.6:0,fl=Math.sin(t*20+k)>0;c2.globalAlpha=.55+.3*Math.sin(t*10+k);c2.fillStyle='#ff3b3b';c2.beginPath();c2.ellipse(p[0],p[1],2.6,1.3,0,0,7);c2.fill();c2.globalAlpha=1;
+   rect(p[0]-1.5,p[1]-5-bob,3,3.6,gc);rect(p[0]-1.2,p[1]-7.2-bob,2.4,2.2,gc);rect(p[0]-.6,p[1]-6.6-bob,1.2,.9,'#e8c49a');rect(p[0]+(fl?1.5:-3),p[1]-(fl?7:6)-bob,1.5,1.5,gc);rect(p[0]+(fl?-3:1.5),p[1]-(fl?6:7)-bob,1.5,1.5,gc);
+   if((t*4+k)%2<1.4){c2.font='bold 5px monospace';c2.fillStyle=(t*4+k)%2<.7?'#ff3b3b':'#ffd23f';c2.fillText('!',p[0]-1.4,p[1]-8.5-bob)}}]);
+  if(Z>.9)YPOS.push([w,b,k])}}}
+ // gorillas on campus: heading out after a runaway, or standing by the door of the building they're in
+ {const n=Math.min(GMAX,S.gor||0),now=performance.now();for(let i=0;i<n;i++){const g=GT[i];if(!g)continue;const e=g.tgt>=0?(ESCB[g.b]||[])[g.tgt]:null,base=g.at>=0?g.at:i%Math.max(1,nb),[bx_,by_]=SP[Math.min(base,nb-1)]||[0,0],door=[bx_*4+1.6+i*.25,by_*4+2.6];
+  const to=e&&e.st==='yard'?yardPos(g.b,g.tgt,e):e?(()=>{const[cx,cy]=SP[g.b]||[0,0];return[cx*4+1.6,cy*4+2.6]})():door;if(!g.cw)g.cw=[...door];const gdt=Math.min(.1,Math.max(0,t-(g.lt||t)));g.lt=t;const k_=1-Math.exp(-gdt*(e?4:1.5));g.cw[0]+=(to[0]-g.cw[0])*k_;g.cw[1]+=(to[1]-g.cw[1])*k_;
+  const w=g.cw;obj.push([w[0]+w[1]+.01,()=>{const p=isoW(w[0],w[1]),arm=e&&g.t>(g.need||1.1)-.3?-1.5:0;rect(p[0]-1.8,p[1]-4,3.6,3,'#3a3d42');rect(p[0]-1.2,p[1]-5.6,2.4,1.8,'#3a3d42');rect(p[0]-.9,p[1]-5,1.8,.8,'#7a7f86');rect(p[0]+1.8,p[1]-4+arm,1,2.4,'#3a3d42');rect(p[0]-2.8,p[1]-4,1,2.4,'#3a3d42')}]);
+  for(const f of g.fx){if(!f.yard||!f.w)continue;const a=(now-f.at)/700;if(a>1)continue;obj.push([1e9,()=>{const p=isoW(f.w[0],f.w[1]);c2.globalAlpha=1-a;for(let q=0;q<8;q++){const an=q/8*6.283,r=2+a*3;rect(p[0]+Math.cos(an)*r,p[1]-3+Math.sin(an)*r,1,1,f.ok?'#ffd23f':'#c5ccd2')}c2.font='bold 3px monospace';c2.fillStyle=f.ok?'#fff':'#c5ccd2';c2.fillText(f.ok?'SMACK!':'whiff',p[0]-5,p[1]-7-a*3);c2.globalAlpha=1}])}}
+  // runaways you clicked out on the campus: a white hit flash
+  YFX=YFX.filter(f=>now-f.at<500);for(const f of YFX){const a=(now-f.at)/500;obj.push([1e9,()=>{const p=isoW(f.w[0],f.w[1]);c2.globalAlpha=1-a;c2.strokeStyle='#fff';c2.lineWidth=.6;c2.beginPath();for(let q=0;q<8;q++){const an=q/8*6.283+.3,r0=1.5+a*5,r1=r0+2;c2.moveTo(p[0]+Math.cos(an)*r0,p[1]-3+Math.sin(an)*r0);c2.lineTo(p[0]+Math.cos(an)*r1,p[1]-3+Math.sin(an)*r1)}c2.stroke();c2.globalAlpha=1}])}}
  obj.sort((p,q)=>p[0]-q[0]);for(const o of obj)o[1]();
  // paper streaming from every building to the ivory tower
  if(ferryRate()>0){const to=isoW(1,1);for(let i=1;i<nb;i++){const[cx,cy]=SP[i],a=isoW(cx*4+1,cy*4+1);for(let k=0;k<2;k++){const q=(t*.25+k*.5+hsh(i)*.9)%1,p=lerpW(a,to,q);rect(p[0]-.5,p[1]-2-Math.sin(q*Math.PI)*3,1,1,'#fffbe8')}}}
  if(Z>.9){for(let i=0;i<nb;i++){const[cx,cy]=SP[i],p=toScr(isoW(cx*4+1,cy*4+1),S_,CX,CY,w,h);VH.push([p[0]-9*S_,p[1]-30*S_,p[0]+9*S_,p[1]+5*S_,()=>{S.vbld=i;goLv('inside')},i?BNAME[bKind(i)]:'Workshop and ivory tower'])}}
+ YPOS=YPOS.map(([w_,b,k])=>{const p=toScr(isoW(w_[0],w_[1]),S_,CX,CY,w,h);return[p[0],p[1]-2*S_,b,k]});
  c2.setTransform(1,0,0,1,0,0);
  if(night){c2.fillStyle='rgba(20,24,70,.25)';c2.fillRect(0,0,w,h)}
+ // alarms: a flashing light and a red count over every building with runaways still inside
+ if(Z>.6)for(let b=0;b<Math.min(nb,escByB.length);b++){const n=escByB[b];if(!n)continue;const[cx,cy]=SP[b],p=toScr(upW(isoW(cx*4+1,cy*4+1),b?26:34),S_,CX,CY,w,h),on=(t*3+b)%1<.5;
+  c2.fillStyle=on?'#ff3b3b':'#ffd23f';c2.beginPath();c2.arc(p[0],p[1],2.5,0,7);c2.fill();if(on){c2.globalAlpha=.3;c2.beginPath();c2.arc(p[0],p[1],6,0,7);c2.fill();c2.globalAlpha=1}
+  c2.font='bold 5px monospace';const tx=fmt(n),tw_=Math.ceil(c2.measureText(tx).width);rect(p[0]+4,p[1]-4,tw_+4,7,'#e23b3b');c2.fillStyle='#fff';c2.fillText(tx,p[0]+6,p[1]+2)}
  // the workshop shrinks into the math building
  if(Z<1&&rc.width){const k=Math.min(1,e/.75),al=1-k;if(al>0){const r0=[0,0,w,h],bx=w/2+(mb.x0-CX)*S_,by=h/2+(mb.y0-CY)*S_,r1=[bx,by,(mb.x1-mb.x0)*S_,(mb.y1-mb.y0)*S_],rr=r0.map((v,j)=>v+(r1[j]-v)*e);c2.globalAlpha=al;c2.imageSmoothingEnabled=false;c2.drawImage(rc,rr[0],rr[1],rr[2],rr[3]);c2.globalAlpha=1}}
  fxOverlay(w,h,PX,t);
@@ -1486,7 +1533,7 @@ function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
  const hires=nGen()+nAc(),av=lvAvail(),lv=curLv(av),want=lv==='inside'?0:1;vbarSync(av,lv);
  if(lv!==prevLv){const pair=['inside','campus'];if(prevLv&&!(pair.includes(lv)&&pair.includes(prevLv))){snapC.width=cv.width;snapC.height=cv.height;snapC.getContext('2d').drawImage(cv,0,0);snapT=t;snapDir=lvI(lv)>lvI(prevLv)?1:-1;Zv=want}prevLv=lv}
  if(!dt&&!lastZ){Zv=want;lastZ=1}Zv+=(want-Zv)*Math.min(1,dt*(RM?99:1.4));if(Math.abs(want-Zv)<.003)Zv=want;
- VH=[];
+ VH=[];if(lv!=='campus')YPOS=[];
  if(lv==='wing')drawWing(t);else if(lv==='world')drawWorld(t,hires);else{
   if(Zv<1){c2=rcx;drawRoom(t);c2=cx0}
   if(Zv<=0){if(cv.width!==rc.width||cv.height!==rc.height){cv.width=rc.width;cv.height=rc.height}c2.setTransform(1,0,0,1,0,0);c2.drawImage(rc,0,0);fxOverlay(rc.width,rc.height,SC,t);
@@ -1547,8 +1594,8 @@ function drawWing(t){
   if(!lit){c2.globalAlpha=.45;poly([iso(u0,v0),iso(u0+RS,v0),iso(u0+RS,v0+RS),iso(u0,v0+RS)],'#000');c2.globalAlpha=1}
   const cc=iso(u0+RS/2,v0+RS/2);VH.push([cc[0]-RS*2*s,cc[1]-RS*s-H,cc[0]+RS*2*s,cc[1]+RS*s,()=>goLv('inside',i),`Room ${i+1}`])}
  // capuchins on the paths: brown with a white armful on the way to the tower
- if(ferryRate()>0){const per=Math.min(3,Math.max(1,Math.ceil(capN()/R))),tv_=Math.max(1.4,Math.min(8,tripS()));for(let i=0;i<R;i++){const a=obu(i);
-  for(let k=0;k<per;k++){const q=(t/tv_+k/per+i*.137)%1,go=q<.5,u=go?q*2:2-q*2,p=lerpW(a,door,u),hop=Math.abs(Math.sin(u*40))>.5?s:0;px(p[0]-s,p[1]-3*s-hop,2,2,'#6b4426');px(p[0]-s,p[1]-4*s-hop,2,1,'#f0dcb4');if(go)px(p[0]-1.5*s,p[1]-6*s-hop,3,2,'#fffbe8')}}}
+ if(ferryRate()>0){const af=armFill(),per=Math.min(3,Math.max(1,Math.ceil(capN()/R))),tv_=Math.max(1.4,Math.min(8,tripS()));for(let i=0;i<R;i++){const a=obu(i);
+  for(let k=0;k<per;k++){const q=(t/tv_+k/per+i*.137)%1,go=q<.5,u=go?q*2:2-q*2,p=lerpW(a,door,u),hop=Math.abs(Math.sin(u*40))>.5?s:0;px(p[0]-s,p[1]-3*s-hop,2,2,'#6b4426');px(p[0]-s,p[1]-4*s-hop,2,1,'#f0dcb4');if(go&&af>.005)px(p[0]-1.5*s,p[1]-(4+2*af)*s-hop,3,Math.max(1,2*af),'#fffbe8')}}}
  // the plus-shaped ivory tower, drawn with the campus helper at this scale
  {const o=iso(tu,tv);c2.setTransform(s/2*kk,0,0,s/2*kk,o[0],o[1]);plusTower(0,0,2,F,fh,night,t,3);c2.setTransform(1,0,0,1,0,0);
   const tc=iso(tu+TU/2,tv+TU/2);VH.push([tc[0]-TU*2*s,tc[1]-towH*s,tc[0]+TU*2*s,tc[1]+TU*s,()=>{S.vbld=0;goLv('inside')},'Ivory tower'])}
@@ -1585,11 +1632,11 @@ function drawWorld(t,hires){
  fxOverlay(w,h,PX,t);
  const lbl=`The world from orbit: your ${fmt(hires)} primates and academics are lights spreading across the planet. Click the planet to return to campus.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
 $('cv').addEventListener('pointermove',e=>{let on=false;if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;on=escPos.some(([px,py])=>Math.abs(px-bx)<=10&&by-py>=-17&&by-py<=14)}let cur='';if(!on&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;PTR=[bx,by];if(carry>0){cur='grabbing';if(overIn(bx,by))dropCarry(e.clientX,e.clientY)}else if(overPile(bx,by))cur='grab'}cv.style.cursor=on?'pointer':cur});
-$('escb').onclick=()=>{if(Zv>.5||prevLv!=='inside'){S.view='inside';sfx('whoosh');save()}};
+$('escb').onclick=()=>{if(escbAct)escbAct()};
 /* clicking a room, building or the planet in a zoomed-out view zooms in on it */
 const vhAt=e=>{const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let hit=null,bd=1e9;for(const v of VH)if(bx>=v[0]&&bx<=v[2]&&by>=v[1]&&by<=v[3]){const d=Math.hypot(bx-(v[0]+v[2])/2,by-(v[1]+v[3])/2);if(d<bd){bd=d;hit=v}}return hit};
-$('cv').addEventListener('click',e=>{if(!VH.length)return;const v=vhAt(e);if(v)v[4]()});
-var VHOV=null;$('cv').addEventListener('pointermove',e=>{if(!VH.length){VHOV=null;return}const v=vhAt(e);VHOV=v?v[5]:null;cv.style.cursor=v?'pointer':''});$('cv').addEventListener('pointerleave',()=>{VHOV=null});
+$('cv').addEventListener('click',e=>{if(!VH.length||performance.now()-YHIT<500)return;const v=vhAt(e);if(v)v[4]()});
+var VHOV=null;$('cv').addEventListener('pointermove',e=>{if(!VH.length){VHOV=null;return}const v=vhAt(e);VHOV=v?v[5]:null;let on=false;if(YPOS.length){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;on=YPOS.some(q=>Math.hypot(q[0]-bx,q[1]-by)<=Math.max(9,cv.width/45))}cv.style.cursor=v||on?'pointer':''});$('cv').addEventListener('pointerleave',()=>{VHOV=null});
 /* ---------- ticker ---------- */
 const tk={i:0,buf:'',acc:0};
 function tickText(dt){
@@ -1665,32 +1712,62 @@ function seatMix(){const cnt=GENS.map(g=>S.g[g.id]||0),T=cnt.reduce((a,b)=>a+b,0
  while(left<0){const i=sl.indexOf(Math.max(...sl));sl[i]--;left++}
  const seats=[...Array(n).keys()].sort((a,b)=>(a/n+(hsh(a*7.77+3)-.5)*.35)-(b/n+(hsh(b*7.77+3)-.5)*.35));
  seatA=new Array(n);let p=0;sl.forEach((c,gi)=>{for(let k=0;k<c;k++)seatA[seats[p++]]=gi});return seatA}
-var ESC=[],escN=0;let solvedSeen=-1,escFrozen=false;const ESC_WALK=24;
-const escDue=k=>grace()+60+hsh(k*7.3+1)*15;
-function escTick(dt){const m=perRoom();while(ESC.length<m)ESC.push({st:'desk',p:0,due:escDue(ESC.length)});if(ESC.length>m)ESC.length=m;
- if(solvedSeen!==S.solved){solvedSeen=S.solved;ESC.forEach((e,k)=>{e.due=escDue(k);if(e.st==='out')e.st='back'})}
- if(escFrozen)return;const idl=idleS();escN=0;
- for(let k=0;k<ESC.length;k++){const e=ESC[k];
-  if(e.st==='desk'){if(idl>=e.due&&focusM()<1){e.st='out';e.p=0;if(!escAlert){escAlert=1;sfx('bad');toast('Your monkeys are making a run for the exit! Click them to send them back, or solve a problem.')}}}
+/* ---------- runaways, building by building ----------
+ Every campus building (building 0 is the original workshop) has its own room of perRoom() seats and its own escape clocks.
+ Each seat stands for a crew of crew() monkeys, so a big lab still loses real monkeys. A runaway walks to its room's exit;
+ once you have a campus it then crosses the campus to the main gate (YARD_WALK s), and only quits when it gets there. */
+var ESCB=[[]],ESC=ESCB[0],escN=0,escByB=[0],yardN=0;let solvedSeen=-1,escFrozen=false;const ESC_WALK=24,YARD_WALK=30;
+const escDue=(k,b=0)=>grace()+60+hsh(k*7.3+1+b*13.7)*15;
+function nB(){return bCount(nGen()+nAc())}
+function crew(){return Math.max(1,Math.round(nGen()/Math.max(1,nB()*perRoom())))}
+function hasYard(){return nGen()+nAc()>=CAMPUS_AT}
+var quitAcc={n:0,t:0,kinds:{}};
+function quitOne(b,k){const gi=seatMix()[k]??0,g=GENS[gi],n=Math.min(S.g[g.id]||0,crew());if(n>0){S.g[g.id]-=n;S.quits=(S.quits||0)+n;quitAcc.n+=n;quitAcc.kinds[g.n]=(quitAcc.kinds[g.n]||0)+n;seatK=''}}
+function escTick(dt){const nb=nB(),m=perRoom(),yard=hasYard();
+ while(ESCB.length<nb)ESCB.push([]);if(ESCB.length>nb)ESCB.length=nb;ESC=ESCB[0];
+ ESCB.forEach((A,b)=>{while(A.length<m)A.push({st:'desk',p:0,g:0,due:escDue(A.length,b)});if(A.length>m)A.length=m});
+ if(solvedSeen!==S.solved){solvedSeen=S.solved;ESCB.forEach((A,b)=>A.forEach((e,k)=>{e.due=escDue(k,b);if(e.st==='yard'){e.p=1;e.g=0;e.st='back'}else if(e.st==='out')e.st='back'}))}
+ if(escFrozen){escbSync();return}const idl=idleS(),dis=focusM()<1;escN=0;yardN=0;escByB=new Array(nb).fill(0);
+ for(let b=0;b<nb;b++){const A=ESCB[b];for(let k=0;k<A.length;k++){const e=A[k];
+  if(e.st==='desk'){if(dis&&idl>=e.due){e.st='out';e.p=0;if(!escAlert){escAlert=1;sfx('bad');toast(nb>1?'Your monkeys are making a run for it all over campus! Click them to send them back, or solve a problem.':'Your monkeys are making a run for the exit! Click them to send them back, or solve a problem.')}}}
   else if(e.st==='back'){if(e.hit&&performance.now()-e.hit<HITSTUN)continue;e.p-=dt*1.6;if(e.p<=0){e.p=0;e.st='desk'}}
-  else{e.p+=dt/ESC_WALK*(.8+hsh(k)*.4);escN++;
-   if(e.p>=1){const gi=seatMix()[k]??0,g=GENS[gi];seatK='';
-    if(S.g[g.id]>0){S.g[g.id]--;S.quits=(S.quits||0)+1;sfx('nudge');toast(`A ${g.n.toLowerCase()} quit and walked out. Solve problems to keep them at their desks!`)}ESC.splice(k,1);k--}}}
- if(!escN)escAlert=0;
- const b=$('escb');b.hidden=!escN;if(escN){const v=Zv>.5;b.textContent=`${escN} monkey${escN>1?'s':''} escaping! ${v?'Go inside':'Click a runaway'}`}}
-let escAlert=0;
-/* Gorilla bodyguard: smacks runaways back to their desks, but misses some of the time.
- Miss chance = 50% × 0.82^feedings: each bunch of bananas helps less than the last, and it never reaches 0. */
-const gFail=()=>.5*.82**(S.gfeed||0),gorCost=()=>1500*CK(),feedCost=()=>150*1.7**(S.gfeed||0)*CK();
-const G={tgt:-1,t:0,cool:0,fx:[]};
-function gorTick(dt){if(!S.gor||escFrozen)return;const e=ESC[G.tgt];
- if(G.tgt<0||!e||e.st!=='out'){G.tgt=-1;if((G.cool-=dt)>0)return;let best=-1,bp=-1;ESC.forEach((x,k)=>{if(x.st==='out'&&x.p>bp){bp=x.p;best=k}});if(best>=0){G.tgt=best;G.t=0}return}
- G.t+=dt;if(G.t<1.1)return;const ok=Math.random()>=gFail();G.fx.push({k:G.tgt,ok,at:performance.now()});if(G.fx.length>6)G.fx.shift();
- if(ok){sendBack(G.tgt);S.smacks=(S.smacks||0)+1;sfx('smack')}else sfx('whiff');G.tgt=-1;G.cool=ok?.35:1.1}
-function escFrac(){if(!escN)return 0;const m=Math.min(150,nGen());return m?Math.min(1,escN/m):0}
-/* sending a runaway back: a fighting-game hit, so it freezes, flashes white and shakes for HITSTUN ms before trudging back */
+  else if(e.st==='out'){e.p+=dt/ESC_WALK*(.8+hsh(k+b*31)*.4);escN++;escByB[b]++;if(e.p>=1){if(yard){e.st='yard';e.g=0}else{quitOne(b,k);A.splice(k,1);k--}}}
+  else{e.g+=dt/YARD_WALK*(.8+hsh(k*3+b*17)*.4);escN++;yardN++;if(e.g>=1){quitOne(b,k);A.splice(k,1);k--}}}}
+ if(quitAcc.n&&performance.now()-quitAcc.t>2500){const ks=Object.entries(quitAcc.kinds).map(([n,c])=>`${fmt(c)} ${n.toLowerCase()}${c>1?'s':''}`).join(', ');sfx('nudge');toast(`${ks} quit and walked out${yard?' of the main gate':''}. Solve problems to keep them at their desks!`);quitAcc={n:0,t:performance.now(),kinds:{}}}
+ if(!escN)escAlert=0;escbSync()}
+let escAlert=0,escbAct=null;
+const bName=b=>b?BNAME[bKind(b)]:'Workshop';
+/* the escape button says where the trouble is and takes you there: the worst building first, then the next */
+function escbSync(){const el=$('escb');el.hidden=!escN;if(!escN){escbAct=null;return}
+ const nb=escByB.length,inside=prevLv==='inside'&&Zv<.5,cb=curBld(),here=inside?(escByB[cb]||0):0,T=escByB.map((n,b)=>[n,b]).filter(x=>x[0]>0&&!(inside&&x[1]===cb)).sort((a,b)=>b[0]-a[0]),go=b=>()=>{S.vbld=b;S.view='inside';sfx('whoosh');save()};let tx;
+ if(nb<=1&&!yardN){tx=`${escN} monkey${escN>1?'s':''} escaping! ${inside?'Click a runaway':'Go inside'}`;escbAct=inside?null:go(0)}
+ else if(inside&&here){tx=`${here} escaping here!${T.length?` Next: ${bName(T[0][1])} (${T[0][0]})`:yardN?` ${yardN} outside`:''}`;escbAct=T.length?go(T[0][1]):yardN?()=>{S.view='campus';sfx('whoosh');save()}:null}
+ else if(!inside&&yardN){tx=`${yardN} heading for the gate! Click them${T.length?` · ${bName(T[0][1])}: ${T[0][0]}`:''}`;escbAct=T.length?go(T[0][1]):null}
+ else if(T.length){tx=`${bName(T[0][1])}: ${T[0][0]} escaping. Go there`;escbAct=go(T[0][1])}
+ else{tx=`${yardN} outside, heading for the gate! Go to campus`;escbAct=()=>{S.view='campus';sfx('whoosh');save()}}
+ if(el.textContent!==tx)el.textContent=tx}
+/* Gorilla team: each gorilla smacks one runaway at a time back to work, anywhere on campus, but misses some of the time.
+ Miss chance = 50% × 0.82^feedings (shared by the team): each bunch helps less than the last, and it never reaches 0.
+ A gorilla takes 1.1 s for a runaway in the building it's in, 2.4 s to get to another building or out onto the campus. */
+const GMAX=12,gFail=()=>.5*.82**(S.gfeed||0),gorCost=()=>(S.gor||0)>=GMAX?Infinity:1500*CK()*4**(S.gor||0),feedCost=()=>150*1.7**(S.gfeed||0)*CK();
+const G={tgt:-1,b:0,t:0,cool:0,fx:[],at:-1};var GT=[G];
+function gorTick(dt){const n=Math.min(GMAX,S.gor||0);while(GT.length<n)GT.push({tgt:-1,b:0,t:0,cool:0,fx:[],at:-1});if(!n||escFrozen)return;
+ let cand=null;const taken=new Set();for(let i=0;i<n;i++)if(GT[i].tgt>=0)taken.add(GT[i].b+':'+GT[i].tgt);
+ for(let i=0;i<n;i++){const g=GT[i],e=(ESCB[g.b]||[])[g.tgt];
+  if(g.tgt<0||!e||(e.st!=='out'&&e.st!=='yard')){g.tgt=-1;if((g.cool-=dt)>0)continue;
+   if(!cand){cand=[];ESCB.forEach((A,b)=>A.forEach((x,k)=>{if(x.st==='out'||x.st==='yard')cand.push([x.st==='yard'?1+x.g:x.p,b,k])}));cand.sort((a,b)=>b[0]-a[0])}
+   const c=cand.find(c=>!taken.has(c[1]+':'+c[2]));if(c){g.b=c[1];g.tgt=c[2];g.t=0;g.need=(ESCB[g.b][g.tgt].st==='yard'||(g.at>=0&&g.at!==g.b))?2.4:1.1;taken.add(c[1]+':'+c[2])}continue}
+  g.t+=dt;if(g.t<(g.need||1.1))continue;const ok=Math.random()>=gFail(),yd=e.st==='yard';g.fx.push({k:g.tgt,b:g.b,ok,at:performance.now(),yard:yd,w:yd?yardPos(g.b,g.tgt,e):null});if(g.fx.length>6)g.fx.shift();
+  if(ok){sendBack(g.tgt,g.b);S.smacks=(S.smacks||0)+1;sfx('smack')}else sfx('whiff');g.at=yd?-1:g.b;g.tgt=-1;g.cool=ok?.35:1.1}}
+function escFrac(){if(!escN)return 0;const tot=nB()*perRoom();return tot?Math.min(1,escN/tot):0}
+/* sending a runaway back: a fighting-game hit, so it freezes, flashes white and shakes for HITSTUN ms before trudging back.
+ One caught out on the campus is marched straight back to its room's door. */
 const HITSTUN=380;
-function sendBack(k){const e=ESC[k];if(!e||e.st!=='out')return;e.st='back';e.hit=performance.now();e.due=idleS()+e.p/1.6+30+Math.random()*15}
+function sendBack(k,b=curBld()){const e=(ESCB[b]||[])[k];if(!e||(e.st!=='out'&&e.st!=='yard'))return;if(e.st==='yard'){YFX.push({w:yardPos(b,k,e),at:performance.now()});if(YFX.length>20)YFX.shift();e.p=1;e.g=0}e.st='back';e.hit=performance.now();e.due=idleS()+e.p/1.6+30+Math.random()*15}
+/* where a runaway is on the campus: from its building's door to the main gate, weaving a little */
+function gateW(){const h=nGen()+nAc(),nb=bCount(h),last=nb<BMAX?nb:nb-1,r=Math.max(1,ringOf(last));return[r*4+3.5,r*4+3.5]}
+function yardPos(b,k,e){const[cx,cy]=SP[b]||[0,0],d=[cx*4+1,cy*4+2.3],g=gateW(),u=Math.min(1,e.g),w=Math.sin(u*12+k)*.5*(1-u)+(hsh(k*1.7+b)-.5)*1.2*(1-u);return[d[0]+(g[0]-d[0])*u+w,d[1]+(g[1]-d[1])*u-w]}
+var YFX=[],YPOS=[],YHIT=0;
 let admT=0,distT=0,drainT=0;
 /* time doesn't count against you while the teacher has paused the class, during lockstep waiting, or while a dialog is open */
 function focusTick(dt){escFrozen=!!(document.querySelector('.ov.on')||mode==='locked'||mode==='lswait'||(P&&P.ls&&mode==='ask'));if(escFrozen){S.lastOk=Math.max(S.lastOk||0,Date.now()-1000*Math.min(idleS(),grace()-1));return}
