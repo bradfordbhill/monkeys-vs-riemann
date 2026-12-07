@@ -1532,12 +1532,21 @@ function drawCampus(t,Z,hires){
  c2.setTransform(1,0,0,1,0,0);
  if(night){c2.fillStyle='rgba(20,24,70,.25)';c2.fillRect(0,0,w,h)}
  // alarms: a flashing light and a red count over every building with runaways still inside
- if(Z>.6)for(let b=0;b<Math.min(nb,escByB.length);b++){const n=escByB[b];if(!n)continue;const[cx,cy]=SP[b],p=toScr(upW(isoW(cx*4+1,cy*4+1),b?26:34),S_,CX,CY,w,h),on=(t*3+b)%1<.5;
+ const BADGE=[];if(Z>.6)for(let b=0;b<Math.min(nb,escByB.length);b++){const n=escByB[b];if(!n)continue;const[cx,cy]=SP[b],p=toScr(upW(isoW(cx*4+1,cy*4+1),b?26:34),S_,CX,CY,w,h),on=(t*3+b)%1<.5;
   /* a pulsing red ring on the ground around the building */const g0=toScr(isoW(cx*4+1.5,cy*4+1.5),S_,CX,CY,w,h),pu=(t*1.5+b*.3)%1;
   c2.strokeStyle='#ff3b3b';c2.lineWidth=1.5;c2.globalAlpha=.9*(1-pu);c2.beginPath();c2.ellipse(g0[0],g0[1],(9+pu*9)*S_,(4.5+pu*4.5)*S_,0,0,7);c2.stroke();c2.globalAlpha=.25;c2.fillStyle='#ff3b3b';c2.beginPath();c2.ellipse(g0[0],g0[1],9*S_,4.5*S_,0,0,7);c2.fill();c2.globalAlpha=1;
   c2.fillStyle=on?'#ff3b3b':'#ffd23f';c2.beginPath();c2.arc(p[0],p[1],2.5,0,7);c2.fill();if(on){c2.globalAlpha=.3;c2.beginPath();c2.arc(p[0],p[1],6,0,7);c2.fill();c2.globalAlpha=1}
-  /* a bouncing arrow with the count, pointing down at the building */const by_=p[1]-10-Math.abs(Math.sin(t*5+b))*4;c2.font='bold 8px monospace';const tx=fmt(n)+'!',tw_=Math.ceil(c2.measureText(tx).width);
-  rect(p[0]-tw_/2-3,by_-12,tw_+6,10,'#000');rect(p[0]-tw_/2-2,by_-11,tw_+4,8,on?'#e23b3b':'#b0201c');c2.fillStyle='#fff';c2.fillText(tx,p[0]-tw_/2,by_-4);poly([[p[0]-3,by_-2],[p[0]+3,by_-2],[p[0],by_+2]],on?'#e23b3b':'#b0201c')}
+  c2.font='bold 8px monospace';const tx=fmt(n)+'!';BADGE.push({p,b,on,tx,bw:Math.ceil(c2.measureText(tx).width)+6})}
+ /* bouncing count arrows, laid out so neighbours never stack: each badge (front buildings first) moves up past any it would overlap,
+  or sideways if that would leave the top of the view; a badge moved off its building keeps a thin leader line down to it */
+ {const placed=[],rr=room.getBoundingClientRect(),kx=w/rr.width;for(const el of[...document.querySelectorAll('.pipe>span'),$('escb')]){if(!el||el.hidden)continue;const q=el.getBoundingClientRect();if(!q.width)continue;placed.push({x:(q.left+q.right)/2*kx-rr.left*kx,y:(q.bottom-rr.top)*kx+16,bw:q.width*kx,h:(q.height)*kx})}
+  const hit=(x,y,bw)=>y<16||placed.some(q=>x-bw/2<q.x+q.bw/2+2&&x+bw/2>q.x-q.bw/2-2&&y-16<q.y+2&&y+2>q.y-16-(q.h||0));
+  BADGE.sort((a,b)=>b.p[1]-a.p[1]);for(const B of BADGE){let x=B.p[0],y=B.p[1]-10,tries=0;
+   const cl=v=>Math.max(B.bw/2+2,Math.min(w-B.bw/2-2,v));let side=0;
+   while(hit(x,y,B.bw)&&tries<60){tries++;if(y-18>=16&&!placed.some(q=>q.h&&Math.abs(q.x-x)<q.bw/2+B.bw/2&&y-18<q.y+2))y-=18;else{side++;y=B.p[1]-10;x=cl(B.p[0]+(side%2?1:-1)*(B.bw+4)*Math.ceil(side/2))}}placed.push({x,y,bw:B.bw});const moved=Math.abs(x-B.p[0])>1||y<B.p[1]-11,col=B.on?'#e23b3b':'#b0201c';
+   if(moved){c2.strokeStyle=col;c2.lineWidth=1;c2.setLineDash([2,2]);c2.beginPath();c2.moveTo(x,y);c2.lineTo(B.p[0],B.p[1]-3);c2.stroke();c2.setLineDash([])}
+   const by_=y-Math.abs(Math.sin(t*5))*3,tw_=B.bw-6;c2.font='bold 8px monospace';
+   rect(x-tw_/2-3,by_-12,tw_+6,10,'#000');rect(x-tw_/2-2,by_-11,tw_+4,8,col);c2.fillStyle='#fff';c2.fillText(B.tx,x-tw_/2,by_-4);poly([[x-3,by_-2],[x+3,by_-2],[x,by_+2]],col)}}
  if(escN+yardN>0&&Z>.6){/* red edge pulse while anyone is on the run */const a=.18+.14*Math.sin(t*6),vg=c2.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.7);vg.addColorStop(0,'rgba(255,40,40,0)');vg.addColorStop(1,`rgba(255,40,40,${a})`);c2.fillStyle=vg;c2.fillRect(0,0,w,h)}
  // the workshop shrinks into the math building
  if(Z<1&&rc.width){const k=Math.min(1,e/.75),al=1-k;if(al>0){const r0=[0,0,w,h],bx=w/2+(mb.x0-CX)*S_,by=h/2+(mb.y0-CY)*S_,r1=[bx,by,(mb.x1-mb.x0)*S_,(mb.y1-mb.y0)*S_],rr=r0.map((v,j)=>v+(r1[j]-v)*e);c2.globalAlpha=al;c2.imageSmoothingEnabled=false;c2.drawImage(rc,rr[0],rr[1],rr[2],rr[3]);c2.globalAlpha=1}}
