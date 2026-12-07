@@ -50,6 +50,12 @@ Each topic in units 1–3 mixes its original problems with new problem types (ab
 
 The tower has one floor per 90 academics. Each kind of academic is spread across the floors in proportion to how many you have, so the floors add up to exactly your faculty. The Room view shows one floor at a time, with a ▼/▲ floor picker bottom-left. Hover it to see who sits on that floor. The Wing view's caption gives the total floor count. On campus the tower's height still grows by one storey per order of magnitude of academics.
 
+## Conservation of paper
+
+In the room view, every flying sheet stands for the same number of pages, U, at every stage. Monkeys throw sheets onto the outbox at the real typing rate ÷ U. Capuchins carry the real ferry rate ÷ U, with bundles sized to fit: when there's less than a sheet per trip, some capuchins come back empty-handed. The tower's inbox hands sheets to academics at the real sifting rate ÷ U. Each sheet an academic receives is then binned, or, rarely, sent to the manuscript.
+
+So a starved ferry, a growing outbox or idle academics are all visible. While the largest flow is small, one sheet is one page. U grows once that flow passes a budget of 4 sheets/s plus 0.6 per monkey on screen (at most 40), or when a capuchin's bundle would pass 36 sheets.
+
 ## Wishlist
 
 - A personnel file for every monkey: a name from a list of about 200 (Mr. Bubbles, Fuzzy, Silly Goober, Bart …), hire date, lines typed and escape attempts. Grad students and the other academics get the same, with their own stats.

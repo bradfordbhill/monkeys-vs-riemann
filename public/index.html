@@ -1345,7 +1345,7 @@ $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),
  if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it on the slush pile','#fff')}return}
  if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}});
 /* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
-var MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
+var PFX=[],PFt=null,PFw=0,PFa=0,PFb=0,PFU=1,MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
 var PHITS=[],IHITS=[];
 const overPile=(bx,by)=>PHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[2]-8&&by<=h[1]+6);
 const overIn=(bx,by)=>IHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[1]-18&&by<=h[1]+8);
@@ -1594,28 +1594,42 @@ function drawRoom(t){
  const typing=rate()>0,canRev=revAct>.01||S.inbox>=1;let MB=MBX;c2.fillStyle='#fffbe8';const RP=IP||PP;
  const fsheet=(x,y,q,k)=>{const fl=Math.cos(q*Math.PI*3+k),sp=Math.sin(q*Math.PI*2+k)*.7;c2.save();c2.translate(Math.round(x),Math.round(y));c2.rotate(sp);c2.scale(Math.abs(fl)<.15?.15*Math.sign(fl||1):fl,1);
   c2.fillStyle=fl>0?'#fffbe8':'#d8d2c0';c2.fillRect(-3,-2,6,4);if(fl>0){c2.fillStyle='#9aa3ad';c2.fillRect(-2,-1,4,.6);c2.fillRect(-2,.4,3,.6)}c2.restore()};
- mPos.forEach((p,k)=>{if(!typing||k%3||k>90)return;const q=(t*.42+k*.31)%1,x=p[0]+(PP[0]-p[0])*q,y=p[1]-12+(PP[1]-4-pileH-p[1]+12)*q-Math.sin(q*Math.PI)*16;fsheet(x,y,q,k)});
- rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=RP[0]+(p[0]-RP[0])*q,y=RP[1]-14+(p[1]-10-RP[1]+14)*q-Math.sin(q*Math.PI)*14;fsheet(x,y,q,j+3)}
-  const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1;
-  /* sifting: almost every page is junk, crumpled and lobbed into the recycling bin by the desk; every so often one
-   turns out to hold a usable sentence, glows gold and flies to the manuscript. How often follows the prose's coherence (flavour only) */
-  if(j<70){const bx=p[0]+9,by=p[1]-3;rect(bx-2,by-5,5,6,'#4f6f82');rect(bx-2,by-5,5,1,'#7a9aad');rect(bx-1,by-3,1,3,'#3f5a6a');rect(bx+1,by-3,1,3,'#3f5a6a');
-   const full=Math.min(3,Math.floor(Math.log10(1+(S.proof||0))/3));for(let z=0;z<full;z++)rect(bx-2+z*2-(z>1?1:0),by-6-(z===2?1:0),2,1,z%2?'#e6e0cc':'#fffbe8');
-   const per=1.1+hsh(j)*.7,cyc=t/per+hsh(j*3.1),n=Math.floor(cyc),q2=cyc-n,gold=hsh(n*7.7+j*1.3)<.015+.08*coher();
-   if(gold&&MB){const x=p[0]+(MB[0]-p[0])*q2,y=p[1]-12+(MB[1]-p[1]+12)*q2-Math.sin(q2*Math.PI)*(22+hsh(j)*10);c2.globalAlpha=(q2>.9?(1-q2)*10:1)*.35;c2.fillStyle='#ffd23f';c2.beginPath();c2.arc(x,y,6,0,7);c2.fill();
-    c2.globalAlpha=q2>.9?(1-q2)*10:1;rect(x-3,y-2,6,4,'#ffe58a');rect(x-2,y-1,4,1,'#b8860b');rect(x-2,y+.5,3,1,'#b8860b');if((t*8+j)%2<1)rect(x+3,y-4,1,1,'#fff');c2.globalAlpha=1;
-    if(q2<.18){c2.globalAlpha=1-q2/.18;c2.font='bold 6px monospace';c2.fillStyle='#ffd23f';c2.fillText('found one!',p[0]-15,p[1]-24-q2*20);c2.globalAlpha=1}}
-   else if(q2<.6){const u=q2/.6,x=p[0]+(bx-p[0])*u,y=p[1]-12+(by-6-p[1]+12)*u-Math.sin(u*Math.PI)*10;rect(x-1,y-1,3,3,'#e6e0cc');rect(x,y-1,1,1,'#fffbe8');rect(x-1,y+1,1,1,'#b9b2a0')}}});
+ /* conservation of paper: every sheet drawn in flight stands for the same U pages, at every stage. Monkeys throw T/U sheets a second
+  onto the outbox, capuchins carry F/U a second (their bundles are cut to fit), and the tower's inbox hands V/U a second to the
+  academics, who bin each one or, rarely, send it to the manuscript. T, F, V are the real typing, ferrying and sifting rates, so a
+  starved ferry, an outbox piling up or idle academics all show. The biggest flow gets 1 sheet per page up to a budget that grows
+  with the crowd on screen (4 sheets/s plus 0.6 per monkey, at most 40); U rises above that, or when a capuchin's bundle would pass 36 sheets. */
+ const tvC=Math.max(1.4,Math.min(8,tripS())),perC=Math.min(LN>1?8:12,Math.ceil(capN()/LN)),nC=perC*LN,Tr=rate(),Fr=ferAct,Vr=revAct;
+ {const big=Math.max(Tr,Fr,Vr),B=Math.min(40,4+.6*mPos.length);let U=big>0?Math.max(big/B,Math.min(1,big/1.5)):1;if(nC>0&&Fr>0)U=Math.max(U,Fr*tvC/(nC*36));PFU=U}
+ const U=PFU,bun=nC>0?Fr/U*tvC/nC:0;/* sheets per bundle (fractional: capuchin k carries ⌊(k+1)b⌋ − ⌊kb⌋) */
+ {const now=t,dt=PFt==null||now<PFt?0:Math.min(.1,now-PFt);PFt=now;if(rc.width!==PFw){PFX.length=0;PFw=rc.width}
+  const room_=PFX.length<500;
+  if(Tr>0&&mPos.length&&room_){PFa+=Tr/U*dt;while(PFa>=1){PFa--;const k=Math.floor(Math.random()*mPos.length),p=mPos[k];PFX.push({k:0,x0:p[0],y0:p[1]-12,x1:PP[0],y1:PP[1]-4-pileH,t0:now,d:1.3+Math.random()*.4,h:12+Math.random()*8,i:k})}}else PFa=0;
+  if(Vr>0&&rPos.length&&room_){PFb+=Vr/U*dt;while(PFb>=1){PFb--;const k=Math.floor(Math.random()*rPos.length),p=rPos[k];PFX.push({k:1,x0:RP[0],y0:RP[1]-14,x1:p[0],y1:p[1]-10,t0:now,d:.8+Math.random()*.3,h:10+Math.random()*6,i:k,j:k})}}else PFb=0;
+  for(let n=PFX.length-1;n>=0;n--){const f=PFX[n],q=(now-f.t0)/f.d;if(q>=1){PFX.splice(n,1);
+    if(f.k===1){const p=rPos[f.j];if(!p)continue;const gold=MB&&Math.random()<.015+.08*coher();
+     if(gold){PFX.push({k:3,x0:p[0],y0:p[1]-12,x1:MB[0],y1:MB[1],t0:now,d:1.4,h:22+Math.random()*10,i:f.j});PFX.push({k:4,x0:p[0]-15,y0:p[1]-24,t0:now,d:.5})}
+     else PFX.push({k:2,x0:p[0],y0:p[1]-12,x1:p[0]+9,y1:p[1]-9,t0:now,d:.45,h:8,i:f.j})}continue}
+   if(f.k===4){c2.globalAlpha=1-q;c2.font='bold 6px monospace';c2.fillStyle='#ffd23f';c2.fillText('found one!',f.x0,f.y0-q*10);c2.globalAlpha=1;continue}
+   const x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q-Math.sin(q*Math.PI)*f.h;
+   if(f.k===2){rect(x-1,y-1,3,3,'#e6e0cc');rect(x,y-1,1,1,'#fffbe8');rect(x-1,y+1,1,1,'#b9b2a0')}
+   else if(f.k===3){c2.globalAlpha=(q>.9?(1-q)*10:1)*.35;c2.fillStyle='#ffd23f';c2.beginPath();c2.arc(x,y,6,0,7);c2.fill();c2.globalAlpha=q>.9?(1-q)*10:1;rect(x-3,y-2,6,4,'#ffe58a');rect(x-2,y-1,4,1,'#b8860b');rect(x-2,y+.5,3,1,'#b8860b');c2.globalAlpha=1}
+   else fsheet(x,y,q,f.i)}}
+ rPos.forEach((p,j)=>{if(!canRev)return;
+  const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1});
+ /* each academic's recycling bin, filling up over the lemma */
+ {const full=Math.min(3,Math.floor(Math.log10(1+(S.proof||0))/3));rPos.forEach(p=>{const bx=p[0]+9,by=p[1]-3;rect(bx-2,by-5,5,6,'#4f6f82');rect(bx-2,by-5,5,1,'#7a9aad');rect(bx-1,by-3,1,3,'#3f5a6a');rect(bx+1,by-3,1,3,'#3f5a6a');
+  for(let z=0;z<full;z++)rect(bx-2+z*2-(z>1?1:0),by-6-(z===2?1:0),2,1,z%2?'#e6e0cc':'#fffbe8')})}
  /* paper weather, part 2: loose sheets drifting down through the room */
  {const na=weatherN(rate(),40,4);for(let i=0;i<na;i++){const q=(t*(.05+hsh(i*2.1)*.06)+hsh(i*8.8))%1,x=w*(.1+.8*hsh(i*4.4))+Math.sin(t*.8+i)*14,y=-10+q*(h*.85);c2.globalAlpha=Math.min(1,(1-q)*4);fsheet(x,y,(t*.3+i*.13)%1,i);c2.globalAlpha=1}}
  // capuchin interns run armfuls from each outbox to its inbox and back (up to 12 sprites a lane)
- if(IP){const tv=Math.max(1.4,Math.min(8,tripS())),busy=S.pile>=1||rate()>0;/* pages are flowing whenever monkeys type, even if the capuchins keep the outbox empty */
+ if(IP){const tv=tvC,busy=S.pile>=1||rate()>0;/* pages are flowing whenever monkeys type, even if the capuchins keep the outbox empty */
   /* along the path: out of the workshop, along the cobbles, up into the tower */
-  const per=Math.min(LN>1?8:12,Math.ceil(capN()/LN)),lh=loadNow();
+  const per=perC;
   for(let j=0;j<LN;j++){const A0=OBs[j]||PP,B0=IBs[j]||IP;if(!A0||!B0)continue;
   const pts=[A0,iso(N+G+.5+j,1.5+j),B0],L1=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]),L2=Math.hypot(pts[2][0]-pts[1][0],pts[2][1]-pts[1][1]),at=u=>{const d=u*(L1+L2);if(d<=L1){const k=d/Math.max(1,L1);return lerp(pts[0],pts[1],k)}const k=(d-L1)/Math.max(1,L2);return lerp(pts[1],pts[2],k)};
   for(let k=0;k<per;k++){const q=(t/tv+k/per+j*.137)%1,go=q<.5,u=go?q*2:1-(q-.5)*2,pa=at(u),pb=at(Math.min(1,u+.01)),dir=(pb[0]-pa[0])*(go?1:-1)>=0?1:-1,side=(k%3-1)*2;
-   const x=Math.round(pa[0]+side),y=Math.round(pa[1]-Math.abs(Math.sin(u*Math.PI*8))*2+(k%2)*2);capuchin(x,y,dir,go?lh:0,t+k+j)}}}
+   const x=Math.round(pa[0]+side),y=Math.round(pa[1]-Math.abs(Math.sin(u*Math.PI*8))*2+(k%2)*2);const ci=j*per+k,lh=Math.min(36,Math.floor((ci+1)*bun)-Math.floor(ci*bun));capuchin(x,y,dir,go?lh:0,t+k+j)}}}
  // toppled sheets and paper airplanes
  {const now=performance.now();topFx=topFx.filter(f=>now-f.t<1800);for(const f of topFx){const k=(now-f.t)/1000;for(let i=0;i<26;i++){const vx=(hsh(i*3.7+f.t)-.5)*90,vy=-30-hsh(i*1.3+f.t)*50,x=PP[0]+vx*k,y=Math.min(PP[1]+6+hsh(i)*6,PP[1]-10-pileH*.5+vy*k+70*k*k);c2.globalAlpha=Math.max(0,1-k/1.8);fsheet(x,y,(k*2+i*.1)%1,i);c2.globalAlpha=1}}
   if(planeFx&&now-planeFx<2500){const k=(now-planeFx)/2500;for(let i=0;i<7;i++){const u=Math.min(1,Math.max(0,k*1.4-i*.06)),x=PP[0]+(RP[0]-PP[0])*u+(i%3-1)*5,y=PP[1]-30+(RP[1]-PP[1])*u-Math.sin(u*Math.PI)*25+i*2;if(u>0&&u<1)poly([[x-4,y],[x+4,y-1],[x-1,y+2]],'#fffbe8')}}}
