@@ -305,7 +305,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  </section>
  <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys</button><button data-s="ac">Academics</button><button data-s="rs">Research</button></div><div id="shop"></div></section>
  <section class="panel" id="p-mastery" role="tabpanel" aria-labelledby="t-mastery" tabindex="-1"><h2>Mastery</h2><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
- <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="proofIntro"></div><div id="lems"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="story">Story</button> <button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
+ <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="proofIntro"></div><div id="lems"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="story">Story</button> <button class="ghost" id="numf" aria-pressed="false">Numbers: 1.5M</button> <button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -916,7 +916,8 @@ $('winNext').onclick=nextProblem;
 const INTRO='monkeys-intro';
 function openIntro(){$('introBtn').textContent=nGen()?'Back to work':'Hire your first monkey';$('intro').classList.add('on');setTimeout(()=>$('introBtn').focus(),50)}
 function closeIntro(){$('intro').classList.remove('on');try{localStorage.setItem(INTRO,'1')}catch(e){}if(!nGen()){S.g.mk=1;sfx('buy');toast('Your first monkey is on the payroll. It types 1 page a second, give or take the quality.',1);save();renderShop()}}
-$('introBtn').onclick=closeIntro;$('story').onclick=openIntro;
+$('introBtn').onclick=closeIntro;
+const numLbl=()=>{$('numf').textContent=S.numf==='sci'?'Numbers: 1.5e6':'Numbers: 1.5M';$('numf').setAttribute('aria-pressed',S.numf==='sci')};numLbl();$('numf').onclick=()=>{S.numf=S.numf==='sci'?'short':'sci';numLbl();save();renderProof();renderShop()};$('story').onclick=openIntro;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('intro').classList.contains('on'))closeIntro()});
 try{if(!localStorage.getItem(INTRO))setTimeout(openIntro,250)}catch(e){}
 let rsT=0;$('reset').onclick=()=>{if(!rsT){rsT=1;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{rsT=0;$('reset').textContent='Reset game'},3000);return}try{localStorage.removeItem(KEY)}catch(e){}S=def();lastB=null;rsT=0;$('reset').textContent='Reset game';newProb();renderProof();renderShop();toast('Fresh start. The monkeys have forgotten everything.')};
