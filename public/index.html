@@ -33,14 +33,15 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .tick span{flex:none;white-space:pre}
 .pipe{position:absolute;left:6px;top:6px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none;max-width:70%}
 .pipe span{font:700 11px Silkscreen,monospace;background:rgba(0,0,0,.66);padding:3px 6px;border-radius:4px;white-space:nowrap}
-.pipe .t{color:var(--ban)}.pipe .p{color:#fff}.pipe .p.grow{color:var(--cit)}.pipe .r{color:var(--rev)}
+.pipe .t{color:var(--ban)}.pipe .p{color:#fff}.pipe .p.grow{color:var(--cit)}.pipe .r{color:var(--rev)}.pipe .f{color:#f0a35e}
+.lgst{margin:-4px 0 10px}.lgst .bad{color:var(--bad)}
 .escb{position:absolute;left:6px;top:44px;max-width:52%;text-align:left;line-height:1.3;min-height:36px;padding:0 12px;border:2px solid #000;border-radius:8px;background:var(--bad);color:#2a0600;font:700 12px Silkscreen,monospace;animation:dz .5s ease-in-out infinite alternate;z-index:3}@media(prefers-reduced-motion:reduce){.escb{animation:none}}
 .vbtn{position:absolute;right:6px;top:6px;min-height:36px;padding:0 12px;border:1px solid var(--dim);border-radius:8px;background:rgba(0,0,0,.6);color:var(--chalk);font:700 12px Silkscreen,monospace}.room.hasv .buffs{top:48px}
 .buffs .mom{background:var(--ok);color:#06210f}.buffs .rst{background:#ffb36b;color:#2a1400}.buffs .dis{background:var(--bad);color:#2a0600;animation:dz 1s ease-in-out infinite alternate}@keyframes dz{to{transform:translateX(-3px)}}@media(prefers-reduced-motion:reduce){.buffs .dis{animation:none}}
 .room .buffs{max-width:46%}.room .buffs span{white-space:normal;text-align:right}
 .buffs{position:absolute;right:6px;top:6px;display:grid;gap:4px;justify-items:end;pointer-events:none}
 .buffs span{font:700 11px Silkscreen,monospace;color:#1a1000;padding:3px 6px;border-radius:4px;white-space:nowrap}
-.hint{position:absolute;bottom:30px;line-height:1.4;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;background:rgba(0,0,0,.75);border:1px solid var(--dim);border-radius:6px;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none}
+.hint{position:absolute;bottom:30px;line-height:1.3;left:8px;width:max-content;max-width:46%;background:rgba(0,0,0,.75);border:1px solid var(--dim);border-radius:6px;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none}
 .flo{position:absolute;font:700 13px Silkscreen,monospace;color:var(--rev);text-shadow:0 1px 0 #000,0 0 4px #000;pointer-events:none;animation:up .9s ease-out forwards;transform:translate(-50%,-50%);white-space:nowrap}
 .gold{position:absolute;width:58px;height:58px;padding:6px;border:0;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.55),rgba(255,123,176,0) 70%);animation:bob 1.1s ease-in-out infinite alternate}
 .gold svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #ffd23f)}
@@ -309,13 +310,13 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <button class="clsb" id="cls" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span class="vh">Class game: </span><span id="clsT">Join class</span></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </header>
- <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Tap, or press Enter, to peer-review pages yourself."></canvas>
-  <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">pile 0</span><span class="r" id="pR">review 0/s</span><span id="pRep">rep 100%</span></div>
+ <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Click the paper stack, or press Enter, to carry pages to the academics' inbox."></canvas>
+  <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">outbox 0</span><span class="f" id="pF">ferry 0/s</span><span class="p" id="pI">inbox 0</span><span class="r" id="pR">review 0/s</span><span id="pRep">rep 100%</span></div>
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
   <div class="buffs" id="buffs"></div>
   <button class="vbtn" id="vbtn" hidden>Campus</button>
   <button class="escb" id="escb" hidden></button>
-  <div class="hint" id="hint">Solve problems for bananas and hire monkeys to type. Tap the workshop to review pages yourself.</div>
+  <div class="hint" id="hint">Click the paper stack, then the purple IN tray.</div>
   <button class="gold" id="gold" hidden aria-label="Golden banana! Tap it"><svg><use href="#gban"/></svg></button>
   <div class="tick"><span id="tick"></span></div></div>
  <nav class="tabs" role="tablist" aria-label="Game sections">
@@ -328,6 +329,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <button data-v="mk"><span><b>Monkeys</b><small>Type pages</small></span><span class="bd" hidden></span></button>
   <button data-v="ac"><span><b>Academics</b><small>Review pages</small></span><span class="bd" hidden></span></button>
   <button data-v="rs"><span><b>Research</b><small>One-time boosts</small></span><span class="bd" hidden></span></button>
+  <button data-v="lg"><span><b>Logistics</b><small>Carry pages</small></span><span class="bd" hidden></span></button>
   <button data-v="st"><span><b>Study</b><small>Stronger solving</small></span><span class="bd" hidden></span></button>
   <hr>
   <button data-v="mastery"><span><b>Mastery</b><small id="railM">Topics and units</small></span><span class="bd" hidden></span></button>
@@ -348,7 +350,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   </div>
   <div class="choices" id="choices" hidden></div>
  </section>
- <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys<span class="bd" hidden></span></button><button data-s="ac">Academics<span class="bd" hidden></span></button><button data-s="rs">Research<span class="bd" hidden></span></button><button data-s="st">Study<span class="bd" hidden></span></button></div><div id="shop"></div></section>
+ <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys<span class="bd" hidden></span></button><button data-s="ac">Academics<span class="bd" hidden></span></button><button data-s="lg">Logistics<span class="bd" hidden></span></button><button data-s="rs">Research<span class="bd" hidden></span></button><button data-s="st">Study<span class="bd" hidden></span></button></div><div id="shop"></div></section>
  <section class="panel" id="p-mastery" role="tabpanel" aria-labelledby="t-mastery" tabindex="-1"><h2>Mastery</h2><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
  <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="lems"></div><h2 style="margin-top:22px">How it works</h2><div id="proofIntro"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="story">Story</button> <button class="ghost" id="numf" aria-pressed="false">Numbers: 1.5M</button> <button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
 </main>
@@ -359,7 +361,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
 <p>In a world where A.I. has made human writers obsolete, you decide to take matters into your own hands. That is, a monkey's hands.</p>
 <p>If hundreds of data centers collaborating together can solve a 167-year-old math problem, why can't we do the same with millions of monkeys?</p>
-<ol><li><b>Solve geometry problems</b> to earn bananas. Every right answer builds momentum, and if you stop for a minute, the monkeys get distracted.</li><li><b>Hire monkeys</b> to type pages, and <b>academics</b> to peer-review them.</li><li><b>Publish 8 lemmas</b> to prove the Riemann Hypothesis. Then the other Millennium Problems. Your lab grows into a university.</li></ol>
+<ol><li><b>Solve geometry problems</b> to earn bananas. Every right answer builds momentum, and if you stop for a minute, the monkeys get distracted.</li><li><b>Hire monkeys</b> to type pages, <b>capuchin interns</b> to carry them to the ivory tower, and <b>academics</b> to peer-review them.</li><li><b>Publish 8 lemmas</b> to prove the Riemann Hypothesis. Then the other Millennium Problems. Your lab grows into a university.</li></ol>
 <button class="pub" id="introBtn" style="padding:0 20px">Hire your first monkey</button></div></div>
 <div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wH"><div class="card"><h3 id="wH">Q.E.D.</h3><p id="winTxt"></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="pub" id="winNext" style="padding:0 20px">Start the next problem</button><button class="ghost" id="winBtn" style="padding:0 20px">Keep typing</button></div></div></div>
 <script>
@@ -617,14 +619,14 @@ const ACS=[
  {id:'cl',n:'Clay Institute panel',d:'Very serious. Very slow. Very thorough.',c:7e5,r:2e4,s:5,col:'#ffd23f'},
  {id:'ai',n:'Formal verifier',d:'Checks every step in Lean. Never sleeps.',c:1.2e7,r:2.5e5,s:6,col:'#5cc8ff'}];
 const RES=[
- {id:'pen',n:'Red pens',d:'Your taps review 3× as many pages.',c:15},
+ {id:'pen',n:'Red pens',d:'Grad students review 2× faster.',c:15},
  {id:'cof',n:'Department coffee machine',d:'Academics review 2× faster.',c:60},
  {id:'tex',n:'LaTeX templates',d:'Monkeys type 1.5× faster.',c:250},
  {id:'arx',n:'arXiv preprints',d:'2× citations.',c:600},
  {id:'fut',n:'Banana futures',d:'+50% bananas from every problem.',c:1500},
  {id:'grn',n:'NSF grant',d:'Grad students and postdocs review 3× faster.',c:4000},
  {id:'plt',n:'Banana plantation',d:'Golden bananas appear twice as often.',c:9000},
- {id:'adm',n:'Department administrator',d:'Hires monkeys and academics for you, picking whichever pays for itself fastest. Stays through every new problem.',c:3000,s:2},
+ {id:'adm',n:'Department administrator',d:'Hires monkeys, academics and capuchins for you, picking whichever pays for itself fastest. Stays through every new problem.',c:3000,s:2},
  {id:'ten',n:'Tenure track',d:'Professors review 3× faster.',c:2.5e4},
  {id:'lea',n:'Proof assistant',d:'All reviewing 3× faster.',c:1e5},
  {id:'haw',n:'Conference in Hawaii',d:'3× citations.',c:5e5},
@@ -670,12 +672,14 @@ const K=()=>10**(15*Math.min(S.prob||0,MAXP));
 const goal=i=>ST[i].g*K();
 const JOURNALS=['the Annals of Simian Mathematics','Inventiones Bananae','the Journal of Primate Number Theory','Acta Monkeyca','Primates of Mathematics','Duke Mathematical Jungle Journal','Publications Mathématiques de l’IHÉS (Institut des Hautes Études Simiennes)','the Annals of Mathematics, somehow'];
 const TM=[1,3,8,20],LV=[3,8,15,25,40],LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
-const BUFF={fr:{n:'Banana frenzy',m:7,d:30,col:'#ffd23f',t:'typing ×7'},eu:{n:'Eureka!',m:10,d:20,col:'#5cc8ff',t:'review ×10'}};
+const BUFF={fr:{n:'Banana frenzy',m:7,d:30,col:'#ffd23f',t:'typing ×7'},eu:{n:'Eureka!',m:10,d:20,col:'#5cc8ff',t:'review ×10'},cs:{n:'Capuchin stampede',m:10,d:25,col:'#f0a35e',t:'ferrying ×10'}};
 const qCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const CLS=(()=>{try{const s=JSON.parse(localStorage.getItem('monkeys-class')||'null');return s&&qCode&&s.code===qCode?s:null}catch(e){return null}})();
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
-const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0});
+const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,inbox:0,cap:0,capF:0,lg:{},carried:0,topples:0,v2:1});
 let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(def(),d)}catch(e){}
+/* saves from before the ivory tower: the old pile becomes the outbox, and an empty faculty gets its first grad student */
+if(!S.v2){S.v2=1;if(!S.ac||!Object.values(S.ac).some(v=>v>0))S.ac=Object.assign({},S.ac,{gs:1})}
 const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvl=id=>{const x=S.xp[id]||0;let l=0;while(l<5&&x>=LV[l])l++;return l};
 const totL=()=>TOP.reduce((a,t)=>a+lvl(t.id),0);
@@ -705,11 +709,38 @@ const insight=()=>(1+.15*totL())*1.25**mastered();
 const gMul=()=>2**S.tw*(1+.5*S.br)*K()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*focusM();
 const aMul=()=>K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM()*focusM();
 const rate=nf=>(1-escFrac())*raw()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*(nf?1:focusM());
-const acR=g=>g.r*(has('cof')?2:1)*((g.id==='gs'||g.id==='pd')&&has('grn')?3:1)*(g.id==='pf'&&has('ten')?3:1);
-const revRate=()=>(2+ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0))*K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM()*focusM();
+const acR=g=>g.r*(has('cof')?2:1)*((g.id==='gs'||g.id==='pd')&&has('grn')?3:1)*(g.id==='gs'&&has('pen')?2:1)*(g.id==='pf'&&has('ten')?3:1)*(lgo('ms')?1.5:1);
+const revRate=()=>(ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0))*K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM()*focusM();
 const citM=()=>.1*(has('arx')?2:1)*(has('haw')?3:1)*S.rep;
 const repCol=()=>S.rep>=.8?'#86e3a6':S.rep>=.5?'#ffd23f':'#ff8a7a';
-const tapAmt=()=>(K()+revRate()*.08)*(has('pen')?3:1);
+/* ---------- logistics: monkeys type into the outbox, capuchin interns carry pages to the ivory tower's inbox ----------
+ ferry rate F = n · c / T · M, where n = capuchins, c = pages per armful, T = seconds per round trip, M = the same publishing,
+ award, medal, momentum and focus multipliers the monkeys get (capuchins are monkeys too). */
+const LGL=[
+ {id:'arm',n:'Bigger armfuls',d:'Capuchins carry 2× as many pages.',c:60,g:7},
+ {id:'spd',n:'Running shoes',d:'Capuchins run 1.5× faster.',c:120,g:7.5},
+ {id:'cur',n:'Tote bag',d:'You carry 2× as many pages per trip, plus 1 second of capuchin traffic.',c:20,g:6},
+ {id:'pw',n:'Paperweights',d:'The outbox stacks 3× higher before it topples.',c:40,g:5}];
+const LGO=[
+ {id:'wb',n:'Wheelbarrows',d:'Capuchins carry 4× as many pages.',c:400,s:0},
+ {id:'rb',n:'Rope bridge',d:'Round trips are 2× faster.',c:2500,s:1},
+ {id:'un',n:'Intern union',d:'For every 5 capuchins, a 6th joins unpaid.',c:9000,s:1},
+ {id:'pa',n:'Paper-airplane express',d:'Every 30 seconds, a fleet of paper airplanes flies 30 seconds of typing straight to the inbox.',c:3e4,s:2},
+ {id:'ms',n:'Mail sorting',d:'Pages arrive sorted: academics review 1.5× faster.',c:8e4,s:2},
+ {id:'zl',n:'Zip line',d:'Round trips are 3× faster.',c:5e5,s:3},
+ {id:'pt',n:'Pneumatic tubes',d:'Ferrying ×5.',c:8e6,s:4},
+ {id:'cb',n:'Conveyor belt',d:'Ferrying ×10.',c:2e8,s:5},
+ {id:'qc',n:'Quantum courier',d:'Ferrying ×25. Pages arrive before they are typed.',c:8e9,s:6}];
+var lgo=id=>!!(S.lg&&S.lg[id]),lgl=id=>(S.lg&&S.lg[id+'L'])||0;
+const capCost0=15,capN=()=>{const n=1+(S.cap||0)+(S.capF||0);return lgo('un')?Math.floor(n*1.2):n};
+const capC=()=>25*K()*2**lgl('arm')*(lgo('wb')?4:1);
+const tripS=()=>8/(1.5**lgl('spd')*(lgo('rb')?2:1)*(lgo('zl')?3:1));
+const frMul=()=>1.6**S.stage*achM()*medM()*bm('cs')*momM()*focusM()*(lgo('pt')?5:1)*(lgo('cb')?10:1)*(lgo('qc')?25:1);
+function ferryRate(){return capN()*capC()/tripS()*frMul()}
+const curCap=()=>100*K()*2**lgl('cur')*1.6**S.stage+ferryRate()*lgl('cur');
+const topAt=()=>2*goal(Math.min(S.stage,ST.length-1))*3**lgl('pw');
+const lglCost=r=>r.c*r.g**lgl(r.id)*K(),lgoCost=r=>r.c*K();
+function ferry(n){n=Math.max(0,Math.min(n,S.pile));S.pile-=n;S.inbox+=n;return n}
 const autoTier=()=>{const r=rate(1)/momM()/K();return r<5?1:r<300?2:r<3e4?3:4};
 const tier=()=>Math.min(S.sel,autoTier());
 /* prices: P(n) = P0 · K · 1.15^n. Buying k from n: P0 · K · 1.15^n · (1.15^k − 1) / 0.15 */
@@ -721,7 +752,7 @@ const twCost=()=>80*10**S.tw*K(),brCost=()=>300*7**S.br*K(),rsCost=r=>r.c*K();
 /* a right answer pays about 3 seconds of full-focus output, ×1/3/8/20 for difficulty, so solving keeps pace with production all game */
 const reward=t=>nice(TM[t-1]*(4*K()+3*rate(1))*(1+.1*Math.min(S.streak,10))*(has('fut')?1.5:1)*(S.insp>0?3:1)*studyM());
 const coher=()=>Math.min(.97,.06+.11*S.stage+.006*totL());
-function review(n){n=Math.max(0,Math.min(n,S.pile));S.pile-=n;S.proof+=n;const c=n*citM();S.cit+=c;S.citTot+=c;return n}
+function review(n){n=Math.max(0,Math.min(n,S.inbox));S.inbox-=n;S.proof+=n;const c=n*citM();S.cit+=c;S.citTot+=c;return n}
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No'];{const U=['','U','D','T','Qa','Qi','Sx','Sp','O','N'],T=['','Dc','Vg','Tg','Qag','Qig','Sxg','Stg','Og','Ng','Ce'];for(let k=11;k<=101;k++){const n=k-1;SUF.push(U[n%10]+T[Math.floor(n/10)])}}
 function fmt(n){if(!Number.isFinite(n))return n>0?'∞':'0';if(n<0)return'−'+fmt(-n);if(n<1000)return n<10&&n%1?n.toFixed(1):''+Math.floor(n);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length||S.numf==='sci')return n.toExponential(2).replace('+','');const v=n/10**(3*i);return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+SUF[i]}
 const banI='<svg class="bn"><use href="#ban"/></svg>',citI='<svg class="bn"><use href="#cit"/></svg>';
@@ -733,8 +764,8 @@ const ACH=[
  ['rad','Simplest radical form','Give 10 exact radical answers.',()=>S.radOK>=10],['hon','Honors student','Solve 10 honors problems.',()=>S.honOK>=10],
  ['m10','Barrel of monkeys','Own 10 primates.',()=>nGen()>=10],['m100','Nearly infinite monkeys','Own 100 primates.',()=>nGen()>=100],
  ['a1','Peer pressure','Hire an academic.',()=>nAc()>=1],['a50','Faculty meeting','Employ 50 academics.',()=>nAc()>=50],
- ['t100','Red-pen enthusiast','Review by tapping 100 times.',()=>S.taps>=100],['t1k','Carpal tunnel','Review by tapping 1,000 times.',()=>S.taps>=1000],
- ['p1e4','Paper mountain','Let 10K unreviewed pages pile up.',()=>S.pile>=1e4],['g1','Golden opportunity','Catch a golden banana.',()=>S.golds>=1],['g10','Banana baron','Catch 10 golden bananas.',()=>S.golds>=10],
+ ['t100','Pack mule','Carry 100 armfuls of pages yourself.',()=>S.taps>=100],['t1k','Carpal tunnel','Carry 1,000 armfuls of pages yourself.',()=>S.taps>=1000],['cp25','Intern army','Have 25 capuchin interns.',()=>capN()>=25],['cp500','Unpaid labor force','Have 500 capuchin interns.',()=>capN()>=500],['top','Timber!','Let the outbox topple.',()=>S.topples>=1],
+ ['p1e4','Paper mountain','Let 10K pages pile up in the outbox.',()=>S.pile>=1e4],['g1','Golden opportunity','Catch a golden banana.',()=>S.golds>=1],['g10','Banana baron','Catch 10 golden bananas.',()=>S.golds>=10],
  ['ms','Master of one','Master any topic.',()=>mastered()>=1],['r5','Well funded','Buy 5 research upgrades.',()=>Object.keys(S.rs).length>=5],
  ['l1','Published!','Publish a lemma.',()=>S.stage>=1],['l4','Halfway to Riemann','Publish 4 lemmas.',()=>S.stage>=4],['l8','Q.E.D.','Prove the Riemann Hypothesis.',()=>S.stage>=8],
  ['c1','Erratum','Publish a correction.',()=>S.corDone>=1],['c10','Learns from mistakes','Publish 10 corrections.',()=>S.corDone>=10],['cb','Comeback kid','Climb from under 50% reputation back to 100%.',()=>!!S.comeback],
@@ -744,7 +775,7 @@ const ACH=[
  ['dc','Decillion pages','Type 10³³ pages across all problems.',()=>S.typedAll>=1e33],['goo','Googol','Type a googol (10¹⁰⁰) pages.',()=>S.typedAll>=1e100]];
 function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach[id]=1;sfx('award');toast(`Award: ${n}${/[!.]$/.test(n)?'':'!'} All output +4%.`,1)}}
 /* offline progress */
-{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(r)} reviewed. Solve a problem to refocus them.`),400)}}
+{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} reviewed. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
 function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
@@ -763,6 +794,10 @@ const SND={
  buy:()=>{tn(1318,.08,{v:.12});tn(1760,.35,{v:.12,at:.07});nz(.2,{ft:'highpass',f:5000,v:.12,at:.05});tn(90,.12,{type:'sine',v:.2})},
  tap:()=>{const f=650+Math.random()*600;tn(f,.08,{type:'sine',to:f*.35,v:.25});nz(.05,{f:2500,v:.07})},
  empty:()=>tn(160,.12,{type:'square',v:.06}),
+ grab:()=>{nz(.07,{f:3200,v:.12});tn(300,.05,{type:'sine',to:420,v:.08})},
+ drop:()=>{nz(.05,{f:2200,v:.08});tn(660,.06,{type:'sine',v:.12});tn(990,.09,{type:'sine',v:.1,at:.05})},
+ crash:()=>{nz(.7,{f:900,to:150,v:.4,ft:'lowpass'});nz(.4,{f:4000,to:1500,v:.15,at:.05});tn(120,.45,{type:'sawtooth',to:45,v:.18})},
+ plane:()=>{nz(.6,{f:1500,to:5000,v:.07,q:3})},
  goldIn:()=>{[0,3,5,7,10,12,15,19].forEach((n,i)=>tn(NT(84+n),.25,{type:'sine',v:.07,at:i*.05}))},
  gold:()=>{[[72,0],[76,.08],[79,.16],[84,.24],[79,.36],[84,.44]].forEach(([n,a])=>tn(NT(n),.2,{v:.11,at:a}));tn(NT(88),.8,{type:'triangle',v:.16,at:.52});nz(.6,{ft:'highpass',f:6000,v:.06,at:.52})},
  news:()=>{nz(.55,{f:250,to:7000,v:.22,q:2});[[43,.5],[43,.72],[39,.96]].forEach(([n,a],i)=>tn(NT(n),i<2?.18:1,{type:'sawtooth',v:.17,at:a,vib:i===2?5:0}))},
@@ -873,8 +908,7 @@ function result(ok){
   const wasDis=focusM()<1;S.lastOk=Date.now();S.mom=Math.min(momCap(),(S.mom||0)+1+(st('grp')?1:0)+(P.t>=3?1:0));if(wasDis){distT=0;toast('Back to work! Your monkeys and academics are focused again.')}const r=reward(P.t);S.coins+=r;if(S.insp>0)S.insp--;S.streak++;S.best=Math.max(S.best,S.streak);S.solved++;{const q=S.tr[id]||[0,0];S.tr[id]=[q[0]+1,q[1]]}if(P.h)S.honOK++;S.xp[id]=(S.xp[id]||0)+P.t;
   S.scand=0;let fix='';if(P.cor){const back=S.cor.amt+.03;S.rep=Math.min(1,S.rep+back);S.cor=null;S.corDone++;fix=` · correction published, reputation +${Math.round(back*100)}%`;toast(`Correction published in ${pick(OUTLETS)}. Reputation now ${Math.round(S.rep*100)}%.`)}else S.rep=Math.min(1,S.rep+.02);
   if(S.low&&S.rep>=1)S.comeback=1;
-  const rv=review(10+revRate()*4);
-  $('inp').className='inp ok';$('fb').className='fb ok';$('fb').textContent=`Correct! +${fmt(r)} bananas${rv>=1?` · you also checked ${fmt(rv)} pages`:''}${fix}`;pop('+'+fmt(r));okFx(r,P.cor);
+    $('inp').className='inp ok';$('fb').className='fb ok';$('fb').textContent=`Correct! +${fmt(r)} bananas${fix}`;pop('+'+fmt(r));okFx(r,P.cor);
   const after=lvl(id);if(after>before){setTimeout(()=>{sfx('lvl');big(after===5?'MASTERED!':'LEVEL UP!','#86e3a6',P.tp.n)},450)}if(after>before)toast(after===5?`${P.tp.n} mastered! ${P.tp.pk} ×1.25 typing.`:`${P.tp.n}: ${LVN[after]}. Monkeys +15% typing.`);
   busy=1;setTimeout(()=>{busy=0;newProb();flushQ()},700);
  }else{
@@ -907,8 +941,14 @@ function renderShop(){
   h+=S.tw<5?row(TW[S.tw+1][1],'Typewriter: '+TW[S.tw+1][0],'',`Doubles every primate's typing. Needs ${twReq()} mastery in your active units (you have ${enL()}).`,'tw',''):`<div class="row"><span class="sw" style="background:${TW[5][1]}"></span><div class="nm">Typewriter: ${TW[5][0]}</div><div class="ds">There is no better typewriter. ×32 typing.</div></div>`;
   h+=row('#f6a54c','Banana break room',S.br,'Well-fed primates type faster: +50% per level.','br','');
   h+=S.gor?row('#3a3d42','Feed the gorilla',S.gfeed,`Your bodyguard misses ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed',''):row('#3a3d42','Gorilla bodyguard','','Smacks runaway monkeys back to their desks. Misses 50% of the time until you feed it.','gor','')}
- else if(S.stab==='ac'){h=`<p class="lede">Pages only count once they pass peer review. Academics review the pile; reviewed pages earn citations. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
+ else if(S.stab==='ac'){h=`<p class="lede">Pages only count once they pass peer review. Academics review the pages in the ivory tower's inbox; reviewed pages earn citations. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
   for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Reviews ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}}
+ else if(S.stab==='lg'){const F=ferryRate(),T=rate(),bott=F<T*.95;
+  h=`<p class="lede">Monkeys type into the outbox. Capuchin interns carry pages to the ivory tower's inbox, where the academics review them. Paid in bananas. Click the paper stack to carry ${fmt(curCap())} pages yourself.</p><p class="sm lgst">Ferrying <b>${fmt(F)}</b>/s vs typing <b>${fmt(T)}</b>/s${bott?' · <b class="bad">the capuchins are the bottleneck</b>':' · keeping up'}. Outbox topples at ${fmt(topAt())} pages.</p>`+bulkBar()+admBar();
+  h+=row('#c98a4b','Capuchin intern',capN(),`Carries ${fmt(capC())} pages per ${tripS()<1?tripS().toFixed(2):tripS().toFixed(1)}s round trip: ${fmt(capC()/tripS()*frMul())} pg/s each.${S.capF?` ${fmt(S.capF)} joined free after your papers.`:''}`,'c:cap','',false,has('adm'));
+  for(const r of LGL)h+=row('#f0a35e',r.n,lgl(r.id)||'',r.d,'l:'+r.id,'');
+  const nl=LGO.find(r=>!lgo(r.id)&&r.s>S.stage);for(const r of LGO.filter(r=>!lgo(r.id)&&(r.s<=S.stage||r===nl)).slice(0,5)){const lock=r.s>S.stage;h+=row(lock?'#3a4a42':'#e8c07a',lock?'???':r.n,'',lock?`Publish lemma ${r.s} to find out.`:r.d,'o:'+r.id,'',lock)}
+  const own=LGO.filter(r=>lgo(r.id));if(own.length)h+=`<div class="owned">${own.map(r=>`<span>${r.n}</span>`).join('')}</div>`}
  else if(S.stab==='st'){h=`<p class="lede">Make every right answer count for more. Paid in bananas. Momentum now ×${momM().toFixed(2)} (${Math.min(S.mom,momCap())} of ${momCap()} stacks, ×${momB().toFixed(2)} each).</p>`;
   h+=row('#86e3a6',`Practice set`,S.pp||0,`Problems pay 1.5× more bananas per level (now ×${(1.5**(S.pp||0)).toFixed(2)}).`,'p:pp','');
   const av=STUDY.filter(r=>!st(r.id)).slice(0,6);h+=av.map(r=>row('#86e3a6',r.n,'',r.d,'s:'+r.id,'')).join('')||'<p class="sm">Every study upgrade bought.</p>';
@@ -919,9 +959,9 @@ function renderShop(){
  $('shop').innerHTML=h;updShop();if(typeof railSync==='function')railSync();
 }
 /* how many a buy button buys: 1, 10, 100, or the most you can afford (n_max = floor(log_1.15(0.15·C/P0 + 1))) */
-function qty(id){const[k,x]=id.split(':');if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
-function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='gor')return[gorCost(),'b'];if(id==='gfeed')return[feedCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];const[k,x]=id.split(':');q=q||qty(id);if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
-function updShop(){for(const b of document.querySelectorAll('#shop .buy')){const id=b.dataset.b,[c,cur]=costOf(id);const q=qty(id);b.lastElementChild.textContent=(q>1?`×${fmt(q)} `:'')+fmt(c);b.setAttribute('aria-label',`Buy ${q>1?fmt(q)+' ':''}for ${fmt(c)} ${cur==='b'?'bananas':'citations'}`);const[k,x]=id.split(':'),gs=k==='g'?GENS.find(g=>g.id===x):k==='a'?ACS.find(g=>g.id===x):null;b.disabled=(cur==='b'?S.coins:S.cit)<c||(id==='tw'&&enL()<twReq())||(gs&&gs.s>S.stage)}}
+function qty(id){const[k,x]=id.split(':');if(k==='c')return S.bulk?S.bulk:Math.max(1,maxAff(capCost0,S.cap||0,S.coins));if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
+function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='gor')return[gorCost(),'b'];if(id==='gfeed')return[feedCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];const[k,x]=id.split(':');q=q||qty(id);if(k==='c')return[bulkCost(capCost0,S.cap||0,q),'b'];if(k==='l')return[lglCost(LGL.find(r=>r.id===x)),'b'];if(k==='o')return[lgoCost(LGO.find(r=>r.id===x)),'b'];if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
+function updShop(){for(const b of document.querySelectorAll('#shop .buy')){const id=b.dataset.b,[c,cur]=costOf(id);const q=qty(id);b.lastElementChild.textContent=(q>1?`×${fmt(q)} `:'')+fmt(c);b.setAttribute('aria-label',`Buy ${q>1?fmt(q)+' ':''}for ${fmt(c)} ${cur==='b'?'bananas':'citations'}`);const[k,x]=id.split(':'),gs=k==='g'?GENS.find(g=>g.id===x):k==='a'?ACS.find(g=>g.id===x):null;b.disabled=(cur==='b'?S.coins:S.cit)<c||(id==='tw'&&enL()<twReq())||(gs&&gs.s>S.stage)||(k==='o'&&LGO.find(r=>r.id===x).s>S.stage)}}
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');S.stab=b.dataset.s;renderShop()});
 $('shop').addEventListener('change',e=>{if(e.target.id==='aRes'){S.auto.res=+e.target.value;save()}});
 $('shop').addEventListener('click',e=>{const bk=e.target.closest('.bulk button');if(bk){S.bulk=+bk.dataset.k;sfx('tab');save();renderShop();return}
@@ -929,6 +969,9 @@ $('shop').addEventListener('click',e=>{const bk=e.target.closest('.bulk button')
  const b=e.target.closest('.buy');if(!b||b.disabled)return;buyFx(b);const id=b.dataset.b,q=qty(id),[c,cur]=costOf(id,q);if(cur==='b'){S.coins-=c;S.potB=Math.min(S.potB,S.coins)}else{S.cit-=c;S.potC=Math.min(S.potC,S.cit)}
  if(id==='tw'){S.tw++;toast(`New typewriters: ${TW[S.tw][0]}!`)}else if(id==='br')S.br++;
  else if(id==='gor'){S.gor=1;toast('Hired a gorilla bodyguard. Runaway monkeys, beware.',1)}else if(id==='gfeed'){S.gfeed++;toast(`The gorilla munches happily. It now misses ${Math.round(gFail()*100)}% of the time.`)}else if(id==='p:pp'){S.pp=(S.pp||0)+1;toast(`Practice set ${S.pp}: problems now pay ×${(1.5**S.pp).toFixed(2)}.`)}else if(id.startsWith('s:')){S.st[id.slice(2)]=1;toast(`Study: ${STUDY.find(r=>r.id===id.slice(2)).n}`,1)}
+ else if(id.startsWith('c:')){S.cap=(S.cap||0)+q;toast(q>1?`${fmt(q)} more capuchin interns. Unpaid, but enthusiastic.`:'Another capuchin intern signs up. Unpaid, but enthusiastic.')}
+ else if(id.startsWith('l:')){const x=id.slice(2);S.lg[x+'L']=lgl(x)+1;toast(`${LGL.find(r=>r.id===x).n}, level ${lgl(x)}.`)}
+ else if(id.startsWith('o:')){const x=id.slice(2);S.lg[x]=1;toast(`Logistics: ${LGO.find(r=>r.id===x).n}`,1)}
  else{const[k,x]=id.split(':');if(k==='g')S.g[x]=(S.g[x]||0)+q;else if(k==='a')S.ac[x]=(S.ac[x]||0)+q;else if(x==='adm'){S.adm=1;{const f=1-(S.auto.res||0)/100;S.potB=S.coins*f;S.potC=S.cit*f;lastB=null}toast('Hired a department administrator! Turn on auto-buy for each row in the Hire tabs.',1)}else{S.rs[x]=1;toast(`Research: ${RES.find(r=>r.id===x).n}`,1)}}
  checkAch();save();renderShop()});
 /* ---------- department administrator (auto-buy) ----------
@@ -941,21 +984,26 @@ function admTick(dt){if(lastB===null){lastB=S.coins;lastC=S.cit}
  S.potB=Math.min(S.potB,S.coins);S.potC=Math.min(S.potC,S.cit);let got=0;
  if(has('adm')&&S.auto.on)for(const[L,own,cur,mul,dr]of[[GENS,S.g,'b',gMul(),g=>g.r],[ACS,S.ac,'c',aMul(),g=>acR(g)]]){
   for(let n=0;n<60;n++){let best=null,bt=Infinity;
+   /* while the capuchins can't keep up, more typing only grows the outbox, so monkeys look 4× worse */
+   const jam=cur==='b'&&S.auto.x['c:cap']!==0&&ferryRate()<rate()*1.02?.25:1;
    for(const g of L){if(g.s>S.stage)continue;const id=(cur==='b'?'g:':'a:')+g.id;if(S.auto.x[id]===0)continue;
-    const P=bulkCost(g.c,own[g.id]||0,1),pot=cur==='b'?S.potB:S.potC,inc=cur==='b'?incB:incC,dR=dr(g)*mul;
+    const P=bulkCost(g.c,own[g.id]||0,1),pot=cur==='b'?S.potB:S.potC,inc=cur==='b'?incB:incC,dR=dr(g)*mul*jam;
     const T=(P>pot?(inc>0?(P-pot)/inc:Infinity):0)+P/Math.max(dR,1e-300);if(T<bt){bt=T;best=[g,P]}}
    if(!best)break;const[g,P]=best;if(cur==='b'?P>S.potB:P>S.potC)break;
    if(cur==='b'){S.coins-=P;S.potB-=P}else{S.cit-=P;S.potC-=P}own[g.id]=(own[g.id]||0)+1;got++}}
+ /* capuchins: only while ferrying can't keep up with typing; one at a time, from the banana pot */
+ if(has('adm')&&S.auto.on&&S.auto.x['c:cap']!==0)for(let n=0;n<60&&ferryRate()<rate()*1.02;n++){const P=bulkCost(capCost0,S.cap||0,1);if(P>S.potB)break;S.coins-=P;S.potB-=P;S.cap=(S.cap||0)+1;got++}
  lastB=S.coins;lastC=S.cit;
  if(got){if(tab==='shop')renderShop();if(!admFx||performance.now()-admFx>1500){admFx=performance.now();sfx('buy')}}}
 let admFx=0;
 /* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
 function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
- for(const k of['coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};fix(S,'rep',1);
- for(const o of[S.g,S.ac,S.xp])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
+ for(const k of['inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
+ for(const o of[S.g,S.ac,S.xp,S.lg])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
 /* ---------- things to do: how many things in each section you can click right now ---------- */
-function todo(){const c={mk:0,ac:0,rs:0,st:0,proof:0};
+function todo(){const c={mk:0,ac:0,lg:0,rs:0,st:0,proof:0};
+ if(S.coins>=bulkCost(capCost0,S.cap||0,1))c.lg++;for(const r of LGL)if(S.coins>=lglCost(r))c.lg++;for(const r of LGO.filter(r=>!lgo(r.id)&&r.s<=S.stage).slice(0,5))if(S.coins>=lgoCost(r))c.lg++;
  for(const g of GENS)if(g.s<=S.stage&&S.coins>=bulkCost(g.c,S.g[g.id]||0,1))c.mk++;
  if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;if(S.coins>=(S.gor?feedCost():gorCost()))c.mk++;
  for(const g of ACS)if(g.s<=S.stage&&S.cit>=bulkCost(g.c,S.ac[g.id]||0,1))c.ac++;
@@ -963,8 +1011,8 @@ function todo(){const c={mk:0,ac:0,rs:0,st:0,proof:0};
  if(S.coins>=ppCost())c.st++;for(const r of STUDY.filter(r=>!st(r.id)).slice(0,6))if(S.coins>=stCost(r))c.st++;
  c.proof=canPub()||S.stage>=ST.length?1:0;return c}
 const setBd=(el,n)=>{const b=el&&el.querySelector('.bd');if(!b)return;const v=n>0?`${n}<span class="vh"> available</span>`:'';if(b.innerHTML!==v)b.innerHTML=v;b.hidden=!(n>0)};
-function updTodo(){const c=todo(),sh=c.mk+c.ac+c.rs+c.st;
- for(const k of['mk','ac','rs','st']){setBd(document.querySelector(`#rail [data-v=${k}]`),c[k]);setBd(document.querySelector(`#seg [data-s=${k}]`),c[k])}
+function updTodo(){const c=todo(),sh=c.mk+c.ac+c.lg+c.rs+c.st;
+ for(const k of['mk','ac','lg','rs','st']){setBd(document.querySelector(`#rail [data-v=${k}]`),c[k]);setBd(document.querySelector(`#seg [data-s=${k}]`),c[k])}
  setBd(document.querySelector('#rail [data-v=proof]'),c.proof);setBd($('t-shop'),sh);setBd($('t-proof'),c.proof);
  const rp=S.stage>=ST.length?'Start the next problem':canPub()?`Lemma ${S.stage+1} ready to publish`:`Lemma ${S.stage+1} of 8`;if($('railP').textContent!==rp)$('railP').textContent=rp;
  const rm=`${enL()} mastery in play`;if($('railM').textContent!==rm)$('railM').textContent=rm}
@@ -982,14 +1030,14 @@ $('pad').addEventListener('mousedown',e=>e.preventDefault());
 /* a mouse click on any button hands the keyboard straight back to the problem, so Enter means Check, not "buy again" */
 document.addEventListener('click',e=>{if(!e.detail)return;const b=e.target.closest('button,a');if(b&&!b.closest('.ov')&&document.activeElement===b)b.blur()},true);
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&!e.target.closest('.ov'))setTimeout(()=>e.target.blur(),0)},true);/* clicking keypad keys must not steal keyboard focus, so Enter keeps meaning Check */
-$('cv').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();const r=$('cv').getBoundingClientRect();$('cv').dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+r.width/2,clientY:r.top+r.height*.6,bubbles:true}))});
+$('cv').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();if(Zv<.5)quickTrip()});
 document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ts=[...document.querySelectorAll('.tab')].filter(b=>b.offsetParent),i=ts.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];n.click();n.focus()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('clsOv').classList.contains('on')&&$('jX'))$('clsOv').classList.remove('on')});
 $('mast').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)return;if(b.dataset.f!=='mix'&&!enT().some(t=>t.id===b.dataset.f)){toast(cTop?'Your teacher left that topic out of this class game.':'Turn on its unit first.');return}S.focus=b.dataset.f;save();renderMast();newProb();if(innerWidth<900)setTab('solve')});
 /* ---------- proof ---------- */
 const canPub=()=>S.stage<ST.length&&S.proof>=goal(S.stage)&&enL()>=req(ST[S.stage].m)&&S.rep>=.5;
 function renderProof(){
- $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the pile. Academics, and you tapping the workshop, peer-review them. Only reviewed pages count toward a lemma.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li><li>Every right answer adds <b>momentum</b>: ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${grace()/60===1?'a minute':'2 minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. A minute after that they make a run for the exit. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
+ $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the outbox. Capuchin interns, and you, carry them to the ivory tower's inbox, where academics peer-review them. Only reviewed pages count toward a lemma. Let the outbox grow past ${fmt(topAt())} pages and it topples, scattering a tenth of it.</li><li>Every lemma you publish draws more unpaid capuchin interns: 5, then 9, 16, 29… for each one.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li><li>Every right answer adds <b>momentum</b>: ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${grace()/60===1?'a minute':'2 minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. A minute after that they make a run for the exit. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
  $('lems').innerHTML=`<p class="ptitle">Problem ${S.prob+1}: <b>${PROB().n}</b></p>`+ST.map((s,i)=>{const ln=lemName(i);if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${ln}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${ln}</span><span class="sm">${fmt(goal(i))} reviewed pages · ${req(s.m)} mastery</span></div>`;
  return`<div class="lem"><span class="nm">Lemma ${i+1}: ${ln}</span><div class="req"><span>Reviewed</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div><div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('')+medalBox();
  const n=Object.keys(S.ach).length;$('awIntro').textContent=`${n} of ${ACH.length} earned. Each award adds 4% to typing and reviewing (now ×${achM().toFixed(2)}).`;
@@ -997,18 +1045,18 @@ function renderProof(){
  updProof();
 }
 function updProof(){
- $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.proof)],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Review taps',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.proof)],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Review taps',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
-$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.stage++;const bonus=goal(S.stage-1)*.02*citM();S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
+$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
  if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.proof)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
- else{const g=GENS.find(x=>x.s===S.stage),a=ACS.find(x=>x.s===S.stage);toast(`Accepted by ${j}! +${fmt(bonus)} citations, ×1.6 output.${g?' New hire: '+g.n+'.':''}${a?' New reviewer: '+a.n+'.':''}`)}
+ else{const g=GENS.find(x=>x.s===S.stage),a=ACS.find(x=>x.s===S.stage);toast(`Accepted by ${j}! +${fmt(bonus)} citations, ×1.6 output, ${fc} capuchins want an internship.${g?' New hire: '+g.n+'.':''}${a?' New reviewer: '+a.n+'.':''}`)}
  renderProof();renderShop();renderStars()});
 $('winBtn').onclick=()=>$('win').classList.remove('on');
 /* Fields Medals (prestige): L = floor(cbrt(W / 1e12)) where W = lifetime pages reviewed, each problem's pages counted in units of its K */
 function medalBox(){const done=S.stage>=ST.length,g=medalGain();if(!done&&!S.medals&&!S.prob)return`<p class="sm mbox">Prove all 8 lemmas to move on to the next Millennium Problem and earn Fields Medals.</p>`;
  return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, reviewing and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever reviewed: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale.</p>${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
 function nextProblem(){S.lifeW=(S.lifeW||0)+S.proof/K();const got=medalsAt(S.lifeW)-S.medals;S.medals=medalsAt(S.lifeW);S.probsDone=(S.probsDone||0)+1;S.prob++;
- Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,lastOk:Date.now()});lastB=null;
+ Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,lastOk:Date.now(),inbox:0,cap:0,capF:0,lg:{}});S.ac={gs:1};lastB=null;
  $('win').classList.remove('on');confetti();sfx('pub');big(`${got} medal${got===1?'':'s'}`,'#ffd23f',PROB().n);toast(`New problem: ${PROB().n}. Everything costs and earns 10¹⁵× more, and your medals give ×${medM().toFixed(2)}.`,1);checkAch();save();renderProof();renderShop();newProb()}
 $('lems').addEventListener('click',e=>{if(e.target.id==='nextP')nextProblem()});
 $('winNext').onclick=nextProblem;
@@ -1025,10 +1073,23 @@ let rsT=0;$('reset').onclick=()=>{if(!rsT){rsT=1;$('reset').textContent='Tap aga
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
 $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
- if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best);sfx('fix');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}if(S.pile<1){sfx('empty');flo(x,y,'pile is empty','#fff');return}const n=review(tapAmt());S.taps++;sfx('tap');burst(e.clientX,e.clientY,6,['#fff','#5cc8ff','#f7f4ea'],45);if(S.taps%25===0)fly([e.clientX,e.clientY],$('cits').parentElement,2,'<svg><use href="#cit"/></svg>');flo(x,y,'+'+fmt(n)+' ✓');tapFx.push({x:e.clientX-b.left,y:e.clientY-b.top,t:performance.now()})});
+ if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best);sfx('fix');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
+ if(Zv>=.5)return;const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;PTR=[bx,by];
+ if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it at the inbox','#fff')}return}
+ if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}else flo(x,y,'click the paper stack','#fff')});
+/* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
+var carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
+const overPile=(bx,by)=>!!PHIT&&Math.abs(bx-PHIT[0])<=13&&by>=PHIT[2]-8&&by<=PHIT[1]+8;
+const overIn=(bx,by)=>!!IHIT&&Math.abs(bx-IHIT[0])<=13&&by>=IHIT[1]-18&&by<=IHIT[1]+8;
+function pickUp(cx,cy){const b=room.getBoundingClientRect();if(S.pile<1){sfx('empty');flo(cx-b.left,cy-b.top,'the outbox is empty','#fff');return}carry=Math.min(curCap(),S.pile);S.pile-=carry;sfx('grab');flo(cx-b.left,cy-b.top,`picked up ${fmt(carry)}`,'#f4efe2');burst(cx,cy,5,['#fff','#f4efe2'],35)}
+function dropCarry(cx,cy){const b=room.getBoundingClientRect(),n=carry;S.inbox+=n;S.carried=(S.carried||0)+n;S.taps++;carry=0;sfx('drop');burst(cx,cy,8,['#fff','#5cc8ff','#f7f4ea'],45);flo(cx-b.left,cy-b.top,`+${fmt(n)} delivered`,'#5cc8ff');tapFx.push({x:cx-b.left,y:cy-b.top,t:performance.now()});checkAch()}
+/* keyboard: Enter on the workshop does a whole trip at once */
+function quickTrip(){const r=cv.getBoundingClientRect(),cx=r.left+(PHIT?PHIT[0]*r.width/cv.width:r.width/2),cy=r.top+(PHIT?PHIT[1]*r.height/cv.height:r.height/2);if(carry<=0)pickUp(cx,cy);if(carry>0)dropCarry(r.left+(IHIT?IHIT[0]*r.width/cv.width:r.width*.6),r.top+(IHIT?IHIT[1]*r.height/cv.height:r.height*.7))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&carry>0){S.pile+=carry;carry=0}});
 $('gold').addEventListener('click',()=>{{const r=$('gold').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30,undefined,130)}sfx('gold');big('GOLDEN!','#ffd23f');$('gold').hidden=true;goldAt=performance.now()+goldGap();S.golds++;const dur=has('hot')?2:1,r=Math.random(),b=$('gold').getBoundingClientRect(),rb=room.getBoundingClientRect(),x=b.left-rb.left+29,y=b.top-rb.top+29;let msg;
- if(r<.3){S.buffs.push({k:'fr',e:Date.now()+BUFF.fr.d*1000*dur});msg=`Banana frenzy! Typing ×7 for ${BUFF.fr.d*dur}s.`}
- else if(r<.55){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Reviewing ×10 for ${BUFF.eu.d*dur}s.`}
+ if(r<.25){S.buffs.push({k:'fr',e:Date.now()+BUFF.fr.d*1000*dur});msg=`Banana frenzy! Typing ×7 for ${BUFF.fr.d*dur}s.`}
+ else if(r<.42){S.buffs.push({k:'cs',e:Date.now()+BUFF.cs.d*1000*dur});msg=`Capuchin stampede! Ferrying ×10 for ${BUFF.cs.d*dur}s.`}
+ else if(r<.58){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Reviewing ×10 for ${BUFF.eu.d*dur}s.`}
  else if(r<.75){const g=Math.max(30*K(),reward(tier())*6);S.coins+=g;msg=`Lucky bunch! +${fmt(g)} bananas.`}
  else if(r<.9){const c=Math.max(20*K(),revRate()*citM()*150);S.cit+=c;S.citTot+=c;msg=`Citation storm! +${fmt(c)} citations.`}
  else{S.insp+=5;msg='Inspiration! Your next 5 correct answers pay ×3 bananas.';$('insp').hidden=false;$('insp').textContent=`Inspired ×3 (${S.insp} left)`}
@@ -1046,6 +1107,9 @@ const lerpC=(a,b,k)=>{const p=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=p
 const SKY=['#7ec8ff','#ffb36b','#2a2f6b','#141838','#ff9fc0'];
 function skyAt(ph){const i=Math.floor(ph*5),k=ph*5-i;return lerpC(SKY[i],SKY[(i+1)%5],k)}
 function confetti(){for(let i=0;i<90;i++)conf.push({x:Math.random(),y:-Math.random()*.3,vx:(Math.random()-.5)*.25,vy:.15+Math.random()*.35,c:pick(['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#ff8f6b']),l:3+Math.random()*2})}
+/* a capuchin intern: small, brown with a cream face and a curly tail; carries a bundle when heading for the inbox */
+function capuchin(X,Y,dir,load,t){const st=Math.sin(t*16)>0?1:0;rect(X-2,Y-6,5,4,'#6b4426');rect(X-1-st,Y-2,1,2,'#4a2c18');rect(X+2+st-1,Y-2,1,2,'#4a2c18');rect(X-2,Y-9,5,3,'#4a2c18');rect(X-1+(dir>0?1:0),Y-8,3,2,'#f0dcb4');rect(X+(dir>0?1:0),Y-8,1,1,'#000');
+ const tx=X-dir*3;rect(tx,Y-7,1,3,'#4a2c18');rect(tx-dir,Y-8,1,1,'#4a2c18');if(load){rect(X-3,Y-13,7,4,'#fffbe8');rect(X-3,Y-11,7,1,'#d8d2c0');rect(X,Y-13,1,4,'#c8433a')}}
 function monkey(X,Y,gi,k,t){const g=GENS[gi],bob=Math.sin(t*(10+gi*2)+k*1.7)>0?1:0;
  rect(X-3,Y-14,6,7,g.col);rect(X-3,Y-11,6,3,g.sh);rect(X-3,Y-19,6,5,g.col);rect(X-2,Y-17,4,3,'#e8c49a');rect(X-2,Y-17,1,1,'#222');rect(X+1,Y-17,1,1,'#222');
  if(gi===1){rect(X-3,Y-17,6,1,'#111')}if(gi===2){rect(X-4,Y-21,8,1,'#222');rect(X-1,Y-22,2,1,'#222');rect(X+3,Y-21,1,3,'#ffd23f')}if(gi===3)rect(X-3,Y-20,6,2,'#5bbf6b');if(gi===4){rect(X+1,Y-17,2,1,'#ff3b3b')}if(gi===5)rect(X-1,Y-22,2,2,`hsl(${(t*120+k*40)%360},90%,65%)`);
@@ -1059,11 +1123,14 @@ function person(X,Y,gi,j,t){const g=ACS[gi],sk=SKIN[Math.floor(hsh(j)*5)],hr=HAI
 function drawRoom(t){
  const mk=[];GENS.forEach((g,gi)=>{for(let i=0;i<(S.g[g.id]||0)&&mk.length<150;i++)mk.push(gi)});
  const ac=[];ACS.forEach((g,gi)=>{for(let i=0;i<(S.ac[g.id]||0)&&ac.length<90;i++)ac.push(gi)});
- const m=mk.length,a=ac.length,N=Math.max(5,Math.min(18,Math.ceil(Math.sqrt((m+a+5)*1.7))+1)),tw=16,th=8,WH=40;
+ /* two rooms on one isometric grid: the monkey workshop at x,y ∈ [0,N], the ivory tower at x ∈ [N+G, N+G+M], y ∈ [−G−M, −G],
+  which puts the tower beside the workshop on screen, a path of G tiles between them */
+ const m=mk.length,a=ac.length,N=Math.max(5,Math.min(18,Math.ceil(Math.sqrt((m+4)*1.7))+1)),M=Math.max(4,Math.min(14,Math.ceil(Math.sqrt((a+3)*1.9))+1)),G=2,tw=16,th=8,WH=40;
  trackSpawn(m,a,t);
- const sc=Math.max(.5,Math.min(CW/(N*tw+24),CH/(N*th+WH+30)));SC=sc;
+ const top0=Math.min(0,4*(N-M)),bot0=Math.max(8*N,4*(N+M)),Wd=16*(N+G+M)+28,Hd=bot0-top0+WH+30;
+ const sc=Math.max(.5,Math.min(CW/Wd,CH/Hd));SC=sc;
  const w=Math.max(1,Math.round(CW/sc)),h=Math.max(1,Math.round(CH/sc));if(rc.width!==w||rc.height!==h){rc.width=w;rc.height=h}
- const ox=Math.round(w/2),oy=Math.round((h-(N*th+WH))/2+WH-2),iso=(x,y)=>[ox+(x-y)*tw/2,oy+(x+y)*th/2],up=(p,d)=>[p[0],p[1]-d],lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
+ const ox=Math.round(w/2-8*(G+M)),oy=Math.round((h-(bot0-top0+WH))/2+WH-2-top0),iso=(x,y)=>[ox+(x-y)*tw/2,oy+(x+y)*th/2],up=(p,d)=>[p[0],p[1]-d],lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
  const ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
  const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.55));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);
  const A=iso(0,0),B=iso(N,0),C=iso(0,N);
@@ -1078,37 +1145,74 @@ function drawRoom(t){
  if(N>=8){const pp=[[N-3.3,'#ff7bb0','c'],[N-2.3,'#5cc8ff','t']];for(const[py,col,s]of pp){const p0=iso(0,py),p1=iso(0,py+.65);poly([up(p0,14),up(p1,14),up(p1,30),up(p0,30)],col);const cc=lerp(up(p0,22),up(p1,22),.5);if(s==='c'){c2.fillStyle='#fff';c2.beginPath();c2.arc(cc[0],cc[1],2.5,0,7);c2.fill()}else poly([[cc[0],cc[1]-3],[cc[0]+3,cc[1]+3],[cc[0]-3,cc[1]+3]],'#fff')}}
  // chalkboard and bookshelf on the right wall
  const bEnd=Math.max(1.6,N-2.2),b0=iso(.4,0),b1=iso(bEnd,0);
- poly([up(b0,10),up(b1,10),up(b1,33),up(b0,33)],'#6b4426');poly([up(b0,11),up(b1,11),up(b1,32),up(b0,32)],'#1d4a37');
- c2.strokeStyle='rgba(238,243,232,.6)';c2.lineWidth=1;c2.beginPath();for(let r=0;r<3;r++){let k=.06,s=r*7+S.stage;while(k<.9){const len=.05+((s*37)%10)/80,p=up(lerp(b0,b1,k),27-r*4),q=up(lerp(b0,b1,Math.min(.94,k+len)),27-r*4);c2.moveTo(p[0],p[1]);c2.lineTo(q[0],q[1]);k+=len+.04;s++}}c2.stroke();
- const pr=S.stage<ST.length?Math.min(1,S.proof/goal(S.stage)):1;poly([up(b0,14),up(b1,14),up(b1,16),up(b0,16)],'#0f2a1f');poly([up(b0,14),up(lerp(b0,b1,pr),14),up(lerp(b0,b1,pr),16),up(b0,16)],'#5cc8ff');
+ poly([up(b0,12),up(b1,12),up(b1,32),up(b0,32)],'#6b4426');poly([up(b0,13),up(b1,13),up(b1,31),up(b0,31)],'#c4935a');
+ {const np=Math.max(2,Math.round((bEnd-.4)*2));for(let i=0;i<np;i++){const k=(i+.5)/np,p=up(lerp(b0,b1,k),27-(i%2)*6+(hsh(i*2.3)-.5)*3);rect(p[0]-2,p[1]-1,5,7,i%3?'#f4f0e2':'#fffbe8');rect(p[0]-1,p[1]+1,3,1,'#9aa3ad');rect(p[0]-1,p[1]+3,2,1,'#9aa3ad');rect(p[0],p[1]-2,1,1,['#e23b3b','#5cc8ff','#ffd23f'][i%3])}}
  const s0=iso(bEnd+.3,0),s1=iso(N-.2,0);for(let i=0;i<3;i++){poly([up(s0,9+i*8),up(s1,9+i*8),up(s1,10+i*8),up(s0,10+i*8)],'#6b4426');for(let k=0;k<8;k++){const p=up(lerp(s0,s1,k/8+.03),11+i*8);rect(p[0],p[1]-5+(k%3?0:1),1,5-(k%3?0:1),HOOD[(k+i*3)%6])}}
  // floor
  for(let x=0;x<N;x++)for(let y=0;y<N;y++)poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(x+y)%2?'#c88a52':'#b9793f');
+ // the path from the workshop's outbox to the tower's inbox (cobbles), then the ivory tower itself
+ const isoT=(x,y)=>iso(x+N+G,y-G-M);
+ {const pc='#8f8778',pd='#776f61';poly([iso(N,1),iso(N+G+1,1),iso(N+G+1,2),iso(N,2)],pc);poly([iso(N+G,-G),iso(N+G+1,-G),iso(N+G+1,1),iso(N+G,1)],pc);
+  for(let i=0;i<G*5+4;i++){const u=hsh(i*4.1),v=hsh(i*2.7),q=i%2?iso(N+u*(G+1),1+v):iso(N+G+u,-G+v*(G+1));rect(q[0],q[1],2,1,pd)}}
+ {const A=isoT(0,0),B=isoT(M,0),C=isoT(0,M);
+  poly([A,C,up(C,WH),up(A,WH)],'#efe6cf');poly([A,B,up(B,WH),up(A,WH)],'#ddcfae');
+  poly([A,C,up(C,4),up(A,4)],'#d6c9a6');poly([A,B,up(B,4),up(A,4)],'#c4b48a');
+  poly([up(A,WH),up(C,WH),up(C,WH+3),up(A,WH+3)],'#ffd23f');poly([up(A,WH),up(B,WH),up(B,WH+3),up(A,WH+3)],'#e0b42a');
+  // columns and arched windows on the left wall
+  for(let i=0;i<=M;i+=2){const c0=isoT(0,i);rect(c0[0]-1,c0[1]-WH,2,WH,'#fffaf0')}
+  for(let wy=.5;wy+1<=M-.3;wy+=2){const w0=isoT(0,wy),w1=isoT(0,wy+1),tp=lerp(up(w0,31),up(w1,31),.5);poly([up(w0,12),up(w1,12),up(w1,27),tp,up(w0,27)],'#b8ad95');poly([up(w0,13),up(w1,13),up(w1,26),[tp[0],tp[1]+1],up(w0,26)],sky);if(night){const sp=up(lerp(w0,w1,.4),20);rect(sp[0],sp[1],1,1,'#fff')}}
+  // the chalkboard: proof progress for the current lemma
+  const b0=isoT(.4,0),b1=isoT(M-.4,0);
+  poly([up(b0,10),up(b1,10),up(b1,33),up(b0,33)],'#6b4426');poly([up(b0,11),up(b1,11),up(b1,32),up(b0,32)],'#1d4a37');
+  c2.strokeStyle='rgba(238,243,232,.6)';c2.lineWidth=1;c2.beginPath();for(let r=0;r<3;r++){let k=.06,s=r*7+S.stage;while(k<.9){const len=.05+((s*37)%10)/80,p=up(lerp(b0,b1,k),27-r*4),q=up(lerp(b0,b1,Math.min(.94,k+len)),27-r*4);c2.moveTo(p[0],p[1]);c2.lineTo(q[0],q[1]);k+=len+.04;s++}}c2.stroke();
+  const pr=S.stage<ST.length?Math.min(1,S.proof/goal(S.stage)):1;poly([up(b0,14),up(b1,14),up(b1,16),up(b0,16)],'#0f2a1f');poly([up(b0,14),up(lerp(b0,b1,pr),14),up(lerp(b0,b1,pr),16),up(b0,16)],'#5cc8ff');
+  // carpet, and a plaque
+  for(let x=0;x<M;x++)for(let y=0;y<M;y++)poly([isoT(x,y),isoT(x+1,y),isoT(x+1,y+1),isoT(x,y+1)],(x+y)%2?'#4b3d7a':'#433670');
+  const pl=lerp(up(A,WH-4),up(C,WH-4),.5);c2.font='bold 5px monospace';const tw_=Math.ceil(c2.measureText('IVORY TOWER').width);rect(pl[0]-tw_/2-3,pl[1]-6,tw_+6,8,'#2a2340');c2.fillStyle='#ffd23f';c2.fillText('IVORY TOWER',Math.round(pl[0]-tw_/2),pl[1])}
  // assign tiles: monkeys from the back, reviewers from the front, the pile in between
  const tiles=[];for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){const y=s-x;if(y>=0&&y<N)tiles.push([x,y])}
  /* the paper tower stands on the right side of the room, by the bookshelf, across from the exit door */
  const pIdx=tiles.findIndex(q=>q[0]===N-2&&q[1]===1),pt=tiles[pIdx];
  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=pt[0]+dx,y=pt[1]+dy;if(x<0||y<0||x>=N||y>=N)continue;poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(dx||dy)?'#c8433a':'#a93530')}
- const occ=new Map();occ.set(pIdx,['p']);{let i=0;for(let k=0;k<m;k++){if(i===pIdx)i++;occ.set(i++,['m',mk[k],k])}let r=tiles.length-1;for(let j=0;j<a;j++){while(occ.has(r)&&r>0)r--;if(occ.has(r))break;occ.set(r--,['r',ac[j],j])}}
- const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pileH=S.pile<1?0:Math.min(34,2+Math.log10(S.pile+1)*4.5),mPos=[],rPos=[];
+ const occ=new Map();occ.set(pIdx,['p']);{let i=0;for(let k=0;k<m;k++){if(i===pIdx)i++;if(i>=tiles.length)break;occ.set(i++,['m',mk[k],k])}}
+ const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pf=Math.min(1,S.pile/topAt()),pileH=S.pile<1?0:Math.round(2+32*Math.sqrt(pf)),mPos=[],rPos=[];let IP=null;PHIT=[PP[0],PP[1],PP[1]-4-pileH];
  const tc=TW[S.tw][1];
- tiles.forEach((tl,i)=>{const o=occ.get(i);if(!o)return;const c=iso(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
+ /* the tower: the inbox in the front-left corner, where the path comes in; academics fill the room from the back */
+ const tilesT=[];for(let s=0;s<2*M-1;s++)for(let x=0;x<M;x++){const y=s-x;if(y>=0&&y<M)tilesT.push([x,y])}
+ const occT=new Map(),inI=tilesT.findIndex(q=>q[0]===0&&q[1]===M-1);occT.set(inI,['i']);{let i=0;for(let j=0;j<a;j++){if(i===inI)i++;if(i>=tilesT.length)break;occT.set(i++,['r',ac[j],j])}}
+ const place=(TL,OC,IS)=>TL.forEach((tl,i)=>{const o=OC.get(i);if(!o)return;const c=IS(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
   if(o[0]==='m'){const e=ESC[o[2]];if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,'#b07a48','#8a5a33','#6e4628');rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');mPos.push([X,Y])}
   else if(o[0]==='r'){person(X,Y+dropY('r',o[2],t)+jumpY(o[2]+5,t),o[1],o[2],t);desk(X,Y,'#e9e2d0','#b8ad95','#9a8f78');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+1,Y-7,1,1,'#e23b3b');rPos.push([X,Y])}
-  else{/* a chaotic leaning stack of sheets, one more for every bit the pile grows; extra stacks once it's huge */
-   const ns=S.pile<1?0:1+(S.pile>1e4)+(S.pile>1e7),base=[[0,0],[-7,2],[7,2]];
-   for(let s=0;s<ns;s++){const n=Math.max(1,Math.round(pileH*(1-s*.3))),lean=(hsh(s*9+1)-.5)*7,bx=X+base[s][0],by=Y-3+base[s][1];
+  else if(o[0]==='i'){/* the inbox: a tray on a little table, with a stack that grows with the delivered pages */
+   IP=[X,Y];IHIT=[X,Y-6];desk(X,Y,'#7d5cff','#5b3fd0','#46309f');rect(X-6,Y-10,12,3,'#3a2a80');rect(X-5,Y-11,10,1,'#9d86ff');
+   const ih=S.inbox<1?0:Math.min(14,1+Math.round(Math.log10(S.inbox+1)*1.6));for(let i=0;i<ih;i++)rect(X-4+(hsh(i*5.3)-.5)*2,Y-12-i,8,1,i%3?'#f4f0e2':'#fffbe8');
+   c2.font='bold 5px monospace';c2.fillStyle='#fff';c2.fillText('IN',X-4,Y-1);
+   if(carry>0){const a=.5+.5*Math.sin(t*8);c2.strokeStyle=`rgba(92,200,255,${a})`;c2.lineWidth=1;c2.strokeRect(X-11,Y-24,22,28)}}
+  else{/* a chaotic leaning stack of sheets that grows toward its topple limit and wobbles as it gets close; extra stacks once it's huge */
+   const ns=S.pile<1?0:1+(pf>.35)+(pf>.7),base=[[0,0],[-7,2],[7,2]],wob=pf>.6?Math.sin(t*(4+pf*6))*(pf-.6)*12:0;
+   for(let s=0;s<ns;s++){const n=Math.max(1,Math.round(pileH*(1-s*.3))),lean=(hsh(s*9+1)-.5)*7+wob,bx=X+base[s][0],by=Y-3+base[s][1];
     for(let i=0;i<n;i++){const f=i/Math.max(1,n),cx=bx+lean*f*f+(hsh(i*3.1+s*50)-.5)*3,cy=by-i,j=(hsh(i*7.7+s)-.5)*2,w=6,hh=3;
      const top=[[cx-w+j,cy],[cx+j*.5,cy-hh],[cx+w-j,cy],[cx-j*.5,cy+hh]];poly(top.map(q=>[q[0],q[1]+1]),i%5?'#cfc8b4':'#b9b19a');poly(top,i%7===3?'#fffbe8':i%4?'#f4f0e2':'#ebe5d2')}
     if(rate()>0&&s===0){const fl=Math.sin(t*9)*1.5,cx=bx+lean,cy=by-n-1;poly([[cx-6,cy+fl],[cx,cy-3],[cx+6,cy-fl],[cx,cy+3]],'#ffffff')}}
-   if(S.pile>=1&&rate()>revRate()*1.05){rect(X-1,Y-12-pileH,2,5,'#ff8f6b');rect(X-1,Y-6-pileH,2,1,'#ff8f6b')}}});
+   if(pf>.75&&(t*3)%1<.6){rect(X-1,Y-14-pileH,2,5,'#ff3b3b');rect(X-1,Y-8-pileH,2,1,'#ff3b3b')}
+   if(carry<=0&&S.pile>=1&&S.taps<3){const a=.5+.5*Math.sin(t*6);c2.strokeStyle=`rgba(255,210,63,${a})`;c2.lineWidth=1;c2.strokeRect(X-11,Y-8-pileH,22,pileH+14)}}});
+ place(tiles,occ,iso);place(tilesT,occT,isoT);
  // pages flowing: monkeys → pile → reviewers → chalkboard
- const typing=rate()>0,canRev=S.pile>=1;c2.fillStyle='#fffbe8';
+ const typing=rate()>0,canRev=S.inbox>=1;c2.fillStyle='#fffbe8';const RP=IP||PP;
  const fsheet=(x,y,q,k)=>{const fl=Math.cos(q*Math.PI*3+k),sp=Math.sin(q*Math.PI*2+k)*.7;c2.save();c2.translate(Math.round(x),Math.round(y));c2.rotate(sp);c2.scale(Math.abs(fl)<.15?.15*Math.sign(fl||1):fl,1);
   c2.fillStyle=fl>0?'#fffbe8':'#d8d2c0';c2.fillRect(-3,-2,6,4);if(fl>0){c2.fillStyle='#9aa3ad';c2.fillRect(-2,-1,4,.6);c2.fillRect(-2,.4,3,.6)}c2.restore()};
  mPos.forEach((p,k)=>{if(!typing||k%3||k>90)return;const q=(t*.42+k*.31)%1,x=p[0]+(PP[0]-p[0])*q,y=p[1]-12+(PP[1]-4-pileH-p[1]+12)*q-Math.sin(q*Math.PI)*16;fsheet(x,y,q,k)});
- rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=PP[0]+(p[0]-PP[0])*q,y=PP[1]-4-pileH+(p[1]-10-PP[1]+4+pileH)*q-Math.sin(q*Math.PI)*14;fsheet(x,y,q,j+3)}
+ rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=RP[0]+(p[0]-RP[0])*q,y=RP[1]-14+(p[1]-10-RP[1]+14)*q-Math.sin(q*Math.PI)*14;fsheet(x,y,q,j+3)}
   const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1});
+ // capuchin interns run armfuls from the outbox to the inbox and back (one sprite per intern, up to 12)
+ if(IP){const nc=Math.min(12,capN()),tv=Math.max(1.4,Math.min(8,tripS())),busy=S.pile>=1;
+  /* along the path: out of the workshop, along the cobbles, up into the tower */
+  const pts=[PP,iso(N+G+.5,1.5),IP],L1=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]),L2=Math.hypot(pts[2][0]-pts[1][0],pts[2][1]-pts[1][1]),at=u=>{const d=u*(L1+L2);if(d<=L1){const k=d/Math.max(1,L1);return lerp(pts[0],pts[1],k)}const k=(d-L1)/Math.max(1,L2);return lerp(pts[1],pts[2],k)};
+  for(let k=0;k<nc;k++){const q=(t/tv+k/nc)%1,go=q<.5,u=go?q*2:1-(q-.5)*2,pa=at(u),pb=at(Math.min(1,u+.01)),dir=(pb[0]-pa[0])*(go?1:-1)>=0?1:-1,side=(k%3-1)*2;
+   const x=Math.round(pa[0]+side),y=Math.round(pa[1]-Math.abs(Math.sin(u*Math.PI*8))*2+(k%2)*2);capuchin(x,y,dir,go&&busy,t+k)}}
+ // toppled sheets and paper airplanes
+ {const now=performance.now();topFx=topFx.filter(f=>now-f.t<1800);for(const f of topFx){const k=(now-f.t)/1000;for(let i=0;i<26;i++){const vx=(hsh(i*3.7+f.t)-.5)*90,vy=-30-hsh(i*1.3+f.t)*50,x=PP[0]+vx*k,y=Math.min(PP[1]+6+hsh(i)*6,PP[1]-10-pileH*.5+vy*k+70*k*k);c2.globalAlpha=Math.max(0,1-k/1.8);fsheet(x,y,(k*2+i*.1)%1,i);c2.globalAlpha=1}}
+  if(planeFx&&now-planeFx<2500){const k=(now-planeFx)/2500;for(let i=0;i<7;i++){const u=Math.min(1,Math.max(0,k*1.4-i*.06)),x=PP[0]+(RP[0]-PP[0])*u+(i%3-1)*5,y=PP[1]-30+(RP[1]-PP[1])*u-Math.sin(u*Math.PI)*25+i*2;if(u>0&&u<1)poly([[x-4,y],[x+4,y-1],[x-1,y+2]],'#fffbe8')}}}
  // the exit, and monkeys running for it
  {const d0=iso(0,N-1.15),d1=iso(0,N-.25),open=runs.some(r=>r[4].st==='out'&&r[4].p>.7);
   poly([d0,d1,up(d1,27),up(d0,27)],'#4a2c18');poly([lerp(d0,d1,.08),lerp(d0,d1,.92),up(lerp(d0,d1,.92),25),up(lerp(d0,d1,.08),25)],open?'#0b0f1c':'#3f8f4a');
@@ -1122,10 +1226,11 @@ function drawRoom(t){
  // distracted monkeys doze, bored academics sigh
  if(focusM()<1){c2.font='6px monospace';c2.fillStyle='#e8f4ff';mPos.forEach((p,k)=>{if(k%2)return;const q=(t*.6+k*.37)%1;c2.globalAlpha=1-q;c2.fillText('z',p[0]+3+q*4,p[1]-20-q*8);c2.globalAlpha=1});rPos.forEach((p,j)=>{if(j%2)return;const n=1+Math.floor((t*2+j)%3);c2.fillText('.'.repeat(n),p[0]-3,p[1]-21)})}
  // lamp glow
- for(const lx of [.3,.7]){const p=iso(N*lx,N*lx),gr=c2.createRadialGradient(p[0],p[1]-6,1,p[0],p[1]-6,N*6);gr.addColorStop(0,`rgba(255,220,140,${night?.28:.12})`);gr.addColorStop(1,'rgba(255,220,140,0)');c2.fillStyle=gr;c2.fillRect(0,0,w,h)}
+ for(const p of [iso(N*.3,N*.3),iso(N*.7,N*.7),isoT(M*.5,M*.5)]){gr=c2.createRadialGradient(p[0],p[1]-6,1,p[0],p[1]-6,N*6);gr.addColorStop(0,`rgba(255,220,140,${night?.28:.12})`);gr.addColorStop(1,'rgba(255,220,140,0)');c2.fillStyle=gr;c2.fillRect(0,0,w,h)}
  if(night){c2.fillStyle='rgba(20,24,70,.22)';c2.fillRect(0,0,w,h)}
+ if(carry>0&&PTR){const x=Math.round(PTR[0])+4,y=Math.round(PTR[1])+4;for(let i=0;i<5;i++)rect(x-1+(i%2),y-i,9,1,i%2?'#ffffff':'#e6e0cc');rect(x+3,y-5,1,6,'#c8433a');c2.font='bold 5px monospace';c2.fillStyle='#000';c2.fillText(fmt(carry),x+1,y+7);c2.fillStyle='#fff';c2.fillText(fmt(carry),x,y+6)}
  // reporters gather outside when reputation is low
- const nRep=S.rep<.95?Math.min(7,Math.ceil((1-S.rep)*9)):0;for(let i=0;i<nRep;i++){const p=iso(N+.55+(i%2)*.5,N-1.2-i*.9).map(Math.round),X=p[0],Y=p[1];rect(X-3,Y-12,6,7,['#3b3f4a','#6b2d2d','#2d4a6b','#4a4a2d'][i%4]);rect(X-2,Y-17,5,5,SKIN[i%5]);rect(X-2,Y-18,5,2,HAIR[(i+2)%6]);rect(X-6,Y-14,4,3,'#222');if(Math.sin(t*3+i*2.3)>.93){c2.globalAlpha=.9;rect(X-9,Y-17,6,6,'#fff');c2.globalAlpha=.35;rect(X-13,Y-21,14,14,'#fff');c2.globalAlpha=1}if(i===0){rect(X+3,Y-24,10,7,'#f4f4f0');rect(X+4,Y-22,8,1,'#c8433a');rect(X+4,Y-20,6,1,'#151515');rect(X+7,Y-17,1,6,'#6b4426')}}
+ const nRep=S.rep<.95?Math.min(7,Math.ceil((1-S.rep)*9)):0;for(let i=0;i<nRep;i++){const p=iso(Math.max(.3,N-1.6-i*.9),N+.6+(i%2)*.5).map(Math.round),X=p[0],Y=p[1];rect(X-3,Y-12,6,7,['#3b3f4a','#6b2d2d','#2d4a6b','#4a4a2d'][i%4]);rect(X-2,Y-17,5,5,SKIN[i%5]);rect(X-2,Y-18,5,2,HAIR[(i+2)%6]);rect(X-6,Y-14,4,3,'#222');if(Math.sin(t*3+i*2.3)>.93){c2.globalAlpha=.9;rect(X-9,Y-17,6,6,'#fff');c2.globalAlpha=.35;rect(X-13,Y-21,14,14,'#fff');c2.globalAlpha=1}if(i===0){rect(X+3,Y-24,10,7,'#f4f4f0');rect(X+4,Y-22,8,1,'#c8433a');rect(X+4,Y-20,6,1,'#151515');rect(X+7,Y-17,1,6,'#6b4426')}}
 }
 /* ---------- shared screen effects on the canvas ---------- */
 function fxOverlay(w,h,sc,t){
@@ -1214,7 +1319,7 @@ function drawCampus(t,Z,hires){
  // the workshop shrinks into the math building
  if(Z<1&&rc.width){const k=Math.min(1,e/.75),al=1-k;if(al>0){const r0=[0,0,w,h],bx=w/2+(mb.x0-CX)*S_,by=h/2+(mb.y0-CY)*S_,r1=[bx,by,(mb.x1-mb.x0)*S_,(mb.y1-mb.y0)*S_],rr=r0.map((v,j)=>v+(r1[j]-v)*e);c2.globalAlpha=al;c2.imageSmoothingEnabled=false;c2.drawImage(rc,rr[0],rr[1],rr[2],rr[3]);c2.globalAlpha=1}}
  fxOverlay(w,h,PX,t);
- const lbl=`Your campus: ${nb} building${nb>1?'s':''}${nb>1?', including the '+LANDMARKS.slice(1,Math.min(nb,8)).map(x=>x.toLowerCase().replace(' ai ',' AI ')).join(', '):''}${hasSite?`. The next building is ${Math.round(fr*100)}% built`:''}. Tap, or press Enter, to peer-review pages yourself.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
+ const lbl=`Your campus: ${nb} building${nb>1?'s':''}${nb>1?', including the '+LANDMARKS.slice(1,Math.min(nb,8)).map(x=>x.toLowerCase().replace(' ai ',' AI ')).join(', '):''}${hasSite?`. The next building is ${Math.round(fr*100)}% built`:''}. Go inside to carry pages to the ivory tower.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
 function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
  const hires=nGen()+nAc(),can=hires>=CAMPUS_AT,want=can&&S.view!=='inside'?1:0;
  if(can!==viewOn){viewOn=can;$('vbtn').hidden=!can;$('room').classList.toggle('hasv',can)}
@@ -1222,9 +1327,9 @@ function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
  $('vbtn').textContent=want?'Inside':'Campus';
  if(Zv<1){c2=rcx;drawRoom(t);c2=cx0}
  if(Zv<=0){if(cv.width!==rc.width||cv.height!==rc.height){cv.width=rc.width;cv.height=rc.height}c2.setTransform(1,0,0,1,0,0);c2.drawImage(rc,0,0);fxOverlay(rc.width,rc.height,SC,t);
-  const lbl='Your workshop. Tap, or press Enter, to peer-review pages yourself.';if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
+  const lbl='Your workshop. Click the paper stack, or press Enter, to carry pages to the academics\' inbox.';if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
  else drawCampus(t,Zv,hires)}
-$('cv').addEventListener('pointermove',e=>{let on=false;if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;on=escPos.some(([px,py])=>Math.abs(px-bx)<=10&&by-py>=-17&&by-py<=14)}cv.style.cursor=on?'pointer':''});
+$('cv').addEventListener('pointermove',e=>{let on=false;if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;on=escPos.some(([px,py])=>Math.abs(px-bx)<=10&&by-py>=-17&&by-py<=14)}let cur='';if(!on&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;PTR=[bx,by];if(carry>0){cur='grabbing';if(overIn(bx,by))dropCarry(e.clientX,e.clientY)}else if(overPile(bx,by))cur='grab'}cv.style.cursor=on?'pointer':cur});
 $('escb').onclick=()=>{if(Zv>.5){S.view='inside';sfx('whoosh');save()}};
 $('vbtn').onclick=()=>{S.view=S.view==='inside'?'auto':'inside';sfx('whoosh');save()};
 /* ---------- ticker ---------- */
@@ -1319,16 +1424,23 @@ let admT=0,distT=0,drainT=0;
 function focusTick(dt){escFrozen=!!(document.querySelector('.ov.on')||mode==='locked'||mode==='lswait'||(P&&P.ls&&mode==='ask'));if(escFrozen){S.lastOk=Math.max(S.lastOk||0,Date.now()-1000*Math.min(idleS(),grace()-1));return}
  if(!nGen()&&!nAc()){S.lastOk=Date.now();return}
  if(focusM()<1){if(!distT){distT=1;sfx('nudge');toast('Your monkeys got distracted and your academics are bored. Solve a problem to get them back to work!')}drainT+=dt;while(drainT>=4){drainT-=4;if(S.mom>0)S.mom--}}else{distT=0;drainT=0}}
+/* the outbox topples when it reaches its limit: a tenth of it scatters (lost), at most once every 3 seconds; in between it can't grow past the limit */
+let topCool=0,paT=0;
+function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCool>0){S.pile=L;return}
+ const lost=S.pile*.1;S.pile-=lost;S.topples=(S.topples||0)+1;topCool=3;sfx('crash');shake($('room'));topFx.push({t:performance.now()});
+ const b=room.getBoundingClientRect();flo(b.width*.62,b.height*.3,`CRASH! −${fmt(lost)} pages`,'#ff8a7a');
+ if(S.topples===1||S.topples%10===0)toast('The outbox toppled! A tenth of the pages scattered. Carry pages, hire capuchins, or buy paperweights.')}
+function planeTick(dt){if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=0;const n=ferry(rate()*30);if(n<1)return;planeFx=performance.now();sfx('plane');const b=room.getBoundingClientRect();flo(b.width*.5,b.height*.25,`✈ +${fmt(n)} pages by air`,'#f4efe2')}
 function frame(now){
- const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;review(rr*dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
+ const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;ferry(fr*dt);toppleTick(dt);planeTick(dt);review(rr*dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
  hudT+=dt;if(hudT>.12){hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
-  $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`pile ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>rr*1.05&&S.pile>=1);$('pR').textContent=`review ${fmt(rr)}/s`;
+  $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);$('pF').textContent=`ferry ${fmt(fr)}/s`;$('pI').textContent=`inbox ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);$('pR').textContent=`review ${fmt(rr)}/s`;
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();
   let fc='';if(fm<1)fc=`<span class="dis" title="Solve a problem to refocus them">Distracted · output ×${fm.toFixed(2)}</span>`;else if(idl>gr-15&&(nGen()||nAc()))fc=`<span class="rst">Restless · ${Math.ceil(gr-idl)}s</span>`;
   $('buffs').innerHTML=fc+(S.mom>0?`<span class="mom">Momentum ${Math.min(S.mom,momCap())} · ×${fmt(momM())}</span>`:'')+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
   if(S.stage<ST.length){$('stgName').title=PROB().n;$('stgName').textContent=`${S.prob?'P'+(S.prob+1)+' · ':''}Lemma ${S.stage+1}: ${lemName(S.stage)}`;$('stgBar').style.width=Math.min(100,S.proof/goal(S.stage)*100)+'%'}else{$('stgName').textContent=`${PROB().sh}: proved`;$('stgBar').style.width='100%'}
-  $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=nGen()||S.taps>2?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
+  $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=S.taps>2||S.typed>500?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
   if(tab==='shop')updShop();if(tab==='proof')updProof();goLbl();updTodo();
   const a=autoTier();if(a!==lastAuto){if(a>lastAuto&&a>S.seenTier){S.seenTier=a;sfx('tier');big('★'.repeat(a),'#ffd23f','harder problems unlocked');rain(50);toast(`Your monkeys type so fast that ${'★'.repeat(a)} problems unlocked: ×${TM[a-1]} bananas.`)}lastAuto=a;if(mode==='ask'&&!busy&&!inp)newProb();else renderStars()}
  }
