@@ -19,7 +19,7 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 | "Max" button | n_max = ⌊log₁.₁₅(0.15 · C / P₀ + 1)⌋ |
 | Production | sum over hires, then multiply: R = M · Σ nᵢ · rᵢ |
 | Ferrying | F = capuchins × pages per armful ÷ round-trip time × the same publishing, award, medal, momentum and focus multipliers |
-| Momentum (geometric) | output × bᵐ, m = stacks from right answers (b = 1.10, up to 1.15 with Study), capped at 10 and raised by Study |
+| Momentum (geometric) | output × bᵐ, m = stacks from right answers given within 20 s (b = 1.10, up to 1.15 with Study), capped at 10 and raised by Study |
 | Focus | after 60 s with no right answer, output slides to 20% over a minute and momentum drains 1 stack per 4 s |
 | Problem reward | difficulty (1/3/8/20) × (4K + 3 s of output) × streak × Study |
 | Auto-buy choice | the affordable hire (above your reserve) with the smallest payback time T = P / ΔR |
