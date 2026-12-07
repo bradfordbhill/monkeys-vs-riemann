@@ -44,7 +44,7 @@ You need two free accounts: **GitHub** (to hold the files) and **Render** (to ru
 2. Click **New +**, choose **Web Service**, and pick your `monkeys-vs-riemann` repository.
 3. Settings:
    - Runtime: **Node**
-   - Build command: leave blank, or `npm install`
+   - Build command: `npm install` (Render requires one; there is nothing to install, so it finishes instantly)
    - Start command: `node server.js`
    - Instance type: **Free**
 4. Click **Create Web Service**. After a minute or two you'll get an address like `https://monkeys-vs-riemann.onrender.com`. That's YOUR-SITE.
