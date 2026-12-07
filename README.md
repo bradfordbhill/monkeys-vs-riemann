@@ -22,7 +22,7 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 | Momentum (geometric) | output × bᵐ, m = stacks from right answers (b = 1.10, up to 1.15 with Study), capped at 10 and raised by Study |
 | Focus | after 60 s with no right answer, output slides to 20% over a minute and momentum drains 1 stack per 4 s |
 | Problem reward | difficulty (1/3/8/20) × (4K + 3 s of output) × streak × Study |
-| Auto-buy choice | the hire with the smallest payback time T = max(P − saved, 0) / income + P / ΔR |
+| Auto-buy choice | the affordable hire (above your reserve) with the smallest payback time T = P / ΔR |
 | Fields Medals (prestige) | L = ⌊∛(W / 10¹²)⌋, each +25% |
 | Problem scale | K = 10^(15 · problem), capped at 10²⁴⁰ |
 
@@ -30,7 +30,9 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 - **Logistics:** monkeys type into an outbox in their workshop; the academics work in a separate ivory tower. Capuchin interns (you start with one, 25 pages an armful) carry pages along a path to the tower's inbox, and only delivered pages get reviewed. Click the paper stack to pick up an armful yourself (100 pages to start) and move over the purple IN tray to drop it; Enter on the workshop does a whole trip. The Logistics shop sells more capuchins, bigger armfuls, running shoes, a tote bag, paperweights, and one-time upgrades (wheelbarrows, rope bridge, intern union, paper-airplane express, mail sorting, zip line, pneumatic tubes, conveyor belt, quantum courier). Each lemma you publish brings 5 · 1.8^(lemma − 1) free interns. An outbox that reaches 2 × the lemma's page goal (×3 per paperweight) topples and loses a tenth. The administrator can hire capuchins when ferrying falls behind typing; the other logistics upgrades are always bought by hand. A golden banana can start a capuchin stampede (ferrying ×10).
 - **Opening story** on first launch (reopen it from the Proof tab).
 - **Millennium Problems:** after the Riemann Hypothesis come P vs NP, Navier–Stokes, Yang–Mills, Hodge, Birch and Swinnerton-Dyer, the Poincaré conjecture (again), then open problems. Starting a new problem resets the lab and pays out Fields Medals.
-- **Department administrator:** a research upgrade after Lemma 2. It auto-buys monkeys, academics and capuchins, with per-row toggles and a reserve setting, and it stays through every new problem.
+- **Department administrator (late game):** a research upgrade that unlocks once the Riemann Hypothesis is proved. Whenever your balance is above the reserve you set (a share of your bananas and citations to keep), it buys the best-value hire it can afford: monkeys, academics, and capuchins while ferrying is behind typing. Per-row toggles; it stays through every new problem. Saves that bought it earlier get the 3,000 citations back.
+- **Buy all:** every shop tab has a Buy all button that buys each row you can afford, once, from the bottom of the tab up, at the current ×1/×10/×100/Max setting.
+- **Reset game…** (in the Proof tab) asks "Reset everything?" first, then erases all progress on that device, including medals and the story, and starts over.
 - **Campus:** at 60 hires the view zooms out from the workshop to a campus. Each 25% more hires adds a building. Landmarks come first, then dorms, offices and labs. The next building is a construction site that rises with every hire.
 - **Big numbers:** names run up to 10³⁰³ (Dc, UDc … DTg = 10⁹⁹ …). A sanity pass keeps every value finite.
 - **Laptop layout:** a side menu (Monkeys, Academics, Logistics, Research, Study, Mastery, Proof) next to a full-height shop, with the workshop and problem on the right and the keypad beside the question. Phones keep the tab layout.
