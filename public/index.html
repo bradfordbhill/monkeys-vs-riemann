@@ -1123,7 +1123,7 @@ $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),
  if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it at the inbox','#fff')}return}
  if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}else flo(x,y,'click the paper stack','#fff')});
 /* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
-var carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
+var MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
 var PHITS=[],IHITS=[];
 const overPile=(bx,by)=>PHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[2]-8&&by<=h[1]+6);
 const overIn=(bx,by)=>IHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[1]-18&&by<=h[1]+8);
@@ -1301,11 +1301,14 @@ function drawRoom(t){
  const tc=TW[S.tw][1];
  /* the tower: the inbox in the front-left corner, where the path comes in; academics fill the room from the back */
  const tilesT=[];for(let s=0;s<2*M-1;s++)for(let x=0;x<M;x++){const y=s-x;if(y>=0&&y<M)tilesT.push([x,y])}
- const occT=new Map();for(let j=0;j<LN;j++){const ii=tilesT.findIndex(q=>q[0]===j&&q[1]===M-1);if(ii>=0)occT.set(ii,['i',j])}{let i=0;for(let j=0;j<a;j++){while(occT.has(i))i++;if(i>=tilesT.length)break;occT.set(i++,['r',ac[j],j])}}
+ const occT=new Map();{const mi=tilesT.findIndex(q=>q[0]===M-1&&q[1]===0);if(mi>=0)occT.set(mi,['x'])}for(let j=0;j<LN;j++){const ii=tilesT.findIndex(q=>q[0]===j&&q[1]===M-1);if(ii>=0)occT.set(ii,['i',j])}{let i=0;for(let j=0;j<a;j++){while(occT.has(i))i++;if(i>=tilesT.length)break;occT.set(i++,['r',ac[j],j])}}
  const place=(TL,OC,IS)=>TL.forEach((tl,i)=>{const o=OC.get(i);if(!o)return;const c=IS(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
   if(o[0]==='m'){const e=ESC[o[2]];if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,...TH.dk);rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');if(TH.onDesk)TH.onDesk(X,Y,t,o[2]);mPos.push([X,Y])}
   else if(o[0]==='e'){/* an empty seat: a desk with its typewriter under a dust cover */desk(X,Y,...TH.dk);c2.globalAlpha=.35;desk(X,Y,'#000','#000','#000');c2.globalAlpha=1;rect(X-3,Y-8,6,3,'#77736b');rect(X-3,Y-8,6,1,'#8e8a80')}
   else if(o[0]==='r'){person(X,Y+dropY('r',o[2],t)+jumpY(o[2]+5,t),o[1],o[2],t);desk(X,Y,'#e9e2d0','#b8ad95','#9a8f78');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+1,Y-7,1,1,'#e23b3b');rPos.push([X,Y])}
+  else if(o[0]==='x'){/* the mailbox reviewed papers are posted into: blue, on a post, its red flag up while mail is arriving */
+   MBX=[X,Y-17];rect(X,Y-12,2,12,'#6b4426');rect(X-5,Y-21,11,9,'#2d5fb0');rect(X-4,Y-22,9,1,'#2d5fb0');rect(X-3,Y-23,7,1,'#2d5fb0');rect(X-5,Y-21,1,9,'#1f4688');rect(X-3,Y-18,7,1,'#0e1e40');
+   c2.font='bold 4px monospace';c2.fillStyle='#fff';c2.fillText('MAIL',X-4,Y-13);const up_=revAct>.01;rect(X+6,Y-(up_?24:18),1,up_?8:3,'#7a7f86');rect(X+6,Y-(up_?24:18),3,2,'#e23b3b')}
   else if(o[0]==='i'){/* the inbox: a tray on a little table, with a stack that grows with the delivered pages */
    if(o[1]===0){IP=[X,Y];IHIT=[X,Y-6]}IBs[o[1]]=[X,Y];IHITS.push([X,Y-6]);desk(X,Y,'#7d5cff','#5b3fd0','#46309f');rect(X-6,Y-10,12,3,'#3a2a80');rect(X-5,Y-11,10,1,'#9d86ff');
    const ih=S.inbox<1?0:Math.min(14,1+Math.round(Math.log10(S.inbox/LN+1)*1.6));for(let i=0;i<ih;i++)rect(X-4+(hsh(i*5.3)-.5)*2,Y-12-i,8,1,i%3?'#f4f0e2':'#fffbe8');
@@ -1324,12 +1327,14 @@ function drawRoom(t){
    if(carry<=0&&S.pile>=1&&S.taps<3){const a=.5+.5*Math.sin(t*6);c2.strokeStyle=`rgba(255,210,63,${a})`;c2.lineWidth=1;c2.strokeRect(X-11,Y-8-pileH,22,pileH+14)}}});
  place(tiles,occ,iso);place(tilesT,occT,isoT);
  // pages flowing: monkeys → pile → reviewers → chalkboard
- const typing=rate()>0,canRev=S.inbox>=1;c2.fillStyle='#fffbe8';const RP=IP||PP;
+ const typing=rate()>0,canRev=revAct>.01||S.inbox>=1;let MB=MBX;c2.fillStyle='#fffbe8';const RP=IP||PP;
  const fsheet=(x,y,q,k)=>{const fl=Math.cos(q*Math.PI*3+k),sp=Math.sin(q*Math.PI*2+k)*.7;c2.save();c2.translate(Math.round(x),Math.round(y));c2.rotate(sp);c2.scale(Math.abs(fl)<.15?.15*Math.sign(fl||1):fl,1);
   c2.fillStyle=fl>0?'#fffbe8':'#d8d2c0';c2.fillRect(-3,-2,6,4);if(fl>0){c2.fillStyle='#9aa3ad';c2.fillRect(-2,-1,4,.6);c2.fillRect(-2,.4,3,.6)}c2.restore()};
  mPos.forEach((p,k)=>{if(!typing||k%3||k>90)return;const q=(t*.42+k*.31)%1,x=p[0]+(PP[0]-p[0])*q,y=p[1]-12+(PP[1]-4-pileH-p[1]+12)*q-Math.sin(q*Math.PI)*16;fsheet(x,y,q,k)});
  rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=RP[0]+(p[0]-RP[0])*q,y=RP[1]-14+(p[1]-10-RP[1]+14)*q-Math.sin(q*Math.PI)*14;fsheet(x,y,q,j+3)}
-  const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1});
+  const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1;
+  /* a reviewed page, stamped with a green tick, flies off the desk and into the mailbox */
+  if(MB&&j%2===1&&j<70){const q2=(t*.45+j*.23)%1,x=p[0]+(MB[0]-p[0])*q2,y=p[1]-12+(MB[1]-p[1]+12)*q2-Math.sin(q2*Math.PI)*(18+hsh(j)*10);c2.globalAlpha=q2>.9?(1-q2)*10:1;fsheet(x,y,q2,j+7);rect(x-1,y-1,1,1,'#2e9e4f');rect(x,y,1,1,'#2e9e4f');rect(x+1,y-1,1,1,'#2e9e4f');rect(x+2,y-2,1,1,'#2e9e4f');c2.globalAlpha=1}});
  /* paper weather, part 2: loose sheets drifting down through the room */
  {const na=weatherN(rate(),40,4);for(let i=0;i<na;i++){const q=(t*(.05+hsh(i*2.1)*.06)+hsh(i*8.8))%1,x=w*(.1+.8*hsh(i*4.4))+Math.sin(t*.8+i)*14,y=-10+q*(h*.85);c2.globalAlpha=Math.min(1,(1-q)*4);fsheet(x,y,(t*.3+i*.13)%1,i);c2.globalAlpha=1}}
  // capuchin interns run armfuls from each outbox to its inbox and back (up to 12 sprites a lane)
