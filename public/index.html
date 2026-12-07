@@ -951,10 +951,10 @@ function check(){
 function result(ok){
  const id=P.tp.id,before=lvl(id);
  if(ok){
-  const wasDis=focusM()<1;S.lastOk=Date.now();const secs=P.ls&&S.lsA&&S.lsA.n===P.ls?S.lsA.ms/1000:(P.el||0),fast=secs<MOMT;if(fast)S.mom=Math.min(momCap(),(S.mom||0)+1+(st('grp')?1:0)+(P.t>=3?1:0));if(wasDis){distT=0;toast('Back to work! Your monkeys and academics are focused again.')}const r=reward(P.t);S.coins+=r;if(S.insp>0)S.insp--;S.streak++;S.best=Math.max(S.best,S.streak);S.solved++;{const q=S.tr[id]||[0,0];S.tr[id]=[q[0]+1,q[1]]}if(P.h)S.honOK++;S.xp[id]=(S.xp[id]||0)+P.t;
+  const wasDis=focusM()<1;S.lastOk=Date.now();const secs=P.ls&&S.lsA&&S.lsA.n===P.ls?S.lsA.ms/1000:(P.el||0),fast=secs<MOMT;if(fast)S.mom=Math.min(momCap(),(S.mom||0)+1+(st('grp')?1:0)+(P.t>=3?1:0));if(wasDis){distT=0;toast('Back to work! Your monkeys and academics are focused again.')}const r=gCut(reward(P.t));S.coins+=r;if(S.insp>0)S.insp--;S.streak++;S.best=Math.max(S.best,S.streak);S.solved++;{const q=S.tr[id]||[0,0];S.tr[id]=[q[0]+1,q[1]]}if(P.h)S.honOK++;S.xp[id]=(S.xp[id]||0)+P.t;
   S.scand=0;let fix='';if(P.cor){const back=S.cor.amt+.03;S.rep=Math.min(1,S.rep+back);S.cor=null;S.corDone++;fix=` · correction published, reputation +${Math.round(back*100)}%`;toast(`Correction published in ${pick(OUTLETS)}. Reputation now ${Math.round(S.rep*100)}%.`)}else S.rep=Math.min(1,S.rep+.02);
   if(S.low&&S.rep>=1)S.comeback=1;
-    $('inp').className='inp ok';$('fb').className='fb ok';$('fb').textContent=`Correct! +${fmt(r)} bananas${fast?'':` · no momentum (took ${Math.round(secs)}s; answer within ${MOMT}s)`}${fix}`;pop('+'+fmt(r));okFx(r,P.cor);
+    $('inp').className='inp ok';$('fb').className='fb ok';$('fb').textContent=`Correct! +${fmt(r)} bananas${S.gsvc?` (after the gorillas' ${GSVC*100}%)`:''}${fast?'':` · no momentum (took ${Math.round(secs)}s; answer within ${MOMT}s)`}${fix}`;pop('+'+fmt(r));okFx(r,P.cor);
   const after=lvl(id);if(after>before){setTimeout(()=>{sfx('lvl');big(after===5?'MASTERED!':'LEVEL UP!','#86e3a6',P.tp.n)},450)}if(after>before)toast(after===5?`${P.tp.n} mastered! ${P.tp.pk} ×1.25 typing.`:`${P.tp.n}: ${LVN[after]}. Monkeys +15% typing.`);
   busy=1;setTimeout(()=>{busy=0;newProb();flushQ()},700);
  }else{
@@ -988,8 +988,10 @@ function renderShop(){
   h+=row('#7d5cff','Expand the workshop',S.room||'',roomCap()*2>ROOMV?`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}: ${fmt(roomCap()*2/ROOMV)} rooms in the wing. Paid in citations.`:`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}. A bigger room. Paid in citations.`,'room','ac');
   h+=S.tw<5?row(TW[S.tw+1][1],'Typewriter: '+TW[S.tw+1][0],'',`Doubles every primate's typing. Needs ${twReq()} mastery in your active units (you have ${enL()}).`,'tw',''):`<div class="row"><span class="sw" style="background:${TW[5][1]}"></span><div class="nm">Typewriter: ${TW[5][0]}</div><div class="ds">There is no better typewriter. ×32 typing.</div></div>`;
   h+=row('#f6a54c','Banana break room',S.br,'Well-fed primates type faster: +50% per level.','br','');
-  h+=row('#3a3d42',S.gor?'Hire another gorilla':'Gorilla bodyguard',S.gor||'',S.gor?(S.gor>=GMAX?`A full team of ${GMAX} gorillas patrols the campus.`:`${S.gor} gorilla${S.gor>1?'s':''} on patrol. Each one chases its own runaway, in any building or out on the campus.`):'Smacks runaway monkeys back to their desks. Misses 50% of the time until you feed it.','gor','');
-  if(S.gor)h+=row('#3a3d42',S.gor>1?'Feed the gorillas':'Feed the gorilla',S.gfeed,`Your ${S.gor>1?'gorillas miss':'bodyguard misses'} ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed','')}
+  {const nb_=nB(),g_=Math.min(S.gor||0,nb_);
+  if(!S.gsvc)h+=row('#3a3d42',S.gor?'Hire another gorilla':'Gorilla bodyguard',S.gor||'',g_>=nb_?`Every building has its gorilla (${fmt(g_)} of ${fmt(nb_)}). A new building will need one too.`:S.gor?`${fmt(g_)} of ${fmt(nb_)} buildings guarded. Each gorilla guards one building: it chases that building's runaways, inside and across the campus. Each costs 1.6× the last.`:`Guards one building${nb_>1?` (you have ${fmt(nb_)})`:''}: smacks its runaway monkeys back to their desks. Misses 50% of the time until you feed it.`,'gor','');
+  h+=`<div class="row"><span class="sw" style="background:#1d2b2b"></span><div class="nm">Gorilla Bodyguard Services${S.gsvc?'<span class="own">on</span>':''}</div><div class="ds">A gorilla in every building, now and in every building you add. In return they take ${GSVC*100}% of every banana you earn.${S.gsvc?` Taken so far: ${fmt(S.gsvcTot||0)} bananas.`:S.gor?' Your own gorillas wait in the break room while you subscribe.':''}</div><button class="aut gsvcB${S.gsvc?' on':''}" aria-pressed="${!!S.gsvc}">${S.gsvc?'Cancel':'Sign up'}</button></div>`}
+  if(S.gor||S.gsvc)h+=row('#3a3d42',S.gor>1?'Feed the gorillas':'Feed the gorilla',S.gfeed,`Your ${gorN()>1?'gorillas miss':'bodyguard misses'} ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed','')}
  else if(S.stab==='ac'){h=`<p class="lede">Pages only count once they pass peer review. Academics review the pages in the ivory tower's inbox; reviewed pages earn citations. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
   for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Reviews ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}
   if(sinkOn())h+=row('#9b7b5a','Tenured professor',S.tn||'',`Reviews like ${SINK} ${bestA().n.toLowerCase()}s: ${fmt(tnU()*aMul()/focusM())} pg/s each. Never bored, and stays through every new problem: tenure is forever. Each costs 2× the last.`,'tn','ac')}
@@ -1015,6 +1017,7 @@ function updShop(){const ba=$('buyAll');if(ba){let any=false;queueMicrotask(()=>
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');S.stab=b.dataset.s;renderShop()});
 $('shop').addEventListener('change',e=>{if(e.target.id==='aRes'){S.auto.res=+e.target.value;save()}});
 $('shop').addEventListener('click',e=>{const bk=e.target.closest('.bulk button');if(bk){S.bulk=+bk.dataset.k;sfx('tab');save();renderShop();return}
+ if(e.target.closest('.gsvcB')){S.gsvc=S.gsvc?0:1;sfx('tab');toast(S.gsvc?`Gorilla Bodyguard Services: a gorilla in all ${fmt(nB())} building${nB()>1?'s':''}. They take ${GSVC*100}% of your bananas.`:'You cancelled Gorilla Bodyguard Services. Their gorillas go home.',1);save();renderShop();return}
  const at=e.target.closest('.aut');if(at){if(at.id==='aOn'){S.auto.on=S.auto.on?0:1;toast(S.auto.on?'The administrator is back at their desk.':'The administrator is on a long lunch.')}else{const id=at.dataset.a;S.auto.x[id]=S.auto.x[id]===0?1:0}sfx('tab');save();renderShop();return}
  if(e.target.closest('#buyAll')){buyAll();return}
  const b=e.target.closest('.buy');if(!b||b.disabled)return;buyFx(b);buyId(b.dataset.b);checkAch();save();renderShop()});
@@ -1050,14 +1053,14 @@ function admTick(dt){if(!has('adm')||!S.auto.on)return;const res=(S.auto.res||0)
 let admFx=0;
 /* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
 function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
- for(const k of['room','revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks','gm','tn'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
+ for(const k of['room','revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks','gm','tn','gsvcTot'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
  for(const o of[S.g,S.ac,S.xp,S.lg])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
 /* ---------- things to do: how many things in each section you can click right now ---------- */
 function todo(){const c={mk:0,ac:0,lg:0,rs:0,st:0,proof:0};
  if(S.coins>=bulkCost(capCost0,S.cap||0,1))c.lg++;for(const r of LGL)if(S.coins>=lglCost(r))c.lg++;for(const r of LGO.filter(r=>!lgo(r.id)&&r.s<=S.stage).slice(0,5))if(S.coins>=lgoCost(r))c.lg++;
  for(const g of GENS)if(g.s<=S.stage&&roomLeft()&&S.coins>=bulkCost(g.c,S.g[g.id]||0,1))c.mk++;if(S.cit>=roomCost())c.mk++;
- if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;if(S.coins>=gorCost())c.mk++;if(S.gor&&S.coins>=feedCost())c.mk++;if(sinkOn()&&S.coins>=gmCost())c.mk++;if(sinkOn()&&S.cit>=tnCost())c.ac++;
+ if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;if(!S.gsvc&&S.coins>=gorCost())c.mk++;if(gorN()&&S.coins>=feedCost())c.mk++;if(sinkOn()&&S.coins>=gmCost())c.mk++;if(sinkOn()&&S.cit>=tnCost())c.ac++;
  for(const g of ACS)if(g.s<=S.stage&&S.cit>=bulkCost(g.c,S.ac[g.id]||0,1))c.ac++;
  for(const r of RES.filter(r=>!has(r.id)&&(r.s||0)<=S.stage&&(r.p||0)<=S.prob).sort((x,y)=>(y.id==='adm')-(x.id==='adm')).slice(0,6))if(S.cit>=rsCost(r))c.rs++;
  if(S.coins>=ppCost())c.st++;for(const r of STUDY.filter(r=>!st(r.id)).slice(0,6))if(S.coins>=stCost(r))c.st++;
@@ -1151,7 +1154,7 @@ $('gold').addEventListener('click',()=>{{const r=$('gold').getBoundingClientRect
  if(r<.25){S.buffs.push({k:'fr',e:Date.now()+BUFF.fr.d*1000*dur});msg=`Banana frenzy! Typing ×7 for ${BUFF.fr.d*dur}s.`}
  else if(r<.42){S.buffs.push({k:'cs',e:Date.now()+BUFF.cs.d*1000*dur});msg=`Capuchin stampede! Ferrying ×10 for ${BUFF.cs.d*dur}s.`}
  else if(r<.58){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Reviewing ×10 for ${BUFF.eu.d*dur}s.`}
- else if(r<.75){const g=Math.max(30*K(),reward(tier())*6);S.coins+=g;msg=`Lucky bunch! +${fmt(g)} bananas.`}
+ else if(r<.75){const g=gCut(Math.max(30*K(),reward(tier())*6));S.coins+=g;msg=`Lucky bunch! +${fmt(g)} bananas.`}
  else if(r<.9){const c=Math.max(20*K(),revAct*citM()*150);S.cit+=c;S.citTot+=c;msg=`Citation storm! +${fmt(c)} citations.`}
  else{S.insp+=5;msg='Inspiration! Your next 5 correct answers pay ×3 bananas.';$('insp').hidden=false;$('insp').textContent=`Inspired ×3 (${S.insp} left)`}
  flo(x,y,'golden!','#ffd23f');toast(msg,1);checkAch();save()});
@@ -1161,6 +1164,14 @@ function goldTick(now){const g=$('gold');if(g.hidden){if(now>goldAt){const b=roo
 const cv=$('cv'),cx0=cv.getContext('2d'),rc=document.createElement('canvas'),rcx=rc.getContext('2d');let c2=cx0;let CW=300,CH=180,SC=1,tapFx=[],conf=[];
 const cro=new ResizeObserver(()=>{const b=cv.getBoundingClientRect();CW=b.width||300;CH=b.height||180});cro.observe(cv);
 const hsh=n=>{n=Math.sin(n*127.1+.3)*43758.5453;return n-Math.floor(n)};
+/* Poisson-disc seating (Mitchell's best candidate): a fixed order over a room's desks in which every prefix is evenly spread,
+ so k monkeys sit at the first k desks of the order: scattered through the room, never clumped, and nobody moves when you hire. */
+const SEATO=new Map();
+function seatOrder(pts,seed){const key=seed+'|'+pts.length+'|'+(pts[0]||'')+'|'+(pts[pts.length-1]||'');let o=SEATO.get(key);if(o)return o;
+ const n=pts.length,left=[...Array(n).keys()],d=new Float64Array(n).fill(Infinity);o=[];
+ for(let i=0;i<n;i++){let best=-1,bd=-1;const C=Math.min(left.length,8);for(let c=0;c<C;c++){const j=Math.floor(hsh(seed*31.7+i*7.3+c*1.9)*left.length),q=left[j];if(d[q]>bd){bd=d[q];best=j}}
+  const q=left[best];left[best]=left[left.length-1];left.pop();o.push(q);const[x0,y0]=pts[q];for(const r of left){const dd=(pts[r][0]-x0)**2+(pts[r][1]-y0)**2;if(dd<d[r])d[r]=dd}}
+ if(SEATO.size>300)SEATO.clear();SEATO.set(key,o);return o}
 const SKIN=['#f1c7a1','#d9a066','#a86b3c','#6e4325','#ffdbb5'],HAIR=['#2b1b10','#5a3a1a','#c9a040','#1a1a1a','#b5452a','#d8d8d8'],HOOD=['#e85d75','#4fb3bf','#f6a54c','#7d5cff','#5bbf6b','#ff7bb0'];
 function poly(p,col){c2.fillStyle=col;c2.beginPath();c2.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)c2.lineTo(p[i][0],p[i][1]);c2.closePath();c2.fill()}
 /* RECTOV paints every pixel one colour (the white hit flash on a runaway you send back) */
@@ -1316,7 +1327,7 @@ function drawRoom(t){
  /* the paper tower stands on the right side of the room, by the bookshelf, across from the exit door */
  const pIdx=tiles.findIndex(q=>q[0]===N-2&&q[1]===1),pt=tiles[pIdx];
  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=pt[0]+dx,y=pt[1]+dy;if(x<0||y<0||x>=N||y>=N)continue;poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(dx||dy)?'#c8433a':'#a93530')}
- const occ=new Map();occ.set(pIdx,['p']);for(let j=1;j<LN;j++){const oi=tiles.findIndex(q=>q[0]===N-1&&q[1]===1+j);if(oi>=0)occ.set(oi,['o',j])}{let i=0;if(!bld)for(let k=0;k<Math.min(8,S.gm||0);k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['g',k])}for(let k=0;k<m;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['m',mk[k],k])}for(let k=m;k<V;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['e'])}}
+ const occ=new Map();occ.set(pIdx,['p']);for(let j=1;j<LN;j++){const oi=tiles.findIndex(q=>q[0]===N-1&&q[1]===1+j);if(oi>=0)occ.set(oi,['o',j])}{const gn=bld?0:Math.min(8,S.gm||0),slots=[];for(let i=0;i<tiles.length&&slots.length<gn+V;i++)if(!occ.has(i))slots.push(i);const ord=seatOrder(slots.map(i=>tiles[i]),bld*13+1);ord.forEach((si,r)=>occ.set(slots[si],r<gn?['g',r]:r<gn+m?['m',mk[r-gn],r-gn]:['e']))}
  const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pf=Math.min(1,S.pile/topAt()),pileH=S.pile<1?0:Math.round(2+32*Math.sqrt(pf)),mPos=[],rPos=[];let IP=null;PHIT=[PP[0],PP[1],PP[1]-4-pileH];const OBs=[PP],IBs=[];PHITS=[PHIT];IHITS=[];
  const tc=TW[S.tw][1];
  /* the tower: the inbox in the front-left corner, where the path comes in; academics fill the room from the back */
@@ -1445,13 +1456,13 @@ function tree(x,y,s){const p=isoW(x,y);rect(p[0]-.4,p[1]-3,.8,3,'#6b4426');c2.fi
 function walker(x,y,col,t,k){const p=isoW(x,y),b=Math.sin(t*12+k)>0?.5:0;rect(p[0]-.6,p[1]-3-b,1.2,2.2,col);rect(p[0]-.5,p[1]-4.2-b,1,1,'#e8c49a')}
 /* the gorilla stands guard by the door, lumbers to the runaway closest to escaping, and smacks it (or whiffs) */
 let GP=null,gLast=0;
-function drawGorilla(t,ex){const n=Math.min(GMAX,S.gor||0);if(!n)return;const now=performance.now(),dt=Math.min(.1,(now-(gLast||now))/1000);gLast=now;const bld=curBld(),nb=Math.max(1,nB());
+function drawGorilla(t,ex){const n=gorN();if(!n)return;const now=performance.now(),dt=Math.min(.1,(now-(gLast||now))/1000);gLast=now;const bld=curBld(),nb=Math.max(1,nB());
  for(let i=0;i<n;i++){const g=GT[i];if(!g)continue;
   for(const f of g.fx){if(f.b!==bld||f.yard)continue;const a=(now-f.at)/700;if(a>1)continue;const p=escPos.find(q=>q[2]===f.k)||(g.gp?[g.gp[0]-6,g.gp[1]-14]:[ex[0],ex[1]-14]);c2.globalAlpha=1-a;
    if(f.ok){for(let q=0;q<8;q++){const an=q/8*6.283,r=6+a*6;rect(p[0]+Math.cos(an)*r,p[1]+Math.sin(an)*r,2,2,'#ffd23f')}c2.font='bold 7px monospace';c2.fillStyle='#fff';c2.fillText('SMACK!',p[0]-12,p[1]-12-a*8)}
    else{c2.font='bold 7px monospace';c2.fillStyle='#c5ccd2';c2.fillText('whiff',p[0]-9,p[1]-12-a*8)}c2.globalAlpha=1}
-  const e=g.tgt>=0?(ESCB[g.b]||[])[g.tgt]:null,busy=e&&g.b===bld&&e.st==='out',idle=g.tgt<0&&(g.at>=0?g.at:i%nb)===bld;if(!busy&&!idle)continue;
-  const home=[ex[0]+12+(i%4)*10,ex[1]+5+Math.floor(i/4)*6],tg=busy?escPos.find(p=>p[2]===g.tgt):null,to=tg?[tg[0]+7,tg[1]+11]:home;if(!g.gp)g.gp=[...home];
+  const e=g.tgt>=0?(ESCB[g.b]||[])[g.tgt]:null,busy=e&&g.b===bld&&e.st==='out',idle=g.tgt<0&&i===bld;if(!busy&&!idle)continue;
+  const home=[ex[0]+12,ex[1]+5],tg=busy?escPos.find(p=>p[2]===g.tgt):null,to=tg?[tg[0]+7,tg[1]+11]:home;if(!g.gp)g.gp=[...home];
   g.gp[0]+=(to[0]-g.gp[0])*Math.min(1,dt*(tg?5:2));g.gp[1]+=(to[1]-g.gp[1])*Math.min(1,dt*(tg?5:2));
   const X=Math.round(g.gp[0]),Y=Math.round(g.gp[1]),wind=tg&&g.t>(g.need||1.1)-.3,arm=wind?-5:Math.sin(t*6+i)>0?0:1;
   rect(X-6,Y-14,12,10,'#3a3d42');rect(X-4,Y-12,8,6,'#5d6268');rect(X-4,Y-21,8,7,'#3a3d42');rect(X-3,Y-18,6,3,'#7a7f86');rect(X-3,Y-19,6,1,'#111');rect(X-2,Y-19,1,1,'#555');
@@ -1490,7 +1501,7 @@ function drawCampus(t,Z,hires){
    if((t*4+k)%2<1.4){c2.font='bold 5px monospace';c2.fillStyle=(t*4+k)%2<.7?'#ff3b3b':'#ffd23f';c2.fillText('!',p[0]-1.4,p[1]-8.5-bob)}}]);
   if(Z>.9)YPOS.push([w,b,k])}}}
  // gorillas on campus: heading out after a runaway, or standing by the door of the building they're in
- {const n=Math.min(GMAX,S.gor||0),now=performance.now();for(let i=0;i<n;i++){const g=GT[i];if(!g)continue;const e=g.tgt>=0?(ESCB[g.b]||[])[g.tgt]:null,base=g.at>=0?g.at:i%Math.max(1,nb),[bx_,by_]=SP[Math.min(base,nb-1)]||[0,0],door=[bx_*4+1.6+i*.25,by_*4+2.6];
+ {const n=Math.min(gorN(),nb),now=performance.now();for(let i=0;i<n;i++){const g=GT[i];if(!g)continue;const e=g.tgt>=0?(ESCB[i]||[])[g.tgt]:null,[bx_,by_]=SP[i]||[0,0],door=[bx_*4+1.6,by_*4+2.6];
   const to=e&&e.st==='yard'?yardPos(g.b,g.tgt,e):e?(()=>{const[cx,cy]=SP[g.b]||[0,0];return[cx*4+1.6,cy*4+2.6]})():door;if(!g.cw)g.cw=[...door];const gdt=Math.min(.1,Math.max(0,t-(g.lt||t)));g.lt=t;const k_=1-Math.exp(-gdt*(e?4:1.5));g.cw[0]+=(to[0]-g.cw[0])*k_;g.cw[1]+=(to[1]-g.cw[1])*k_;
   const w=g.cw;obj.push([w[0]+w[1]+.01,()=>{const p=isoW(w[0],w[1]),arm=e&&g.t>(g.need||1.1)-.3?-1.5:0;rect(p[0]-1.8,p[1]-4,3.6,3,'#3a3d42');rect(p[0]-1.2,p[1]-5.6,2.4,1.8,'#3a3d42');rect(p[0]-.9,p[1]-5,1.8,.8,'#7a7f86');rect(p[0]+1.8,p[1]-4+arm,1,2.4,'#3a3d42');rect(p[0]-2.8,p[1]-4,1,2.4,'#3a3d42')}]);
   for(const f of g.fx){if(!f.yard||!f.w)continue;const a=(now-f.at)/700;if(a>1)continue;obj.push([1e9,()=>{const p=isoW(f.w[0],f.w[1]);c2.globalAlpha=1-a;for(let q=0;q<8;q++){const an=q/8*6.283,r=2+a*3;rect(p[0]+Math.cos(an)*r,p[1]-3+Math.sin(an)*r,1,1,f.ok?'#ffd23f':'#c5ccd2')}c2.font='bold 3px monospace';c2.fillStyle=f.ok?'#fff':'#c5ccd2';c2.fillText(f.ok?'SMACK!':'whiff',p[0]-5,p[1]-7-a*3);c2.globalAlpha=1}])}}
@@ -1557,6 +1568,7 @@ function plusTower(x,y,u,F,fh,night,t,seed){const arm=Math.max(1,F*fh),cen=arm+f
  const top=upW(isoW(x+1.5*u,y+1.5*u),cen);poly([[top[0]-1.5*u,top[1]],[top[0],top[1]-4*u],[top[0]+1.5*u,top[1]]],'#ffd23f');rect(top[0]-.5,top[1]-4*u-2,1,2,'#fff')}
 /* the wing: every workshop room as a little diorama: rows of tiny monkeys at desks (in your species mix), an outbox each,
  and capuchins carrying paper to the plus-shaped ivory tower. Drawn in screen pixels at a whole-number scale s so the sprites stay crisp. */
+const G25=[...Array(25).keys()].map(k=>[k%5,Math.floor(k/5)]);
 function drawWing(t){
  const PX=1,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  const RN=roomsN(),R=Math.min(100,RN),cols=Math.ceil(Math.sqrt(R)),rows=Math.ceil(R/cols),F=towerF(),ng=nGen(),ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
@@ -1586,11 +1598,11 @@ function drawWing(t){
   // the outbox: a red mat with a stack of paper
   const ob=obu(i);px(ob[0]-2*s,ob[1]-s,4,2,'#a93530');const oh=S.pile>=1?1+Math.round(pf*5):0;for(let z=0;z<oh;z++)px(ob[0]-1.5*s,ob[1]-(2+z)*s,3,1,z%2?'#fffbe8':'#e6e0cc');
   // 25 seats on a 5×5 grid, filled from the back; each seat: a monkey behind a desk with a typewriter
-  for(let r=0;r<5;r++)for(let c=0;c<5;c++){const k=r*5+c,p=iso(u0+1.1+c*1.15,v0+1.1+r*1.15).map(Math.round),X=p[0],Y=p[1];
-   if(k<fill){const gi=mk.length?mk[Math.floor(hsh(k*7.1+i*1.7)*mk.length)]:0,g=GENS[gi]||GENS[0],bob=typing&&Math.sin(t*(9+gi)+k*1.7+i)>.5?s:0;
+  const ord=seatOrder(G25,i+1),rk=[];ord.forEach((q,r)=>rk[q]=r);for(let r=0;r<5;r++)for(let c=0;c<5;c++){const k=r*5+c,on=rk[k]<fill,p=iso(u0+1.1+c*1.15,v0+1.1+r*1.15).map(Math.round),X=p[0],Y=p[1];
+   if(on){const gi=mk.length?mk[Math.floor(hsh(k*7.1+i*1.7)*mk.length)]:0,g=GENS[gi]||GENS[0],bob=typing&&Math.sin(t*(9+gi)+k*1.7+i)>.5?s:0;
     px(X-s,Y-4*s,2,3,g.col);px(X-s,Y-6*s-bob,2,2,g.col);px(X,Y-5*s-bob,1,1,'#e8c49a');if(gi)px(X-s,Y-7*s-bob,2,1,g.sh);
     if(typing&&(t*2+k*.37+i*.21)%1<.12)px(X+s,Y-9*s,1,1,'#fffbe8')}
-   px(X-2*s,Y-2*s,4,1,k<fill?'#b07a48':'#9a6c42');px(X-2*s,Y-s,4,1,'#6e4628');px(X-s,Y-3*s,2,1,k<fill?TW[S.tw][1]:'#77736b')}
+   px(X-2*s,Y-2*s,4,1,on?'#b07a48':'#9a6c42');px(X-2*s,Y-s,4,1,'#6e4628');px(X-s,Y-3*s,2,1,on?TW[S.tw][1]:'#77736b')}
   if(!lit){c2.globalAlpha=.45;poly([iso(u0,v0),iso(u0+RS,v0),iso(u0+RS,v0+RS),iso(u0,v0+RS)],'#000');c2.globalAlpha=1}
   const cc=iso(u0+RS/2,v0+RS/2);VH.push([cc[0]-RS*2*s,cc[1]-RS*s-H,cc[0]+RS*2*s,cc[1]+RS*s,()=>goLv('inside',i),`Room ${i+1}`])}
  // capuchins on the paths: brown with a white armful on the way to the tower
@@ -1746,19 +1758,21 @@ function escbSync(){const el=$('escb');el.hidden=!escN;if(!escN){escbAct=null;re
  else if(T.length){tx=`${bName(T[0][1])}: ${T[0][0]} escaping. Go there`;escbAct=go(T[0][1])}
  else{tx=`${yardN} outside, heading for the gate! Go to campus`;escbAct=()=>{S.view='campus';sfx('whoosh');save()}}
  if(el.textContent!==tx)el.textContent=tx}
-/* Gorilla team: each gorilla smacks one runaway at a time back to work, anywhere on campus, but misses some of the time.
- Miss chance = 50% × 0.82^feedings (shared by the team): each bunch helps less than the last, and it never reaches 0.
- A gorilla takes 1.1 s for a runaway in the building it's in, 2.4 s to get to another building or out onto the campus. */
-const GMAX=12,gFail=()=>.5*.82**(S.gfeed||0),gorCost=()=>(S.gor||0)>=GMAX?Infinity:1500*CK()*4**(S.gor||0),feedCost=()=>150*1.7**(S.gfeed||0)*CK();
+/* Gorillas: one per building. Gorilla i guards building i: it smacks that building's runaways back to work, inside or out on the
+ campus on their way to the gate, one at a time, 1.1 s for one inside and 2.4 s for one outside. Buildings without a gorilla are unguarded.
+ Buy them one at a time (each 1.6× the last), or sign up for Gorilla Bodyguard Services: a gorilla in every building, for GSVC of every banana you earn.
+ Miss chance = 50% × 0.82^feedings (shared by all of them): each bunch helps less than the last, and it never reaches 0. */
+const GSVC=.2,gorN=()=>S.gsvc?nB():Math.min(S.gor||0,nB()),gFail=()=>.5*.82**(S.gfeed||0),gorCost=()=>(S.gor||0)>=nB()?Infinity:1500*CK()*1.6**(S.gor||0),feedCost=()=>150*1.7**(S.gfeed||0)*CK();
+function gCut(v){if(!S.gsvc)return v;const c=v*GSVC;S.gsvcTot=(S.gsvcTot||0)+c;return v-c}
 const G={tgt:-1,b:0,t:0,cool:0,fx:[],at:-1};var GT=[G];
-function gorTick(dt){const n=Math.min(GMAX,S.gor||0);while(GT.length<n)GT.push({tgt:-1,b:0,t:0,cool:0,fx:[],at:-1});if(!n||escFrozen)return;
- let cand=null;const taken=new Set();for(let i=0;i<n;i++)if(GT[i].tgt>=0)taken.add(GT[i].b+':'+GT[i].tgt);
- for(let i=0;i<n;i++){const g=GT[i],e=(ESCB[g.b]||[])[g.tgt];
+function gorTick(dt){const n=gorN();while(GT.length<n)GT.push({tgt:-1,b:GT.length,t:0,cool:0,fx:[],at:-1});if(!n||escFrozen)return;
+ for(let i=0;i<n;i++){const g=GT[i];g.b=i;const e=(ESCB[i]||[])[g.tgt];
   if(g.tgt<0||!e||(e.st!=='out'&&e.st!=='yard')){g.tgt=-1;if((g.cool-=dt)>0)continue;
-   if(!cand){cand=[];ESCB.forEach((A,b)=>A.forEach((x,k)=>{if(x.st==='out'||x.st==='yard')cand.push([x.st==='yard'?1+x.g:x.p,b,k])}));cand.sort((a,b)=>b[0]-a[0])}
-   const c=cand.find(c=>!taken.has(c[1]+':'+c[2]));if(c){g.b=c[1];g.tgt=c[2];g.t=0;g.need=(ESCB[g.b][g.tgt].st==='yard'||(g.at>=0&&g.at!==g.b))?2.4:1.1;taken.add(c[1]+':'+c[2])}continue}
+   /* its own building's most urgent runaway: nearest the gate first, then nearest the door */
+   let best=-1,bv=-1;(ESCB[i]||[]).forEach((x,k)=>{const v=x.st==='yard'?1+x.g:x.st==='out'?x.p:-1;if(v>bv){bv=v;best=k}});
+   if(best>=0&&bv>=0){g.tgt=best;g.t=0;g.need=ESCB[i][best].st==='yard'?2.4:1.1}continue}
   g.t+=dt;if(g.t<(g.need||1.1))continue;const ok=Math.random()>=gFail(),yd=e.st==='yard';g.fx.push({k:g.tgt,b:g.b,ok,at:performance.now(),yard:yd,w:yd?yardPos(g.b,g.tgt,e):null});if(g.fx.length>6)g.fx.shift();
-  if(ok){sendBack(g.tgt,g.b);S.smacks=(S.smacks||0)+1;sfx('smack')}else sfx('whiff');g.at=yd?-1:g.b;g.tgt=-1;g.cool=ok?.35:1.1}}
+  if(ok){sendBack(g.tgt,g.b);S.smacks=(S.smacks||0)+1;sfx('smack')}else sfx('whiff');g.tgt=-1;g.cool=ok?.35:1.1}}
 function escFrac(){if(!escN)return 0;const tot=nB()*perRoom();return tot?Math.min(1,escN/tot):0}
 /* sending a runaway back: a fighting-game hit, so it freezes, flashes white and shakes for HITSTUN ms before trudging back.
  One caught out on the campus is marched straight back to its room's door. */
