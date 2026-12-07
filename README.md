@@ -31,6 +31,8 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 - **Department administrator:** a research upgrade after Lemma 2. It auto-buys monkeys and academics, with per-row toggles and a reserve setting, and it stays through every new problem.
 - **Campus:** at 60 hires the view zooms out from the workshop to a campus. Each 25% more hires adds a building. Landmarks come first, then dorms, offices and labs. The next building is a construction site that rises with every hire.
 - **Big numbers:** names run up to 10³⁰³ (Dc, UDc … DTg = 10⁹⁹ …). A sanity pass keeps every value finite.
+- **Laptop layout:** a side menu (Monkeys, Academics, Research, Study, Mastery, Proof) next to a full-height shop, with the workshop and problem on the right and the keypad beside the question. Phones keep the tab layout.
+- **Things to do:** a white number in a red box on any tab or menu item that has something you can buy or publish right now.
 - The **Check** button shows how many bananas a right answer pays.
 
 ## How a class game works

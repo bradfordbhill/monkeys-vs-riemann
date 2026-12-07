@@ -263,6 +263,37 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  #p-solve{display:block;grid-column:2;grid-row:2/5;border-left:6px solid var(--wood)}
  .figbox{height:190px}
 }
+/* things to do: white number in a red box, only when there's something to click */
+.bd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:5px;background:#e0262f;color:#fff;font:700 12px Rubik,sans-serif;letter-spacing:0;vertical-align:middle;box-shadow:0 2px 0 #7a0d12}.bd[hidden]{display:none}
+#pdot{display:none!important}
+.buy:not(:disabled){box-shadow:0 3px 0 #8a6d0f,0 0 0 2px #ffd23f66,0 0 12px #ffd23f44}
+.rail{display:none}
+@media(min-width:900px){
+ .app{grid-template-columns:168px minmax(320px,390px) minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important}
+ .hud{grid-column:1/-1}.tabs{display:none!important}
+ .rail{display:block;grid-column:1;grid-row:2/4;background:var(--deep);border-right:2px solid #000;padding:8px 0;overflow:auto}
+ .rail button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:54px;padding:6px 12px 6px 14px;border:0;border-left:4px solid transparent;background:none;color:var(--dim);text-align:left;cursor:pointer}
+ .rail button b{display:block;font:700 13px Silkscreen,monospace;letter-spacing:.03em}.rail button small{display:block;font:500 13px/1.3 Rubik,sans-serif;margin-top:2px}
+ .rail button:hover{background:#15231d;color:var(--chalk)}.rail button[aria-current=true]{background:var(--board);color:var(--chalk);border-left-color:var(--ban)}.rail button[aria-current=true] small{color:var(--dim)}
+ .rail hr{border:0;height:1px;background:#2c4037;margin:8px 14px}
+ .panel{grid-column:2!important;grid-row:2/4!important;border-right:6px solid var(--wood)}
+ #p-shop .seg{display:none}
+ .room{grid-column:3!important;grid-row:2!important;height:clamp(220px,40vh,380px)!important}
+ #p-solve{display:block!important;grid-column:3!important;grid-row:3!important;border-left:0!important;border-right:0}
+}
+@media(min-width:900px) and (max-width:1199px){
+ .app{grid-template-columns:140px minmax(290px,330px) minmax(0,1fr)!important}
+ .rail button small{display:none}.rail button{min-height:46px;padding:6px 8px 6px 10px}.rail button b{font-size:11px;letter-spacing:0}.rail .bd{margin-left:2px}
+ .room{height:clamp(180px,32vh,300px)!important}#p-solve .figbox{height:150px}
+}
+@media(min-width:1000px){
+ #p-solve{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(220px,300px);column-gap:22px;align-content:start}
+ #p-solve>*{grid-column:1}#p-solve>.ansrow{grid-column:2;grid-row:1}#p-solve>.pad{grid-column:2;grid-row:2/span 6;align-self:start}#p-solve>.choices{grid-column:2;grid-row:1/span 6;align-self:start;grid-template-columns:1fr;margin-top:0}
+}
+@media(min-width:1200px){
+ .app{grid-template-columns:190px 430px minmax(0,1fr)!important}
+ #p-solve .figbox{height:180px}
+}
 @media(prefers-reduced-motion:reduce){#p-solve::before,.bar i,.cur .bn,.buy::after,.gold::before,.room.frenzy #cv,.pub:not(:disabled),.enter,.figbox.draw svg *,.choices button,.panel.on{animation:none!important}.news.spin{animation:none}.pop,.flo{animation:none;opacity:0}.gold{animation:none}.toast{transition:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="ban" viewBox="0 0 24 24"><path d="M4 15c6 4 14 1 16-8l.6-3-2 .8C17 10 12 13 5 12.5c-1.6-.1-2.4 1.6-1 2.5z" fill="#ffd23f" stroke="#7a5a00" stroke-width="1.4"/><path d="M19 4.5l1.6-2.2" stroke="#5a4200" stroke-width="2"/></symbol>
@@ -286,9 +317,18 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="tick"><span id="tick"></span></div></div>
  <nav class="tabs" role="tablist" aria-label="Game sections">
   <button class="tab on" data-t="solve" role="tab" id="t-solve" aria-controls="p-solve" aria-selected="true">Solve</button>
-  <button class="tab" data-t="shop" role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop</button>
+  <button class="tab" data-t="shop" role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop<span class="bd" hidden></span></button>
   <button class="tab" data-t="mastery" role="tab" id="t-mastery" aria-controls="p-mastery" aria-selected="false">Mastery</button>
-  <button class="tab" data-t="proof" role="tab" id="t-proof" aria-controls="p-proof" aria-selected="false">Proof<i class="dot" id="pdot" aria-hidden="true"></i><span class="vh" id="pdotT"></span></button>
+  <button class="tab" data-t="proof" role="tab" id="t-proof" aria-controls="p-proof" aria-selected="false">Proof<i class="dot" id="pdot" aria-hidden="true"></i><span class="vh" id="pdotT"></span><span class="bd" hidden></span></button>
+ </nav>
+ <nav class="rail" id="rail" aria-label="Game sections">
+  <button data-v="mk"><span><b>Monkeys</b><small>Type pages</small></span><span class="bd" hidden></span></button>
+  <button data-v="ac"><span><b>Academics</b><small>Review pages</small></span><span class="bd" hidden></span></button>
+  <button data-v="rs"><span><b>Research</b><small>One-time boosts</small></span><span class="bd" hidden></span></button>
+  <button data-v="st"><span><b>Study</b><small>Stronger solving</small></span><span class="bd" hidden></span></button>
+  <hr>
+  <button data-v="mastery"><span><b>Mastery</b><small id="railM">Topics and units</small></span><span class="bd" hidden></span></button>
+  <button data-v="proof"><span><b>Proof</b><small id="railP">Lemma 1 of 8</small></span><span class="bd" hidden></span></button>
  </nav>
  <section class="panel on" id="p-solve" role="tabpanel" aria-labelledby="t-solve" tabindex="-1">
   <div class="lsb" id="lsb" hidden></div>
@@ -305,9 +345,9 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   </div>
   <div class="choices" id="choices" hidden></div>
  </section>
- <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys</button><button data-s="ac">Academics</button><button data-s="rs">Research</button><button data-s="st">Study</button></div><div id="shop"></div></section>
+ <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys<span class="bd" hidden></span></button><button data-s="ac">Academics<span class="bd" hidden></span></button><button data-s="rs">Research<span class="bd" hidden></span></button><button data-s="st">Study<span class="bd" hidden></span></button></div><div id="shop"></div></section>
  <section class="panel" id="p-mastery" role="tabpanel" aria-labelledby="t-mastery" tabindex="-1"><h2>Mastery</h2><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
- <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="proofIntro"></div><div id="lems"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="story">Story</button> <button class="ghost" id="numf" aria-pressed="false">Numbers: 1.5M</button> <button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
+ <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="lems"></div><h2 style="margin-top:22px">How it works</h2><div id="proofIntro"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="story">Story</button> <button class="ghost" id="numf" aria-pressed="false">Numbers: 1.5M</button> <button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -704,7 +744,7 @@ function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach
 {const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(r)} reviewed. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
-function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop()}
+function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){sfx('tab');setTab(b.dataset.t)}});
 addEventListener('resize',()=>{if(innerWidth>=900&&tab==='solve')setTab('shop')});
 /* ---------- sound (all synthesized with Web Audio) ---------- */
@@ -866,7 +906,7 @@ function renderShop(){
  else{h=`<p class="lede">One-time upgrades, paid in citations.</p>`;const av=RES.filter(r=>!has(r.id)&&(r.s||0)<=S.stage).slice(0,6);
   h+=av.map(r=>row('#ff7bb0',r.n,'',r.d,'r:'+r.id,'rs')).join('')||'<p class="sm">Every upgrade bought. The monkeys are fully funded.</p>';
   const own=RES.filter(r=>has(r.id));if(!has('adm')&&S.stage<2)h+=`<p class="sm">Publish lemma 2 to hire a department administrator who buys monkeys and academics for you.</p>`;if(own.length)h+=`<div class="owned">${own.map(r=>`<span>${r.n}</span>`).join('')}</div>`}
- $('shop').innerHTML=h;updShop();
+ $('shop').innerHTML=h;updShop();if(typeof railSync==='function')railSync();
 }
 /* how many a buy button buys: 1, 10, 100, or the most you can afford (n_max = floor(log_1.15(0.15·C/P0 + 1))) */
 function qty(id){const[k,x]=id.split(':');if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
@@ -904,6 +944,23 @@ function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;
  for(const k of['coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};fix(S,'rep',1);
  for(const o of[S.g,S.ac,S.xp])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
+/* ---------- things to do: how many things in each section you can click right now ---------- */
+function todo(){const c={mk:0,ac:0,rs:0,st:0,proof:0};
+ for(const g of GENS)if(g.s<=S.stage&&S.coins>=bulkCost(g.c,S.g[g.id]||0,1))c.mk++;
+ if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;
+ for(const g of ACS)if(g.s<=S.stage&&S.cit>=bulkCost(g.c,S.ac[g.id]||0,1))c.ac++;
+ for(const r of RES.filter(r=>!has(r.id)&&(r.s||0)<=S.stage).slice(0,6))if(S.cit>=rsCost(r))c.rs++;
+ if(S.coins>=ppCost())c.st++;for(const r of STUDY.filter(r=>!st(r.id)).slice(0,6))if(S.coins>=stCost(r))c.st++;
+ c.proof=canPub()||S.stage>=ST.length?1:0;return c}
+const setBd=(el,n)=>{const b=el&&el.querySelector('.bd');if(!b)return;const v=n>0?`${n}<span class="vh"> available</span>`:'';if(b.innerHTML!==v)b.innerHTML=v;b.hidden=!(n>0)};
+function updTodo(){const c=todo(),sh=c.mk+c.ac+c.rs+c.st;
+ for(const k of['mk','ac','rs','st']){setBd(document.querySelector(`#rail [data-v=${k}]`),c[k]);setBd(document.querySelector(`#seg [data-s=${k}]`),c[k])}
+ setBd(document.querySelector('#rail [data-v=proof]'),c.proof);setBd($('t-shop'),sh);setBd($('t-proof'),c.proof);
+ const rp=S.stage>=ST.length?'Start the next problem':canPub()?`Lemma ${S.stage+1} ready to publish`:`Lemma ${S.stage+1} of 8`;if($('railP').textContent!==rp)$('railP').textContent=rp;
+ const rm=`${enL()} mastery in play`;if($('railM').textContent!==rm)$('railM').textContent=rm}
+function railSync(){const v=tab==='shop'?S.stab:tab;document.querySelectorAll('#rail button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v))}
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');const v=b.dataset.v;if(v==='mastery'||v==='proof')setTab(v);else{S.stab=v;setTab('shop')}railSync()});
+$('rail').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...document.querySelectorAll('#rail button')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=bs[(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length];n.click();n.focus()});
 /* ---------- mastery ---------- */
 function renderMast(){
  $('units').innerHTML=Object.entries(UNITS).map(([u,n])=>`<button class="uchip${S.units.includes(+u)?' on':''}" data-u="${u}" aria-pressed="${S.units.includes(+u)}" title="${n}">Unit ${u}</button>`).join('');
@@ -1198,7 +1255,7 @@ function frame(now){
   $('buffs').innerHTML=fc+(S.mom>0?`<span class="mom">Momentum ${Math.min(S.mom,momCap())} · ×${fmt(momM())}</span>`:'')+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
   if(S.stage<ST.length){$('stgName').title=PROB().n;$('stgName').textContent=`${S.prob?'P'+(S.prob+1)+' · ':''}Lemma ${S.stage+1}: ${lemName(S.stage)}`;$('stgBar').style.width=Math.min(100,S.proof/goal(S.stage)*100)+'%'}else{$('stgName').textContent=`${PROB().sh}: proved`;$('stgBar').style.width='100%'}
   $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=nGen()||S.taps>2?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
-  if(tab==='shop')updShop();if(tab==='proof')updProof();goLbl();
+  if(tab==='shop')updShop();if(tab==='proof')updProof();goLbl();updTodo();
   const a=autoTier();if(a!==lastAuto){if(a>lastAuto&&a>S.seenTier){S.seenTier=a;sfx('tier');big('★'.repeat(a),'#ffd23f','harder problems unlocked');rain(50);toast(`Your monkeys type so fast that ${'★'.repeat(a)} problems unlocked: ×${TM[a-1]} bananas.`)}lastAuto=a;if(mode==='ask'&&!busy&&!inp)newProb();else renderStars()}
  }
  S.rep=Math.min(1,S.rep+dt*.01/60);const rp=$('pRep');rp.textContent=`rep ${Math.round(S.rep*100)}%`;rp.style.color=repCol();
