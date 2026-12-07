@@ -18,10 +18,14 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 | Buying k at once | P₀ · K · 1.15ⁿ · (1.15ᵏ − 1) / 0.15 |
 | "Max" button | n_max = ⌊log₁.₁₅(0.15 · C / P₀ + 1)⌋ |
 | Production | sum over hires, then multiply: R = M · Σ nᵢ · rᵢ |
+| Momentum (geometric) | output × bᵐ, m = stacks from right answers (b = 1.10, up to 1.15 with Study), capped at 10 and raised by Study |
+| Focus | after 60 s with no right answer, output slides to 20% over a minute and momentum drains 1 stack per 4 s |
+| Problem reward | difficulty (1/3/8/20) × (4K + 3 s of output) × streak × Study |
 | Auto-buy choice | the hire with the smallest payback time T = max(P − saved, 0) / income + P / ΔR |
 | Fields Medals (prestige) | L = ⌊∛(W / 10¹²)⌋, each +25% |
 | Problem scale | K = 10^(15 · problem), capped at 10²⁴⁰ |
 
+- **Solving always wins:** bananas only come from problems, momentum multiplies everything, and idle labs get distracted. The **Study** shop (paid in bananas, never auto-bought) has upgrades that only make solving stronger, plus a repeatable Practice set worth ×1.5 per level. Class pauses, lockstep waiting and open dialogs don't count as idle.
 - **Opening story** on first launch (reopen it from the Proof tab).
 - **Millennium Problems:** after the Riemann Hypothesis come P vs NP, Navier–Stokes, Yang–Mills, Hodge, Birch and Swinnerton-Dyer, the Poincaré conjecture (again), then open problems. Starting a new problem resets the lab and pays out Fields Medals.
 - **Department administrator:** a research upgrade after Lemma 2. It auto-buys monkeys and academics, with per-row toggles and a reserve setting, and it stays through every new problem.
