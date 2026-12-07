@@ -8,6 +8,44 @@ A geometry incremental game for UHS Honors Geometry: solve problems, hire typewr
 - `public/host.html` is the teacher screen for class games. Open `/host` on the projector.
 - `server.js` is a small class server with no dependencies. It serves both pages and runs class games: join codes, up to 36 players each, plus pause, units, lock, remove and end controls.
 
+## Problem bank, units 1–3
+
+Each topic in units 1–3 mixes its original problems with new problem types (about half the time), modelled on the Semester 1 practice final and the 1B, 1C–1D, 2A–2B and 2A–2D unit exams. They are spread across the difficulty tiers.
+
+- **Angles and transformations (1B–1D):**
+  - Name the angle pair on a numbered transversal figure (corresponding, alternate interior or exterior, same-side interior, vertical, linear pair).
+  - Name an angle pair from a description of where the two angles sit.
+  - Find an angle from a given one when the lines are parallel.
+  - Images of points under translations by a vector, reflections across y = x, y = −x and the axes, and 90° and 180° rotations.
+  - Vertical-angle and same-side-interior algebra, and isosceles vertex/base-angle algebra.
+  - Two reflections make a translation (2d) or a rotation (2θ); an angle bisector inside an isosceles triangle.
+  - Bisectors of a linear pair (90°) and of a split right angle (45°).
+  - Which transformation carries corresponding angles (a translation) or alternate interior angles (a half-turn) onto each other.
+  - Fixed points of a reflection, rigid motions, the symmetries of a square, 180° rotational symmetry, and converses of theorems.
+- **Congruence (2A–2B):**
+  - Corresponding parts from a congruence statement, and equivalent congruence statements for quadrilaterals.
+  - Isosceles base angles in algebra (find the vertex angle), and perimeter from ∠P ≅ ∠Q.
+  - Angles at a perpendicular bisector.
+  - How many triangles fit SSA with a 30° angle (0, 1 or 2).
+  - HL, the circumcenter, the angle-bisector construction (SSS), why AAA fails.
+  - Choosing the reason for a step in a congruence proof (alternate interior angles, reflexive property, vertical angles, CPCTC, converse of alternate interior angles, definitions of bisect, parallelogram and square).
+- **Quadrilaterals (2C–2D):**
+  - More always/sometimes/never statements.
+  - A rhombus's side from its diagonals (whole numbers, or exact radicals).
+  - Rhombus angle algebra.
+  - A parallelogram whose angles differ by d°.
+  - A parallelogram with algebraic sides in x and y: find y, or decide whether it must be a rhombus.
+  - Which diagonal facts force a rhombus or a rectangle; what is not enough for a parallelogram; a kite's line of symmetry.
+- **Dilations and similarity (3A–3B):**
+  - Map scales and photo enlargements.
+  - Images of points under dilations about the origin or another center.
+  - Scale factor from OA and AA′, a length from the image and k, and k from an area ratio.
+  - The point p/q of the way along a segment, SSS similarity checks, and always/sometimes/never similarity statements.
+- **Algebra only:**
+  - Proportions: x/a = b/c; (x + p)/a = (x + q)/b and a/(x + p) = b/(x + q), solved by cross-multiplying to a linear equation; a/x = x/b and geometric means (x² = ab, so only a square root, never the quadratic formula).
+  - Radicals: simplify √n (√54 = 3√6), products √a · √b, and rationalize k/√m and √a/√b. The checker already rejects an unsimplified radical with "simplify" and a decimal with "give the exact answer".
+- **Pythagorean Theorem (3C–3D):** the triangle-inequality range, the area of a tilted square from its coordinates, and the altitude to the hypotenuse.
+
 ## The math behind the game
 
 The economy follows the formulas that make idle games like Cookie Clicker work:

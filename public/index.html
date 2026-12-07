@@ -504,6 +504,196 @@ function gPy(t){
   const ch=['Acute','Right','Obtuse','Not a triangle'];return{q:`A triangle has side lengths ${a}, ${b}, and ${c}. Classify it.`,ch,a:kind,ex:kind===3?`Triangle Inequality: ${a} + ${b} = ${a+b}, which is not greater than ${c}.`:`Compare c² with a² + b²: ${c}² = ${c*c} and ${a}² + ${b}² = ${a*a+b*b}. ${kind===0?'c² < a² + b², so acute.':kind===1?'Equal, so right (converse of the Pythagorean Theorem).':'c² > a² + b², so obtuse.'}`,fix:1}}
  else{const x=ri(2,9),y=ri(x+1,16);if(Math.random()<.5){const e=ex(1,x*y);p={q:`The altitude to the hypotenuse of a right triangle divides the hypotenuse into segments ${x} and ${y}. How long is the altitude?`+EXA,...e,ex:`The altitude makes similar triangles, so h/${x} = ${y}/h: h² = ${x} × ${y} = ${x*y}, h = ${e.as}.`,f:altF(x,y,'?'),h:1}}else{const e=ex(1,x*(x+y));p={q:`The altitude to the hypotenuse divides it into segments ${x} and ${y}. How long is the leg adjacent to the segment of length ${x}?`+EXA,...e,ex:`leg² = (adjacent segment) × (hypotenuse) = ${x} × ${x+y} = ${x*(x+y)}, so the leg = ${e.as}.`,f:altF(x,y,''),h:1}}}
  p.u='';return p}
+/* ---------- more units 1-3 problems, modelled on the practice fall final: naming angle pairs, coordinate transformations,
+ congruence and quadrilateral reasoning with algebra, dilations, and algebra-only skills (proportions, simplifying radicals).
+ Each topic's generator mixes these with its original problems (mixG). ---------- */
+const pt=(x,y)=>`(${nm(x)}, ${nm(y)})`;
+/* four distinct coordinate choices: the right one first, then distractors, padded with nearby points if any coincide */
+function ptq(q,right,wrongs,exs,f){const R=pt(...right),seen=new Set([R]),W=[];for(const w of wrongs){const s=pt(...w);if(!seen.has(s)){seen.add(s);W.push(s)}if(W.length===3)break}
+ let k=1;while(W.length<3){const s=pt(right[0]+k,right[1]-k);if(!seen.has(s)){seen.add(s);W.push(s)}k++}const o=chq(q,R,W,exs);if(f)o.f=f;return o}
+const mixG=(t,g,x,p=.5)=>{if(Math.random()<p){const o=x(t);if(o)return o}return g(t)};
+const ASC=['Always','Sometimes','Never'],asn=(s,i,e)=>({q:`Always, sometimes, or never? “${s}”`,ch:ASC,a:i,ex:e,fix:1});
+const bank=B=>{const b=pick(B);return chq(b[0],b[1],b[2],b[3])};
+
+/* two lines cut by a transversal, angles numbered 1-4 at the top crossing and 5-8 at the bottom
+ (upper-left, upper-right, lower-left, lower-right); hl = the numbers to highlight */
+function tvF(hl=[],par=true){const P1=[135.5,45],P2=[86.3,110],AN=[116,26,206,296];let s=L(12,45,208,45)+L(12,110,208,110)+L(62,142,156,18);
+ if(par){const ch=y=>`<path d="M176 ${y-5}l7 5l-7 5"/>`;s+=ch(45)+ch(110)}
+ for(let i=1;i<=8;i++){const P=i<=4?P1:P2,p=pol(P[0],P[1],19,AN[(i-1)%4]);s+=T(p[0],p[1]+4,''+i,hl.includes(i)?'q':'s')}
+ return SV(s+T(204,38,'ℓ','s')+T(204,103,'m','s')+T(160,14,'t','s'))}
+const TVN=['corresponding','alternate interior','alternate exterior','same-side interior','vertical','a linear pair'];
+function tvRel(i,j){const q=n=>(n-1)%4,top=n=>n<=4,a=q(i),b=q(j);
+ if(top(i)===top(j))return a+b===3?'vertical':'a linear pair';
+ if(a===b)return'corresponding';const inn=n=>top(n)?q(n)>=2:q(n)<=1,left=n=>q(n)%2===0;
+ if(inn(i)&&inn(j))return left(i)===left(j)?'same-side interior':'alternate interior';
+ if(!inn(i)&&!inn(j))return left(i)===left(j)?'same-side exterior':'alternate exterior';return null}
+const tvPair=()=>{for(;;){const i=ri(1,8),j=ri(1,8);if(i===j)continue;const r=tvRel(i,j);if(r&&r!=='same-side exterior')return[Math.min(i,j),Math.max(i,j),r]}};
+const TVX={corresponding:'They sit in the same position at the two crossings.','alternate interior':'Both lie between the two lines, on opposite sides of the transversal.','alternate exterior':'Both lie outside the two lines, on opposite sides of the transversal.','same-side interior':'Both lie between the two lines, on the same side of the transversal.',vertical:'They are opposite each other at the same crossing.','a linear pair':'They are adjacent at the same crossing and together make a straight line.'};
+const TVD={corresponding:'are in matching positions at the two crossings','alternate interior':'lie between the two lines and on opposite sides of the transversal','alternate exterior':'lie outside the two lines and on opposite sides of the transversal','same-side interior':'lie between the two lines and on the same side of the transversal'};
+const CONV=[
+ ['If two parallel lines are cut by a transversal, then corresponding angles are congruent.','If two lines are cut by a transversal so that corresponding angles are congruent, then the lines are parallel.',['If two lines are not parallel, then corresponding angles are not congruent.','If corresponding angles are not congruent, then the lines are not parallel.','If two parallel lines are cut by a transversal, then alternate interior angles are congruent.']],
+ ['If a point is on the perpendicular bisector of a segment, then it is equidistant from the endpoints of the segment.','If a point is equidistant from the endpoints of a segment, then it is on the perpendicular bisector of the segment.',['If a point is not on the perpendicular bisector of a segment, then it is not equidistant from the endpoints.','If a point is not equidistant from the endpoints of a segment, then it is not on the perpendicular bisector.','If a line is the perpendicular bisector of a segment, then it passes through the midpoint.']],
+ ['If two angles are vertical angles, then they are congruent.','If two angles are congruent, then they are vertical angles.',['If two angles are not vertical angles, then they are not congruent.','If two angles are not congruent, then they are not vertical angles.','If two angles are congruent, then they are supplementary.']],
+ ['If two sides of a triangle are congruent, then the angles opposite them are congruent.','If two angles of a triangle are congruent, then the sides opposite them are congruent.',['If two sides of a triangle are not congruent, then the angles opposite them are not congruent.','If two angles of a triangle are not congruent, then the sides opposite them are not congruent.','If two sides of a triangle are congruent, then the triangle is equilateral.']],
+ ['If two parallel lines are cut by a transversal, then same-side interior angles are supplementary.','If two lines are cut by a transversal so that same-side interior angles are supplementary, then the lines are parallel.',['If same-side interior angles are not supplementary, then the lines are not parallel.','If two lines are not parallel, then same-side interior angles are not supplementary.','If two parallel lines are cut by a transversal, then same-side interior angles are congruent.']]];
+const convQ=()=>{const c=pick(CONV);return chq(`Which is the converse of: “${c[0]}”`,c[1],c[2],'The converse swaps the hypothesis and the conclusion. (Negating both gives the inverse; swapping and negating gives the contrapositive.)')};
+const rpt=()=>{let x,y;do{x=ri(-8,8);y=ri(-8,8)}while(!x||!y||Math.abs(x)===Math.abs(y));return[x,y]};
+
+function xAng(t){
+ if(t===1){const k=ri(0,2);
+  if(k===0){const[i,j,r]=tvPair(),W=TVN.filter(n=>n!==r).sort(()=>Math.random()-.5).slice(0,3),o=chq(`Two lines are cut by transversal t. What kind of angle pair are ∠${i} and ∠${j}?`,cap(r),W.map(cap),`${cap(r)}: ${TVX[r]}`);o.f=tvF([i,j],false);return o}
+  if(k===1){const r=pick(Object.keys(TVD));return chq(`Two lines are cut by a transversal. ∠1 and ∠2 ${TVD[r]}. What are they called?`,cap(r)+' angles',TVN.filter(n=>n!==r&&n!=='a linear pair').slice(0,4).filter(n=>n!==r).slice(0,3).map(n=>cap(n)+(n==='vertical'?' angles':' angles')),`${cap(r)} angles ${TVD[r]}.`)}
+  const[x,y]=rpt(),a=ri(-6,6)||2,b=ri(-6,6)||-3;return ptq(`The translation by the vector ⟨${nm(a)}, ${nm(b)}⟩ takes P${pt(x,y)} to which point?`,[x+a,y+b],[[x-a,y-b],[x+b,y+a],[x-a,y+b]],`Add the vector to the coordinates: (${nm(x)} + ${nm(a)}, ${nm(y)} + ${nm(b)}) = ${pt(x+a,y+b)}.`)}
+ if(t===2){const k=ri(0,2);
+  if(k===0){const[i,j,r]=tvPair(),ac=ri(35,80),m=n=>[1,2].includes((n-1)%4)?ac:180-ac,ans=m(j),same=m(i)===m(j);
+   const why=r==='vertical'?'Vertical angles are congruent':r==='a linear pair'?'A linear pair is supplementary':r==='same-side interior'?'Same-side interior angles are supplementary when the lines are parallel':`${cap(r)} angles are congruent when the lines are parallel`;
+   return{q:`Lines ℓ and m are parallel. m∠${i} = ${m(i)}°. Find m∠${j}.`,a:ans,u:'°',ex:`∠${i} and ∠${j} are ${r==='vertical'||r==='a linear pair'?r:r+' angles'}. ${why}, so m∠${j} = ${same?m(i):`180 − ${m(i)} = ${ans}`}°.`,f:tvF([i,j])}}
+  const[x,y]=rpt(),T_=[['across the line y = x',[y,x],'swaps the coordinates'],['across the line y = −x',[-y,-x],'swaps the coordinates and changes both signs'],['across the x-axis',[x,-y],'changes the sign of y'],['across the y-axis',[-x,y],'changes the sign of x'],['of 90° counterclockwise about the origin',[-y,x],'takes (x, y) to (−y, x)'],['of 90° clockwise about the origin',[y,-x],'takes (x, y) to (y, −x)'],['of 180° about the origin',[-x,-y],'changes both signs']],c=pick(T_);
+  return ptq(`What is the image of ${pt(x,y)} after a ${c[0].startsWith('of')?'rotation':'reflection'} ${c[0]}?`,c[1],T_.filter(o=>o!==c).sort(()=>Math.random()-.5).map(o=>o[1]),`A ${c[0].startsWith('of')?'rotation':'reflection'} ${c[0]} ${c[2]}: ${pt(...c[1])}.`)}
+ if(t===3){const k=ri(0,2);
+  if(k===0){let x,a,b,c,d,V;do{x=ri(4,25);a=ri(3,9);c=ri(1,a-1);b=ri(-20,30);V=a*x+b;d=V-c*x}while(V<20||V>160||Math.abs(d)>90);return{q:`Two vertical angles measure (${cx1(a)}${sg(b)})° and (${cx1(c)}${sg(d)})°. Find the measure of each angle.`,a:V,u:'°',ex:`Vertical angles are congruent: ${cx1(a)}${sg(b)} = ${cx1(c)}${sg(d)}, so x = ${x} and each angle is ${V}°.`,f:crossF(70,`(${cx1(a)}${sg(b)})°`,`(${cx1(c)}${sg(d)})°`,false)}}
+  if(k===1){let x,a,b,c,d,A,B;do{x=ri(8,40);a=ri(1,5);c=ri(1,5);b=ri(-20,40);A=a*x+b;B=180-A;d=B-c*x}while(A<30||A>150||A===90||Math.abs(d)>60);return{q:`Two parallel lines are cut by a transversal. Two same-side interior angles measure (${cx1(a)}${sg(b)})° and (${cx1(c)}${sg(d)})°. Find the measure of the larger angle.`,a:Math.max(A,B),u:'°',ex:`Same-side interior angles are supplementary: ${cx1(a+c)}${sg(b+d)} = 180, so x = ${x}. The angles are ${A}° and ${B}°.`}}
+  let x,p,c,V;do{x=ri(20,60);p=pick([1,2,3]);V=p*x;c=(180-V-2*x)/2}while(!Number.isInteger(c)||c<-20||c>40||V<20||V>160||c===0);return{q:`In an isosceles triangle, the vertex angle measures (${cx1(p)})° and each base angle measures (x${sg(c)})°. Find the measure of the vertex angle.`,a:V,u:'°',ex:`${cx1(p)} + 2(x${sg(c)}) = 180, so ${cx1(p+2)}${sg(2*c)} = 180 and x = ${x}. The vertex angle is ${V}°.`,f:isoF(`(${cx1(p)})°`,`(x${sg(c)})°`,`(x${sg(c)})°`)}}
+ const k=ri(0,3);
+ if(k===0){const d=ri(2,12);return{q:`A figure is reflected across line ℓ and then across line m. The lines are parallel and ${d} cm apart. The result is a translation. How far is it, in cm?`,a:2*d,u:'cm',ex:`Two reflections across parallel lines make a translation of twice the distance between them: 2 × ${d} = ${2*d} cm.`}}
+ if(k===1){const a=ri(10,85);return{q:`A figure is reflected across line ℓ and then across line m. The lines meet at O and form a ${a}° angle. The result is a rotation about O. By how many degrees?`,a:2*a,u:'°',ex:`Two reflections across intersecting lines make a rotation of twice the angle between them: 2 × ${a} = ${2*a}°.`}}
+ if(k===2){let A;do A=2*ri(10,60);while((180-A)%4);const b=(180-A)/2,h=b/2;return{q:`In △ABC, AB = AC and m∠A = ${A}°. Ray BD bisects ∠ABC, with D on AC. Find m∠BDC.`,a:180-h-b,u:'°',ex:`Base angles: (180 − ${A}) ÷ 2 = ${b}°. m∠DBC = ${b} ÷ 2 = ${h}°. m∠BDC = 180 − ${h} − ${b} = ${180-h-b}°.`}}
+ return convQ()}
+
+const CCB=[
+ ['Two right triangles have congruent hypotenuses and one pair of congruent legs. What can you conclude?','They must be congruent, by HL.',['They cannot be congruent.','They could be congruent, but need not be.','They must be congruent, by SSA.'],'Hypotenuse-Leg is a valid criterion for right triangles.'],
+ ['How many points in a plane are equidistant from three non-collinear points A, B, and C?','Exactly one',['Exactly two','Infinitely many','None'],'The perpendicular bisectors of AB and BC meet in exactly one point, the circumcenter.'],
+ ['The compass-and-straightedge construction of an angle bisector works because it creates two triangles that are congruent by which criterion?','SSS',['ASA','AAS','SAS'],'Two pairs of compass-equal sides and a shared side: SSS.'],
+ ['Which example shows that AAA is not a triangle congruence criterion?','An equilateral triangle with side 2 and one with side 5',['A triangle and its image under a reflection','Two right triangles with congruent hypotenuses','Two isosceles triangles with the same perimeter'],'All the angles are 60°, but the triangles are different sizes.'],
+ ['Which is the definition of congruent figures used in this course?','There is a sequence of rigid motions that takes one figure onto the other.',['The figures have the same area and the same perimeter.','The figures have the same size and shape.','All pairs of corresponding sides are congruent.'],'Congruence is defined by rigid motions.'],
+ ['To prove the base angles ∠B and ∠C of isosceles △ABC (AB = AC) congruent using SAS, which auxiliary segment should you draw?','The bisector of ∠A, meeting BC at D',['The segment from A to the midpoint of BC','The segment from B perpendicular to AC','A line through A parallel to BC'],'AB = AC, ∠BAD ≅ ∠CAD, AD = AD: SAS. (The midpoint gives SSS, not SAS.)'],
+ ['Which is not a valid triangle congruence criterion?','SSA',['AAS','SAS','ASA'],'Two sides and a non-included angle can fit two different triangles.']];
+function xCong(t){
+ if(t===1){const V='ABC',W=pick(['RST','DEF','XYZ','PQR']),i=ri(0,2),j=(i+ri(1,2))%3,side=Math.random()<.5;
+  if(side){const k=(i+1)%3,R=`${V[i]}${V[k]} ≅ ${W[i]}${W[k]}`,bad=[`${V[i]}${V[k]} ≅ ${W[i]}${W[(k+1)%3]}`,`${V[i]}${V[k]} ≅ ${W[k]}${W[(k+1)%3]}`,`${V[(i+2)%3]}${V[k]} ≅ ${W[i]}${W[k]}`];return chq(`△ABC ≅ △${W}. Which statement must be true?`,R,bad,`Match the letters in order: A ↔ ${W[0]}, B ↔ ${W[1]}, C ↔ ${W[2]}.`)}
+  return chq(`△ABC ≅ △${W}. Which statement must be true?`,`∠${V[i]} ≅ ∠${W[i]}`,[`∠${V[i]} ≅ ∠${W[j]}`,`∠${V[j]} ≅ ∠${W[i]}`,`∠${V[(3-i-j)%3]} ≅ ∠${W[j]}`],`Match the letters in order: A ↔ ${W[0]}, B ↔ ${W[1]}, C ↔ ${W[2]}.`)}
+ if(t===2){let x,a,b,c,d,e,f,S1,B;do{x=ri(3,12);a=ri(1,4);c=a+ri(1,3);b=ri(1,15);S1=a*x+b;d=S1-c*x;e=ri(1,3);f=ri(-5,10);B=e*x+f}while(B<1||B>=2*S1);
+  return{q:`In △PQR, ∠P ≅ ∠Q, PR = ${cx1(a)}${sg(b)}, QR = ${cx1(c)}${sg(d)}, and PQ = ${cx1(e)}${sg(f)}. Find the perimeter of △PQR.`,a:2*S1+B,u:'',ex:`Sides opposite congruent angles are congruent: QR = PR, so ${cx1(a)}${sg(b)} = ${cx1(c)}${sg(d)} and x = ${x}. Perimeter = ${S1} + ${S1} + ${B} = ${2*S1+B}.`}}
+ if(t===3){const AB=2*ri(3,9),h=AB/2,s=pick([h-ri(1,2),h,h+1,AB-1,AB+ri(0,3)]),n=s<h?0:s===h?1:s<AB?2:1;
+  return{q:`In △ABC, m∠A = 30°, AB = ${AB}, and BC = ${s}. How many different triangles fit this information?`,a:n,u:'',ex:`The distance from B to the other side of ∠A is ${AB} sin 30° = ${h}. ${s<h?`${s} < ${h}, so BC can't reach that side: no triangle.`:s===h?`BC = ${h} exactly reaches it at a right angle: one triangle.`:s<AB?`${h} < ${s} < ${AB}, so BC can meet that ray in two places: two triangles.`:`${s} ≥ ${AB}, so BC meets the ray only once beyond A: one triangle.`}`}}
+ return Math.random()<.25?convQ():bank(CCB)}
+
+const QCB=[
+ ['The diagonals of quadrilateral ABCD are perpendicular and bisect each other. Which must ABCD be?','A rhombus',['A rectangle','An isosceles trapezoid','A square'],'Bisecting diagonals make a parallelogram; perpendicular diagonals then make all four sides congruent.'],
+ ['The diagonals of quadrilateral ABCD are congruent and bisect each other. Which must ABCD be?','A rectangle',['A rhombus','A kite','A square'],'Bisecting diagonals make a parallelogram; congruent diagonals then make it a rectangle.'],
+ ['Which information is not enough to conclude that ABCD is a parallelogram?','AB ∥ CD and AD ≅ BC',['AB ≅ CD and AD ≅ BC','The diagonals bisect each other.','AB ∥ CD and AB ≅ CD'],'An isosceles trapezoid has one pair of parallel sides and congruent legs.'],
+ ['In kite ABCD, AB = AD and CB = CD. Which line is always a line of symmetry?','Line AC',['Line BD','The perpendicular bisector of AB','The line through the midpoints of AB and CD'],'A and C are both on the perpendicular bisector of BD, so reflecting across AC swaps B and D.'],
+ ['Which of these always has perpendicular diagonals?','A kite',['A rectangle','A parallelogram','An isosceles trapezoid'],'Kites (and so rhombuses and squares) have perpendicular diagonals.'],
+ ['Which of these always has congruent diagonals?','An isosceles trapezoid',['A rhombus','A kite','A parallelogram'],'Rectangles, squares and isosceles trapezoids have congruent diagonals.']];
+const ASN2=[['A rhombus is a rectangle.',1,'Only when it is a square.'],['The diagonals of a rectangle bisect its angles.',1,'Only when the rectangle is a square.'],['The diagonals of a rhombus bisect its angles.',0,'A property of every rhombus.'],['A rectangle is a parallelogram.',0,'It has two pairs of parallel sides.'],['A kite has exactly one pair of opposite angles congruent.',1,'A rhombus is a kite with both pairs congruent.']];
+function xQuad(t){
+ if(t===1){const s=pick(ASN2);return asn(...s)}
+ if(t===2){const r=pick([[3,4,5],[5,12,13],[8,15,17],[6,8,10],[7,24,25],[9,12,15]]);if(Math.random()<.6)return{q:`The diagonals of a rhombus have lengths ${2*r[0]} and ${2*r[1]}. Find the length of a side.`,a:r[2],u:'',ex:`The diagonals bisect each other at right angles, so each side is the hypotenuse of a right triangle with legs ${r[0]} and ${r[1]}: √(${r[0]}² + ${r[1]}²) = ${r[2]}.`,f:paraF({dg:1,rh:1})};
+  return{q:`A rhombus has side ${r[2]} and one diagonal ${2*r[0]}. How long is the other diagonal?`,a:2*r[1],u:'',ex:`Half-diagonals and a side make a right triangle: √(${r[2]}² − ${r[0]}²) = ${r[1]}, so the other diagonal is ${2*r[1]}.`,f:paraF({dg:1,rh:1})}}
+ if(t===3){if(Math.random()<.5){let x,a,b,c,d,A;do{x=ri(5,30);a=ri(1,4);c=ri(1,5);A=2*ri(20,70);b=A-a*x;d=180-A-c*x}while(A===90||Math.abs(b)>40||Math.abs(d)>60);
+   return{q:`In rhombus ABCD, m∠DAB = (${cx1(a)}${sg(b)})° and m∠ABC = (${cx1(c)}${sg(d)})°. Find m∠CAB.`,a:A/2,u:'°',ex:`Consecutive angles are supplementary: ${cx1(a+c)}${sg(b+d)} = 180, so x = ${x} and m∠DAB = ${A}°. The diagonal AC bisects it: ${A/2}°.`,f:paraF({dg:1,rh:1})}}
+  const p=ri(2,9),q=ri(2,9),e=ex(1,p*p+q*q);return{q:`The diagonals of a rhombus have lengths ${2*p} and ${2*q}. Find the length of a side.`+EXA,...e,u:'',ex:`Each side is the hypotenuse of a right triangle with legs ${p} and ${q}: √(${p*p} + ${q*q}) = ${e.as}.`,f:paraF({dg:1,rh:1})}}
+ return bank(QCB)}
+
+/* algebra-only proportions: linear cross-multiplication, and a/x = x/b (x² = ab: a square root, no quadratic formula) */
+function propQ(t){
+ if(t<=1){const a=ri(2,12),b=ri(2,20),c=ri(2,12),e=ex(a*b,1,c);return{q:`Solve the proportion: x/${a} = ${b}/${c}`,...e,u:'',ex:`Cross-multiply: ${c}x = ${a} × ${b} = ${a*b}, so x = ${e.as}.`}}
+ if(t===2){const a=ri(2,9),b=ri(2,9);if(a===b)return null;const m=ri(1,6),x=ri(-5,15),p=a*m-x,q=b*m-x;if(!p||!q)return null;const flip=Math.random()<.5;
+  return{q:flip?`Solve the proportion: ${a}/(x${sg(p)}) = ${b}/(x${sg(q)})`:`Solve the proportion: (x${sg(p)})/${a} = (x${sg(q)})/${b}`,a:x,u:'',ex:`Cross-multiply: ${b}(x${sg(p)}) = ${a}(x${sg(q)}), so ${cx1(b)}${sg(b*p)} = ${cx1(a)}${sg(a*q)} and ${b-a}x = ${a*q-b*p}: x = ${x}.`}}
+ let a,b;do{a=ri(2,30);b=ri(2,32)}while(a===b||a*b>400||sqf(a*b)[0]===1);const e=ex(1,a*b),f=pick([`Solve for x (x > 0): ${a}/x = x/${b}`,`Solve for x (x > 0): x/${a} = ${b}/x`,`Find the geometric mean of ${a} and ${b}.`]);
+ return{q:f+(e.exact?EXA:''),...e,u:'',ex:`Cross-multiply: x² = ${a} × ${b} = ${a*b}, so x = √${a*b}${e.exact?' = '+e.as:' = '+e.as}.`}}
+const SMB=[['Two rectangles are similar.',1,'Only when the ratios of length to width match.'],['Two regular hexagons are similar.',0,'A dilation and a rigid motion take one onto the other.'],['Two squares are similar.',0,'Every square has the same shape.'],['Two isosceles triangles are similar.',1,'Only when their vertex angles match.'],['Two equilateral triangles are similar.',0,'All their angles are 60°.'],['Two right triangles are similar.',1,'Only when an acute angle matches too.'],['Two circles are similar.',0,'A translation and a dilation take one onto the other.'],['A dilation with scale factor 3 preserves segment lengths.',2,'It triples them.']];
+function xSim(t){
+ const r=Math.random();
+ if(r<.4)return propQ(t);
+ if(t===1){const k=ri(0,2);
+  if(k===0){const s=pick([1.5,2,2.5,4,5,0.5,0.25]),d=ri(12,90)/10;return rnd({q:`A map uses the scale 1 inch : ${s} miles. Two towns are ${d} inches apart on the map. How far apart are the towns, in miles?`,a:r1(d*s),u:'mi',ex:`${d} × ${s} = ${+(d*s).toFixed(3)} miles.`})}
+  if(k===1){const[w,h]=pick([[4,6],[3,5],[5,7],[8,10],[4,5]]),s=w*pick([1.5,2,2.5,3]);return{q:`A ${w} in by ${h} in photo is enlarged so that its short side is ${s} in. How long is the long side, in inches?`,a:h*s/w,u:'in',ex:`Scale factor = ${s} ÷ ${w} = ${s/w}; ${h} × ${s/w} = ${h*s/w} in.`}}
+  return asn(...pick(SMB))}
+ if(t===2){const k=ri(0,2);
+  if(k===0){const[p,q]=pick([[2,1],[3,1],[1,2],[3,2],[2,3],[1,3]]),x=q*ri(-4,4)||q,y=q*ri(-4,4)||-q,X=x*p/q,Y=y*p/q;
+   return ptq(`What is the image of ${pt(x,y)} under a dilation with center (0, 0) and scale factor ${q>1?p+'/'+q:p}?`,[X,Y],[[x+p,y+p],[x*q/p,y*q/p],[Y,X]],`Multiply each coordinate by ${q>1?p+'/'+q:p}: ${pt(X,Y)}.`)}
+  if(k===1){const h=ri(-3,3),v=ri(-3,3),kk=ri(2,3),x=h+ri(-3,3)||h+2,y=v+ri(-3,3)||v-2,X=h+kk*(x-h),Y=v+kk*(y-v);
+   return ptq(`What is the image of ${pt(x,y)} under a dilation with center ${pt(h,v)} and scale factor ${kk}?`,[X,Y],[[kk*x,kk*y],[x+kk*(x-h),y+kk*(y-v)],[h+kk*x,v+kk*y]],`Center + ${kk} × (point − center) = ${pt(h,v)} + ${kk}⟨${nm(x-h)}, ${nm(y-v)}⟩ = ${pt(X,Y)}.`)}
+  const a=ri(2,9),d=ri(1,12),beyond=Math.random()<.6||d>=a,o=beyond?a+d:a-d,e=ex(o,1,a);
+  return{q:`A dilation with center O takes A to A′, where A′ is on ray OA ${beyond?'beyond A':'between O and A'}. OA = ${a} and AA′ = ${d}. Find the scale factor.`,...e,u:'',ex:`OA′ = ${a} ${beyond?'+':'−'} ${d} = ${o}, so k = OA′ ÷ OA = ${o}/${a}${e.as!==o+'/'+a?' = '+e.as:''}.`}}
+ if(t===3){const k=ri(0,2);
+  if(k===0){const[p,q]=pick([[3,2],[2,3],[5,2],[4,3],[3,4],[5,3]]),m=ri(1,6),A1=q*q*m,A2=p*p*m,e=ex(p,1,q);return{q:`A photo with area ${A1} in² is dilated, and the image has area ${A2} in². What is the scale factor?`,...e,u:'',ex:`Areas scale by k²: k² = ${A2}/${A1} = ${p*p}/${q*q}, so k = ${e.as}.`}}
+  if(k===1){const[p,q]=pick([[1,4],[3,4],[1,3],[2,3],[1,2],[2,5],[3,5]]),x=ri(-6,6),y=ri(-6,6),dx=q*ri(-3,3)||q,dy=q*ri(-3,3)||2*q,X=x+dx*p/q,Y=y+dy*p/q;
+   return ptq(`Find the point that is ${p}/${q} of the way from A${pt(x,y)} to B${pt(x+dx,y+dy)}.`,[X,Y],[[x+dx-dx*p/q,y+dy-dy*p/q],[x+dx/2,y+dy/2],[(x+dx)*p/q,(y+dy)*p/q]],`A + ${p}/${q} × ⟨${nm(dx)}, ${nm(dy)}⟩ = ${pt(x,y)} + ⟨${nm(dx*p/q)}, ${nm(dy*p/q)}⟩ = ${pt(X,Y)}.`)}
+  const[p,q]=pick([[3,2],[2,3],[4,3],[3,4],[5,2]]),m=ri(1,6),e=ex(q*m*q,1,p);return{q:`A dilation with scale factor ${p}/${q} takes AB to A′B′. A′B′ = ${p*m}. Find AB.`,a:q*m,u:'',ex:`AB = A′B′ ÷ k = ${p*m} ÷ ${p}/${q} = ${q*m}.`}}
+ if(Math.random()<.5){const s=pick([[3,4,5],[5,12,13],[6,8,10],[7,24,25],[4,5,6],[2,3,4]]),k=pick([[3,2],[2,1],[5,2],[3,1]]),sim=Math.random()<.6,t2=s.map(v=>v*k[0]/k[1]);if(!sim)t2[ri(0,2)]+=1;
+  if(t2.some(v=>!Number.isInteger(v)))return propQ(3);return chq(`One triangle has sides ${s.join(', ')}. Another has sides ${t2.join(', ')}. Are the triangles similar?`,sim?'Yes, by SSS similarity':'No: the side ratios are not all equal',sim?['No: the side lengths are different','No: corresponding sides differ by different amounts','Yes, but only if they are right triangles']:['Yes, by SSS similarity','Yes, by AA similarity','Yes: every side is longer'],`Compare the ratios of corresponding sides: ${t2.map((v,i)=>v+'/'+s[i]).join(', ')}${sim?`, all ${k[0]}/${k[1]}.`:'. They are not all equal.'}`)}
+ return propQ(3)}
+
+/* algebra-only radicals */
+const SQF=[2,3,5,6,7,10,11,13,14,15,17,19,21,22,23];
+function radQ(t){
+ if(t<=1){const c=ri(2,5),m=pick(SQF.slice(0,5)),n=c*c*m;return{q:`Write √${n} in simplest radical form.`,a:c*Math.sqrt(m),as:`${c}√${m}`,exact:1,u:'',ex:`${n} = ${c*c} × ${m}, and √${c*c} = ${c}: √${n} = ${c}√${m}.`}}
+ if(t===2){if(Math.random()<.5){const c=ri(2,10),m=pick(SQF),n=c*c*m;return{q:`Write √${n} in simplest radical form.`,a:c*Math.sqrt(m),as:`${c}√${m}`,exact:1,u:'',ex:`${n} = ${c*c} × ${m}, and √${c*c} = ${c}: √${n} = ${c}√${m}.`}}
+  let a,b,e;do{a=ri(2,24);b=ri(2,24);e=ex(1,a*b)}while(a===b||sqf(a*b)[0]===1);return{q:`Simplify √${a} · √${b}.`+(e.exact?EXA:''),...e,u:'',ex:`√${a} · √${b} = √${a*b} = ${e.as}.`}}
+ if(Math.random()<.5){let k,m,e;do{m=pick([2,3,5,6,8,10,12,18,20,24,27,32,45,50]);k=ri(1,12);e=ex(k,m,m)}while(!e.exact);return{q:`Write ${k}/√${m} in simplest radical form.`,...e,u:'',ex:`Multiply top and bottom by √${m}: ${k}√${m}/${m} = ${e.as}.`}}
+ let a,b,e;do{a=ri(1,30);b=pick([2,3,5,6,8,12,18,24,27]);e=ex(1,a*b,b)}while(!e.exact||a%b===0);return{q:`Write √${a}/√${b} in simplest radical form.`,...e,u:'',ex:`√${a}/√${b} = √${a}·√${b}/${b} = √${a*b}/${b} = ${e.as}.`}}
+function xPy(t){
+ if(Math.random()<.55)return radQ(t);
+ if(t<=2){const a=ri(2,12),b=ri(a+1,a+12);return chq(`Two sides of a triangle have lengths ${a} and ${b}. Which describes every possible length s of the third side?`,`${b-a} < s < ${a+b}`,[`s < ${a+b}`,`${b-a} ≤ s ≤ ${a+b}`,`${a} < s < ${b}`],`Triangle Inequality: ${b} − ${a} < s < ${b} + ${a}.`)}
+ if(t===3){const a=ri(1,5),b=ri(1,5);if(a===b)return null;return{q:`A square has vertices (0, 0), ${pt(a,b)}, ${pt(a-b,a+b)}, and ${pt(-b,a)}. Find its area.`,a:a*a+b*b,u:'',ex:`Side = √(${a}² + ${b}²) = √${a*a+b*b}, so the area is ${a*a+b*b}.`}}
+ const k=ri(1,4),[p,q,r]=pick([[3,4,5],[6,8,10],[5,12,13]]).map(v=>v*k),e=ex(p*q,1,r);return{q:`A right triangle has legs ${p} and ${q} and hypotenuse ${r}. Find the length of the altitude to the hypotenuse.`,...e,u:'',ex:`Area two ways: ½ · ${p} · ${q} = ½ · ${r} · h, so h = ${p*q}/${r}${e.as!==p*q+'/'+r?' = '+e.as:''}.`}}
+/* ---------- more units 1-2 problems, modelled on the 1B, 1C-1D, 2A-2B and 2A-2D unit exams ---------- */
+const AB1=[
+ ['Two parallel lines are cut by a transversal. Which transformation takes one angle onto its corresponding angle?','A translation along the transversal',['A 180° rotation about a point on one of the lines','A reflection across the transversal','A dilation centered where the transversal meets a line'],'Sliding one crossing along the transversal onto the other carries each angle onto its corresponding angle.'],
+ ['Two parallel lines are cut by a transversal. Which transformation takes one angle onto its alternate interior angle?','A 180° rotation about the midpoint of the transversal segment between the lines',['A translation along the transversal','A reflection across one of the parallel lines','A 90° rotation about one of the crossings'],'A half-turn about that midpoint swaps the two lines and swaps the two sides of the transversal.'],
+ ['A reflection takes point G to itself and point H to itself. Where is the line of reflection?','It is line GH.',['It is the perpendicular bisector of GH.','It is perpendicular to GH through G.','It can be any line through G.'],'A reflection fixes exactly the points on its line, so the line passes through G and H.'],
+ ['Which transformation is not a rigid motion?','A dilation with scale factor 2',['A rotation of 90° about (2, 5)','A translation by ⟨3, −1⟩','A reflection across y = x'],'A dilation with k ≠ 1 changes lengths.'],
+ ['What do rigid motions preserve?','Distances and angle measures',['Only angle measures','Only distances along horizontal lines','Position and orientation'],'Rigid motions keep every length and angle the same; position can change.'],
+ ['Quadrilateral QUAD has 180° rotational symmetry about point R. What is the image of Q?','A, the opposite vertex',['U, the next vertex','D, the previous vertex','R, the center'],'A half-turn about the center takes each vertex to the opposite one.'],
+ ['Quadrilateral QUAD has 180° rotational symmetry about point R. What must be true of its diagonals QA and UD?','They bisect each other at R.',['They are perpendicular.','They are congruent.','They are lines of symmetry.'],'A half-turn about R swaps Q with A and U with D, so R is the midpoint of both.'],
+ ['Quadrilateral QUAD has 180° rotational symmetry. What must be true of opposite sides QU and AD?','They are parallel and congruent.',['They are perpendicular.','They are lines of symmetry.','They bisect each other.'],'A half-turn takes a line to a parallel line and preserves length.'],
+ ['How many different rigid motions take a square onto itself (counting the identity)?','8',['4','6','2'],'4 rotations (0°, 90°, 180°, 270°) and 4 reflections (2 diagonals, 2 midlines).'],
+ ['A rotation takes a regular hexagon onto itself. Which angle could it be?','120°',['45°','100°','150°'],'Multiples of 360 ÷ 6 = 60°.']];
+function yAng(t){
+ if(t===1)return bank(AB1.slice(2,6));
+ if(t===2){if(Math.random()<.5){const a=ri(25,155);return{q:`∠AOB and ∠BOC form a linear pair. Ray OD bisects ∠AOB and ray OE bisects ∠BOC. m∠AOB = ${a}°. Find m∠DOE.`,a:90,u:'°',ex:`m∠DOE = ½m∠AOB + ½m∠BOC = ½(180°) = 90°, whatever m∠AOB is.`}}
+  const a=4*ri(8,40);return{q:`m∠AOB = ${a}°. Ray OC bisects ∠AOB, and ray OD bisects ∠COB. Find m∠AOD.`,a:3*a/4,u:'°',ex:`m∠AOC = m∠COB = ${a/2}°, m∠COD = ${a/4}°, so m∠AOD = ${a/2} + ${a/4} = ${3*a/4}°.`}}
+ if(t===3){const a=ri(15,75);return{q:`Lines b and c are perpendicular, and ray OB between them splits the right angle into ∠AOB = ${a}° and ∠BOC = ${90-a}°. Ray OD bisects ∠AOB and ray OE bisects ∠BOC. Find m∠DOE.`,a:45,u:'°',ex:`m∠DOE = ½m∠AOB + ½m∠BOC = ½(90°) = 45°, wherever OB is.`}}
+ return bank([...AB1.slice(0,2),...AB1.slice(6)])}
+
+/* reasons in congruence proofs (2A-2D exams): choose the justification for a step */
+const PRF=[
+ ['In a proof, AB ∥ DC is given and BD is drawn. Which reason justifies ∠ABD ≅ ∠CDB?','Alternate interior angles are congruent (parallel lines).',['Vertical angles are congruent.','Corresponding parts of congruent triangles are congruent.','Definition of midpoint'],'BD is a transversal of the parallel lines AB and DC.'],
+ ['A proof states BD ≅ BD. Which reason justifies it?','Reflexive property (the same segment)',['Definition of midpoint','Vertical angles are congruent','Given'],'Every segment is congruent to itself.'],
+ ['Segments AB and CD cross at E. Which reason justifies ∠AEC ≅ ∠BED?','Vertical angles are congruent.',['Alternate interior angles are congruent.','Linear pairs are supplementary.','Definition of bisect'],'They are opposite angles where two lines cross.'],
+ ['After proving △ABE ≅ △CDE, a proof states AE ≅ CE. Which reason justifies it?','Corresponding parts of congruent triangles are congruent.',['Congruent parts of congruent triangles are corresponding.','SAS','Definition of midpoint'],'CPCTC: once the triangles are congruent, all matching parts are.'],
+ ['A proof has shown ∠BAE ≅ ∠DCE, where these are alternate interior angles for lines AB and DC. Which reason justifies AB ∥ DC?','If alternate interior angles are congruent, then the lines are parallel.',['If lines are parallel, then alternate interior angles are congruent.','Vertical angles are congruent.','Definition of parallelogram'],'This is the converse of the Alternate Interior Angles Theorem.'],
+ ['A proof has shown AB ∥ DC and AD ∥ BC. Which reason justifies “ABCD is a parallelogram”?','Definition of parallelogram',['SAS','Definition of rhombus','Opposite sides are congruent.'],'A parallelogram is a quadrilateral with two pairs of parallel sides.'],
+ ['Given: AC and BD bisect each other at E. Which reason justifies AE ≅ EC and BE ≅ ED?','Definition of bisect',['Vertical angles are congruent.','Corresponding parts of congruent triangles are congruent.','Reflexive property'],'To bisect a segment is to cut it into two congruent parts.'],
+ ['In square QUAD, a proof states ∠D ≅ ∠U. Which reason justifies it?','All right angles are congruent.',['They seem to be the same measure.','Vertical angles are congruent.','SAS'],'Both are right angles by the definition of a square.'],
+ ['Which is the definition of a square?','A quadrilateral with all equal sides and all equal angles',['A quadrilateral with all equal sides','A quadrilateral with all equal angles','A quadrilateral with four sides and four angles'],'Equal sides alone give a rhombus; equal angles alone give a rectangle.'],
+ ['Given AB ∥ DC and AB ≅ DC, with diagonal BD, which criterion proves △ABD ≅ △CDB?','SAS',['SSS','ASA','SSA'],'AB ≅ CD, the alternate interior angles ∠ABD ≅ ∠CDB, and the shared side BD.'],
+ ['In the figure, ∠1 ≅ ∠3 and ∠2 ≅ ∠4 are the angles at J and K on either side of the shared side JK. Which criterion proves △GJK ≅ △HKJ?','ASA',['SSS','SAS','SSA'],'Two pairs of angles with the shared side JK between them: ASA.'],
+ ['Two triangles have congruent sides that are radii of the same circle, plus one more pair of congruent sides. Which criterion proves them congruent?','SSS',['SAS','ASA','None: radii don’t count'],'All radii of a circle are congruent, so all three pairs of sides match.']];
+function quadCong(){const L4='ABCD',W=pick(['PQRS','WXYZ','KLMN','EFGH']),r=ri(1,3),rot=s=>s.slice(r)+s.slice(0,r),rev=s=>s[0]+s.slice(1).split('').reverse().join('');
+ const right=Math.random()<.5?`${rot(L4)} ≅ ${rot(W)}`:`${rev(L4)} ≅ ${rev(W)}`,bad=[`${rot(L4)} ≅ ${W}`,`${L4} ≅ ${rev(W)}`,`${rev(L4)} ≅ ${rot(W)}`];
+ return chq(`Quadrilateral ${L4} ≅ ${W}. Which is also a correct congruence statement?`,right,bad,`The vertices must stay matched: A ↔ ${W[0]}, B ↔ ${W[1]}, C ↔ ${W[2]}, D ↔ ${W[3]}. Starting at a different vertex or going the other way round is fine as long as both sides do it together.`)}
+function yCong(t){
+ if(t===1)return quadCong();
+ if(t===2){let x,a,b,c,d,B;do{x=ri(3,20);a=ri(2,6);c=ri(1,a-1);B=ri(25,80);b=B-a*x;d=B-c*x}while(Math.abs(b)>30||Math.abs(d)>40||!b);const V=['R','T','S'],w=pick([['R','T','S'],['J','L','K'],['A','C','B']]);
+  return{q:`An isosceles triangle has base angles ∠${w[0]} = (${cx1(a)}${sg(b)})° and ∠${w[1]} = (${cx1(c)}${sg(d)})°. Find m∠${w[2]}.`,a:180-2*B,u:'°',ex:`Base angles are congruent: ${cx1(a)}${sg(b)} = ${cx1(c)}${sg(d)}, so x = ${x} and each base angle is ${B}°. m∠${w[2]} = 180 − 2(${B}) = ${180-2*B}°.`}}
+ if(t===3){const a=ri(30,80),k=ri(0,1);return k?{q:`YM is the perpendicular bisector of XZ, and m∠X = ${a}°. Find m∠XYM.`,a:90-a,u:'°',ex:`Y is on the perpendicular bisector, so YX = YZ; △XYM has a right angle at M, so m∠XYM = 90 − ${a} = ${90-a}°.`}:{q:`YM is the perpendicular bisector of XZ, and m∠X = ${a}°. Find m∠XYZ.`,a:180-2*a,u:'°',ex:`YX = YZ, so ∠Z ≅ ∠X = ${a}°, and m∠XYZ = 180 − 2(${a}) = ${180-2*a}°.`}}
+ return bank(PRF)}
+
+const ASN3=[['The opposite sides of a parallelogram are congruent.',0,'A diagonal splits it into two congruent triangles (ASA).'],['The diagonals of a kite are congruent.',1,'True for a square, false for most kites.'],['If two consecutive sides of a parallelogram are congruent, then it is a rhombus.',0,'Opposite sides are also congruent, so all four sides are.'],['The opposite angles of a parallelogram are congruent.',0,'A half-turn about the center takes each angle onto the opposite one.'],['The diagonals of a kite bisect each other.',1,'Only when the kite is a rhombus.'],['If one angle of a parallelogram is a right angle, then it is a rectangle.',0,'Consecutive angles are supplementary, so every angle is 90°.'],['A trapezoid has 180° rotational symmetry.',2,'A half-turn would need two pairs of parallel sides.']];
+const QB2=[
+ ['Which quadrilateral’s diagonals do not always bisect each other?','Kite',['Rhombus','Rectangle','Square'],'Diagonals bisect each other exactly when the quadrilateral is a parallelogram.'],
+ ['Which quadrilateral does not always have 180° rotational symmetry?','Isosceles trapezoid',['Parallelogram','Rhombus','Rectangle'],'Parallelograms (and so rhombuses, rectangles and squares) have 180° rotational symmetry; trapezoids do not.']];
+function yQuad(t){
+ if(t===1)return Math.random()<.7?asn(...pick(ASN3)):bank(QB2);
+ if(t===2){const d=2*ri(5,60),x=(180-d)/2,w=pick(['smaller','larger']);return{q:`One angle of a parallelogram is ${d}° greater than another. Find the ${w} angle.`,a:w==='smaller'?x:x+d,u:'°',ex:`The angles can't be opposite (those are equal), so they are consecutive and supplementary: x + x + ${d} = 180, x = ${x}. The angles are ${x}°, ${x+d}°, ${x}°, ${x+d}°.`}}
+ /* parallelogram with algebraic side lengths: find x and y from opposite sides, then decide if it is a rhombus */
+ let x,y,a,b,c,d,e,f,g,h,S1,S2;for(;;){x=ri(2,9);y=ri(2,14);a=ri(2,6);c=ri(1,a-1);S1=a*x+ri(-5,12);b=S1-a*x;d=S1-c*x;e=ri(1,3);g=ri(2,4);const rh=Math.random()<.5;S2=rh?S1:S1+pick([-3,-2,2,4]);f=S2-e*x-y;h=S2-g*y;if(S1>0&&S2>0&&Math.abs(d)<30&&Math.abs(f)<20&&Math.abs(h)<30)break}
+ const ask=pick(['rh','y']);const side2=`${cx1(e)} + y${sg(f)}`,side2b=`${g}y${sg(h)}`;
+ if(ask==='y')return{q:`ABCD is a parallelogram with AB = ${cx1(a)}${sg(b)}, CD = ${cx1(c)}${sg(d)}, BC = ${side2}, and AD = ${side2b}. Find y.`,a:y,u:'',ex:`Opposite sides are congruent: ${cx1(a)}${sg(b)} = ${cx1(c)}${sg(d)} gives x = ${x}. Then ${e*x} + y${sg(f)} = ${g}y${sg(h)} gives y = ${y}.`};
+ return chq(`ABCD is a parallelogram with AB = ${cx1(a)}${sg(b)}, CD = ${cx1(c)}${sg(d)}, BC = ${side2}, and AD = ${side2b}. Must it be a rhombus?`,S1===S2?`Yes: all four sides are ${S1}`:`No: the sides are ${S1} and ${S2}`,S1===S2?[`No: the sides are ${S1} and ${S1+2}`,'No: a rhombus needs right angles','Not enough information']:[`Yes: all four sides are ${S1}`,'Yes: every parallelogram is a rhombus','Not enough information'],`x = ${x} from AB = CD (AB = ${S1}); y = ${y} from BC = AD (BC = ${S2}). ${S1===S2?'All four sides match, so it is a rhombus.':'Adjacent sides differ, so it is not a rhombus.'}`)}
 /* ---------- Unit 4: special right triangles (4A) ---------- */
 function gSpec(t){
  if(t===1){const s=ri(2,15);if(Math.random()<.5){const e=ex(s,2);return{q:`A 45-45-90 triangle has legs of length ${s}. How long is the hypotenuse?`+EXA,...e,u:'',ex:`In a 45-45-90 triangle, hypotenuse = leg × √2 = ${e.as}.`,f:rtF(s,s,'?','45°','45°')}}
@@ -607,11 +797,11 @@ function gCirc(t){
  if(k===2){const x=ri(2,10),a=ri(2,5),c=a+ri(1,3),b=ri(1,12),d=a*x+b-c*x;return{q:`From point P, two tangent segments touch a circle at A and B. PA = ${cx1(a)}${sg(b)} and PB = ${cx1(c)}${sg(d)}. Find PA.`,a:a*x+b,u:'',ex:`Two tangent segments from the same point are congruent: x = ${x}, PA = ${a*x+b}.`}}
  const q=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[20,21,29]]);return{q:`A circle is inscribed in a right triangle with sides ${q.join(', ')}. What is its radius?`,a:(q[0]+q[1]-q[2])/2,u:'',ex:`Walk around the triangle with equal tangent segments: r = (a + b − c)/2 = (${q[0]} + ${q[1]} − ${q[2]})/2 = ${(q[0]+q[1]-q[2])/2}.`,h:1}}
 const TOP=[
- {id:'ang',u:1,c:'1B–1D',n:'Angles and transformations',f:gAng,pk:'Monkeys stop typing angles bigger than 360°.'},
- {id:'cong',u:2,c:'2A–2B',n:'Congruence',f:gCong,pk:'No monkey ever writes “SSA” again.'},
- {id:'quad',u:2,c:'2C–2D',n:'Quadrilaterals',f:gQuad,pk:'Trapezoids stay exclusive. Kites stay inclusive.'},
- {id:'sim',u:3,c:'3A–3B, 3D',n:'Dilations and similarity',f:gSim,pk:'Small monkeys and big monkeys: same shape.'},
- {id:'pyt',u:3,c:'3C',n:'Pythagorean Theorem',f:gPy,pk:'Every hypotenuse is now the longest side.'},
+ {id:'ang',u:1,c:'1B–1D',n:'Angles and transformations',f:t=>mixG(t,gAng,t=>Math.random()<.45?yAng(t)||xAng(t):xAng(t),.55),pk:'Monkeys stop typing angles bigger than 360°.'},
+ {id:'cong',u:2,c:'2A–2B',n:'Congruence',f:t=>mixG(t,gCong,t=>Math.random()<.45?yCong(t)||xCong(t):xCong(t),.55),pk:'No monkey ever writes “SSA” again.'},
+ {id:'quad',u:2,c:'2C–2D',n:'Quadrilaterals',f:t=>mixG(t,gQuad,t=>Math.random()<.45?yQuad(t)||xQuad(t):xQuad(t),.55),pk:'Trapezoids stay exclusive. Kites stay inclusive.'},
+ {id:'sim',u:3,c:'3A–3B, 3D',n:'Dilations and similarity',f:t=>mixG(t,gSim,xSim),pk:'Small monkeys and big monkeys: same shape.'},
+ {id:'pyt',u:3,c:'3C',n:'Pythagorean Theorem',f:t=>mixG(t,gPy,xPy),pk:'Every hypotenuse is now the longest side.'},
  {id:'spec',u:4,c:'4A',n:'Special right triangles',f:gSpec,pk:'√2 and √3 now typed from memory.'},
  {id:'trig',u:4,c:'4B–4C',n:'Trigonometric ratios',f:gTrig,pk:'Calculators set to degree mode. Permanently.'},
  {id:'uc',u:4,c:'4D.13–15',n:'Radians and the unit circle',f:gUC,pk:'Monkeys go around in circles, on purpose.'},
