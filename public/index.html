@@ -1345,7 +1345,7 @@ $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),
  if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it on the slush pile','#fff')}return}
  if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}});
 /* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
-var PFg=0,PFX=[],PFt=null,PFw=0,PFa=0,PFb=0,PFU=1,MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
+var PFL=0,PFLi=0,PFs=0,PFc=0,LITM=220,HEAPS=6,HEAPH=34,HEAPMX=239,PFg=0,PFX=[],PFt=null,PFw=0,PFa=0,PFb=0,PFU=1,MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
 var PHITS=[],IHITS=[];
 const overPile=(bx,by)=>PHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[2]-8&&by<=h[1]+6);
 const overIn=(bx,by)=>IHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[1]-18&&by<=h[1]+8);
@@ -1523,6 +1523,9 @@ function drawRoom(t){
  {const nl=weatherN(rate(),90,9);for(let i=0;i<nl;i++){const p=iso(.3+hsh(i*3.3+.1)*(N-.6),.3+hsh(i*5.9+.2)*(N-.6)).map(Math.round);rect(p[0]-2,p[1]-1,4,2,i%3?'#efe9d6':'#fffbe8');if(i%4===0)rect(p[0]-1,p[1]-1,2,1,'#9aa3ad')}}
  // the path from the workshop's outbox to the tower's inbox (cobbles), then the ivory tower itself
  const isoT=(x,y)=>iso(x+N+G,y-G-M);
+ const litP=i=>isoT(.3+hsh(i*3.7+.4)*(M-.6),.3+hsh(i*6.1+.8)*(M-.6)).map(Math.round),
+  heapP=k=>isoT([.9,M-.9,M*.5,1.2,M-1.4,M*.3][k],[M-1,M-1.2,M-.8,M*.45,M*.5,M*.7][k]).map(Math.round),
+  litT=i=>{if(i<LITM)return litP(i);const k=(i-LITM)%HEAPS,o=Math.floor((i-LITM)/HEAPS)+1,c=heapP(k);return[c[0],c[1]-Math.min(HEAPH,Math.round(2.2*Math.sqrt(o)))]};
  /* lane j is an L: along y = 1.5 + j out of the workshop, then up x = N + G + .5 + j into the tower; the Ls nest, so they never cross */
  for(let j=0;j<LN;j++){const pc=j%2?'#867e6f':'#8f8778',pd='#776f61';poly([iso(N,1+j),iso(N+G+1+j,1+j),iso(N+G+1+j,2+j),iso(N,2+j)],pc);poly([iso(N+G+j,-G),iso(N+G+1+j,-G),iso(N+G+1+j,1+j),iso(N+G+j,1+j)],pc);
   for(let i=0;i<G*5+4;i++){const u=hsh(i*4.1+j*9),v=hsh(i*2.7+j*5),q=i%2?iso(N+u*(G+1+j),1+j+v):iso(N+G+j+u,-G+v*(G+1+j));rect(q[0],q[1],2,1,pd)}}
@@ -1543,6 +1546,11 @@ function drawRoom(t){
   const pr=S.stage<ST.length?Math.min(1,S.proof/goal(S.stage)):1;poly([up(b0,14),up(b1,14),up(b1,16),up(b0,16)],'#0f2a1f');poly([up(b0,14),up(lerp(b0,b1,pr),14),up(lerp(b0,b1,pr),16),up(b0,16)],'#5cc8ff');
   // carpet, and a plaque
   for(let x=0;x<M;x++)for(let y=0;y<M;y++)poly([isoT(x,y),isoT(x+1,y),isoT(x+1,y+1),isoT(x,y+1)],(x+y)%2?'#4b3d7a':'#433670');
+  /* the slush backlog: pages the academics can't get to spill out of the IN tray onto the floor, at the same U pages a sheet as
+   every sheet in flight (PFL of them, synced in the paper-flow code). The first LITM lie loose; the rest pile into heaps. */
+  {const nL=Math.floor(PFL),loose=Math.min(nL,LITM);for(let i=0;i<loose;i++){const q=litP(i);rect(q[0]-2,q[1]-1,4,2,i%3?'#efe9d6':'#fffbe8');if(i%4===0)rect(q[0]-1,q[1]-1,2,1,'#9aa3ad');if(i%7===3)rect(q[0]-1,q[1]-2,3,1,'#d8d2c0')}
+   const over=nL-loose;if(over>0)for(let k=0;k<HEAPS;k++){const o=Math.floor((over+HEAPS-1-k)/HEAPS),hh=Math.min(HEAPH,Math.round(2.2*Math.sqrt(o)));if(hh<1)continue;const c=heapP(k),wd=Math.min(9,4+hh/4);
+    for(let i=0;i<hh;i++){const f=i/hh,ww=wd*(1-.55*f),j=(hsh(i*7.1+k)-.5)*2,cx=c[0]+(hsh(i*3.3+k*5)-.5)*2*(1-f),cy=c[1]-i;poly([[cx-ww+j,cy],[cx,cy-ww/2],[cx+ww-j,cy],[cx,cy+ww/2]],i%5?(i%2?'#f4f0e2':'#ebe5d2'):'#cfc8b4')}}}
   const pl=lerp(up(A,WH-4),up(C,WH-4),.5);c2.font='bold 5px monospace';const tw_=Math.ceil(c2.measureText('IVORY TOWER').width);rect(pl[0]-tw_/2-3,pl[1]-6,tw_+6,8,'#2a2340');c2.fillStyle='#ffd23f';c2.fillText('IVORY TOWER',Math.round(pl[0]-tw_/2),pl[1]);const TF=towerFl();if(TF>1){const ft=`FLOOR ${curFl()+1} OF ${fmt(TF)}`,fw=Math.ceil(c2.measureText(ft).width);rect(pl[0]-fw/2-3,pl[1]+3,fw+6,8,'#2a2340');c2.fillStyle='#86e3a6';c2.fillText(ft,Math.round(pl[0]-fw/2),pl[1]+9)}}
  // assign tiles: monkeys from the back, reviewers from the front, the pile in between
  const tiles=[];for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){const y=s-x;if(y>=0&&y<N)tiles.push([x,y])}
@@ -1604,11 +1612,19 @@ function drawRoom(t){
  const tvC=Math.max(1.4,Math.min(8,tripS())),perC=Math.min(LN>1?8:12,Math.ceil(capN()/LN)),nC=perC*LN,Tr=rate(),Fr=ferAct,Vr=revAct;
  {const big=Math.max(Tr,Fr,Vr),B=Math.min(40,4+.6*mPos.length);let U=big>0?Math.max(big/B,Math.min(1,big/1.5)):1;if(nC>0&&Fr>0)U=Math.max(U,Fr*tvC/(nC*36));PFU=U}
  const U=PFU,bun=nC>0?Fr/U*tvC/nC:0;/* sheets per bundle (fractional: capuchin k carries ⌊(k+1)b⌋ − ⌊kb⌋) */
- {const now=t,dt=PFt==null||now<PFt?0:Math.min(.1,now-PFt);PFt=now;if(rc.width!==PFw){PFX.length=0;PFw=rc.width}
+ {const now=t,dt=PFt==null||now<PFt?0:Math.min(.1,now-PFt);PFt=now;if(rc.width!==PFw){PFX.length=0;PFs=0;PFw=rc.width}
   const room_=PFX.length<500;
   if(Tr>0&&mPos.length&&room_){PFa+=Tr/U*dt;while(PFa>=1){PFa--;const k=Math.floor(Math.random()*mPos.length),p=mPos[k];PFX.push({k:0,x0:p[0],y0:p[1]-12,x1:PP[0],y1:PP[1]-4-pileH,t0:now,d:1.3+Math.random()*.4,h:12+Math.random()*8,i:k})}}else PFa=0;
-  if(Vr>0&&rPos.length&&room_){PFb+=Vr/U*dt;while(PFb>=1){PFb--;const k=Math.floor(Math.random()*rPos.length),p=rPos[k];PFX.push({k:1,x0:RP[0],y0:RP[1]-14,x1:p[0],y1:p[1]-10,t0:now,d:.8+Math.random()*.3,h:10+Math.random()*6,i:k,j:k})}}else PFb=0;
+  /* the backlog on the floor: the tray holds what the academics will clear in about 4 s; the rest is litter, PFL sheets of U pages */
+  {const tgt=Math.min(LITM+HEAPS*HEAPMX,Math.max(0,S.inbox-Math.max(20,4*revRate()))/U);if(!PFLi){PFL=tgt;PFLi=1}
+   const gap=tgt-PFL-PFs;if(gap>=1&&IP&&room_){PFc+=Math.min(60,Math.max(2,gap*1.5))*dt;while(PFc>=1&&tgt-PFL-PFs>=1){PFc--;const d=litT(Math.floor(PFL+PFs));PFs++;PFX.push({k:5,x0:IP[0],y0:IP[1]-14,x1:d[0],y1:d[1],t0:now,d:.7+Math.random()*.3,h:8+Math.random()*8,i:PFs})}}else PFc=0;
+   if(PFL-tgt>40)PFL=Math.max(tgt,PFL-(PFL-tgt)*Math.min(1,dt*2))}
+  if(Vr>0&&rPos.length&&room_){PFb+=Vr/U*dt;while(PFb>=1){PFb--;const k=Math.floor(Math.random()*rPos.length),p=rPos[k];
+   /* while there's a backlog the academics pick sheets up off the floor rather than from the tray */
+   const tgt_=Math.max(0,S.inbox-Math.max(20,4*revRate()))/U;let o_=[RP[0],RP[1]-14];if(PFL>=1&&PFL>tgt_+.5){PFL--;const q=litT(Math.floor(PFL));o_=[q[0],q[1]-2]}
+   PFX.push({k:1,x0:o_[0],y0:o_[1],x1:p[0],y1:p[1]-10,t0:now,d:.8+Math.random()*.3,h:10+Math.random()*6,i:k,j:k})}}else PFb=0;
   for(let n=PFX.length-1;n>=0;n--){const f=PFX[n],q=(now-f.t0)/f.d;if(q>=1){PFX.splice(n,1);
+    if(f.k===5){PFs=Math.max(0,PFs-1);PFL++;continue}
     if(f.k===1){const p=rPos[f.j];if(!p)continue;PFg+=coher()/120;const gold=MB&&PFg>=1;if(gold)PFg--;
      if(gold){PFX.push({k:3,x0:p[0],y0:p[1]-12,x1:MB[0],y1:MB[1],t0:now,d:1.4,h:22+Math.random()*10,i:f.j});PFX.push({k:4,x0:p[0]-15,y0:p[1]-24,t0:now,d:.9,u:U})}
      else PFX.push({k:2,x0:p[0],y0:p[1]-12,x1:p[0]+9,y1:p[1]-9,t0:now,d:.45,h:8,i:f.j})}continue}
