@@ -383,7 +383,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
 <p>In a world where A.I. has made human writers obsolete, you decide to take matters into your own hands. That is, a monkey's hands.</p>
 <p>If hundreds of data centers collaborating together can solve a 167-year-old math problem, why can't we do the same with millions of monkeys?</p>
-<ol><li><b>Solve geometry problems</b> to earn bananas. Every right answer within 20 seconds builds momentum, and if you stop for a minute, the monkeys get distracted.</li><li><b>Hire monkeys</b> to type pages, <b>capuchin interns</b> to carry them to the ivory tower, and <b>academics</b> to sift them for the rare usable sentence.</li><li><b>Publish 8 lemmas</b> to prove the Riemann Hypothesis. Then the other Millennium Problems. Your lab grows into a university.</li></ol>
+<ol><li><b>Solve geometry problems</b> to earn bananas. Every right answer within 20 seconds builds momentum, and if you stop for a minute, the monkeys get distracted.</li><li><b>Hire monkeys</b> to type pages, <b>carriers</b> (capuchin interns, later paper airplanes, catapults and pneumatic tubes) to get them to the ivory tower, and <b>academics</b> to sift them for the rare usable sentence.</li><li><b>Publish 8 lemmas</b> to prove the Riemann Hypothesis. Then the other Millennium Problems. Your lab grows into a university.</li></ol>
 <button class="pub" id="introBtn" style="padding:0 20px">Hire your first monkey</button></div></div>
 <div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wH"><div class="card"><h3 id="wH">Q.E.D.</h3><p id="winTxt"></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="pub" id="winNext" style="padding:0 20px">Start the next problem</button><button class="ghost" id="winBtn" style="padding:0 20px">Keep typing</button></div></div></div>
 <div class="ov" id="rsOv" role="alertdialog" aria-modal="true" aria-labelledby="rsH" aria-describedby="rsP"><div class="card"><h3 id="rsH">Reset everything?</h3><p id="rsP">This erases all of your progress on this device: bananas, citations, monkeys, capuchins, academics, upgrades, lemmas, Millennium Problems, Fields Medals, mastery, awards and stats. You start again from the very beginning, story and all. <b>This can't be undone.</b></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="rsNo" style="padding:0 20px;min-height:46px">Cancel, keep my progress</button><button class="pub danger" id="rsYes" style="padding:0 20px">Yes, reset everything</button></div></div></div>
@@ -893,7 +893,7 @@ const BUFF={fr:{n:'Banana frenzy',m:7,d:30,col:'#ffd23f',t:'typing ×7'},eu:{n:'
 const qCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const CLS=(()=>{try{const s=JSON.parse(localStorage.getItem('monkeys-class')||'null');return s&&qCode&&s.code===qCode?s:null}catch(e){return null}})();
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
-const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,room:0,revRun:0,inbox:0,cap:0,capF:0,lg:{},carried:0,topples:0,v2:1});
+const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,room:0,revRun:0,inbox:0,cap:0,capF:0,lg:{},fr:{},carried:0,topples:0,v2:1});
 let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(def(),d)}catch(e){}
 /* saves from before the ivory tower: the old pile becomes the outbox, and an empty faculty gets its first grad student */
 if(S.adm&&!S.prob&&!S.v3){S.adm=0;S.cit=(S.cit||0)+3000;S.admRefund=1}S.v3=1;
@@ -940,33 +940,52 @@ const acR=g=>g.r*(has('cof')?2:1)*((g.id==='gs'||g.id==='pd')&&has('grn')?3:1)*(
 const revRate=()=>(ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0)*focusM()+(S.tn||0)*tnU())*K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep)*momM();
 const citM=()=>.1*(has('arx')?2:1)*(has('haw')?3:1)*S.rep;
 const repCol=()=>S.rep>=.8?'#86e3a6':S.rep>=.5?'#ffd23f':'#ff8a7a';
-/* ---------- logistics: monkeys type into the outbox, capuchin interns carry pages to the ivory tower's inbox ----------
- ferry rate F = n · c / T · M, where n = capuchins, c = pages per armful, T = seconds per round trip, M = the same publishing,
- award, medal, momentum and focus multipliers the monkeys get (capuchins are monkeys too). */
+/* ---------- logistics: monkeys type into the outbox, carriers take pages to the ivory tower's inbox ----------
+ A ladder of carriers, like the primates: capuchin interns, paper-airplane folders, catapult crews, pneumatic tubes.
+ ferry rate F = Σ nᵢ · rᵢ · K · L · V · Tᵢ · M, where nᵢ = carriers of kind i, rᵢ = its base pages/s (capuchins: 25 pages per
+ 8 s trip), L = load upgrades, V = trip-speed upgrades (both for every carrier), Tᵢ = that kind's own upgrade, M = the same
+ publishing, award, medal, momentum and focus multipliers the monkeys get. Each tier mirrors the primate ladder's
+ price-to-rate step (planes ≈ orangutans, catapults ≈ between silverbacks and cyber-baboons, tubes ≈ multiverse monkeys),
+ so ferrying keeps pace with typing the way one capuchin keeps pace with three typing monkeys at the start. */
+const FER=[
+ {id:'cap',n:'Capuchin intern',v:'Carries',u:'armful',d:'Small, eager, carries paper on its head.',c:15,r:25/8,trip:8,s:0,col:'#c98a4b'},
+ {id:'pl',n:'Paper-airplane folder',v:'Throws',u:'plane',d:'Folds pages into planes and throws them across the quad. They all land in the tower, somehow.',c:3300,r:219,trip:2,s:2,col:'#e8f4ff'},
+ {id:'ct',n:'Catapult crew',v:'Flings',u:'bale',d:'Bales the pages, winches the arm back and lets fly. Pages arrive with a thud.',c:3e5,r:6250,trip:12,s:4,col:'#a0632f'},
+ {id:'tb',n:'Pneumatic tube',v:'Fires',u:'capsule',d:'Pages rolled into capsules, whooshing straight to the slush pile.',c:4.5e7,r:2.5e5,trip:1,s:6,col:'#5cc8ff'}];
 const LGL=[
- {id:'arm',n:'Bigger armfuls',d:'Capuchins carry 2× as many pages.',c:60,g:7},
- {id:'spd',n:'Running shoes',d:'Capuchins run 1.5× faster.',c:120,g:7.5},
+ {id:'arm',n:'Bigger armfuls',d:'Every carrier hauls 2× as many pages: fuller armfuls, bigger planes, heavier bales.',c:60,g:7},
+ {id:'spd',n:'Running shoes',d:'Round trips 1.5× faster: capuchins run, folders fold, catapults reload quicker.',c:120,g:7.5},
  {id:'cur',n:'Tote bag',d:'You carry 2× as many pages per trip, plus 1 second of capuchin traffic.',c:20,g:6},
  {id:'pw',n:'Paperweights',d:'The outbox stacks 3× higher before it topples.',c:40,g:5}];
 const LGO=[
- {id:'wb',n:'Wheelbarrows',d:'Capuchins carry 4× as many pages.',c:400,s:0},
- {id:'rb',n:'Rope bridge',d:'Round trips are 2× faster.',c:2500,s:1},
+ {id:'wb',n:'Wheelbarrows',d:'Capuchins push wheelbarrows, and every other carrier packs 4× as many pages.',c:400,s:0},
+ {id:'rb',n:'Rope bridge',d:'A shortcut over the moat: every round trip is 2× faster.',c:2500,s:1},
  {id:'un',n:'Intern union',d:'For every 5 capuchins, a 6th joins unpaid.',c:9000,s:1},
- {id:'pa',n:'Paper-airplane express',d:'Every 30 seconds, a fleet of paper airplanes flies 30 seconds of typing straight to the slush pile.',c:3e4,s:2},
+ {id:'ori',n:'Origami club',d:'Paper airplanes carry 3× as many pages.',c:3e4,s:2},
  {id:'ms',n:'Pre-sorted slush',d:'Pages arrive pre-sorted: academics sift 1.5× faster.',c:8e4,s:2},
- {id:'zl',n:'Zip line',d:'Round trips are 3× faster.',c:5e5,s:3},
- {id:'pt',n:'Pneumatic tubes',d:'Ferrying ×5.',c:8e6,s:4},
- {id:'cb',n:'Conveyor belt',d:'Ferrying ×10.',c:2e8,s:5},
- {id:'qc',n:'Quantum courier',d:'Ferrying ×25. Pages arrive before they are typed.',c:8e9,s:6}];
+ {id:'zl',n:'Zip line',d:'Every round trip is 3× faster.',c:5e5,s:3},
+ {id:'tw2',n:'Tailwind',d:'Paper airplanes carry 3× as many pages.',c:4e6,s:3},
+ {id:'cw',n:'Counterweight',d:'Catapults throw 3× as many pages.',c:8e6,s:4},
+ {id:'ff',n:'Flaming bales',d:'Catapults throw 3× as many pages. The academics are alarmed.',c:2e8,s:5},
+ {id:'exc',n:'Express capsules',d:'Pneumatic tubes carry 3× as many pages. Pages arrive before they are typed.',c:8e9,s:6}];
+/* upgrades retired when the carrier ladder came in (refunded on load): the express plane fleet and the flat ferrying ×5, ×10, ×25 */
+const LGO_OLD={pa:3e4,pt:8e6,cb:2e8,qc:8e9};
 var lgo=id=>!!(S.lg&&S.lg[id]),lgl=id=>(S.lg&&S.lg[id+'L'])||0;
 const capCost0=15,capN=()=>{const n=1+(S.cap||0)+(S.capF||0);return lgo('un')?Math.floor(n*1.2):n};
-const capC=()=>25*K()*2**lgl('arm')*(lgo('wb')?4:1);
-const tripS=()=>8/(1.5**lgl('spd')*(lgo('rb')?2:1)*(lgo('zl')?3:1));
-const frMul=()=>1.6**S.stage*achM()*medM()*bm('cs')*momM()*focusM()*(lgo('pt')?5:1)*(lgo('cb')?10:1)*(lgo('qc')?25:1);
-function ferryRate(){return capN()*capC()/tripS()*frMul()}
+const loadM=()=>2**lgl('arm')*(lgo('wb')?4:1),spdM=()=>1.5**lgl('spd')*(lgo('rb')?2:1)*(lgo('zl')?3:1);
+const tierM=f=>f.id==='pl'?(lgo('ori')?3:1)*(lgo('tw2')?3:1):f.id==='ct'?(lgo('cw')?3:1)*(lgo('ff')?3:1):f.id==='tb'?(lgo('exc')?3:1):1;
+const capC=()=>25*K()*loadM();
+const tripS=()=>8/spdM();
+const frMul=()=>1.6**S.stage*achM()*medM()*bm('cs')*momM()*focusM();
+/* carriers of a kind: capuchins count the free ones and the union's; the rest are just what you bought */
+const frOwn=f=>f.id==='cap'?(S.cap||0):((S.fr&&S.fr[f.id])||0),frN=f=>f.id==='cap'?capN():frOwn(f);
+const frTrip=f=>f.trip/spdM(),frLoad=f=>f.r*f.trip*K()*loadM()*tierM(f),frU=f=>frLoad(f)/frTrip(f)*frMul();
+const frCap=f=>frN(f)*frU(f);
+function ferryRate(){let F=0;for(const f of FER)F+=frCap(f);return F}
 const curCap=()=>100*K()*2**lgl('cur')*1.6**S.stage+ferryRate()*lgl('cur');
 const topAt=()=>2*goal(Math.min(S.stage,ST.length-1))*3**lgl('pw');
 const lglCost=r=>r.c*r.g**lgl(r.id)*CK(),lgoCost=r=>r.c*CK();
+const frCost=(f,q)=>bulkCost(f.c,frOwn(f),q||1);
 function ferry(n){n=Math.max(0,Math.min(n,S.pile));S.pile-=n;S.inbox+=n;return n}
 const autoTier=()=>{const r=rate(1)/momM()/K();return r<5?1:r<300?2:r<3e4?3:4};
 const tier=()=>Math.min(S.sel,autoTier());
@@ -1200,8 +1219,9 @@ function renderShop(){
   for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Sifts ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}
   if(sinkOn())h+=row('#9b7b5a','Tenured professor',S.tn||'',`Sifts like ${SINK} ${bestA().n.toLowerCase()}s: ${fmt(tnU()*aMul()/focusM())} pg/s each. Never bored, and stays through every new problem: tenure is forever. Each costs 2× the last.`,'tn','ac')}
  else if(S.stab==='lg'){const F=ferryRate(),T=rate(),bott=F<T*.95;
-  h=`<p class="lede">Monkeys type into the outbox. Capuchin interns carry pages to the ivory tower's slush pile, where the academics sift them. Paid in bananas. Click the paper stack to carry ${fmt(curCap())} pages yourself.</p><p class="sm lgst">Ferrying <b>${fmt(F)}</b>/s vs typing <b>${fmt(T)}</b>/s${bott?' · <b class="bad">the capuchins are the bottleneck</b>':' · keeping up'}. Outbox topples at ${fmt(topAt())} pages.</p>`+bulkBar()+admBar();
-  h+=row('#c98a4b','Capuchin intern',capN(),`Carries ${fmt(capC())} pages per ${tripS()<1?tripS().toFixed(2):tripS().toFixed(1)}s round trip: ${fmt(capC()/tripS()*frMul())} pg/s each.${S.capF?` ${fmt(S.capF)} joined free after your papers.`:''}`,'c:cap','',false,has('adm'));
+  h=`<p class="lede">Monkeys type into the outbox. Carriers get the pages to the ivory tower's slush pile, where the academics sift them: capuchins on foot at first, then paper airplanes, catapults and pneumatic tubes. Paid in bananas. Click the paper stack to carry ${fmt(curCap())} pages yourself.</p><p class="sm lgst">Ferrying <b>${fmt(F)}</b>/s vs typing <b>${fmt(T)}</b>/s${bott?' · <b class="bad">the carriers are the bottleneck</b>':' · keeping up'}. Outbox topples at ${fmt(topAt())} pages.</p>`+bulkBar()+admBar();
+  {const nf=FER.find(f=>f.s>S.stage);for(const f of FER){if(f.s>S.stage&&f!==nf)continue;const lock=f.s>S.stage,tp=frTrip(f);
+   h+=row(lock?'#3a4a42':f.col,lock?'???':f.n,lock?'':frN(f)||'',lock?`Publish lemma ${f.s} to find out.`:`${f.d} ${f.v} ${fmt(frLoad(f))} pages every ${tp<1?tp.toFixed(2):tp.toFixed(1)}s: ${fmt(frU(f))} pg/s each.${f.id==='cap'&&S.capF?` ${fmt(S.capF)} joined free after your papers.`:''}`,'c:'+f.id,'',lock,!lock&&has('adm'))}}
   for(const r of LGL)h+=row('#f0a35e',r.n,lgl(r.id)||'',r.d,'l:'+r.id,'');
   const nl=LGO.find(r=>!lgo(r.id)&&r.s>S.stage);for(const r of LGO.filter(r=>!lgo(r.id)&&(r.s<=S.stage||r===nl)).slice(0,5)){const lock=r.s>S.stage;h+=row(lock?'#3a4a42':'#e8c07a',lock?'???':r.n,'',lock?`Publish lemma ${r.s} to find out.`:r.d,'o:'+r.id,'',lock)}
   const own=LGO.filter(r=>lgo(r.id));if(own.length)h+=`<div class="owned">${own.map(r=>`<span>${r.n}</span>`).join('')}</div>`}
@@ -1215,8 +1235,8 @@ function renderShop(){
  h=h.replace(/(<\/p>)/,'$1<button class="buyall" id="buyAll">Buy all <small>from the bottom up</small></button>');$('shop').innerHTML=h;updShop();if(typeof railSync==='function')railSync();
 }
 /* how many a buy button buys: 1, 10, 100, or the most you can afford (maxAff: the geometric sums inverted) */
-function qty(id){const[k,x]=id.split(':');if(k==='g'){const gs=GENS.find(g=>g.id===x),n=S.g[x]||0,want=S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,S.coins));return Math.max(1,Math.min(want,roomLeft()))}if(k==='c')return S.bulk?S.bulk:Math.max(1,maxAff(capCost0,S.cap||0,S.coins));if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
-function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='gor')return[gorCost(),'b'];if(id==='gm')return[gmCost(),'b'];if(id==='tn')return[tnCost(),'c'];if(id==='gfeed')return[feedCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];if(id==='room')return[roomCost(),'c'];const[k,x]=id.split(':');q=q||qty(id);if(k==='c')return[bulkCost(capCost0,S.cap||0,q),'b'];if(k==='l')return[lglCost(LGL.find(r=>r.id===x)),'b'];if(k==='o')return[lgoCost(LGO.find(r=>r.id===x)),'b'];if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
+function qty(id){const[k,x]=id.split(':');if(k==='g'){const gs=GENS.find(g=>g.id===x),n=S.g[x]||0,want=S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,S.coins));return Math.max(1,Math.min(want,roomLeft()))}if(k==='c'){const f=FER.find(f=>f.id===x)||FER[0];return S.bulk?S.bulk:Math.max(1,maxAff(f.c,frOwn(f),S.coins))}if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
+function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='gor')return[gorCost(),'b'];if(id==='gm')return[gmCost(),'b'];if(id==='tn')return[tnCost(),'c'];if(id==='gfeed')return[feedCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];if(id==='room')return[roomCost(),'c'];const[k,x]=id.split(':');q=q||qty(id);if(k==='c')return[frCost(FER.find(f=>f.id===x)||FER[0],q),'b'];if(k==='l')return[lglCost(LGL.find(r=>r.id===x)),'b'];if(k==='o')return[lgoCost(LGO.find(r=>r.id===x)),'b'];if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
 function updShop(){const ba=$('buyAll');if(ba){let any=false;queueMicrotask(()=>{for(const b of document.querySelectorAll('#shop .buy'))if(!b.disabled){any=true;break}ba.disabled=!any})}for(const b of document.querySelectorAll('#shop .buy')){const id=b.dataset.b,[c,cur]=costOf(id);const q=qty(id);b.lastElementChild.textContent=(q>1?`×${fmt(q)} `:'')+fmt(c);b.setAttribute('aria-label',`Buy ${q>1?fmt(q)+' ':''}for ${fmt(c)} ${cur==='b'?'bananas':'citations'}`);const[k,x]=id.split(':'),gs=k==='g'?GENS.find(g=>g.id===x):k==='a'?ACS.find(g=>g.id===x):null;b.disabled=(cur==='b'?S.coins:S.cit)<c||(id==='tw'&&enL()<twReq())||(gs&&gs.s>S.stage)||(k==='g'&&!roomLeft())||(k==='o'&&LGO.find(r=>r.id===x).s>S.stage)}}
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');S.stab=b.dataset.s;renderShop()});
 $('shop').addEventListener('change',e=>{if(e.target.id==='aRes'){S.auto.res=+e.target.value;save()}});
@@ -1232,7 +1252,8 @@ function buyId(id){const q=qty(id),[c,cur]=costOf(id,q);if(cur==='b'){S.coins-=c
  else if(id==='tn'){S.tn=(S.tn||0)+1;toast(S.tn>1?`Professor #${S.tn} gets tenure.`:'You granted tenure. This professor is never bored and will never, ever leave.',1)}
  else if(id==='gor'){S.gor=(S.gor||0)+1;toast(S.gor>1?`Gorilla #${S.gor} joins the security team.`:'Hired a gorilla bodyguard. Runaway monkeys, beware.',1)}else if(id==='gfeed'){S.gfeed++;toast(`The gorilla munches happily. It now misses ${Math.round(gFail()*100)}% of the time.`)}else if(id==='p:pp'){S.pp=(S.pp||0)+1;toast(`Practice set ${S.pp}: problems now pay ×${(1.5**S.pp).toFixed(2)}.`)}else if(id.startsWith('s:')){S.st[id.slice(2)]=1;toast(`Study: ${STUDY.find(r=>r.id===id.slice(2)).n}`,1)}
  else if(id==='room'){S.room=(S.room||0)+1;toast(`The workshop now seats ${roomCap()} primates.`,1)}
- else if(id.startsWith('c:')){S.cap=(S.cap||0)+q;toast(q>1?`${fmt(q)} more capuchin interns. Unpaid, but enthusiastic.`:'Another capuchin intern signs up. Unpaid, but enthusiastic.')}
+ else if(id.startsWith('c:')){const x=id.slice(2);if(x==='cap'){S.cap=(S.cap||0)+q;toast(q>1?`${fmt(q)} more capuchin interns. Unpaid, but enthusiastic.`:'Another capuchin intern signs up. Unpaid, but enthusiastic.')}
+  else{S.fr=S.fr||{};S.fr[x]=(S.fr[x]||0)+q;toast({pl:q>1?`${fmt(q)} more paper-airplane folders. Mind your eyes.`:'A paper-airplane folder sets up by the outbox. Mind your eyes.',ct:q>1?`${fmt(q)} more catapult crews. Stand clear of the quad.`:'A catapult crew rolls in. Stand clear of the quad.',tb:q>1?`${fmt(q)} more pneumatic tubes. Whoosh.`:'A pneumatic tube now runs to the slush pile. Whoosh.'}[x])}}
  else if(id.startsWith('l:')){const x=id.slice(2);S.lg[x+'L']=lgl(x)+1;toast(`${LGL.find(r=>r.id===x).n}, level ${lgl(x)}.`)}
  else if(id.startsWith('o:')){const x=id.slice(2);S.lg[x]=1;toast(`Logistics: ${LGO.find(r=>r.id===x).n}`,1)}
  else{const[k,x]=id.split(':');if(k==='g')S.g[x]=(S.g[x]||0)+q;else if(k==='a')S.ac[x]=(S.ac[x]||0)+q;else if(x==='adm'){S.adm=1;{const f=1-(S.auto.res||0)/100;S.potB=S.coins*f;S.potC=S.cit*f;lastB=null}toast('Hired a department administrator! Turn on auto-buy for each row in the Hire tabs.',1)}else{S.rs[x]=1;toast(`Research: ${RES.find(r=>r.id===x).n}`,1)}}
@@ -1247,22 +1268,24 @@ function buyAll(){const ids=[...document.querySelectorAll('#shop .buy')].map(b=>
  Capuchins only count while ferrying is behind typing; meanwhile more typing just grows the outbox, so monkeys count 4× less. */
 let lastB=null,lastC=null;
 function admTick(dt){if(!has('adm')||!S.auto.on)return;const res=(S.auto.res||0)/100,keepB=S.coins*res,keepC=S.cit*res;let got=0;
- for(let n=0;n<200;n++){let best=null,bt=Infinity;const jamd=S.auto.x['c:cap']!==0&&ferryRate()<rate()*1.02;
+ for(let n=0;n<200;n++){let best=null,bt=Infinity;const jamd=ferryRate()<rate()*1.02;
   const cand=(id,P,dR,cur,buy)=>{if(S.auto.x[id]===0||!(dR>0))return;if(P>(cur==='b'?S.coins-keepB:S.cit-keepC))return;const T=P/dR;if(T<bt){bt=T;best=[P,cur,buy]}};
   for(const g of GENS)if(g.s<=S.stage&&roomLeft())cand('g:'+g.id,bulkCost(g.c,S.g[g.id]||0,1),g.r*gMul()*(jamd?.25:1),'b',()=>S.g[g.id]=(S.g[g.id]||0)+1);
   for(const g of ACS)if(g.s<=S.stage)cand('a:'+g.id,bulkCost(g.c,S.ac[g.id]||0,1),acR(g)*aMul(),'c',()=>S.ac[g.id]=(S.ac[g.id]||0)+1);
-  if(jamd)cand('c:cap',bulkCost(capCost0,S.cap||0,1),capC()/tripS()*frMul()*(lgo('un')?1.2:1),'b',()=>S.cap=(S.cap||0)+1);
+  if(jamd)for(const f of FER)if(f.s<=S.stage&&S.auto.x['c:'+f.id]!==0)cand('c:'+f.id,frCost(f),frU(f)*(f.id==='cap'&&lgo('un')?1.2:1),'b',()=>{if(f.id==='cap')S.cap=(S.cap||0)+1;else{S.fr=S.fr||{};S.fr[f.id]=(S.fr[f.id]||0)+1}});
   if(!best)break;const[P,cur,buy]=best;if(cur==='b')S.coins-=P;else S.cit-=P;buy();got++}
  if(got){if(tab==='shop')renderShop();if(!admFx||performance.now()-admFx>1500){admFx=performance.now();sfx('buy')}}}
 let admFx=0;
 /* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
 function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
  for(const k of['room','revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks','gm','tn','gsvcTot'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
- for(const o of[S.g,S.ac,S.xp,S.lg])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
+ if(!S.fr||typeof S.fr!=='object')S.fr={};for(const o of[S.g,S.ac,S.xp,S.lg,S.fr])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
+/* saves from before the carrier ladder: the retired ferry upgrades are refunded at today's prices */
+if(!S.v4){let rf=0;for(const k in LGO_OLD)if(S.lg[k]){rf+=LGO_OLD[k]*CK();delete S.lg[k]}S.v4=1;if(rf>0){S.coins+=rf;setTimeout(()=>toast(`New carriers: paper airplanes, catapults and pneumatic tubes. Your old ferry upgrades were retired and refunded: +${fmt(rf)} bananas.`,1),1800)}}
 /* ---------- things to do: how many things in each section you can click right now ---------- */
 function todo(){const c={mk:0,ac:0,lg:0,rs:0,st:0,proof:0};
- if(S.coins>=bulkCost(capCost0,S.cap||0,1))c.lg++;for(const r of LGL)if(S.coins>=lglCost(r))c.lg++;for(const r of LGO.filter(r=>!lgo(r.id)&&r.s<=S.stage).slice(0,5))if(S.coins>=lgoCost(r))c.lg++;
+ for(const f of FER)if(f.s<=S.stage&&S.coins>=frCost(f))c.lg++;for(const r of LGL)if(S.coins>=lglCost(r))c.lg++;for(const r of LGO.filter(r=>!lgo(r.id)&&r.s<=S.stage).slice(0,5))if(S.coins>=lgoCost(r))c.lg++;
  for(const g of GENS)if(g.s<=S.stage&&roomLeft()&&S.coins>=bulkCost(g.c,S.g[g.id]||0,1))c.mk++;if(S.cit>=roomCost())c.mk++;
  if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;if(!S.gsvc&&S.coins>=gorCost())c.mk++;if(gorN()&&S.coins>=feedCost())c.mk++;if(sinkOn()&&S.coins>=gmCost())c.mk++;if(sinkOn()&&S.cit>=tnCost())c.ac++;
  for(const g of ACS)if(g.s<=S.stage&&S.cit>=bulkCost(g.c,S.ac[g.id]||0,1))c.ac++;
@@ -1315,7 +1338,7 @@ $('winBtn').onclick=()=>$('win').classList.remove('on');
 function medalBox(){const done=S.stage>=ST.length,g=medalGain();if(!done&&!S.medals&&!S.prob)return`<p class="sm mbox">Prove all 8 lemmas to move on to the next Millennium Problem and earn Fields Medals.</p>`;
  return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, sifting and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever sifted: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale.</p>${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
 function nextProblem(){S.lifeW=(S.lifeW||0)+(S.revRun||0)/K();S.revRun=0;SK.b.length=SK.p.length=SK.i.length=SK.r.length=0;const got=medalsAt(S.lifeW)-S.medals;S.medals=medalsAt(S.lifeW);S.probsDone=(S.probsDone||0)+1;S.prob++;
- Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,gm:0,room:0,lastOk:Date.now(),inbox:0,cap:0,capF:0,lg:{}});S.ac={gs:1};lastB=null;
+ Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,gm:0,room:0,lastOk:Date.now(),inbox:0,cap:0,capF:0,lg:{},fr:{}});S.ac={gs:1};lastB=null;
  $('win').classList.remove('on');confetti();sfx('pub');big(`${got} medal${got===1?'':'s'}`,'#ffd23f',PROB().n);toast(`New problem: ${PROB().n}. Everything costs and earns 10¹⁵× more, and your medals give ×${medM().toFixed(2)}.`,1);checkAch();save();renderProof();renderShop();newProb()}
 $('lems').addEventListener('click',e=>{if(e.target.id==='nextP')nextProblem()});
 $('winNext').onclick=nextProblem;
@@ -1345,7 +1368,7 @@ $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),
  if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it on the slush pile','#fff')}return}
  if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}});
 /* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
-var PFL=0,PFLi=0,PFs=0,PFc=0,LITM=220,HEAPS=6,HEAPH=34,HEAPMX=239,PFg=0,PFX=[],PFt=null,PFw=0,PFa=0,PFb=0,PFU=1,MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
+var PFp=0,PFk=0,PFkS=0,PFq=0,PFfire=0,PFL=0,PFLi=0,PFs=0,PFc=0,LITM=220,HEAPS=6,HEAPH=34,HEAPMX=239,PFg=0,PFX=[],PFt=null,PFw=0,PFa=0,PFb=0,PFU=1,MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
 var PHITS=[],IHITS=[];
 const overPile=(bx,by)=>PHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[2]-8&&by<=h[1]+6);
 const overIn=(bx,by)=>IHITS.some(h=>Math.abs(bx-h[0])<=11&&by>=h[1]-18&&by<=h[1]+8);
@@ -1610,8 +1633,28 @@ function drawRoom(t){
   starved ferry, an outbox piling up or idle academics all show. The biggest flow gets 1 sheet per page up to a budget that grows
   with the crowd on screen (4 sheets/s plus 0.6 per monkey, at most 40); U rises above that, or when a capuchin's bundle would pass 36 sheets. */
  const tvC=Math.max(1.4,Math.min(8,tripS())),perC=Math.min(LN>1?8:12,Math.ceil(capN()/LN)),nC=perC*LN,Tr=rate(),Fr=ferAct,Vr=revAct;
- {const big=Math.max(Tr,Fr,Vr),B=Math.min(40,4+.6*mPos.length);let U=big>0?Math.max(big/B,Math.min(1,big/1.5)):1;if(nC>0&&Fr>0)U=Math.max(U,Fr*tvC/(nC*36));PFU=U}
- const U=PFU,bun=nC>0?Fr/U*tvC/nC:0;/* sheets per bundle (fractional: capuchin k carries ⌊(k+1)b⌋ − ⌊kb⌋) */
+ /* the ferry flow splits between the carrier kinds in proportion to what each can carry */
+ const fc=FER.map(frCap),fcT=fc.reduce((a,b)=>a+b,0)||1,FrC=Fr*fc[0]/fcT,FrP=Fr*fc[1]/fcT,FrK=Fr*fc[2]/fcT,FrT=Fr*fc[3]/fcT;
+ {const big=Math.max(Tr,Fr,Vr),B=Math.min(40,4+.6*mPos.length);let U=big>0?Math.max(big/B,Math.min(1,big/1.5)):1;if(nC>0&&FrC>0)U=Math.max(U,FrC*tvC/(nC*36));PFU=U}
+ const U=PFU,bun=nC>0?FrC/U*tvC/nC:0;
+ /* where the other carriers work: the folder's table by the outbox, the catapult on a patch of grass below the path, the tube on stilts */
+ const FPOS=iso(N+.9,LN+1.9).map(Math.round),CPOS=iso(N+G+LN+1.2,LN+2.6).map(Math.round),TUB0=[PP[0]+4,PP[1]-26],TUB1=IP?[IP[0],IP[1]-24]:null;
+ /* a pneumatic tube on stilts from the outbox to the IN tray */
+ if(frOwn(FER[3])>0&&TUB1){c2.lineCap='round';c2.strokeStyle='rgba(92,200,255,.35)';c2.lineWidth=7;c2.beginPath();c2.moveTo(...TUB0);c2.lineTo(...TUB1);c2.stroke();c2.strokeStyle='rgba(255,255,255,.5)';c2.lineWidth=1;c2.beginPath();c2.moveTo(TUB0[0],TUB0[1]-2);c2.lineTo(TUB1[0],TUB1[1]-2);c2.stroke();c2.lineCap='butt';
+  for(const k of[.25,.5,.75]){const sx=TUB0[0]+(TUB1[0]-TUB0[0])*k,sy=TUB0[1]+(TUB1[1]-TUB0[1])*k;rect(sx-1,sy+3,2,22,'#7a8a96')}rect(TUB0[0]-4,TUB0[1]-5,8,10,'#3c6f8f');rect(TUB1[0]-4,TUB1[1]-5,8,10,'#3c6f8f');rect(TUB0[0]-3,TUB0[1]-4,6,2,'#5cc8ff')}
+ /* the paper-airplane folder: a monkey at a little table beside the outbox, folding, then throwing */
+ if(frOwn(FER[1])>0){const X=FPOS[0],Y=FPOS[1],th=(t*2.2)%1<.25;rect(X-6,Y-6,12,3,'#c9a46c');rect(X-5,Y-3,1,4,'#8a6a3a');rect(X+4,Y-3,1,4,'#8a6a3a');rect(X-3,Y-8,6,2,'#fffbe8');
+  rect(X-3,Y-15,6,6,'#a0632f');rect(X-2,Y-19,5,4,'#7a4a22');rect(X-1,Y-18,3,2,'#e8c59a');rect(X+(th?3:1),Y-(th?17:12),2,2,'#7a4a22');if(!th)rect(X-3,Y-11,2,2,'#7a4a22');
+  const n=frOwn(FER[1]);if(n>1){c2.font='bold 5px monospace';c2.fillStyle='#e8f4ff';c2.fillText(`×${fmt(n)}`,X+6,Y-12)}}
+ /* the catapult: a frame on a patch of grass; the arm winds back as the next shot loads, then snaps forward */
+ if(frOwn(FER[2])>0){const X=CPOS[0],Y=CPOS[1];poly([[X-18,Y],[X,Y-9],[X+18,Y],[X,Y+9]],'#3f6b3a');poly([[X-14,Y],[X,Y-7],[X+14,Y],[X,Y+7]],'#4d7f45');
+  rect(X-10,Y-6,20,3,'#6b4426');rect(X-10,Y-3,3,3,'#3a2414');rect(X+7,Y-3,3,3,'#3a2414');rect(X-2,Y-14,4,9,'#5a3a22');
+  const since=(performance.now()/1000)-(PFfire/1),snap=PFfire&&t-PFfire<.15,ang=snap?-1.2:(-1.2+2.1*Math.min(1,PFk)),px=X,py=Y-13,ax=px+Math.cos(Math.PI+ang)*16,ay=py+Math.sin(Math.PI+ang)*16;
+  c2.strokeStyle='#7a4a22';c2.lineWidth=2;c2.beginPath();c2.moveTo(px-Math.cos(Math.PI+ang)*5,py-Math.sin(Math.PI+ang)*5);c2.lineTo(ax,ay);c2.stroke();rect(ax-3,ay-2,6,3,'#4a2c18');
+  if(PFk>.15&&!snap){const sz=Math.max(3,Math.min(8,Math.round(2+Math.sqrt(PFkS)*1.1)));rect(ax-sz/2,ay-2-sz,sz,sz,'#f4f0e2');rect(ax-.5,ay-2-sz,1,sz,'#c8433a')}
+  rect(px-6,py+8,4,4,'#8a8f96');/* counterweight */
+  for(let k=0;k<2;k++){const cx=X+12+k*7,cy=Y-2,st_=Math.sin(t*6+k)>0;rect(cx-2,cy-7,4,4,'#a0632f');rect(cx-1,cy-10,3,3,'#7a4a22');rect(cx-(st_?3:2),cy-6,2,2,'#7a4a22')}
+  const n=frOwn(FER[2]);if(n>1){c2.font='bold 5px monospace';c2.fillStyle='#ffd23f';c2.fillText(`×${fmt(n)}`,X-6,Y+14)}}/* sheets per bundle (fractional: capuchin k carries ⌊(k+1)b⌋ − ⌊kb⌋) */
  {const now=t,dt=PFt==null||now<PFt?0:Math.min(.1,now-PFt);PFt=now;if(rc.width!==PFw){PFX.length=0;PFs=0;PFw=rc.width}
   const room_=PFX.length<500;
   if(Tr>0&&mPos.length&&room_){PFa+=Tr/U*dt;while(PFa>=1){PFa--;const k=Math.floor(Math.random()*mPos.length),p=mPos[k];PFX.push({k:0,x0:p[0],y0:p[1]-12,x1:PP[0],y1:PP[1]-4-pileH,t0:now,d:1.3+Math.random()*.4,h:12+Math.random()*8,i:k})}}else PFa=0;
@@ -1623,13 +1666,25 @@ function drawRoom(t){
    /* while there's a backlog the academics pick sheets up off the floor rather than from the tray */
    const tgt_=Math.max(0,S.inbox-Math.max(20,4*revRate()))/U;let o_=[RP[0],RP[1]-14];if(PFL>=1&&PFL>tgt_+.5){PFL--;const q=litT(Math.floor(PFL));o_=[q[0],q[1]-2]}
    PFX.push({k:1,x0:o_[0],y0:o_[1],x1:p[0],y1:p[1]-10,t0:now,d:.8+Math.random()*.3,h:10+Math.random()*6,i:k,j:k})}}else PFb=0;
+  /* paper airplanes: m sheets a plane, at most about 6 planes a second */
+  if(FrP>0&&IP&&room_){const sps=FrP/U,pps=Math.min(sps,3+.15*Math.min(40,frOwn(FER[1]))),m=sps/pps;PFp+=sps*dt;while(PFp>=m){PFp-=m;PFX.push({k:6,x0:FPOS[0]+2,y0:FPOS[1]-10,x1:IP[0]+(Math.random()-.5)*6,y1:IP[1]-12,t0:now,d:1.5+Math.random()*.6,h:30+Math.random()*25,m,i:Math.random()*9})}}else PFp=0;
+  /* the catapult: one machine on screen fires for the whole crew, at most 1.2 shots a second; every bale holds the sheets since the last shot */
+  if(FrK>0&&IP&&room_){const sr=Math.min(1.2,frOwn(FER[2])/Math.max(.3,frTrip(FER[2])));PFk+=sr*dt;PFkS+=FrK/U*dt;if(PFk>=1){PFk=0;const tip=[CPOS[0]-6,CPOS[1]-22];PFX.push({k:7,x0:tip[0],y0:tip[1],x1:IP[0],y1:IP[1]-10,t0:now,d:1.3,h:70,m:PFkS,i:0});PFkS=0;PFfire=now}}else{PFk=0;PFkS=0}
+  /* the tube: capsules of m sheets, at most 8 a second */
+  if(FrT>0&&TUB1&&room_){const sps=FrT/U,cps=Math.min(8,Math.max(1,sps)),m=sps/cps;PFq+=sps*dt;while(PFq>=m){PFq-=m;PFX.push({k:9,x0:TUB0[0],y0:TUB0[1],x1:TUB1[0],y1:TUB1[1],t0:now,d:.55,h:0,m,i:0})}}else PFq=0;
   for(let n=PFX.length-1;n>=0;n--){const f=PFX[n],q=(now-f.t0)/f.d;if(q>=1){PFX.splice(n,1);
+    if(f.k===7){for(let z=0;z<10;z++)PFX.push({k:8,x0:f.x1,y0:f.y1,x1:f.x1+(Math.random()-.5)*40,y1:f.y1+(Math.random()-.3)*14,t0:now,d:.5+Math.random()*.3,h:10+Math.random()*12,i:z});continue}
     if(f.k===5){PFs=Math.max(0,PFs-1);PFL++;continue}
     if(f.k===1){const p=rPos[f.j];if(!p)continue;PFg+=coher()/120;const gold=MB&&PFg>=1;if(gold)PFg--;
      if(gold){PFX.push({k:3,x0:p[0],y0:p[1]-12,x1:MB[0],y1:MB[1],t0:now,d:1.4,h:22+Math.random()*10,i:f.j});PFX.push({k:4,x0:p[0]-15,y0:p[1]-24,t0:now,d:.9,u:U})}
      else PFX.push({k:2,x0:p[0],y0:p[1]-12,x1:p[0]+9,y1:p[1]-9,t0:now,d:.45,h:8,i:f.j})}continue}
    if(f.k===4){c2.globalAlpha=1-q;c2.font='bold 6px monospace';c2.fillStyle='#ffd23f';c2.fillText(f.u>1.5?`+${fmt(Math.round(f.u))} sentences!`:'found one!',f.x0,f.y0-q*10);c2.globalAlpha=1;continue}
    const x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q-Math.sin(q*Math.PI)*f.h;
+   if(f.k===6){const q2=Math.min(1,q+.02),x2=f.x0+(f.x1-f.x0)*q2,y2=f.y0+(f.y1-f.y0)*q2-Math.sin(q2*Math.PI)*f.h,a=Math.atan2(y2-y,x2-x),sz=Math.min(2.2,1+Math.log10(f.m)*.5);c2.save();c2.translate(Math.round(x),Math.round(y));c2.rotate(a);c2.scale(sz,sz);
+     c2.fillStyle='#fffbe8';c2.beginPath();c2.moveTo(4,0);c2.lineTo(-3,-2.5);c2.lineTo(-1.5,0);c2.closePath();c2.fill();c2.fillStyle='#d8d2c0';c2.beginPath();c2.moveTo(4,0);c2.lineTo(-3,2);c2.lineTo(-1.5,0);c2.closePath();c2.fill();c2.restore();continue}
+   if(f.k===7){const sz=Math.max(3,Math.min(11,Math.round(2+Math.sqrt(f.m)*1.3)));rect(x-sz/2,y-sz/2,sz,sz,'#f4f0e2');rect(x-sz/2,y-sz/2,sz,1,'#fffbe8');rect(x-sz/2,y+sz/2-1,sz,1,'#cfc8b4');rect(x-.5,y-sz/2,1,sz,'#c8433a');rect(x-sz/2,y-.5,sz,1,'#c8433a');if(lgo('ff')){c2.globalAlpha=.7;rect(x-2+Math.sin(now*30)*1,y-sz/2-3,3,3,'#ff8f3b');rect(x-1,y-sz/2-5,2,2,'#ffd23f');c2.globalAlpha=1}continue}
+   if(f.k===8){c2.globalAlpha=1-q;rect(x-1,y-1,3,2,'#fffbe8');c2.globalAlpha=1;continue}
+   if(f.k===9){const sz=Math.min(4,1.5+Math.log10(f.m+1));rect(x-sz-1,y-sz/2,2*sz+2,sz+1,'#b9e6ff');rect(x-sz,y-sz/2+1,2*sz,sz-1,'#fffbe8');rect(x+sz,y-sz/2,1,sz+1,'#5cc8ff');continue}
    if(f.k===2){rect(x-1,y-1,3,3,'#e6e0cc');rect(x,y-1,1,1,'#fffbe8');rect(x-1,y+1,1,1,'#b9b2a0')}
    else if(f.k===3){c2.globalAlpha=(q>.9?(1-q)*10:1)*.35;c2.fillStyle='#ffd23f';c2.beginPath();c2.arc(x,y,6,0,7);c2.fill();c2.globalAlpha=q>.9?(1-q)*10:1;rect(x-3,y-2,6,4,'#ffe58a');rect(x-2,y-1,4,1,'#b8860b');rect(x-2,y+.5,3,1,'#b8860b');c2.globalAlpha=1}
    else fsheet(x,y,q,f.i)}}
@@ -2108,7 +2163,7 @@ function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCoo
  const lost=S.pile*.1;S.pile-=lost;S.topples=(S.topples||0)+1;topCool=3;sfx('crash');shake($('room'));topFx.push({t:performance.now()});
  const b=room.getBoundingClientRect();flo(b.width*.62,b.height*.3,`CRASH! −${fmt(lost)} pages`,'#ff8a7a');
  if(S.topples===1||S.topples%10===0)toast('The outbox toppled! A tenth of the pages scattered. Carry pages, hire capuchins, or buy paperweights.')}
-function planeTick(dt){if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=0;const n=ferry(rate()*30);if(n<1)return;planeFx=performance.now();sfx('plane');const b=room.getBoundingClientRect();flo(b.width*.5,b.height*.25,`✈ +${fmt(n)} pages by air`,'#f4efe2')}
+function planeTick(dt){return;if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=0;const n=ferry(rate()*30);if(n<1)return;planeFx=performance.now();sfx('plane');const b=room.getBoundingClientRect();flo(b.width*.5,b.height*.25,`✈ +${fmt(n)} pages by air`,'#f4efe2')}
 function frame(now){
  const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);

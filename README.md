@@ -50,6 +50,23 @@ Each topic in units 1–3 mixes its original problems with new problem types (ab
 
 The tower has one floor per 90 academics. Each kind of academic is spread across the floors in proportion to how many you have, so the floors add up to exactly your faculty. The Room view shows one floor at a time, with a ▼/▲ floor picker bottom-left. Hover it to see who sits on that floor. The Wing view's caption gives the total floor count. On campus the tower's height still grows by one storey per order of magnitude of academics.
 
+## The carrier ladder
+
+Ferrying works like typing: a ladder of carriers, each unlocked by a lemma and priced on the same steepening curve.
+
+| Carrier | Unlocks | Base | Pages per trip | Price | Animation |
+|---|---|---|---|---|---|
+| Capuchin intern | start | 25 pages / 8 s | armful | 15 | walks the cobbles with a bundle on its head |
+| Paper-airplane folder | lemma 2 | 438 pages / 2 s | plane | 3,300 | a monkey folding at a table outside the workshop; planes arc into the tower |
+| Catapult crew | lemma 4 | 75K pages / 12 s | bale | 300K | on a patch of grass, the arm winches back, a bale loads, it snaps forward, and the bale lands in the tower with a burst of paper |
+| Pneumatic tube | lemma 6 | 250K pages / 1 s | capsule | 45M | a glass tube on stilts from the outbox to the IN tray, capsules whooshing through |
+
+Each step matches the primate ladder's price-to-output step: planes ≈ orangutans, catapults sit between silverbacks and cyber-baboons, tubes ≈ multiverse monkeys. Bigger armfuls, Running shoes, Wheelbarrows, Rope bridge and Zip line now help every carrier. Each new carrier has its own upgrades: Origami club and Tailwind for planes, Counterweight and Flaming bales for catapults, Express capsules for tubes.
+
+The old flat ferrying ×5, ×10 and ×25 (Pneumatic tubes, Conveyor belt, Quantum courier) and the Paper-airplane express were retired. Saves that owned them are refunded at today's prices.
+
+In the room, the ferry flow is split between the carriers in proportion to what each can carry, all at the same pages per sheet. A plane carries several sheets once there would be more than about 6 planes a second. One catapult on screen fires for the whole crew, at most 1.2 shots a second, each bale holding every sheet since the last shot. Capsules carry several sheets once there would be more than 8 a second.
+
 ## Conservation of paper
 
 In the room view, every flying sheet stands for the same number of pages, U, at every stage. Monkeys throw sheets onto the outbox at the real typing rate ÷ U. Capuchins carry the real ferry rate ÷ U, with bundles sized to fit: when there's less than a sheet per trip, some capuchins come back empty-handed. The tower's inbox hands sheets to academics at the real sifting rate ÷ U. Each sheet an academic receives is either crumpled into their bin or sent, glowing gold, to the manuscript. The gold share is exactly the share of pages holding a usable sentence (coherence ÷ 120), counted out with an accumulator rather than a dice roll. So a gold sheet carries U usable sentences, and the DRAFT stand's count grows as gold arrives. Early on that means a gold sheet every few minutes; by the last lemmas, one every few seconds.
