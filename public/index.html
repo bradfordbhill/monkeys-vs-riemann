@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Monkeys vs. Riemann</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;700&family=Courier+Prime&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .pipe .t{color:var(--ban)}.pipe .p{color:#fff}.pipe .p.grow{color:var(--cit)}.pipe .r{color:var(--rev)}
 .buffs{position:absolute;right:6px;top:6px;display:grid;gap:4px;justify-items:end;pointer-events:none}
 .buffs span{font:700 11px Silkscreen,monospace;color:#1a1000;padding:3px 6px;border-radius:4px;white-space:nowrap}
-.hint{position:absolute;top:36px;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;background:rgba(0,0,0,.75);border:1px solid var(--dim);border-radius:6px;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none}
+.hint{position:absolute;bottom:30px;line-height:1.4;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;background:rgba(0,0,0,.75);border:1px solid var(--dim);border-radius:6px;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none}
 .flo{position:absolute;font:700 13px Silkscreen,monospace;color:var(--rev);text-shadow:0 1px 0 #000,0 0 4px #000;pointer-events:none;animation:up .9s ease-out forwards;transform:translate(-50%,-50%);white-space:nowrap}
 .gold{position:absolute;width:58px;height:58px;padding:6px;border:0;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.55),rgba(255,123,176,0) 70%);animation:bob 1.1s ease-in-out infinite alternate}
 .gold svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #ffd23f)}
@@ -200,9 +200,55 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .lsb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--rev);color:#06202d;font:700 12px Silkscreen,monospace;border-radius:8px;padding:7px 10px;margin-bottom:10px;box-shadow:0 3px 0 #1d6b91}.lsb .tm{margin-left:auto;font-size:16px}.lsb.low{background:var(--bad);color:#300;box-shadow:0 3px 0 #8a2a20;animation:pulse .5s infinite}.lsb.rev{background:var(--ban);color:#2a1d00;box-shadow:0 3px 0 #8a6d0f}
 #p-solve.lock .pad,#p-solve.lock .choices{opacity:.45;pointer-events:none}.choices button.pick{outline:3px solid var(--rev);outline-offset:2px}
 .fb.wait{color:var(--rev)}
+/* ---------- QoL: legibility, spacing, accessibility ---------- */
+.vh{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
+#cv:focus-visible{outline-offset:-4px}
+.panel:focus{outline:none}
+.hud{padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));gap:10px}
+.cur{flex:none}
+.stg{min-width:56px}.stg b{font-size:13px}
+.sm,.lede{font-size:14px;line-height:1.5}
+.lede{margin:0 0 8px}
+.meta{font-size:14px;gap:6px 14px}
+.q{font-size:18px;line-height:1.5;margin:10px 0 6px;text-wrap:pretty}
+.fb{font-size:16px;line-height:1.5}.fb .cn{font-size:14px}
+.tab{font-size:14px;min-height:48px}
+.seg button{font-size:13px}
+.pipe span,.buffs span{font-size:12px;padding:4px 7px}
+.tick{font-size:14px}
+.row{padding:12px 0;gap:3px 12px}.row .nm{font-size:16px}.row .ds{font-size:14px;line-height:1.4}
+.mrow{padding:12px 6px;gap:6px 10px}.mrow .pk{font-size:13.5px;line-height:1.45}.mrow .cd{font-size:13px}.mrow .lv{font-size:13px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.uchip{padding:0 8px;font-size:13px}
+.req{font-size:14px;grid-template-columns:7em minmax(0,1fr) auto}.req span:last-child{font-size:13px}
+.lem{padding:12px 0}
+.lem.fut{opacity:1}.lem.fut .nm{color:#b8c9be}.lem.fut .sm{color:var(--dim)}
+.plist{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.5;color:var(--dim)}.plist li{margin:0 0 6px}
+#proofIntro .sm b{color:var(--chalk)}
+.stats{font-size:14px;gap:10px 16px}
+.aw{gap:10px}.aw div{font-size:13.5px;line-height:1.4;color:#a3b8ab;padding:10px 12px}
+.buy:disabled,.pub:disabled{background:#2c3d35;color:#a9bcb0}
+.stars button{min-width:44px;min-height:44px}
+.choices button{font-size:17px;line-height:1.35}
+.choices button.right::after{content:'✓';margin-left:auto;font-weight:700;font-size:20px}
+.choices button.wrong::after{content:'✗';margin-left:auto;font-weight:700;font-size:20px}
+.fb.ok::before{content:'✓ ';font-weight:700}
+/* toasts live inside the workshop so they never cover the problem, keypad or HUD */
+.toast{position:absolute;top:auto;bottom:30px;font-size:15px;line-height:1.4;text-align:center;padding:9px 16px;max-width:92%;overflow:hidden;z-index:4}
+@keyframes toastin{from{transform:translate(-50%,-24px) scale(.85);opacity:0}}
+.panel{padding:14px max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.card{line-height:1.5}
+.clsb{min-height:40px}
+@media(max-width:420px){.cur{font-size:17px;gap:4px}.hud{gap:8px}.clsb.join #clsT{display:none}.clsb{padding:0 10px}}
+@media(max-width:899px) and (max-height:760px){.room{height:clamp(120px,24vh,200px)}.figbox{height:clamp(84px,16vh,150px)}}
+@media(max-height:520px){.room{height:110px}}
 @media(min-width:900px){
  .app{grid-template-columns:minmax(0,1fr) minmax(380px,440px)}
- .room{height:50vh}
+ .room{height:clamp(240px,46vh,440px)}
+ #p-solve{padding:18px 22px 28px}
+ .q{font-size:19px}
+ .meta{font-size:14.5px}
  .tabs{grid-template-columns:repeat(3,1fr)}
  .tab[data-t=solve]{display:none}
  #p-solve{display:block;grid-column:2;grid-row:2/5;border-left:6px solid var(--wood)}
@@ -213,34 +259,34 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <svg width="0" height="0" style="position:absolute"><symbol id="ban" viewBox="0 0 24 24"><path d="M4 15c6 4 14 1 16-8l.6-3-2 .8C17 10 12 13 5 12.5c-1.6-.1-2.4 1.6-1 2.5z" fill="#ffd23f" stroke="#7a5a00" stroke-width="1.4"/><path d="M19 4.5l1.6-2.2" stroke="#5a4200" stroke-width="2"/></symbol>
 <symbol id="cit" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z" fill="#fff1ea" stroke="#ff8f6b" stroke-width="1.6"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="#ff8f6b" stroke-width="1.6"/></symbol>
 <symbol id="gban" viewBox="0 0 24 24"><path d="M4 15c6 4 14 1 16-8l.6-3-2 .8C17 10 12 13 5 12.5c-1.6-.1-2.4 1.6-1 2.5z" fill="#ffe680" stroke="#ff7bb0" stroke-width="1.6"/><path d="M19 4.5l1.6-2.2" stroke="#ff7bb0" stroke-width="2"/><circle cx="9" cy="9" r="1.3" fill="#fff"/><circle cx="16" cy="13" r="1" fill="#fff"/></symbol></svg>
-<div class="app">
- <header class="hud">
+<main class="app">
+ <header class="hud"><h1 class="vh">Monkeys vs. Riemann</h1>
   <div class="cur b" title="Bananas: earned by solving problems"><svg class="bn"><use href="#ban"/></svg><span id="coins">0</span></div>
   <div class="cur c" title="Citations: earned when pages pass peer review"><svg class="bn"><use href="#cit"/></svg><span id="cits">0</span></div>
   <div class="stg"><b id="stgName">Lemma 1</b><div class="bar"><i id="stgBar"></i></div></div>
-  <button class="clsb" id="cls" hidden aria-label="Class game"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span id="clsT">Class</span></button>
+  <button class="clsb" id="cls" hidden aria-label="Class game"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span id="clsT">Join class</span></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </header>
- <div class="room" id="room"><canvas id="cv" aria-label="Your workshop. Tap to review pages yourself."></canvas>
+ <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Tap, or press Enter, to peer-review pages yourself."></canvas>
   <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">pile 0</span><span class="r" id="pR">review 0/s</span><span id="pRep">rep 100%</span></div>
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
   <div class="buffs" id="buffs"></div>
   <div class="hint" id="hint">Solve problems for bananas and hire monkeys to type. Tap the workshop to review pages yourself.</div>
   <button class="gold" id="gold" hidden aria-label="Golden banana! Tap it"><svg><use href="#gban"/></svg></button>
   <div class="tick"><span id="tick"></span></div></div>
- <nav class="tabs">
-  <button class="tab on" data-t="solve">Solve</button>
-  <button class="tab" data-t="shop">Shop</button>
-  <button class="tab" data-t="mastery">Mastery</button>
-  <button class="tab" data-t="proof">Proof<i class="dot" id="pdot"></i></button>
+ <nav class="tabs" role="tablist" aria-label="Game sections">
+  <button class="tab on" data-t="solve" role="tab" id="t-solve" aria-controls="p-solve" aria-selected="true">Solve</button>
+  <button class="tab" data-t="shop" role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop</button>
+  <button class="tab" data-t="mastery" role="tab" id="t-mastery" aria-controls="p-mastery" aria-selected="false">Mastery</button>
+  <button class="tab" data-t="proof" role="tab" id="t-proof" aria-controls="p-proof" aria-selected="false">Proof<i class="dot" id="pdot" aria-hidden="true"></i><span class="vh" id="pdotT"></span></button>
  </nav>
- <section class="panel on" id="p-solve">
+ <section class="panel on" id="p-solve" role="tabpanel" aria-labelledby="t-solve" tabindex="-1">
   <div class="lsb" id="lsb" hidden></div>
   <div class="meta"><span class="tp" id="topic">Angles</span><span class="hon" id="hon" hidden>Honors</span><span class="insp" id="insp" hidden></span><span class="corb" id="corb" hidden>Correction</span><span class="stars" id="stars"></span><span id="streak"></span></div>
-  <p class="q" id="q"></p>
+  <p class="q" id="q" aria-live="polite"></p>
   <div class="figbox" id="fig"></div>
-  <div class="ansrow" id="ansrow"><div class="inp" id="inp"></div><span class="unit" id="unit"></span></div>
-  <div class="fb" id="fb"></div>
+  <div class="ansrow" id="ansrow"><div class="inp" id="inp" role="status" aria-label="Your answer"></div><span class="unit" id="unit"></span></div>
+  <div class="fb" id="fb" role="status" aria-live="polite"></div>
   <div class="pad" id="pad">
    <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="r" class="k2" aria-label="Square root">√</button><button data-k="b" class="k2" aria-label="Backspace">⌫</button>
    <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="/" class="k2" aria-label="Fraction bar">/</button><button data-k="-" class="k2" aria-label="Negative">±</button>
@@ -249,15 +295,15 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   </div>
   <div class="choices" id="choices" hidden></div>
  </section>
- <section class="panel" id="p-shop"><div class="seg" id="seg"><button data-s="mk">Monkeys</button><button data-s="ac">Academics</button><button data-s="rs">Research</button></div><div id="shop"></div></section>
- <section class="panel" id="p-mastery"><h2>Mastery</h2><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
- <section class="panel" id="p-proof"><h2>The proof</h2><p class="sm" id="proofIntro"></p><div id="lems"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
-</div>
+ <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys</button><button data-s="ac">Academics</button><button data-s="rs">Research</button></div><div id="shop"></div></section>
+ <section class="panel" id="p-mastery" role="tabpanel" aria-labelledby="t-mastery" tabindex="-1"><h2>Mastery</h2><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
+ <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="proofIntro"></div><div id="lems"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
+</main>
 <div id="fx" aria-hidden="true"></div>
-<div class="toast" id="toast"></div>
-<div class="ov" id="clsOv"><div class="card"><h3 id="cH">Join class</h3><div id="cBody"></div></div></div>
-<div class="ov" id="clsPause"><div class="card"><div class="eyes">👀</div><h3>Eyes up front</h3><p>Your teacher paused the game. Your monkeys will wait.</p></div></div>
-<div class="ov" id="win"><div class="card"><h3>Q.E.D.</h3><p id="winTxt"></p><button class="pub" id="winBtn" style="padding:0 20px">Keep typing</button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ov" id="clsOv" role="dialog" aria-modal="true" aria-labelledby="cH"><div class="card"><h3 id="cH">Join class</h3><div id="cBody"></div></div></div>
+<div class="ov" id="clsPause" role="alertdialog" aria-modal="true" aria-labelledby="pH"><div class="card"><div class="eyes" aria-hidden="true">👀</div><h3 id="pH">Eyes up front</h3><p>Your teacher paused the game. Your monkeys will wait.</p></div></div>
+<div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wH"><div class="card"><h3 id="wH">Q.E.D.</h3><p id="winTxt"></p><button class="pub" id="winBtn" style="padding:0 20px">Keep typing</button></div></div>
 <script>
 main:{
 const $=id=>document.getElementById(id);
@@ -572,6 +618,7 @@ function review(n){n=Math.max(0,Math.min(n,S.pile));S.pile-=n;S.proof+=n;const c
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
 function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):''+Math.floor(n);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length)return n.toExponential(2).replace('+','');const v=n/10**(3*i);return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+SUF[i]}
 const banI='<svg class="bn"><use href="#ban"/></svg>',citI='<svg class="bn"><use href="#cit"/></svg>';
+$('room').append($('toast'));
 let toastT;function toast(m,g){const e=$('toast');e.textContent=m;e.className='toast on'+(g?' g':'');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)}
 const ACH=[
  ['s1','First steps','Solve a problem.',()=>S.solved>=1],['s25','Homework done','Solve 25 problems.',()=>S.solved>=25],['s100','Problem set','Solve 100 problems.',()=>S.solved>=100],['s500','Qualifying exam','Solve 500 problems.',()=>S.solved>=500],
@@ -589,7 +636,7 @@ function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach
 {const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away: ${fmt(g)} pages typed, ${fmt(r)} reviewed.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
-function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop()}
+function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){sfx('tab');setTab(b.dataset.t)}});
 addEventListener('resize',()=>{if(innerWidth>=900&&tab==='solve')setTab('shop')});
 /* ---------- sound (all synthesized with Web Audio) ---------- */
@@ -725,7 +772,7 @@ function result(ok){
 function pop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;document.querySelector('.hud').appendChild(e);setTimeout(()=>e.remove(),950)}
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
 $('choices').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)choose(+b.dataset.c)});
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;if(/^[0-9]$/.test(k))key(k);else if(k==='.'||k===',')key('.');else if(k==='-')key('-');else if(k==='/')key('/');else if(k==='r'||k==='s')key('r');else if(k==='Backspace')key('b');else if(k==='Enter'){e.preventDefault();key('go')}else return;if(innerWidth<900&&tab!=='solve')setTab('solve')});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,tg=e.target;if(tg&&tg.closest&&(tg.closest('input,textarea,select,[contenteditable]')||document.querySelector('.ov.on')))return;if((k==='Enter'||k===' ')&&tg&&tg!==document.body&&tg.closest('button,a,[role=button]'))return;if(/^[0-9]$/.test(k))key(k);else if(k==='.'||k===',')key('.');else if(k==='-')key('-');else if(k==='/')key('/');else if(k==='r'||k==='s')key('r');else if(k==='Backspace')key('b');else if(k==='Enter'){e.preventDefault();key('go')}else return;if(innerWidth<900&&tab!=='solve')setTab('solve')});
 /* ---------- shop ---------- */
 const row=(sw,nm_,own,ds,id,cls,lock)=>`<div class="row${lock?' lock':''}"><span class="sw" style="background:${sw}"></span><div class="nm">${nm_}${own!==''?`<span class="own">${own}</span>`:''}</div><div class="ds">${ds}</div><button class="buy ${cls}" data-b="${id}" ${lock?'disabled':''}>${cls?citI:banI}<span></span></button></div>`;
 function renderShop(){
@@ -756,11 +803,14 @@ function renderMast(){
  return`<button class="mrow${S.focus===t.id?' on':''}${enT().includes(t)?'':' off'}" data-f="${t.id}"><span>${t.n} <span class="cd">${t.c}</span></span><span class="lv">${LVN[l]}</span><div class="bar m"><i style="width:${pc}%"></i></div><span class="pk">${l>=5?'Perk: '+t.pk:`${x} xp · next level at ${hi}. Harder stars give more xp.`}</span></button>`}).join('');
 }
 $('units').addEventListener('click',e=>{const b=e.target.closest('.uchip');if(!b)return;if(cRoom&&(cRoom.units||cRoom.topics)){toast('Your teacher picked the topics for this class game.');return}const u=+b.dataset.u,i=S.units.indexOf(u);if(i>=0){if(S.units.length>1)S.units.splice(i,1)}else S.units.push(u);S.units.sort();save();renderMast();if(mode==='ask'&&!busy&&!inp)newProb()});
+$('cv').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();const r=$('cv').getBoundingClientRect();$('cv').dispatchEvent(new PointerEvent('pointerdown',{clientX:r.left+r.width/2,clientY:r.top+r.height*.6,bubbles:true}))});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ts=[...document.querySelectorAll('.tab')].filter(b=>b.offsetParent),i=ts.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];n.click();n.focus()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('clsOv').classList.contains('on')&&$('jX'))$('clsOv').classList.remove('on')});
 $('mast').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)return;if(b.dataset.f!=='mix'&&!enT().some(t=>t.id===b.dataset.f)){toast(cTop?'Your teacher left that topic out of this class game.':'Turn on its unit first.');return}S.focus=b.dataset.f;save();renderMast();newProb();if(innerWidth<900)setTab('solve')});
 /* ---------- proof ---------- */
 const canPub=()=>S.stage<ST.length&&S.proof>=ST[S.stage].g&&enL()>=req(ST[S.stage].m)&&S.rep>=.5;
 function renderProof(){
- $('proofIntro').textContent=`Monkeys type pages into the pile. Academics (and you) peer-review them; only reviewed pages count toward a lemma. Each lemma also needs mastery in your active units, and journals won't accept anything while your reputation is under 50%. Wrong answers make the news; corrections (getting the follow-up problem right) repair the damage. Publishing boosts typing and reviewing ×1.6 and unlocks new hires. Coherence of monkey prose: ${Math.round(coher()*100)}%.`;
+ $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the pile. Academics, and you tapping the workshop, peer-review them. Only reviewed pages count toward a lemma.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
  $('lems').innerHTML=ST.map((s,i)=>{if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${s.n}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${s.n}</span><span class="sm">${fmt(s.g)} reviewed pages · ${req(s.m)} mastery</span></div>`;
  return`<div class="lem"><span class="nm">Lemma ${i+1}: ${s.n}</span><div class="req"><span>Reviewed</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div><div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('');
  const n=Object.keys(S.ach).length;$('awIntro').textContent=`${n} of ${ACH.length} earned. Each award adds 4% to typing and reviewing (now ×${achM().toFixed(2)}).`;
@@ -904,7 +954,7 @@ setInterval(()=>{if(LS)lsUI()},250);
 async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error('No class server here.');if(!r.ok)throw Object.assign(new Error(j.error||'Network error'),{gone:j.gone});return j}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,monkeys:nGen(),buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null}}
-function clsChip(){const b=$('cls');if(CLS){b.hidden=false;b.classList.add('in');b.classList.toggle('off',cFail>2);$('clsT').textContent=cFail>2?'offline':cRank?`#${cRank}/${cN}`:CLS.code}else $('clsT').textContent='Join class'}
+function clsChip(){const b=$('cls');if(CLS){b.hidden=false;b.classList.add('in');b.classList.toggle('off',cFail>2);$('clsT').textContent=cFail>2?'offline':cRank?`#${cRank}/${cN}`:CLS.code}else{$('clsT').textContent='Join class';b.classList.add('join')}}
 function applyRoom(r){cRoom=r;cN=r.n;if(r.now)srvOff=r.now-Date.now();
  if(!r.ls){if(LS){LS=null;$('lsb').hidden=true;$('p-solve').classList.remove('lock');if(P&&P.ls&&!busy)newProb()}}
  else{const fresh=!LS||LS.n!==r.ls.n;LS=r.ls;if(fresh){if(tab!=='solve')setTab('solve');busy=0;newProb()}if(LS.reveal&&S.lsR!==LS.n&&P&&P.ls===LS.n)lsReveal();lsUI()}$('clsPause').classList.toggle('on',!!r.paused&&!r.ended);
@@ -935,7 +985,7 @@ function frame(now){
   $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`pile ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>rr*1.05&&S.pile>=1);$('pR').textContent=`review ${fmt(rr)}/s`;
   const bs=S.buffs.filter(b=>b.e>Date.now());$('buffs').innerHTML=bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
   if(S.stage<ST.length){const s=ST[S.stage];$('stgName').textContent=`Lemma ${S.stage+1}: ${s.n}`;$('stgBar').style.width=Math.min(100,S.proof/s.g*100)+'%'}else{$('stgName').textContent='Riemann Hypothesis: proved';$('stgBar').style.width='100%'}
-  $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=nGen()||S.taps>2?'none':'';$('pdot').classList.toggle('on',canPub());
+  $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=nGen()||S.taps>2?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
   if(tab==='shop')updShop();if(tab==='proof')updProof();
   const a=autoTier();if(a!==lastAuto){if(a>lastAuto&&a>S.seenTier){S.seenTier=a;sfx('tier');big('★'.repeat(a),'#ffd23f','harder problems unlocked');rain(50);toast(`Your monkeys type so fast that ${'★'.repeat(a)} problems unlocked: ×${TM[a-1]} bananas.`)}lastAuto=a;if(mode==='ask'&&!busy&&!inp)newProb();else renderStars()}
  }
