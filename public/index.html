@@ -674,7 +674,7 @@ const BUFF={fr:{n:'Banana frenzy',m:7,d:30,col:'#ffd23f',t:'typing ×7'},eu:{n:'
 const qCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const CLS=(()=>{try{const s=JSON.parse(localStorage.getItem('monkeys-class')||'null');return s&&qCode&&s.code===qCode?s:null}catch(e){return null}})();
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
-const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0});
+const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0});
 let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(def(),d)}catch(e){}
 const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvl=id=>{const x=S.xp[id]||0;let l=0;while(l<5&&x>=LV[l])l++;return l};
@@ -778,7 +778,9 @@ const SND={
  combo:n=>{for(let i=0;i<6;i++)tn(NT(72+i*3+Math.min(n,40)/5),.09,{v:.09,at:i*.045})},
  boom:()=>{nz(.6,{ft:'lowpass',f:800,to:60,v:.3});nz(.4,{ft:'highpass',f:4000,v:.05,at:.05})},
  thunder:()=>nz(1.6,{ft:'lowpass',f:400,to:40,v:.25}),
- whoosh:()=>nz(.3,{f:600,to:4000,v:.12,q:3})};
+ whoosh:()=>nz(.3,{f:600,to:4000,v:.12,q:3}),
+ smack:()=>{nz(.12,{ft:'lowpass',f:1800,to:200,v:.35});tn(140,.12,{type:'square',to:60,v:.18});tn(NT(84),.15,{type:'triangle',v:.08,at:.08})},
+ whiff:()=>{nz(.25,{f:400,to:3000,v:.1,q:4});tn(300,.25,{type:'sine',to:150,v:.06,at:.05})}};
 function sfx(k,...a){if(S.mute)return;try{SND[k](...a)}catch(e){}}
 let clk=0;function ambient(dt){if(!AC||S.mute||!nGen()||document.hidden)return;clk+=dt*Math.min(11,1.5+Math.log2(nGen()+1)*1.3)*(buffOn('fr')?2:1);while(clk>=1){clk--;SND.type();if(Math.random()<.025)SND.ding()}}
 /* ---------- screen effects ---------- */
@@ -903,7 +905,8 @@ function renderShop(){
  if(S.stab==='mk'){h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last.</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
   for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.g[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} ${fmt(g.r*gMul())} pg/s each.`,'g:'+g.id,'',lock,!lock&&has('adm'))}
   h+=S.tw<5?row(TW[S.tw+1][1],'Typewriter: '+TW[S.tw+1][0],'',`Doubles every primate's typing. Needs ${twReq()} mastery in your active units (you have ${enL()}).`,'tw',''):`<div class="row"><span class="sw" style="background:${TW[5][1]}"></span><div class="nm">Typewriter: ${TW[5][0]}</div><div class="ds">There is no better typewriter. ×32 typing.</div></div>`;
-  h+=row('#f6a54c','Banana break room',S.br,'Well-fed primates type faster: +50% per level.','br','')}
+  h+=row('#f6a54c','Banana break room',S.br,'Well-fed primates type faster: +50% per level.','br','');
+  h+=S.gor?row('#3a3d42','Feed the gorilla',S.gfeed,`Your bodyguard misses ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed',''):row('#3a3d42','Gorilla bodyguard','','Smacks runaway monkeys back to their desks. Misses 50% of the time until you feed it.','gor','')}
  else if(S.stab==='ac'){h=`<p class="lede">Pages only count once they pass peer review. Academics review the pile; reviewed pages earn citations. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
   for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Reviews ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}}
  else if(S.stab==='st'){h=`<p class="lede">Make every right answer count for more. Paid in bananas. Momentum now ×${momM().toFixed(2)} (${Math.min(S.mom,momCap())} of ${momCap()} stacks, ×${momB().toFixed(2)} each).</p>`;
@@ -917,7 +920,7 @@ function renderShop(){
 }
 /* how many a buy button buys: 1, 10, 100, or the most you can afford (n_max = floor(log_1.15(0.15·C/P0 + 1))) */
 function qty(id){const[k,x]=id.split(':');if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
-function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];const[k,x]=id.split(':');q=q||qty(id);if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
+function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='gor')return[gorCost(),'b'];if(id==='gfeed')return[feedCost(),'b'];if(id==='p:pp')return[ppCost(),'b'];if(id.startsWith('s:'))return[stCost(STUDY.find(r=>r.id===id.slice(2))),'b'];if(id==='br')return[brCost(),'b'];const[k,x]=id.split(':');q=q||qty(id);if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
 function updShop(){for(const b of document.querySelectorAll('#shop .buy')){const id=b.dataset.b,[c,cur]=costOf(id);const q=qty(id);b.lastElementChild.textContent=(q>1?`×${fmt(q)} `:'')+fmt(c);b.setAttribute('aria-label',`Buy ${q>1?fmt(q)+' ':''}for ${fmt(c)} ${cur==='b'?'bananas':'citations'}`);const[k,x]=id.split(':'),gs=k==='g'?GENS.find(g=>g.id===x):k==='a'?ACS.find(g=>g.id===x):null;b.disabled=(cur==='b'?S.coins:S.cit)<c||(id==='tw'&&enL()<twReq())||(gs&&gs.s>S.stage)}}
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');S.stab=b.dataset.s;renderShop()});
 $('shop').addEventListener('change',e=>{if(e.target.id==='aRes'){S.auto.res=+e.target.value;save()}});
@@ -925,7 +928,7 @@ $('shop').addEventListener('click',e=>{const bk=e.target.closest('.bulk button')
  const at=e.target.closest('.aut');if(at){if(at.id==='aOn'){S.auto.on=S.auto.on?0:1;toast(S.auto.on?'The administrator is back at their desk.':'The administrator is on a long lunch.')}else{const id=at.dataset.a;S.auto.x[id]=S.auto.x[id]===0?1:0}sfx('tab');save();renderShop();return}
  const b=e.target.closest('.buy');if(!b||b.disabled)return;buyFx(b);const id=b.dataset.b,q=qty(id),[c,cur]=costOf(id,q);if(cur==='b'){S.coins-=c;S.potB=Math.min(S.potB,S.coins)}else{S.cit-=c;S.potC=Math.min(S.potC,S.cit)}
  if(id==='tw'){S.tw++;toast(`New typewriters: ${TW[S.tw][0]}!`)}else if(id==='br')S.br++;
- else if(id==='p:pp'){S.pp=(S.pp||0)+1;toast(`Practice set ${S.pp}: problems now pay ×${(1.5**S.pp).toFixed(2)}.`)}else if(id.startsWith('s:')){S.st[id.slice(2)]=1;toast(`Study: ${STUDY.find(r=>r.id===id.slice(2)).n}`,1)}
+ else if(id==='gor'){S.gor=1;toast('Hired a gorilla bodyguard. Runaway monkeys, beware.',1)}else if(id==='gfeed'){S.gfeed++;toast(`The gorilla munches happily. It now misses ${Math.round(gFail()*100)}% of the time.`)}else if(id==='p:pp'){S.pp=(S.pp||0)+1;toast(`Practice set ${S.pp}: problems now pay ×${(1.5**S.pp).toFixed(2)}.`)}else if(id.startsWith('s:')){S.st[id.slice(2)]=1;toast(`Study: ${STUDY.find(r=>r.id===id.slice(2)).n}`,1)}
  else{const[k,x]=id.split(':');if(k==='g')S.g[x]=(S.g[x]||0)+q;else if(k==='a')S.ac[x]=(S.ac[x]||0)+q;else if(x==='adm'){S.adm=1;{const f=1-(S.auto.res||0)/100;S.potB=S.coins*f;S.potC=S.cit*f;lastB=null}toast('Hired a department administrator! Turn on auto-buy for each row in the Hire tabs.',1)}else{S.rs[x]=1;toast(`Research: ${RES.find(r=>r.id===x).n}`,1)}}
  checkAch();save();renderShop()});
 /* ---------- department administrator (auto-buy) ----------
@@ -948,13 +951,13 @@ function admTick(dt){if(lastB===null){lastB=S.coins;lastC=S.cit}
 let admFx=0;
 /* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
 function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
- for(const k of['coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};fix(S,'rep',1);
+ for(const k of['coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};fix(S,'rep',1);
  for(const o of[S.g,S.ac,S.xp])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
 /* ---------- things to do: how many things in each section you can click right now ---------- */
 function todo(){const c={mk:0,ac:0,rs:0,st:0,proof:0};
  for(const g of GENS)if(g.s<=S.stage&&S.coins>=bulkCost(g.c,S.g[g.id]||0,1))c.mk++;
- if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;
+ if(S.tw<5&&S.coins>=twCost()&&enL()>=twReq())c.mk++;if(S.coins>=brCost())c.mk++;if(S.coins>=(S.gor?feedCost():gorCost()))c.mk++;
  for(const g of ACS)if(g.s<=S.stage&&S.cit>=bulkCost(g.c,S.ac[g.id]||0,1))c.ac++;
  for(const r of RES.filter(r=>!has(r.id)&&(r.s||0)<=S.stage).slice(0,6))if(S.cit>=rsCost(r))c.rs++;
  if(S.coins>=ppCost())c.st++;for(const r of STUDY.filter(r=>!st(r.id)).slice(0,6))if(S.coins>=stCost(r))c.st++;
@@ -994,7 +997,7 @@ function renderProof(){
  updProof();
 }
 function updProof(){
- $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.proof)],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Best streak',S.best],['Golden bananas',S.golds],['Review taps',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.proof)],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Review taps',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
 $('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.stage++;const bonus=goal(S.stage-1)*.02*citM();S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
  if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.proof)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
@@ -1005,7 +1008,7 @@ $('winBtn').onclick=()=>$('win').classList.remove('on');
 function medalBox(){const done=S.stage>=ST.length,g=medalGain();if(!done&&!S.medals&&!S.prob)return`<p class="sm mbox">Prove all 8 lemmas to move on to the next Millennium Problem and earn Fields Medals.</p>`;
  return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, reviewing and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever reviewed: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale.</p>${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
 function nextProblem(){S.lifeW=(S.lifeW||0)+S.proof/K();const got=medalsAt(S.lifeW)-S.medals;S.medals=medalsAt(S.lifeW);S.probsDone=(S.probsDone||0)+1;S.prob++;
- Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,lastOk:Date.now()});lastB=null;
+ Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,lastOk:Date.now()});lastB=null;
  $('win').classList.remove('on');confetti();sfx('pub');big(`${got} medal${got===1?'':'s'}`,'#ffd23f',PROB().n);toast(`New problem: ${PROB().n}. Everything costs and earns 10¹⁵× more, and your medals give ×${medM().toFixed(2)}.`,1);checkAch();save();renderProof();renderShop();newProb()}
 $('lems').addEventListener('click',e=>{if(e.target.id==='nextP')nextProblem()});
 $('winNext').onclick=nextProblem;
@@ -1022,7 +1025,7 @@ let rsT=0;$('reset').onclick=()=>{if(!rsT){rsT=1;$('reset').textContent='Tap aga
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
 $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
- if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=14;for(const[px,py,k]of escPos){const d=Math.hypot(px-bx,py-by);if(d<bd){bd=d;best=k}}if(best!==null){sendBack(best);sfx('fix');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}if(S.pile<1){sfx('empty');flo(x,y,'pile is empty','#fff');return}const n=review(tapAmt());S.taps++;sfx('tap');burst(e.clientX,e.clientY,6,['#fff','#5cc8ff','#f7f4ea'],45);if(S.taps%25===0)fly([e.clientX,e.clientY],$('cits').parentElement,2,'<svg><use href="#cit"/></svg>');flo(x,y,'+'+fmt(n)+' ✓');tapFx.push({x:e.clientX-b.left,y:e.clientY-b.top,t:performance.now()})});
+ if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best);sfx('fix');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}if(S.pile<1){sfx('empty');flo(x,y,'pile is empty','#fff');return}const n=review(tapAmt());S.taps++;sfx('tap');burst(e.clientX,e.clientY,6,['#fff','#5cc8ff','#f7f4ea'],45);if(S.taps%25===0)fly([e.clientX,e.clientY],$('cits').parentElement,2,'<svg><use href="#cit"/></svg>');flo(x,y,'+'+fmt(n)+' ✓');tapFx.push({x:e.clientX-b.left,y:e.clientY-b.top,t:performance.now()})});
 $('gold').addEventListener('click',()=>{{const r=$('gold').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30,undefined,130)}sfx('gold');big('GOLDEN!','#ffd23f');$('gold').hidden=true;goldAt=performance.now()+goldGap();S.golds++;const dur=has('hot')?2:1,r=Math.random(),b=$('gold').getBoundingClientRect(),rb=room.getBoundingClientRect(),x=b.left-rb.left+29,y=b.top-rb.top+29;let msg;
  if(r<.3){S.buffs.push({k:'fr',e:Date.now()+BUFF.fr.d*1000*dur});msg=`Banana frenzy! Typing ×7 for ${BUFF.fr.d*dur}s.`}
  else if(r<.55){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Reviewing ×10 for ${BUFF.eu.d*dur}s.`}
@@ -1068,11 +1071,11 @@ function drawRoom(t){
  poly([A,C,up(C,4),up(A,4)],'#246e6a');poly([A,B,up(B,4),up(A,4)],'#b9862c');
  poly([up(A,WH),up(C,WH),up(C,WH+3),up(A,WH+3)],'#7a3e2b');poly([up(A,WH),up(B,WH),up(B,WH+3),up(A,WH+3)],'#8f4a33');
  // windows on the left wall
- for(const wy of [.7,Math.min(N-1.8,2.6)]){const w0=iso(0,wy),w1=iso(0,wy+1.2);poly([up(w0,12),up(w1,12),up(w1,32),up(w0,32)],'#f4efe2');poly([up(w0,13),up(w1,13),up(w1,31),up(w0,31)],sky);if(S.rep<.6){poly([up(w0,26),up(w1,26),up(w1,31),up(w0,31)],'#5a6070');for(let i=0;i<7;i++){const p=up(lerp(w0,w1,hsh(i+wy)),13+((t*45+i*9)%14));rect(p[0],p[1],1,2,'#9fc6ff')}}
+ for(const wy of [.7,Math.min(N-2.4,2.6)]){const w0=iso(0,wy),w1=iso(0,wy+1.2);poly([up(w0,12),up(w1,12),up(w1,32),up(w0,32)],'#f4efe2');poly([up(w0,13),up(w1,13),up(w1,31),up(w0,31)],sky);if(S.rep<.6){poly([up(w0,26),up(w1,26),up(w1,31),up(w0,31)],'#5a6070');for(let i=0;i<7;i++){const p=up(lerp(w0,w1,hsh(i+wy)),13+((t*45+i*9)%14));rect(p[0],p[1],1,2,'#9fc6ff')}}
   if(night){for(let s=0;s<4;s++){const p=up(lerp(w0,w1,hsh(s+wy)),14+hsh(s*3+wy)*16);rect(p[0],p[1],1,1,'#fff')}}const sp=up(lerp(w0,w1,.3+.4*Math.sin(ph*6.28)*.5+.2),24);rect(sp[0]-1,sp[1]-1,3,3,night?'#f4efd0':'#fff3a0');
   const mp=lerp(up(w0,22),up(w1,22),.5);rect(mp[0],mp[1]-10,1,20,'#f4efe2')}
  // posters on the left wall
- if(N>5){const pp=[[N-1.9,'#ff7bb0','c'],[N-.9,'#5cc8ff','t']];for(const[py,col,s]of pp){const p0=iso(0,py),p1=iso(0,py+.65);poly([up(p0,14),up(p1,14),up(p1,30),up(p0,30)],col);const cc=lerp(up(p0,22),up(p1,22),.5);if(s==='c'){c2.fillStyle='#fff';c2.beginPath();c2.arc(cc[0],cc[1],2.5,0,7);c2.fill()}else poly([[cc[0],cc[1]-3],[cc[0]+3,cc[1]+3],[cc[0]-3,cc[1]+3]],'#fff')}}
+ if(N>=8){const pp=[[N-3.3,'#ff7bb0','c'],[N-2.3,'#5cc8ff','t']];for(const[py,col,s]of pp){const p0=iso(0,py),p1=iso(0,py+.65);poly([up(p0,14),up(p1,14),up(p1,30),up(p0,30)],col);const cc=lerp(up(p0,22),up(p1,22),.5);if(s==='c'){c2.fillStyle='#fff';c2.beginPath();c2.arc(cc[0],cc[1],2.5,0,7);c2.fill()}else poly([[cc[0],cc[1]-3],[cc[0]+3,cc[1]+3],[cc[0]-3,cc[1]+3]],'#fff')}}
  // chalkboard and bookshelf on the right wall
  const bEnd=Math.max(1.6,N-2.2),b0=iso(.4,0),b1=iso(bEnd,0);
  poly([up(b0,10),up(b1,10),up(b1,33),up(b0,33)],'#6b4426');poly([up(b0,11),up(b1,11),up(b1,32),up(b0,32)],'#1d4a37');
@@ -1083,26 +1086,39 @@ function drawRoom(t){
  for(let x=0;x<N;x++)for(let y=0;y<N;y++)poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(x+y)%2?'#c88a52':'#b9793f');
  // assign tiles: monkeys from the back, reviewers from the front, the pile in between
  const tiles=[];for(let s=0;s<2*N-1;s++)for(let x=0;x<N;x++){const y=s-x;if(y>=0&&y<N)tiles.push([x,y])}
- const pIdx=Math.min(tiles.length-a-1,Math.max(m,Math.floor(tiles.length*.45))),pt=tiles[pIdx];
+ /* the paper tower stands on the right side of the room, by the bookshelf, across from the exit door */
+ const pIdx=tiles.findIndex(q=>q[0]===N-2&&q[1]===1),pt=tiles[pIdx];
  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=pt[0]+dx,y=pt[1]+dy;if(x<0||y<0||x>=N||y>=N)continue;poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(dx||dy)?'#c8433a':'#a93530')}
- const occ=new Map();for(let k=0;k<m;k++)occ.set(k,['m',mk[k],k]);occ.set(pIdx,['p']);for(let j=0;j<a;j++)occ.set(tiles.length-1-j,['r',ac[j],j]);
- const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pileH=S.pile<1?0:Math.min(26,2+Math.log10(S.pile+1)*4),mPos=[],rPos=[];
+ const occ=new Map();occ.set(pIdx,['p']);{let i=0;for(let k=0;k<m;k++){if(i===pIdx)i++;occ.set(i++,['m',mk[k],k])}let r=tiles.length-1;for(let j=0;j<a;j++){while(occ.has(r)&&r>0)r--;if(occ.has(r))break;occ.set(r--,['r',ac[j],j])}}
+ const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pileH=S.pile<1?0:Math.min(34,2+Math.log10(S.pile+1)*4.5),mPos=[],rPos=[];
  const tc=TW[S.tw][1];
  tiles.forEach((tl,i)=>{const o=occ.get(i);if(!o)return;const c=iso(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
   if(o[0]==='m'){const e=ESC[o[2]];if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,'#b07a48','#8a5a33','#6e4628');rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');mPos.push([X,Y])}
   else if(o[0]==='r'){person(X,Y+dropY('r',o[2],t)+jumpY(o[2]+5,t),o[1],o[2],t);desk(X,Y,'#e9e2d0','#b8ad95','#9a8f78');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+1,Y-7,1,1,'#e23b3b');rPos.push([X,Y])}
-  else{const n=Math.min(5,Math.ceil(Math.log10(S.pile+1)));for(let s=0;s<n;s++){const sx=X+(s%2?4:-4)*(s>0)+(s>2?(s%2?-2:2):0),sh=Math.max(2,pileH*(1-s*.15));rect(sx-4,Y-4-sh,8,sh,'#f7f4ea');for(let l=2;l<sh;l+=3)rect(sx-4,Y-4-sh+l,8,1,'#d8d2c0');rect(sx-4,Y-5-sh,8,1,'#fff')}
+  else{/* a chaotic leaning stack of sheets, one more for every bit the pile grows; extra stacks once it's huge */
+   const ns=S.pile<1?0:1+(S.pile>1e4)+(S.pile>1e7),base=[[0,0],[-7,2],[7,2]];
+   for(let s=0;s<ns;s++){const n=Math.max(1,Math.round(pileH*(1-s*.3))),lean=(hsh(s*9+1)-.5)*7,bx=X+base[s][0],by=Y-3+base[s][1];
+    for(let i=0;i<n;i++){const f=i/Math.max(1,n),cx=bx+lean*f*f+(hsh(i*3.1+s*50)-.5)*3,cy=by-i,j=(hsh(i*7.7+s)-.5)*2,w=6,hh=3;
+     const top=[[cx-w+j,cy],[cx+j*.5,cy-hh],[cx+w-j,cy],[cx-j*.5,cy+hh]];poly(top.map(q=>[q[0],q[1]+1]),i%5?'#cfc8b4':'#b9b19a');poly(top,i%7===3?'#fffbe8':i%4?'#f4f0e2':'#ebe5d2')}
+    if(rate()>0&&s===0){const fl=Math.sin(t*9)*1.5,cx=bx+lean,cy=by-n-1;poly([[cx-6,cy+fl],[cx,cy-3],[cx+6,cy-fl],[cx,cy+3]],'#ffffff')}}
    if(S.pile>=1&&rate()>revRate()*1.05){rect(X-1,Y-12-pileH,2,5,'#ff8f6b');rect(X-1,Y-6-pileH,2,1,'#ff8f6b')}}});
  // pages flowing: monkeys → pile → reviewers → chalkboard
  const typing=rate()>0,canRev=S.pile>=1;c2.fillStyle='#fffbe8';
- mPos.forEach((p,k)=>{if(!typing||k%3)return;const q=(t*.45+k*.31)%1,x=p[0]+(PP[0]-p[0])*q,y=p[1]-12+(PP[1]-4-pileH-p[1]+12)*q-Math.sin(q*Math.PI)*10;rect(x-1,y,3,2,'#fffbe8')});
- rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=PP[0]+(p[0]-PP[0])*q,y=PP[1]-4-pileH+(p[1]-10-PP[1]+4+pileH)*q-Math.sin(q*Math.PI)*8;rect(x-1,y,3,2,'#fffbe8')}
+ const fsheet=(x,y,q,k)=>{const fl=Math.cos(q*Math.PI*3+k),sp=Math.sin(q*Math.PI*2+k)*.7;c2.save();c2.translate(Math.round(x),Math.round(y));c2.rotate(sp);c2.scale(Math.abs(fl)<.15?.15*Math.sign(fl||1):fl,1);
+  c2.fillStyle=fl>0?'#fffbe8':'#d8d2c0';c2.fillRect(-3,-2,6,4);if(fl>0){c2.fillStyle='#9aa3ad';c2.fillRect(-2,-1,4,.6);c2.fillRect(-2,.4,3,.6)}c2.restore()};
+ mPos.forEach((p,k)=>{if(!typing||k%3||k>90)return;const q=(t*.42+k*.31)%1,x=p[0]+(PP[0]-p[0])*q,y=p[1]-12+(PP[1]-4-pileH-p[1]+12)*q-Math.sin(q*Math.PI)*16;fsheet(x,y,q,k)});
+ rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=PP[0]+(p[0]-PP[0])*q,y=PP[1]-4-pileH+(p[1]-10-PP[1]+4+pileH)*q-Math.sin(q*Math.PI)*14;fsheet(x,y,q,j+3)}
   const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1});
  // the exit, and monkeys running for it
- {const ex=iso(N-.15,N-.15).map(Math.round);if(runs.length||escN){rect(ex[0]-8,ex[1]-30,16,7,'#1d8f3a');c2.font='bold 5px monospace';c2.fillStyle='#fff';c2.fillText('EXIT',ex[0]-6,ex[1]-25)}
+ {const d0=iso(0,N-1.15),d1=iso(0,N-.25),open=runs.some(r=>r[4].st==='out'&&r[4].p>.7);
+  poly([d0,d1,up(d1,27),up(d0,27)],'#4a2c18');poly([lerp(d0,d1,.08),lerp(d0,d1,.92),up(lerp(d0,d1,.92),25),up(lerp(d0,d1,.08),25)],open?'#0b0f1c':'#3f8f4a');
+  if(!open){const kn=up(lerp(d0,d1,.8),12);rect(kn[0],kn[1],1,1,'#ffd23f')}const sg=up(lerp(d0,d1,.5),33);rect(sg[0]-7,sg[1]-3,14,6,'#1d8f3a');c2.font='bold 5px monospace';c2.fillStyle='#fff';c2.fillText('EXIT',sg[0]-6,sg[1]+2);
+  var ex=iso(.35,N-.7).map(Math.round)}
+ {
   escPos.length=0;for(const[X,Y,gi,k,e]of runs){const q=Math.min(1,e.p),j=e.st==='out'?Math.sin(t*25+k)*1.5:0,px=X+(ex[0]-X)*q+j,py=Y+(ex[1]-Y)*q-Math.abs(Math.sin(t*14+k))*3;
    c2.globalAlpha=q>.9?Math.max(0,(1-q)*10):1;monkey(px,py,gi,k,t*3);if(e.st==='out'){rect(px-6,py-15-(t*8+k)%2,2,4,GENS[gi].col);rect(px+4,py-16+(t*8+k)%2,2,4,GENS[gi].col);c2.font='bold 7px monospace';c2.fillStyle=(t*4+k)%2<1?'#ff3b3b':'#ffd23f';c2.fillText('!',px-1,py-23)}c2.globalAlpha=1;
-   if(e.st==='out')escPos.push([px,py-10,k])}}
+   if(e.st==='out')escPos.push([px,py-10,k])}
+  drawGorilla(t,ex)}
  // distracted monkeys doze, bored academics sigh
  if(focusM()<1){c2.font='6px monospace';c2.fillStyle='#e8f4ff';mPos.forEach((p,k)=>{if(k%2)return;const q=(t*.6+k*.37)%1;c2.globalAlpha=1-q;c2.fillText('z',p[0]+3+q*4,p[1]-20-q*8);c2.globalAlpha=1});rPos.forEach((p,j)=>{if(j%2)return;const n=1+Math.floor((t*2+j)%3);c2.fillText('.'.repeat(n),p[0]-3,p[1]-21)})}
  // lamp glow
@@ -1157,6 +1173,18 @@ function site(i,fr,t){const[cx,cy]=SP[i],x=cx*4,y=cy*4,H=Math.max(2,20*fr);
  const m=isoW(x+2.6,y+.2);c2.strokeStyle='#ffd23f';c2.lineWidth=.8;c2.beginPath();c2.moveTo(m[0],m[1]);c2.lineTo(m[0],m[1]-34);const sw=Math.sin(t*.5)*10;c2.moveTo(m[0]-14+sw*.3,m[1]-34);c2.lineTo(m[0]+6,m[1]-34);c2.stroke();const hk=m[0]-10+sw*.3;c2.strokeStyle='#ddd';c2.lineWidth=.3;c2.beginPath();c2.moveTo(hk,m[1]-34);c2.lineTo(hk,m[1]-24);c2.stroke();rect(hk-1,m[1]-24,2,2,'#c88a52')}
 function tree(x,y,s){const p=isoW(x,y);rect(p[0]-.4,p[1]-3,.8,3,'#6b4426');c2.fillStyle=s>.5?'#3f8f4a':'#2f7a3e';c2.beginPath();c2.arc(p[0],p[1]-4.5,2+s,0,7);c2.fill()}
 function walker(x,y,col,t,k){const p=isoW(x,y),b=Math.sin(t*12+k)>0?.5:0;rect(p[0]-.6,p[1]-3-b,1.2,2.2,col);rect(p[0]-.5,p[1]-4.2-b,1,1,'#e8c49a')}
+/* the gorilla stands guard by the door, lumbers to the runaway closest to escaping, and smacks it (or whiffs) */
+let GP=null,gLast=0;
+function drawGorilla(t,ex){if(!S.gor)return;const home=[ex[0]+12,ex[1]+5],now=performance.now(),dt=Math.min(.1,(now-(gLast||now))/1000);gLast=now;
+ const tg=G.tgt>=0?escPos.find(p=>p[2]===G.tgt):null,to=tg?[tg[0]+7,tg[1]+11]:home;if(!GP)GP=[...home];
+ GP[0]+=(to[0]-GP[0])*Math.min(1,dt*(tg?5:2));GP[1]+=(to[1]-GP[1])*Math.min(1,dt*(tg?5:2));
+ const X=Math.round(GP[0]),Y=Math.round(GP[1]),wind=tg&&G.t>.8,arm=wind?-5:Math.sin(t*6)>0?0:1;
+ rect(X-6,Y-14,12,10,'#3a3d42');rect(X-4,Y-12,8,6,'#5d6268');rect(X-4,Y-21,8,7,'#3a3d42');rect(X-3,Y-18,6,3,'#7a7f86');rect(X-3,Y-19,6,1,'#111');rect(X-2,Y-19,1,1,'#555');
+ rect(X-8,Y-13+arm,3,8,'#3a3d42');rect(X+5,Y-13+(wind?-6:-arm),3,8,'#3a3d42');rect(X-5,Y-4,4,4,'#2c2f33');rect(X+1,Y-4,4,4,'#2c2f33');
+ c2.font='bold 4px monospace';c2.fillStyle='#ffd23f';c2.fillText('SEC',X-3,Y-7);
+ for(const f of G.fx){const a=(now-f.at)/700;if(a>1)continue;const p=escPos.find(q=>q[2]===f.k)||[X-6,Y-14];c2.globalAlpha=1-a;
+  if(f.ok){c2.fillStyle='#ffd23f';for(let i=0;i<8;i++){const an=i/8*6.283,r=6+a*6;rect(p[0]+Math.cos(an)*r,p[1]+Math.sin(an)*r,2,2,'#ffd23f')}c2.font='bold 7px monospace';c2.fillStyle='#fff';c2.fillText('SMACK!',p[0]-12,p[1]-12-a*8)}
+  else{c2.font='bold 7px monospace';c2.fillStyle='#c5ccd2';c2.fillText('whiff',p[0]-9,p[1]-12-a*8)}c2.globalAlpha=1}}
 function drawCampus(t,Z,hires){
  const PX=2,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  const nb=bCount(hires),fr=bFrac(hires),hasSite=nb<BMAX,last=hasSite?nb:nb-1,rMax=Math.max(1,ringOf(last));
@@ -1196,6 +1224,7 @@ function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
  if(Zv<=0){if(cv.width!==rc.width||cv.height!==rc.height){cv.width=rc.width;cv.height=rc.height}c2.setTransform(1,0,0,1,0,0);c2.drawImage(rc,0,0);fxOverlay(rc.width,rc.height,SC,t);
   const lbl='Your workshop. Tap, or press Enter, to peer-review pages yourself.';if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
  else drawCampus(t,Zv,hires)}
+$('cv').addEventListener('pointermove',e=>{let on=false;if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;on=escPos.some(([px,py])=>Math.abs(px-bx)<=10&&by-py>=-17&&by-py<=14)}cv.style.cursor=on?'pointer':''});
 $('escb').onclick=()=>{if(Zv>.5){S.view='inside';sfx('whoosh');save()}};
 $('vbtn').onclick=()=>{S.view=S.view==='inside'?'auto':'inside';sfx('whoosh');save()};
 /* ---------- ticker ---------- */
@@ -1273,8 +1302,16 @@ function escTick(dt){const m=Math.min(150,nGen());while(ESC.length<m)ESC.push({s
    if(e.p>=1){let c=0,gi=0;for(;gi<GENS.length;gi++){c+=S.g[GENS[gi].id]||0;if(c>k)break}gi=Math.min(gi,GENS.length-1);const g=GENS[gi];
     if(S.g[g.id]>0){S.g[g.id]--;S.quits=(S.quits||0)+1;sfx('nudge');toast(`A ${g.n.toLowerCase()} quit and walked out. Solve problems to keep them at their desks!`)}ESC.splice(k,1);k--}}}
  if(!escN)escAlert=0;
- const b=$('escb');b.hidden=!escN;if(escN){const v=Zv>.5;b.textContent=`${escN} monkey${escN>1?'s':''} escaping! ${v?'Go inside':'Click them'}`}}
+ const b=$('escb');b.hidden=!escN;if(escN){const v=Zv>.5;b.textContent=`${escN} monkey${escN>1?'s':''} escaping! ${v?'Go inside':'Click a runaway'}`}}
 let escAlert=0;
+/* Gorilla bodyguard: smacks runaways back to their desks, but misses some of the time.
+ Miss chance = 50% × 0.82^feedings: each bunch of bananas helps less than the last, and it never reaches 0. */
+const gFail=()=>.5*.82**(S.gfeed||0),gorCost=()=>1500*K(),feedCost=()=>150*1.7**(S.gfeed||0)*K();
+const G={tgt:-1,t:0,cool:0,fx:[]};
+function gorTick(dt){if(!S.gor||escFrozen)return;const e=ESC[G.tgt];
+ if(G.tgt<0||!e||e.st!=='out'){G.tgt=-1;if((G.cool-=dt)>0)return;let best=-1,bp=-1;ESC.forEach((x,k)=>{if(x.st==='out'&&x.p>bp){bp=x.p;best=k}});if(best>=0){G.tgt=best;G.t=0}return}
+ G.t+=dt;if(G.t<1.1)return;const ok=Math.random()>=gFail();G.fx.push({k:G.tgt,ok,at:performance.now()});if(G.fx.length>6)G.fx.shift();
+ if(ok){sendBack(G.tgt);S.smacks=(S.smacks||0)+1;sfx('smack')}else sfx('whiff');G.tgt=-1;G.cool=ok?.35:1.1}
 function escFrac(){if(!escN)return 0;const m=Math.min(150,nGen());return m?Math.min(1,escN/m):0}
 function sendBack(k){const e=ESC[k];if(!e||e.st!=='out')return;e.st='back';e.due=idleS()+e.p/1.6+30+Math.random()*15}
 let admT=0,distT=0,drainT=0;
@@ -1296,7 +1333,7 @@ function frame(now){
   const a=autoTier();if(a!==lastAuto){if(a>lastAuto&&a>S.seenTier){S.seenTier=a;sfx('tier');big('★'.repeat(a),'#ffd23f','harder problems unlocked');rain(50);toast(`Your monkeys type so fast that ${'★'.repeat(a)} problems unlocked: ×${TM[a-1]} bananas.`)}lastAuto=a;if(mode==='ask'&&!busy&&!inp)newProb();else renderStars()}
  }
  S.rep=Math.min(1,S.rep+dt*.01/60);const rp=$('pRep');rp.textContent=`rep ${Math.round(S.rep*100)}%`;rp.style.color=repCol();
- focusTick(dt);escTick(dt);achT+=dt;if(achT>1){achT=0;sanitize();S.buffs=S.buffs.filter(b=>b.e>Date.now());checkAch()}
+ focusTick(dt);escTick(dt);gorTick(dt);achT+=dt;if(achT>1){achT=0;sanitize();S.buffs=S.buffs.filter(b=>b.e>Date.now());checkAch()}
  saveT+=dt;if(saveT>5){saveT=0;save()}
  requestAnimationFrame(frame);
 }
