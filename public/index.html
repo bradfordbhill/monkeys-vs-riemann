@@ -46,7 +46,7 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .buyall:disabled{background:#2b3a33;color:#9fb3a8;box-shadow:none;cursor:default}
 .buyall:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #000}.lgst .bad{color:var(--bad)}
 .escb{position:absolute;left:6px;top:44px;max-width:52%;text-align:left;line-height:1.3;min-height:36px;padding:0 12px;border:2px solid #000;border-radius:8px;background:var(--bad);color:#2a0600;font:700 12px Silkscreen,monospace;animation:dz .5s ease-in-out infinite alternate;z-index:3}@media(prefers-reduced-motion:reduce){.escb{animation:none}}
-.vbtn{position:absolute;right:6px;top:6px;min-height:36px;padding:0 12px;border:1px solid var(--dim);border-radius:8px;background:rgba(0,0,0,.6);color:var(--chalk);font:700 12px Silkscreen,monospace}.room.hasv .buffs{top:48px}
+.vbar{position:absolute;right:6px;bottom:28px;display:flex;gap:4px;z-index:2}.vbar button{min-height:32px;padding:0 8px;border:1px solid var(--dim);border-radius:8px;background:rgba(0,0,0,.6);color:var(--chalk);font:700 12px Silkscreen,monospace}.vbar button[aria-pressed=true]{background:var(--chalk);color:#111;border-color:var(--chalk)}
 .buffs .mom{background:var(--ok);color:#06210f}.buffs .rst{background:#ffb36b;color:#2a1400}.buffs .dis{background:var(--bad);color:#2a0600;animation:dz 1s ease-in-out infinite alternate}@keyframes dz{to{transform:translateX(-3px)}}@media(prefers-reduced-motion:reduce){.buffs .dis{animation:none}}
 .room .buffs{max-width:46%}.room .buffs span{white-space:normal;text-align:right}
 .buffs{position:absolute;right:6px;top:6px;display:grid;gap:4px;justify-items:end;pointer-events:none}
@@ -328,7 +328,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">outbox 0</span><span class="f" id="pF">ferry 0/s</span><span class="p" id="pI">inbox 0</span><span class="r" id="pR">review 0/s</span><span id="pRep">rep 100%</span></div>
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
   <div class="buffs" id="buffs"></div>
-  <button class="vbtn" id="vbtn" hidden>Campus</button>
+  <div class="vbar" id="vbar" role="group" aria-label="Zoom level" hidden></div>
   <button class="escb" id="escb" hidden></button>
   <div class="hint" id="hint">Click the paper stack, then the purple IN tray.</div>
   <button class="gold" id="gold" hidden aria-label="Golden banana! Tap it"><svg><use href="#gban"/></svg></button>
@@ -964,7 +964,7 @@ function renderShop(){
  let h='';
  if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last.</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
   for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.g[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} ${fmt(g.r*gMul())} pg/s each.`,'g:'+g.id,'',lock,!lock&&has('adm'))}
-  h+=row('#7d5cff','Expand the workshop',S.room||'',`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}. Paid in citations.`,'room','ac');
+  h+=row('#7d5cff','Expand the workshop',S.room||'',roomCap()*2>ROOMV?`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}: ${fmt(roomCap()*2/ROOMV)} rooms in the wing. Paid in citations.`:`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}. A bigger room. Paid in citations.`,'room','ac');
   h+=S.tw<5?row(TW[S.tw+1][1],'Typewriter: '+TW[S.tw+1][0],'',`Doubles every primate's typing. Needs ${twReq()} mastery in your active units (you have ${enL()}).`,'tw',''):`<div class="row"><span class="sw" style="background:${TW[5][1]}"></span><div class="nm">Typewriter: ${TW[5][0]}</div><div class="ds">There is no better typewriter. ×32 typing.</div></div>`;
   h+=row('#f6a54c','Banana break room',S.br,'Well-fed primates type faster: +50% per level.','br','');
   h+=S.gor?row('#3a3d42','Feed the gorilla',S.gfeed,`Your bodyguard misses ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed',''):row('#3a3d42','Gorilla bodyguard','','Smacks runaway monkeys back to their desks. Misses 50% of the time until you feed it.','gor','')}
@@ -1057,7 +1057,7 @@ $('pad').addEventListener('mousedown',e=>e.preventDefault());
 /* a mouse click on any button hands the keyboard straight back to the problem, so Enter means Check, not "buy again" */
 document.addEventListener('click',e=>{if(!e.detail)return;const b=e.target.closest('button,a');if(b&&!b.closest('.ov')&&document.activeElement===b)b.blur()},true);
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&!e.target.closest('.ov'))setTimeout(()=>e.target.blur(),0)},true);/* clicking keypad keys must not steal keyboard focus, so Enter keeps meaning Check */
-$('cv').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();if(Zv<.5)quickTrip()});
+$('cv').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();if(Zv<.5)quickTrip();else if(VH.length){S.view='inside';sfx('whoosh');save()}});
 document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const ts=[...document.querySelectorAll('.tab')].filter(b=>b.offsetParent),i=ts.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=ts[(i+(e.key==='ArrowRight'?1:ts.length-1))%ts.length];n.click();n.focus()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('clsOv').classList.contains('on')&&$('jX'))$('clsOv').classList.remove('on')});
 $('mast').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)return;if(b.dataset.f!=='mix'&&!enT().some(t=>t.id===b.dataset.f)){toast(cTop?'Your teacher left that topic out of this class game.':'Turn on its unit first.');return}S.focus=b.dataset.f;save();renderMast();newProb();if(innerWidth<900)setTab('solve')});
@@ -1165,7 +1165,8 @@ function drawRoom(t){
  const ac=[];ACS.forEach((g,gi)=>{for(let i=0;i<(S.ac[g.id]||0)&&ac.length<90;i++)ac.push(gi)});
  /* two rooms on one isometric grid: the monkey workshop at x,y ∈ [0,N], the ivory tower at x ∈ [N+G, N+G+M], y ∈ [−G−M, −G],
   which puts the tower beside the workshop on screen, a path of G tiles between them */
- const m=mk.length,a=ac.length,N=Math.max(5,Math.min(18,Math.ceil(Math.sqrt((m+4)*1.7))+1)),M=Math.max(4,Math.min(14,Math.ceil(Math.sqrt((a+3)*1.9))+1)),G=2,tw=16,th=8,WH=40;
+ /* the floor is sized for every seat you've paid for (up to ROOMV), so expanding the workshop visibly grows the room; unfilled seats are empty desks */
+ const m=mk.length,a=ac.length,V=Math.max(m,Math.min(roomCap(),ROOMV)),N=Math.max(5,Math.min(26,Math.ceil(Math.sqrt((V+4)*1.7))+1)),M=Math.max(4,Math.min(14,Math.ceil(Math.sqrt((a+3)*1.9))+1)),G=2,tw=16,th=8,WH=40;
  trackSpawn(m,a,t);
  /* capuchin lanes: one per 5 interns, doubling: 2 at 10, 3 at 20, 4 at 40, 5 at 80 (each lane has its own outbox, path and IN tray) */
  const LN=Math.max(1,Math.min(5,N-2,M,1+Math.floor(Math.log2(Math.max(1,capN()/5))))),G0=2;
@@ -1185,6 +1186,7 @@ function drawRoom(t){
   const mp=lerp(up(w0,22),up(w1,22),.5);rect(mp[0],mp[1]-10,1,20,'#f4efe2')}
  // posters on the left wall
  if(N>=8){const pp=[[N-3.3,'#ff7bb0','c'],[N-2.3,'#5cc8ff','t']];for(const[py,col,s]of pp){const p0=iso(0,py),p1=iso(0,py+.65);poly([up(p0,14),up(p1,14),up(p1,30),up(p0,30)],col);const cc=lerp(up(p0,22),up(p1,22),.5);if(s==='c'){c2.fillStyle='#fff';c2.beginPath();c2.arc(cc[0],cc[1],2.5,0,7);c2.fill()}else poly([[cc[0],cc[1]-3],[cc[0]+3,cc[1]+3],[cc[0]-3,cc[1]+3]],'#fff')}}
+ {const RN=roomsN();if(RN>1){const p=up(iso(0,N*.5),WH-5),tx=`ROOM ${Math.min(S.vroom||0,RN-1)+1} OF ${fmt(RN)}`;c2.font='bold 5px monospace';const tw_=Math.ceil(c2.measureText(tx).width);rect(p[0]-tw_/2-3,p[1]-6,tw_+6,8,'#1d2b2b');c2.fillStyle='#86e3a6';c2.fillText(tx,Math.round(p[0]-tw_/2),p[1])}}
  // chalkboard and bookshelf on the right wall
  const bEnd=Math.max(1.6,N-2.2),b0=iso(.4,0),b1=iso(bEnd,0);
  poly([up(b0,12),up(b1,12),up(b1,32),up(b0,32)],'#6b4426');poly([up(b0,13),up(b1,13),up(b1,31),up(b0,31)],'#c4935a');
@@ -1192,6 +1194,8 @@ function drawRoom(t){
  const s0=iso(bEnd+.3,0),s1=iso(N-.2,0);for(let i=0;i<3;i++){poly([up(s0,9+i*8),up(s1,9+i*8),up(s1,10+i*8),up(s0,10+i*8)],'#6b4426');for(let k=0;k<8;k++){const p=up(lerp(s0,s1,k/8+.03),11+i*8);rect(p[0],p[1]-5+(k%3?0:1),1,5-(k%3?0:1),HOOD[(k+i*3)%6])}}
  // floor
  for(let x=0;x<N;x++)for(let y=0;y<N;y++)poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(x+y)%2?'#c88a52':'#b9793f');
+ /* paper weather, part 1: the faster they type, the more sheets litter the floor */
+ {const nl=weatherN(rate(),90,9);for(let i=0;i<nl;i++){const p=iso(.3+hsh(i*3.3+.1)*(N-.6),.3+hsh(i*5.9+.2)*(N-.6)).map(Math.round);rect(p[0]-2,p[1]-1,4,2,i%3?'#efe9d6':'#fffbe8');if(i%4===0)rect(p[0]-1,p[1]-1,2,1,'#9aa3ad')}}
  // the path from the workshop's outbox to the tower's inbox (cobbles), then the ivory tower itself
  const isoT=(x,y)=>iso(x+N+G,y-G-M);
  /* lane j is an L: along y = 1.5 + j out of the workshop, then up x = N + G + .5 + j into the tower; the Ls nest, so they never cross */
@@ -1217,7 +1221,7 @@ function drawRoom(t){
  /* the paper tower stands on the right side of the room, by the bookshelf, across from the exit door */
  const pIdx=tiles.findIndex(q=>q[0]===N-2&&q[1]===1),pt=tiles[pIdx];
  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=pt[0]+dx,y=pt[1]+dy;if(x<0||y<0||x>=N||y>=N)continue;poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(dx||dy)?'#c8433a':'#a93530')}
- const occ=new Map();occ.set(pIdx,['p']);for(let j=1;j<LN;j++){const oi=tiles.findIndex(q=>q[0]===N-1&&q[1]===1+j);if(oi>=0)occ.set(oi,['o',j])}{let i=0;for(let k=0;k<m;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['m',mk[k],k])}}
+ const occ=new Map();occ.set(pIdx,['p']);for(let j=1;j<LN;j++){const oi=tiles.findIndex(q=>q[0]===N-1&&q[1]===1+j);if(oi>=0)occ.set(oi,['o',j])}{let i=0;for(let k=0;k<m;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['m',mk[k],k])}for(let k=m;k<V;k++){while(occ.has(i))i++;if(i>=tiles.length)break;occ.set(i++,['e'])}}
  const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pf=Math.min(1,S.pile/topAt()),pileH=S.pile<1?0:Math.round(2+32*Math.sqrt(pf)),mPos=[],rPos=[];let IP=null;PHIT=[PP[0],PP[1],PP[1]-4-pileH];const OBs=[PP],IBs=[];PHITS=[PHIT];IHITS=[];
  const tc=TW[S.tw][1];
  /* the tower: the inbox in the front-left corner, where the path comes in; academics fill the room from the back */
@@ -1225,6 +1229,7 @@ function drawRoom(t){
  const occT=new Map();for(let j=0;j<LN;j++){const ii=tilesT.findIndex(q=>q[0]===j&&q[1]===M-1);if(ii>=0)occT.set(ii,['i',j])}{let i=0;for(let j=0;j<a;j++){while(occT.has(i))i++;if(i>=tilesT.length)break;occT.set(i++,['r',ac[j],j])}}
  const place=(TL,OC,IS)=>TL.forEach((tl,i)=>{const o=OC.get(i);if(!o)return;const c=IS(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
   if(o[0]==='m'){const e=ESC[o[2]];if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,'#b07a48','#8a5a33','#6e4628');rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');mPos.push([X,Y])}
+  else if(o[0]==='e'){/* an empty seat: a desk with its typewriter under a dust cover */desk(X,Y,'#9a6c42','#7a522f','#5e3e22');rect(X-3,Y-8,6,3,'#77736b');rect(X-3,Y-8,6,1,'#8e8a80')}
   else if(o[0]==='r'){person(X,Y+dropY('r',o[2],t)+jumpY(o[2]+5,t),o[1],o[2],t);desk(X,Y,'#e9e2d0','#b8ad95','#9a8f78');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+1,Y-7,1,1,'#e23b3b');rPos.push([X,Y])}
   else if(o[0]==='i'){/* the inbox: a tray on a little table, with a stack that grows with the delivered pages */
    if(o[1]===0){IP=[X,Y];IHIT=[X,Y-6]}IBs[o[1]]=[X,Y];IHITS.push([X,Y-6]);desk(X,Y,'#7d5cff','#5b3fd0','#46309f');rect(X-6,Y-10,12,3,'#3a2a80');rect(X-5,Y-11,10,1,'#9d86ff');
@@ -1250,6 +1255,8 @@ function drawRoom(t){
  mPos.forEach((p,k)=>{if(!typing||k%3||k>90)return;const q=(t*.42+k*.31)%1,x=p[0]+(PP[0]-p[0])*q,y=p[1]-12+(PP[1]-4-pileH-p[1]+12)*q-Math.sin(q*Math.PI)*16;fsheet(x,y,q,k)});
  rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=RP[0]+(p[0]-RP[0])*q,y=RP[1]-14+(p[1]-10-RP[1]+14)*q-Math.sin(q*Math.PI)*14;fsheet(x,y,q,j+3)}
   const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1});
+ /* paper weather, part 2: loose sheets drifting down through the room */
+ {const na=weatherN(rate(),40,4);for(let i=0;i<na;i++){const q=(t*(.05+hsh(i*2.1)*.06)+hsh(i*8.8))%1,x=w*(.1+.8*hsh(i*4.4))+Math.sin(t*.8+i)*14,y=-10+q*(h*.85);c2.globalAlpha=Math.min(1,(1-q)*4);fsheet(x,y,(t*.3+i*.13)%1,i);c2.globalAlpha=1}}
  // capuchin interns run armfuls from each outbox to its inbox and back (up to 12 sprites a lane)
  if(IP){const tv=Math.max(1.4,Math.min(8,tripS())),busy=S.pile>=1||rate()>0;/* pages are flowing whenever monkeys type, even if the capuchins keep the outbox empty */
   /* along the path: out of the workshop, along the cobbles, up into the tower */
@@ -1306,7 +1313,7 @@ function box(x,y,d1,d2,H,cl,cr,roof){const a=isoW(x,y+d2),b=isoW(x+d1,y+d2),c=is
 function wins(p,q,H,night,seed,lo=4,step=5,cols=0){const n=cols||Math.max(2,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/3.2));for(let z=lo;z<H-3;z+=step)for(let k=0;k<n;k++){const v=lerpW(p,q,(k+.5)/n),lit=hsh(seed+k*7+z*3)<(night?.65:.15);rect(v[0]-.5,v[1]-z-2,1,2,lit?'#ffe9a0':night?'#2a3350':'#8fb8e0')}}
 function building(i,t,night,grow){const[cx,cy]=SP[i],x=cx*4,y=cy*4,k=bKind(i),g=grow;
  const H=v=>Math.max(1,v*g);
- if(k===0){const h=H(24),f=box(x,y,2,2,h,'#e2a93f','#2f8f8a','#7a3e2b');wins(f.a,f.b,h,night,i*13);wins(f.b,f.c,h,night,i*17);const top=upW(isoW(x+1,y+1),h);rect(top[0],top[1]-12,1,12,'#ddd');rect(top[0]+1,top[1]-12,5,3,'#ff7bb0');const d=lerpW(f.a,f.b,.5);rect(d[0]-1.5,d[1]-5,3,5,'#4a2c18');return}
+ if(k===0){/* the math building is the plus-shaped ivory tower: one floor per order of magnitude of academics */plusTower(x,y,2/3,towerF(),H(7),night,t,i);return}
  if(k===1){const h=H(16),f=box(x,y,2,2,h,'#d8cfb8','#bfb59c','#9a8f78');for(let q=0;q<6;q++){const v=lerpW(f.a,f.b,(q+.5)/6);rect(v[0]-.5,v[1]-h+2,1,h-3,'#a69c84')}const top=upW(isoW(x+1,y+1),h);c2.fillStyle='#7fa7a0';c2.beginPath();c2.arc(top[0],top[1],5*g,Math.PI,0);c2.fill();return}
  if(k===2){const h=H(12),f=box(x,y,2,2,h,'#b5523b','#94412f','#5a2c22');wins(f.a,f.b,h,night,i*5,4,6,3);wins(f.b,f.c,h,night,i*9,4,6,3);return}
  if(k===3){const h=H(46),f=box(x+.6,y+.6,.8,.8,h,'#c9b28a','#a89270','#8a7656');const tp=upW(isoW(x+1.4,y+1.4),h);poly([upW(f.o,h),upW(f.c,h),[tp[0],tp[1]-10*g],upW(f.a,h)],'#5a3a2a');poly([upW(f.a,h),upW(f.b,h),[tp[0],tp[1]-10*g]],'#4a2c20');poly([upW(f.b,h),upW(f.c,h),[tp[0],tp[1]-10*g]],'#3a2218');
@@ -1362,24 +1369,124 @@ function drawCampus(t,Z,hires){
  const nw=Math.min(70,6+nb*4),span=(2*rMax+1)*4,cols=[...GENS.map(g=>g.col),...ACS.map(g=>g.col)];
  for(let k=0;k<nw;k++){const lane=-rMax+Math.floor(hsh(k*3)*(2*rMax+1)),dir=hsh(k*5)>.5,sp=.6+hsh(k*7)*.8,u=((t*sp+hsh(k)*span)%span),pos=-rMax*4+(dir?u:span-u),X=k%2?pos:lane*4+3.5,Y=k%2?lane*4+3.5:pos;obj.push([X+Y,()=>walker(X,Y,cols[k%cols.length],t,k)])}
  obj.sort((p,q)=>p[0]-q[0]);for(const o of obj)o[1]();
+ // paper streaming from every building to the ivory tower
+ if(ferryRate()>0){const to=isoW(1,1);for(let i=1;i<nb;i++){const[cx,cy]=SP[i],a=isoW(cx*4+1,cy*4+1);for(let k=0;k<2;k++){const q=(t*.25+k*.5+hsh(i)*.9)%1,p=lerpW(a,to,q);rect(p[0]-.5,p[1]-2-Math.sin(q*Math.PI)*3,1,1,'#fffbe8')}}}
+ if(Z>=1){const av=lvAvail();for(let i=0;i<nb;i++){const[cx,cy]=SP[i],p=toScr(isoW(cx*4+1,cy*4+1),S_,CX,CY,w,h);VH.push([p[0]-9*S_,p[1]-30*S_,p[0]+9*S_,p[1]+5*S_,i?()=>goLv(av.wing?'wing':'inside',(i-1)%roomsN()):()=>goLv('inside'),i?LANDMARKS[Math.min(i,7)]:'Ivory tower'])}}
  c2.setTransform(1,0,0,1,0,0);
  if(night){c2.fillStyle='rgba(20,24,70,.25)';c2.fillRect(0,0,w,h)}
  // the workshop shrinks into the math building
  if(Z<1&&rc.width){const k=Math.min(1,e/.75),al=1-k;if(al>0){const r0=[0,0,w,h],bx=w/2+(mb.x0-CX)*S_,by=h/2+(mb.y0-CY)*S_,r1=[bx,by,(mb.x1-mb.x0)*S_,(mb.y1-mb.y0)*S_],rr=r0.map((v,j)=>v+(r1[j]-v)*e);c2.globalAlpha=al;c2.imageSmoothingEnabled=false;c2.drawImage(rc,rr[0],rr[1],rr[2],rr[3]);c2.globalAlpha=1}}
  fxOverlay(w,h,PX,t);
- const lbl=`Your campus: ${nb} building${nb>1?'s':''}${nb>1?', including the '+LANDMARKS.slice(1,Math.min(nb,8)).map(x=>x.toLowerCase().replace(' ai ',' AI ')).join(', '):''}${hasSite?`. The next building is ${Math.round(fr*100)}% built`:''}. Go inside to carry pages to the ivory tower.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
+ const lbl=`Your campus: ${nb} building${nb>1?'s':''}${nb>1?', including the '+LANDMARKS.slice(1,Math.min(nb,8)).map(x=>x.toLowerCase().replace(' ai ',' AI ')).join(', '):''}${hasSite?`. The next building is ${Math.round(fr*100)}% built`:''}. Click a building to go inside.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
+/* ---------- zoom levels: room → wing → campus → world ----------
+ room: the interactive workshop and ivory tower; wing: every workshop room as a tiny cutaway with pixel stacks of primates,
+ paper streaming to the plus-shaped ivory tower (one floor per order of magnitude of academics); campus: buildings;
+ world: your monkeys as lights on a planet. A level appears once you're big enough for it. */
+const WORLD_AT=16,VL=[['inside','Room'],['wing','Wing'],['campus','Campus'],['world','World']];
+function weatherN(r,max,per){return Math.min(max,Math.floor(Math.max(0,Math.log10(r+1)-1)*per))}
+/* primates are spread evenly over the rooms you've built, so every room looks like the one you're inside */
+function perRoom(){return Math.min(ROOMV,Math.ceil(nGen()/roomsN()))}
+function roomsN(){return Math.max(1,Math.ceil(Math.max(nGen(),roomCap())/ROOMV))}
+function towerF(){return 1+Math.floor(Math.log10(Math.max(1,nAc())))}
+function lvAvail(){const h=nGen()+nAc();return{inside:1,wing:roomsN()>1,campus:h>=CAMPUS_AT,world:bCount(h)>=WORLD_AT}}
+function curLv(av){const v=S.view;if(v&&v!=='auto'&&av[v])return v;return av.campus?'campus':'inside'}
+var prevLv=null,vbarK='',snapC=document.createElement('canvas'),snapT=-9,snapDir=1,VH=[];
+function vbarSync(av,lv){const L=VL.filter(l=>av[l[0]]),k=L.map(l=>l[0]).join()+'|'+lv;if(k===vbarK)return;vbarK=k;const b=$('vbar');b.hidden=L.length<2;$('room').classList.toggle('hasv',L.length>=2);
+ b.innerHTML=L.map(([id,nm])=>`<button type="button" data-v="${id}" aria-pressed="${id===lv}">${nm}</button>`).join('')}
+$('vbar').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;S.view=x.dataset.v;sfx('whoosh');save()});
+function goLv(v,ri){if(ri!=null)S.vroom=ri;S.view=v;sfx('whoosh');save()}
+const lvI=v=>VL.findIndex(l=>l[0]===v);
 function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
- const hires=nGen()+nAc(),can=hires>=CAMPUS_AT,want=can&&S.view!=='inside'?1:0;
- if(can!==viewOn){viewOn=can;$('vbtn').hidden=!can;$('room').classList.toggle('hasv',can)}
+ const hires=nGen()+nAc(),av=lvAvail(),lv=curLv(av),want=lv==='inside'?0:1;vbarSync(av,lv);
+ if(lv!==prevLv){const pair=['inside','campus'];if(prevLv&&!(pair.includes(lv)&&pair.includes(prevLv))){snapC.width=cv.width;snapC.height=cv.height;snapC.getContext('2d').drawImage(cv,0,0);snapT=t;snapDir=lvI(lv)>lvI(prevLv)?1:-1;Zv=want}prevLv=lv}
  if(!dt&&!lastZ){Zv=want;lastZ=1}Zv+=(want-Zv)*Math.min(1,dt*(RM?99:1.4));if(Math.abs(want-Zv)<.003)Zv=want;
- $('vbtn').textContent=want?'Inside':'Campus';
- if(Zv<1){c2=rcx;drawRoom(t);c2=cx0}
- if(Zv<=0){if(cv.width!==rc.width||cv.height!==rc.height){cv.width=rc.width;cv.height=rc.height}c2.setTransform(1,0,0,1,0,0);c2.drawImage(rc,0,0);fxOverlay(rc.width,rc.height,SC,t);
-  const lbl='Your workshop. Click the paper stack, or press Enter, to carry pages to the academics\' inbox.';if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
- else drawCampus(t,Zv,hires)}
+ VH=[];
+ if(lv==='wing')drawWing(t);else if(lv==='world')drawWorld(t,hires);else{
+  if(Zv<1){c2=rcx;drawRoom(t);c2=cx0}
+  if(Zv<=0){if(cv.width!==rc.width||cv.height!==rc.height){cv.width=rc.width;cv.height=rc.height}c2.setTransform(1,0,0,1,0,0);c2.drawImage(rc,0,0);fxOverlay(rc.width,rc.height,SC,t);
+   const lbl='Your workshop. Click the paper stack, or press Enter, to carry pages to the academics\' inbox.';if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
+  else drawCampus(t,Zv,hires)}
+ /* the old view shrinks away (zooming out) or swells and fades (zooming in) over the new one */
+ const k=RM?1:(t-snapT)/.45;if(k>=0&&k<1&&snapC.width){const w=cv.width,h=cv.height,sc=snapDir>0?1-.65*k:1+1.6*k,dw=w*sc,dh=h*sc;c2.setTransform(1,0,0,1,0,0);c2.imageSmoothingEnabled=false;c2.globalAlpha=1-k*k;c2.drawImage(snapC,(w-dw)/2,(h-dh)/2,dw,dh);c2.globalAlpha=1}}
+/* paper weather for the zoomed-out views: tiny sheets tumbling across the sky */
+function skyPaper(w,h,t,n){for(let i=0;i<n;i++){const q=(t*(.03+hsh(i*3.1)*.05)+hsh(i*9.2))%1,x=((hsh(i*4.7)*w+t*(6+hsh(i)*10))%(w+10))-5,y=q*h*.9,f=Math.sin(t*5+i)>0;rect(x,y,f?2:1,1,f?'#fffbe8':'#cfc8b4')}}
+function toScr(p,S_,CX,CY,w,h){return[w/2+(p[0]-CX)*S_,h/2+(p[1]-CY)*S_]}
+/* academic colours in proportion to the academics you have (for lit tower windows) */
+function acMix(){const out=[],T=nAc()||1;ACS.forEach(g=>{const n=Math.round((S.ac[g.id]||0)/T*12);for(let i=0;i<n;i++)out.push(g.col)});return out.length?out:['#ffe9a0']}
+/* the plus-shaped ivory tower, in campus units: four arms and a taller centre, F floors of fh each, with a gold spire */
+function plusTower(x,y,u,F,fh,night,t,seed){const arm=Math.max(1,F*fh),cen=arm+fh*.8,mix=acMix();
+ const parts=[[x+u,y,arm],[x,y+u,arm],[x+u,y+u,cen],[x+2*u,y+u,arm],[x+u,y+2*u,arm]];
+ for(const[px,py,H]of parts){const f=box(px,py,u,u,H,'#efe6cf','#d6c9a6','#ffd23f');
+  for(let fl=0;fl<F;fl++){const z=fl*fh;if(fl){poly([upW(f.a,z),upW(f.b,z),upW(f.b,z+.6),upW(f.a,z+.6)],'#c4b48a');poly([upW(f.b,z),upW(f.c,z),upW(f.c,z+.6),upW(f.b,z+.6)],'#b3a37a')}
+   for(const[p,q,s2]of[[f.a,f.b,1],[f.b,f.c,2]])for(let j=0;j<2;j++){const v=lerpW(p,q,(j+.5)/2),lit=hsh(seed+fl*13+j*7+s2*3+px*1.7+py)<(night?.8:.55);rect(v[0]-.5,v[1]-z-fh*.75,1,Math.max(1,fh*.45),lit?mix[Math.floor(hsh(fl*7+j+px*3+py)*mix.length)]:night?'#2a3350':'#8fb8e0')}}}
+ const top=upW(isoW(x+1.5*u,y+1.5*u),cen);poly([[top[0]-1.5*u,top[1]],[top[0],top[1]-4*u],[top[0]+1.5*u,top[1]]],'#ffd23f');rect(top[0]-.5,top[1]-4*u-2,1,2,'#fff')}
+function drawWing(t){
+ const PX=2,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const RN=roomsN(),R=Math.min(100,RN),cols=Math.ceil(Math.sqrt(R)),rows=Math.ceil(R/cols),F=towerF(),ng=nGen(),ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
+ c2.setTransform(1,0,0,1,0,0);const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.5));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);
+ const tx=cols*5+1,ty=-6,fh=6;
+ const cs=[isoW(-1,-1),isoW(cols*5,-1),isoW(-1,rows*5),isoW(cols*5,rows*5),isoW(tx+7,ty-1),isoW(tx-1,ty+7)],x0=Math.min(...cs.map(p=>p[0])),x1=Math.max(...cs.map(p=>p[0])),y0=Math.min(...cs.map(p=>p[1]),isoW(tx+3,ty+3)[1]-F*fh-14)-6,y1=Math.max(...cs.map(p=>p[1]))+4;
+ const S_=Math.min(w/(x1-x0+8),(h-20)/(y1-y0+8)),CX=(x0+x1)/2,CY=(y0+y1)/2+8/S_;c2.setTransform(S_,0,0,S_,w/2-CX*S_,h/2-CY*S_);
+ // the quad between the rooms and the tower
+ poly([isoW(-1,-1),isoW(cols*5,-1),isoW(cols*5,rows*5),isoW(-1,rows*5)],'#3d4a3a');
+ const mk=seatMix(),pf=Math.min(1,S.pile/topAt()),door=isoW(tx+3,ty+6.2),fr=ferryRate()>0,occOf=i=>i<RN?perRoom()/ROOMV:0;
+ // paper paths first (under the rooms): from each room's outbox to the tower door
+ c2.strokeStyle='rgba(205,191,152,.5)';c2.lineWidth=.6;c2.beginPath();for(let i=0;i<R;i++){const a=isoW((i%cols)*5+4,Math.floor(i/cols)*5+2);c2.moveTo(a[0],a[1]);c2.lineTo(door[0],door[1])}c2.stroke();
+ const order=[...Array(R).keys()].sort((p,q)=>(p%cols+Math.floor(p/cols))-(q%cols+Math.floor(q/cols)));
+ for(const i of order){const gx=i%cols,gy=Math.floor(i/cols),x=gx*5,y=gy*5,occ=occOf(i);
+  poly([isoW(x,y),isoW(x+4,y),isoW(x+4,y+4),isoW(x,y+4)],occ>0?((i%2)?'#c88a52':'#b9793f'):'#6e5a44');
+  // back walls: teal on the left, mustard on the right, like the workshop
+  poly([isoW(x,y),isoW(x,y+4),upW(isoW(x,y+4),5),upW(isoW(x,y),5)],occ>0?'#2f8f8a':'#3a5a58');poly([isoW(x,y),isoW(x+4,y),upW(isoW(x+4,y),5),upW(isoW(x,y),5)],occ>0?'#e2a93f':'#8a7250');
+  // primates as tiny pixel stacks, coloured by the mix you own
+  for(let c=0;c<9;c++){const p=isoW(x+.8+(c%3)*1.15,y+.8+Math.floor(c/3)*1.15),hh=Math.round(occ*7*(.6+.4*hsh(c*3.3+i))),gi=mk.length?mk[Math.floor(hsh(c*7.1+i*1.7)*mk.length)]:0,g=GENS[gi]||GENS[0],bob=hh&&Math.sin(t*9+c+i)>.6?1:0;
+   rect(p[0]-1,p[1]-1,2,1,'#6e4628');for(let z=0;z<hh;z++)rect(p[0]-1,p[1]-2-z-bob,2,1,z%2?g.col:g.sh);if(hh)rect(p[0]-1,p[1]-3-hh-bob,2,1,'#e8c49a')}
+  // its outbox: a white stack in the front corner
+  const ob=isoW(x+3.4,y+1.2),oh=occ>0&&S.pile>=1?1+Math.round(pf*6):0;for(let z=0;z<oh;z++)rect(ob[0]-1.5,ob[1]-1-z,3,1,z%2?'#fffbe8':'#e6e0cc');
+  const sp=toScr(isoW(x+2,y+2),S_,CX,CY,w,h);VH.push([sp[0]-16*S_,sp[1]-13*S_,sp[0]+16*S_,sp[1]+8*S_,()=>goLv('inside',i),`Room ${i+1}`])}
+ // capuchins on the paths: tiny brown dots, carrying white on the way to the tower
+ if(fr){const per=Math.min(4,Math.max(1,Math.ceil(capN()/R))),tv=Math.max(1.4,Math.min(8,tripS()));for(let i=0;i<R;i++){if(occOf(i)<=0)continue;const a=isoW((i%cols)*5+4,Math.floor(i/cols)*5+2);
+  for(let k=0;k<per;k++){const q=(t/tv+k/per+i*.137)%1,go=q<.5,u=go?q*2:2-q*2,p=lerpW(a,door,u);rect(p[0]-.5,p[1]-1.5,1,1.5,'#6b4426');if(go)rect(p[0]-.5,p[1]-2.5,1,1,'#fffbe8')}}}
+ plusTower(tx,ty,2,F,fh,night,t,3);
+ {const ts=toScr(isoW(tx+3,ty+3),S_,CX,CY,w,h);VH.push([ts[0]-14*S_,ts[1]-(F*fh+14)*S_,ts[0]+14*S_,ts[1]+6*S_,()=>goLv('inside'),'Ivory tower'])}
+ c2.setTransform(1,0,0,1,0,0);
+ if(night){c2.fillStyle='rgba(20,24,70,.22)';c2.fillRect(0,0,w,h)}
+ skyPaper(w,h,t,weatherN(rate(),30,3));
+ c2.font='bold 5px monospace';const l1=`WING · ${fmt(RN)} ROOMS · ${fmt(ng)} PRIMATES`,l2=`IVORY TOWER · ${F} FLOOR${F>1?'S':''} · ${fmt(nAc())} ACADEMICS`;
+ const LY=h-(w<330?44:24);c2.fillStyle='rgba(0,0,0,.55)';c2.fillRect(2,LY-7,Math.max(c2.measureText(l1).width,c2.measureText(l2).width)+6,16);c2.fillStyle='#ffd23f';c2.fillText(l1,5,LY);c2.fillStyle='#e8f4ff';c2.fillText(l2,5,LY+7);
+ if(RN>R){c2.fillStyle='#86e3a6';c2.fillText(`+${fmt(RN-R)} more rooms`,5,LY-11)}
+ fxOverlay(w,h,PX,t);
+ const lbl=`The wing: ${fmt(RN)} workshop rooms holding ${fmt(ng)} primates, sending paper to the ivory tower, which has ${F} floor${F>1?'s':''} for ${fmt(nAc())} academics. Click a room to go inside.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
+/* the world: your monkeys seen from orbit, as lights spreading over a slowly turning planet */
+var worldImg=null,worldC=document.createElement('canvas');
+function drawWorld(t,hires){
+ const PX=2,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ c2.setTransform(1,0,0,1,0,0);c2.fillStyle='#05060f';c2.fillRect(0,0,w,h);
+ for(let q=0;q<60;q++){const tw=Math.sin(t*2+q)>.7;rect(hsh(q*1.3)*w,hsh(q*2.9)*h,1,1,tw?'#ffffff':'#7a7f9a')}
+ const r=Math.max(10,Math.floor(Math.min(w,h)*.38)),cx=Math.round(w/2),cy=Math.round(h/2)-2,D=2*r;if(!worldImg||worldImg.width!==D){worldImg=c2.createImageData(D,D);worldC.width=worldC.height=D}
+ const dat=worldImg.data,rot=RM?0:t*.05,dens=Math.min(.75,.06+.09*Math.log2(hires/2000+1)),mk=seatMix(),hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+ const pal=(mk.length?mk.filter((_,i)=>i%5===0):[0]).map(i=>hx(GENS[i].sh));
+ const noise=(a,b)=>{let v=0,amp=1,f=1;for(let o=0;o<3;o++){v+=amp*(Math.sin(a*f*1.7+o)*Math.cos(b*f*2.3-o*1.3)+Math.sin((a+b)*f*1.1+o*2));amp*=.5;f*=2.1}return v};
+ for(let j=0;j<D;j++)for(let i=0;i<D;i++){const o=(j*D+i)*4,X=(i+.5-r)/r,Y=(j+.5-r)/r,d2=X*X+Y*Y;if(d2>1){dat[o+3]=0;continue}
+  const Z=Math.sqrt(1-d2),lat=Math.asin(-Y),lon=Math.atan2(X,Z)+rot,land=noise(lon*1.3,lat*1.6)>.35,lam=Math.max(0,-X*.45-Y*.35+Z*.82),day=.22+.78*lam;
+  let c=land?[78,138,74]:[42,96,168],sh=day;if(Math.abs(lat)>1.25)c=[230,236,240];
+  else if(land){const cell=Math.floor(lon*40)*131+Math.floor(lat*40)*17;if(hsh(cell)<dens){c=pal[Math.floor(hsh(cell+5)*pal.length)];sh=lam<.35?1:.7+.3*Math.sin(t*3+cell)}}
+  dat[o]=Math.min(255,c[0]*sh);dat[o+1]=Math.min(255,c[1]*sh);dat[o+2]=Math.min(255,c[2]*sh);dat[o+3]=255}
+ worldC.getContext('2d').putImageData(worldImg,0,0);c2.drawImage(worldC,cx-r,cy-r);
+ c2.strokeStyle='rgba(120,190,255,.35)';c2.lineWidth=1;c2.beginPath();c2.arc(cx,cy,r+1,0,7);c2.stroke();
+ // home campus: a pulsing flag where it faces you
+ {const lat=.35,Xn=Math.sin(rot)*Math.cos(lat),Zn=Math.cos(rot)*Math.cos(lat);if(Zn>.1){const px=cx+Xn*r,py=cy-Math.sin(lat)*r,pu=(t*1.5)%1;c2.strokeStyle=`rgba(255,210,63,${1-pu})`;c2.beginPath();c2.arc(px,py,2+pu*7,0,7);c2.stroke();rect(px,py-6,1,6,'#fff');rect(px+1,py-6,4,3,'#ffd23f')}}
+ // paper airplanes in orbit
+ const np=Math.min(12,3+weatherN(rate(),9,1));for(let i=0;i<np;i++){const a=t*(.4+hsh(i)*.3)+i*2.1,rr=r*(1.12+hsh(i*3)*.25),x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.35-hsh(i*5)*r*.3;if(Math.sin(a)<0&&Math.abs(x-cx)<r*.95)continue;poly([[x-2,y],[x+2,y-.5],[x-.5,y+1]],'#fffbe8')}
+ VH.push([cx-r,cy-r,cx+r,cy+r,()=>goLv('campus'),'Campus']);
+ c2.font='bold 5px monospace';c2.fillStyle='#ffd23f';const LY=h-(w<330?44:24);c2.fillText(`${fmt(hires)} PRIMATES AND ACADEMICS`,4,LY);c2.fillStyle='#e8f4ff';c2.fillText(`${bCount(hires)} BUILDINGS · SEEN FROM ORBIT`,4,LY+7);
+ fxOverlay(w,h,PX,t);
+ const lbl=`The world from orbit: your ${fmt(hires)} primates and academics are lights spreading across the planet. Click the planet to return to campus.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
 $('cv').addEventListener('pointermove',e=>{let on=false;if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;on=escPos.some(([px,py])=>Math.abs(px-bx)<=10&&by-py>=-17&&by-py<=14)}let cur='';if(!on&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;PTR=[bx,by];if(carry>0){cur='grabbing';if(overIn(bx,by))dropCarry(e.clientX,e.clientY)}else if(overPile(bx,by))cur='grab'}cv.style.cursor=on?'pointer':cur});
-$('escb').onclick=()=>{if(Zv>.5){S.view='inside';sfx('whoosh');save()}};
-$('vbtn').onclick=()=>{S.view=S.view==='inside'?'auto':'inside';sfx('whoosh');save()};
+$('escb').onclick=()=>{if(Zv>.5||prevLv!=='inside'){S.view='inside';sfx('whoosh');save()}};
+/* clicking a room, building or the planet in a zoomed-out view zooms in on it */
+const vhAt=e=>{const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let hit=null,bd=1e9;for(const v of VH)if(bx>=v[0]&&bx<=v[2]&&by>=v[1]&&by<=v[3]){const d=Math.hypot(bx-(v[0]+v[2])/2,by-(v[1]+v[3])/2);if(d<bd){bd=d;hit=v}}return hit};
+$('cv').addEventListener('click',e=>{if(!VH.length)return;const v=vhAt(e);if(v)v[4]()});
+$('cv').addEventListener('pointermove',e=>{if(VH.length)cv.style.cursor=vhAt(e)?'pointer':''});
 /* ---------- ticker ---------- */
 const tk={i:0,buf:'',acc:0};
 function tickText(dt){
@@ -1443,11 +1550,12 @@ let thunderOn=0,lt=performance.now(),hudT=0,saveT=0,achT=0,lastAuto=autoTier();
  Left alone 2 minutes (+0–15 s, different for each monkey), a distracted monkey goes crazy and heads for the exit.
  Click it to send it back; it types for 30–45 s more, then tries again. A right answer calls everyone back.
  A monkey that reaches the exit quits for good. */
-/* seats: up to 150 sprites, split between kinds of primate in proportion to how many you own (largest remainder,
+/* seats: up to ROOMV sprites, split between kinds of primate in proportion to how many you own (largest remainder,
  at least one seat for any kind you own); each seat gets a sort key = its position plus a little jitter, so kinds sit
  mostly together with scattered edges, and hiring one more only changes a seat or two */
-var seatK='',seatA=[];
-function seatMix(){const cnt=GENS.map(g=>S.g[g.id]||0),T=cnt.reduce((a,b)=>a+b,0),n=Math.min(150,T),key=cnt.join(',');if(key===seatK)return seatA;seatK=key;
+/* ROOMV: desks one workshop room shows; past it, primates spill into more rooms (the wing view) */
+var seatK='',seatA=[],ROOMV=320;
+function seatMix(){const cnt=GENS.map(g=>S.g[g.id]||0),T=cnt.reduce((a,b)=>a+b,0),n=Math.min(perRoom(),T),key=cnt.join(',');if(key===seatK)return seatA;seatK=key;
  const q=cnt.map(c=>T?c*n/T:0),sl=q.map(Math.floor);for(let i=0;i<cnt.length;i++)if(cnt[i]>0&&sl[i]===0&&n>=cnt.filter(c=>c>0).length)sl[i]=1;
  let left=n-sl.reduce((a,b)=>a+b,0);const order=q.map((v,i)=>[v-Math.floor(v),i]).sort((a,b)=>b[0]-a[0]);
  for(let j=0;left>0&&j<order.length*4;j++){const i=order[j%order.length][1];if(cnt[i]>sl[i]){sl[i]++;left--}}
@@ -1456,7 +1564,7 @@ function seatMix(){const cnt=GENS.map(g=>S.g[g.id]||0),T=cnt.reduce((a,b)=>a+b,0
  seatA=new Array(n);let p=0;sl.forEach((c,gi)=>{for(let k=0;k<c;k++)seatA[seats[p++]]=gi});return seatA}
 var ESC=[],escN=0;let solvedSeen=-1,escFrozen=false;const ESC_WALK=24;
 const escDue=k=>grace()+60+hsh(k*7.3+1)*15;
-function escTick(dt){const m=Math.min(150,nGen());while(ESC.length<m)ESC.push({st:'desk',p:0,due:escDue(ESC.length)});if(ESC.length>m)ESC.length=m;
+function escTick(dt){const m=perRoom();while(ESC.length<m)ESC.push({st:'desk',p:0,due:escDue(ESC.length)});if(ESC.length>m)ESC.length=m;
  if(solvedSeen!==S.solved){solvedSeen=S.solved;ESC.forEach((e,k)=>{e.due=escDue(k);if(e.st==='out')e.st='back'})}
  if(escFrozen)return;const idl=idleS();escN=0;
  for(let k=0;k<ESC.length;k++){const e=ESC[k];
