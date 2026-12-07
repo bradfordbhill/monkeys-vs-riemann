@@ -35,6 +35,11 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .pipe span{font:700 11px Silkscreen,monospace;background:rgba(0,0,0,.66);padding:3px 6px;border-radius:4px;white-space:nowrap}
 .pipe .t{color:var(--ban)}.pipe .p{color:#fff}.pipe .p.grow{color:var(--cit)}.pipe .r{color:var(--rev)}.pipe .f{color:#f0a35e}
 .lgst{margin:-4px 0 10px}
+.sparks{display:grid;gap:6px;margin:auto 10px 10px;background:#0f1a15;border:2px solid #000;border-radius:8px;padding:6px;font:700 11px Silkscreen,monospace}
+.sparks .tile{display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-rows:auto 22px;row-gap:2px;align-items:center;background:#0b130f;border:1px solid #24362d;border-radius:6px;padding:3px 6px;min-width:0}
+.sparks .tile>:first-child{grid-row:1}.sparks b{grid-column:2;grid-row:1;text-align:right}.sparks canvas{grid-column:1/-1;grid-row:2;display:block;width:100%;height:22px;image-rendering:pixelated}
+.sparks .bn{width:14px;height:14px}.sparks .ick{color:#5cc8ff;text-align:center}
+.sparks .ics{display:inline-block;width:9px;height:11px;background:#f4efe2;box-shadow:2px 2px 0 #8a826e}
 .buyall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin:0 0 10px;border:2px solid #000;border-radius:8px;background:var(--ban);color:#2a1d00;font:700 13px Silkscreen,monospace;box-shadow:0 3px 0 #000;cursor:pointer}
 .buyall small{font:600 11px system-ui,sans-serif;opacity:.75}
 .buyall:disabled{background:#2b3a33;color:#9fb3a8;box-shadow:none;cursor:default}
@@ -279,7 +284,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 @media(min-width:900px){
  .app{grid-template-columns:168px minmax(320px,390px) minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important}
  .hud{grid-column:1/-1}.tabs{display:none!important}
- .rail{display:block;grid-column:1;grid-row:2/4;background:var(--deep);border-right:2px solid #000;padding:8px 0;overflow:auto}
+ .rail{display:flex;flex-direction:column;grid-column:1;grid-row:2/4;background:var(--deep);border-right:2px solid #000;padding:8px 0;overflow:auto}
  .rail button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:54px;padding:6px 12px 6px 14px;border:0;border-left:4px solid transparent;background:none;color:var(--dim);text-align:left;cursor:pointer}
  .rail button b{display:block;font:700 13px Silkscreen,monospace;letter-spacing:.03em}.rail button small{display:block;font:500 13px/1.3 Rubik,sans-serif;margin-top:2px}
  .rail button:hover{background:#15231d;color:var(--chalk)}.rail button[aria-current=true]{background:var(--board);color:var(--chalk);border-left-color:var(--ban)}.rail button[aria-current=true] small{color:var(--dim)}
@@ -339,6 +344,11 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <hr>
   <button data-v="mastery"><span><b>Mastery</b><small id="railM">Topics and units</small></span><span class="bd" hidden></span></button>
   <button data-v="proof"><span><b>Proof</b><small id="railP">Lemma 1 of 8</small></span><span class="bd" hidden></span></button>
+ <div class="sparks" id="spark" aria-hidden="true">
+  <div class="tile" title="Bananas, last 2 minutes (log scale)"><svg class="bn"><use href="#ban"/></svg><canvas id="skB" width="64" height="12"></canvas><b id="skvB" style="color:var(--ban)"></b></div>
+  <div class="tile" title="Paper stack in the outbox, last 2 minutes"><span class="ics"></span><canvas id="skP" width="64" height="12"></canvas><b id="skvP" style="color:#f4efe2"></b></div>
+  <div class="tile" title="Reviewed pages toward the next lemma, last 2 minutes (resets when you publish)"><span class="ick">✓</span><canvas id="skR" width="64" height="12"></canvas><b id="skvR" style="color:#5cc8ff"></b></div>
+ </div>
  </nav>
  <section class="panel on" id="p-solve" role="tabpanel" aria-labelledby="t-solve" tabindex="-1">
   <div class="lsb" id="lsb" hidden></div>
@@ -682,11 +692,12 @@ const BUFF={fr:{n:'Banana frenzy',m:7,d:30,col:'#ffd23f',t:'typing ×7'},eu:{n:'
 const qCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const CLS=(()=>{try{const s=JSON.parse(localStorage.getItem('monkeys-class')||'null');return s&&qCode&&s.code===qCode?s:null}catch(e){return null}})();
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
-const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,inbox:0,cap:0,capF:0,lg:{},carried:0,topples:0,v2:1});
+const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,revRun:0,inbox:0,cap:0,capF:0,lg:{},carried:0,topples:0,v2:1});
 let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(def(),d)}catch(e){}
 /* saves from before the ivory tower: the old pile becomes the outbox, and an empty faculty gets its first grad student */
 if(S.adm&&!S.prob&&!S.v3){S.adm=0;S.cit=(S.cit||0)+3000;S.admRefund=1}S.v3=1;
 if(S.admRefund){delete S.admRefund;setTimeout(()=>toast('The department administrator now joins after you prove the Riemann Hypothesis. Your 3,000 citations were refunded.',1),1500)}
+if(S.revRun===undefined)S.revRun=S.proof||0;
 if(!S.v2){S.v2=1;if(!S.ac||!Object.values(S.ac).some(v=>v>0))S.ac=Object.assign({},S.ac,{gs:1})}
 const save=()=>{if(typeof wiping!=='undefined'&&wiping)return;S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvl=id=>{const x=S.xp[id]||0;let l=0;while(l<5&&x>=LV[l])l++;return l};
@@ -710,7 +721,7 @@ const ppCost=()=>100*8**(S.pp||0)*K(),stCost=r=>r.c*K();
 /* Fields Medals: L = floor(cbrt(W / 1e12)), W = lifetime pages reviewed, each problem's pages divided by its K. Each medal adds 25%. */
 const medM=()=>1+.25*(S.medals||0);
 const medalsAt=w=>Math.floor(Math.cbrt(Math.max(0,w)/1e12));
-const medalGain=()=>Math.max(0,medalsAt((S.lifeW||0)+S.proof/K())-(S.medals||0));
+const medalGain=()=>Math.max(0,medalsAt((S.lifeW||0)+(S.revRun||0)/K())-(S.medals||0));
 /* production: sum over hires, then multiply (R = M · Σ n_i r_i u_i) */
 const raw=()=>GENS.reduce((a,g)=>a+(S.g[g.id]||0)*g.r,0)*2**S.tw*(1+.5*S.br)*K();
 const insight=()=>(1+.15*totL())*1.25**mastered();
@@ -760,7 +771,7 @@ const twCost=()=>80*10**S.tw*K(),brCost=()=>300*7**S.br*K(),rsCost=r=>r.c*K();
 /* a right answer pays about 3 seconds of full-focus output, ×1/3/8/20 for difficulty, so solving keeps pace with production all game */
 const reward=t=>nice(TM[t-1]*(4*K()+3*rate(1))*(1+.1*Math.min(S.streak,10))*(has('fut')?1.5:1)*(S.insp>0?3:1)*studyM());
 const coher=()=>Math.min(.97,.06+.11*S.stage+.006*totL());
-function review(n){n=Math.max(0,Math.min(n,S.inbox));S.inbox-=n;S.proof+=n;const c=n*citM();S.cit+=c;S.citTot+=c;return n}
+function review(n){n=Math.max(0,Math.min(n,S.inbox));S.inbox-=n;S.proof+=n;S.revRun=(S.revRun||0)+n;const c=n*citM();S.cit+=c;S.citTot+=c;return n}
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No'];{const U=['','U','D','T','Qa','Qi','Sx','Sp','O','N'],T=['','Dc','Vg','Tg','Qag','Qig','Sxg','Stg','Og','Ng','Ce'];for(let k=11;k<=101;k++){const n=k-1;SUF.push(U[n%10]+T[Math.floor(n/10)])}}
 function fmt(n){if(!Number.isFinite(n))return n>0?'∞':'0';if(n<0)return'−'+fmt(-n);if(n<1000)return n<10&&n%1?n.toFixed(1):''+Math.floor(n);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length||S.numf==='sci')return n.toExponential(2).replace('+','');const v=n/10**(3*i);return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+SUF[i]}
 const banI='<svg class="bn"><use href="#ban"/></svg>',citI='<svg class="bn"><use href="#cit"/></svg>';
@@ -1005,7 +1016,7 @@ function admTick(dt){if(!has('adm')||!S.auto.on)return;const res=(S.auto.res||0)
 let admFx=0;
 /* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
 function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
- for(const k of['inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
+ for(const k of['revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
  for(const o of[S.g,S.ac,S.xp,S.lg])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
 /* ---------- things to do: how many things in each section you can click right now ---------- */
@@ -1052,17 +1063,17 @@ function renderProof(){
  updProof();
 }
 function updProof(){
- $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.proof)],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.revRun||0)],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
-$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
- if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.proof)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
+$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.proof=Math.max(0,S.proof-goal(S.stage));S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
+ if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.revRun||0)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
  else{const g=GENS.find(x=>x.s===S.stage),a=ACS.find(x=>x.s===S.stage);toast(`Accepted by ${j}! +${fmt(bonus)} citations, ×1.6 output, ${fc} capuchins want an internship.${g?' New hire: '+g.n+'.':''}${a?' New reviewer: '+a.n+'.':''}`)}
  renderProof();renderShop();renderStars()});
 $('winBtn').onclick=()=>$('win').classList.remove('on');
 /* Fields Medals (prestige): L = floor(cbrt(W / 1e12)) where W = lifetime pages reviewed, each problem's pages counted in units of its K */
 function medalBox(){const done=S.stage>=ST.length,g=medalGain();if(!done&&!S.medals&&!S.prob)return`<p class="sm mbox">Prove all 8 lemmas to move on to the next Millennium Problem and earn Fields Medals.</p>`;
  return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, reviewing and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever reviewed: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale.</p>${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
-function nextProblem(){S.lifeW=(S.lifeW||0)+S.proof/K();const got=medalsAt(S.lifeW)-S.medals;S.medals=medalsAt(S.lifeW);S.probsDone=(S.probsDone||0)+1;S.prob++;
+function nextProblem(){S.lifeW=(S.lifeW||0)+(S.revRun||0)/K();S.revRun=0;SK.b.length=SK.p.length=SK.r.length=0;const got=medalsAt(S.lifeW)-S.medals;S.medals=medalsAt(S.lifeW);S.probsDone=(S.probsDone||0)+1;S.prob++;
  Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,lastOk:Date.now(),inbox:0,cap:0,capF:0,lg:{}});S.ac={gs:1};lastB=null;
  $('win').classList.remove('on');confetti();sfx('pub');big(`${got} medal${got===1?'':'s'}`,'#ffd23f',PROB().n);toast(`New problem: ${PROB().n}. Everything costs and earns 10¹⁵× more, and your medals give ×${medM().toFixed(2)}.`,1);checkAch();save();renderProof();renderShop();newProb()}
 $('lems').addEventListener('click',e=>{if(e.target.id==='nextP')nextProblem()});
@@ -1438,6 +1449,17 @@ let admT=0,distT=0,drainT=0;
 function focusTick(dt){escFrozen=!!(document.querySelector('.ov.on')||mode==='locked'||mode==='lswait'||(P&&P.ls&&mode==='ask'));if(escFrozen){S.lastOk=Math.max(S.lastOk||0,Date.now()-1000*Math.min(idleS(),grace()-1));return}
  if(!nGen()&&!nAc()){S.lastOk=Date.now();return}
  if(focusM()<1){if(!distT){distT=1;sfx('nudge');toast('Your monkeys got distracted and your academics are bored. Solve a problem to get them back to work!')}drainT+=dt;while(drainT>=4){drainT-=4;if(S.mom>0)S.mom--}}else{distT=0;drainT=0}}
+/* sparklines: the last 2 minutes, one sample a second, plus the live value at the end */
+var SK={b:[],p:[],r:[]},skT=1;
+function skLine(id,ser,col,logy){const cv=$(id),W=cv.width,H=cv.height,x=cv.getContext('2d');x.clearRect(0,0,W,H);if(!ser.length)return;
+ const f=logy?(v=>Math.log10(Math.max(1,v))):(v=>v),vals=ser.map(f);let lo=Math.min(...vals),hi=Math.max(...vals);if(!logy)lo=Math.min(lo,0);if(hi-lo<1e-9){hi=lo+1}
+ const n=vals.length,ys=vals.map(v=>Math.round(H-2-(v-lo)/(hi-lo)*(H-4))),X=i=>n<2?W-1:Math.round(i*(W-1)/Math.max(n-1,119)+(W-1)*(1-(n-1)/Math.max(n-1,119)));
+ x.fillStyle=col;for(let i=0;i<n;i++){const x0=X(i),x1=i<n-1?X(i+1):W,y=ys[i];x.globalAlpha=.2;x.fillRect(x0,y+1,Math.max(1,x1-x0),H-y);x.globalAlpha=1;x.fillRect(x0,y,Math.max(1,x1-x0),1);if(i<n-1){const y2=ys[i+1];x.fillRect(x1-1,Math.min(y,y2),1,Math.abs(y2-y)+1)}}
+ x.fillStyle='#fff';x.fillRect(W-2,ys[n-1]-1,2,2)}
+function sparkTick(dt){if(!SK.b.length)for(let i=0;i<119;i++){SK.b.push(S.coins);SK.p.push(S.pile);SK.r.push(S.proof)}skT+=dt;if(skT>=1){skT=0;for(const[k,v]of[['b',S.coins],['p',S.pile],['r',S.proof]]){SK[k].push(v);if(SK[k].length>120)SK[k].shift()}}}
+function sparkDraw(){if(!$('spark').offsetParent)return;const L=(a,v)=>a.concat([v]);
+ skLine('skB',L(SK.b,S.coins),'#ffd23f',1);skLine('skP',L(SK.p,S.pile),'#f4efe2',0);skLine('skR',L(SK.r,S.proof),'#5cc8ff',0);
+ $('skvB').textContent=fmt(S.coins);$('skvP').textContent=fmt(S.pile);$('skvR').textContent=fmt(S.proof)}
 /* the outbox topples when it reaches its limit: a tenth of it scatters (lost), at most once every 3 seconds; in between it can't grow past the limit */
 let topCool=0,paT=0;
 function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCool>0){S.pile=L;return}
@@ -1446,7 +1468,7 @@ function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCoo
  if(S.topples===1||S.topples%10===0)toast('The outbox toppled! A tenth of the pages scattered. Carry pages, hire capuchins, or buy paperweights.')}
 function planeTick(dt){if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=0;const n=ferry(rate()*30);if(n<1)return;planeFx=performance.now();sfx('plane');const b=room.getBoundingClientRect();flo(b.width*.5,b.height*.25,`✈ +${fmt(n)} pages by air`,'#f4efe2')}
 function frame(now){
- const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;ferry(fr*dt);toppleTick(dt);planeTick(dt);review(rr*dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
+ const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;ferry(fr*dt);toppleTick(dt);planeTick(dt);review(rr*dt);sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
  hudT+=dt;if(hudT>.12){hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
   $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);$('pF').textContent=`ferry ${fmt(fr)}/s`;$('pI').textContent=`inbox ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);$('pR').textContent=`review ${fmt(rr)}/s`;
@@ -1455,7 +1477,7 @@ function frame(now){
   $('buffs').innerHTML=fc+(S.mom>0?`<span class="mom">Momentum ${Math.min(S.mom,momCap())} · ×${fmt(momM())}</span>`:'')+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
   if(S.stage<ST.length){$('stgName').title=PROB().n;$('stgName').textContent=`${S.prob?'P'+(S.prob+1)+' · ':''}Lemma ${S.stage+1}: ${lemName(S.stage)}`;$('stgBar').style.width=Math.min(100,S.proof/goal(S.stage)*100)+'%'}else{$('stgName').textContent=`${PROB().sh}: proved`;$('stgBar').style.width='100%'}
   $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=S.taps>2||S.typed>500?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
-  if(tab==='shop')updShop();if(tab==='proof')updProof();goLbl();updTodo();
+  if(tab==='shop')updShop();if(tab==='proof')updProof();goLbl();updTodo();sparkDraw();
   const a=autoTier();if(a!==lastAuto){if(a>lastAuto&&a>S.seenTier){S.seenTier=a;sfx('tier');big('★'.repeat(a),'#ffd23f','harder problems unlocked');rain(50);toast(`Your monkeys type so fast that ${'★'.repeat(a)} problems unlocked: ×${TM[a-1]} bananas.`)}lastAuto=a;if(mode==='ask'&&!busy&&!inp)newProb();else renderStars()}
  }
  S.rep=Math.min(1,S.rep+dt*.01/60);const rp=$('pRep');rp.textContent=`rep ${Math.round(S.rep*100)}%`;rp.style.color=repCol();
