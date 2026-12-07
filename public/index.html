@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;700&family=Courier+Prime&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cheeky old flash game; chalk dust, bananas, a hopeless goal taken very seriously
-IDEA: a math department run by monkeys: they type, academics peer-review, you teach both
+IDEA: a math department run by monkeys: they type, academics sift the junk for the rare good sentence, you teach both
 PICTURE: low-res isometric workshop with a typing pool, a paper pile and a review corner, day and night through the window
 COLOUR and TYPE: chalkboard green with banana yellow, review blue, citation coral, golden pink; Silkscreen numbers, Rubik reading
 LAYOUT: HUD, workshop, tabs, panel on phones; problem pinned right of the workshop past 900px */
@@ -321,18 +321,18 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <main class="app">
  <header class="hud"><h1 class="vh">Monkeys vs. Riemann</h1>
   <div class="cur b" title="Bananas: earned by solving problems"><svg class="bn"><use href="#ban"/></svg><span id="coins">0</span></div>
-  <div class="cur c" title="Citations: earned when pages pass peer review"><svg class="bn"><use href="#cit"/></svg><span id="cits">0</span></div>
+  <div class="cur c" title="Citations: earned for every page your academics sift"><svg class="bn"><use href="#cit"/></svg><span id="cits">0</span></div>
   <div class="stg"><b id="stgName">Lemma 1</b><div class="bar"><i id="stgBar"></i></div></div>
   <button class="clsb" id="cls" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span class="vh">Class game: </span><span id="clsT">Join class</span></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </header>
- <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Click the paper stack, or press Enter, to carry pages to the academics' inbox."></canvas>
-  <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">outbox 0</span><span class="f" id="pF">ferry 0/s</span><span class="p" id="pI">inbox 0</span><span class="r" id="pR">review 0/s</span><span id="pRep">rep 100%</span></div>
+ <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Click the paper stack, or press Enter, to carry pages to the academics' slush pile."></canvas>
+  <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">outbox 0</span><span class="f" id="pF">ferry 0/s</span><span class="p" id="pI">slush 0</span><span class="r" id="pR">sifting 0/s</span><span id="pRep">rep 100%</span></div>
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
   <div class="buffs" id="buffs"></div>
   <div class="vbar" id="vbar" role="group" aria-label="Zoom level" hidden></div>
   <button class="escb" id="escb" hidden></button>
-  <div class="hint" id="hint">Click the paper stack, then the purple IN tray.</div>
+  <div class="hint" id="hint">Click the paper stack, then the purple slush tray.</div>
   <button class="gold" id="gold" hidden aria-label="Golden banana! Tap it"><svg><use href="#gban"/></svg></button>
   <div class="tick"><span id="tick"></span></div></div>
  <nav class="tabs" role="tablist" aria-label="Game sections">
@@ -343,7 +343,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  </nav>
  <nav class="rail" id="rail" aria-label="Game sections">
   <button data-v="mk"><span><b>Monkeys</b><small>Type pages</small></span><span class="bd" hidden></span></button>
-  <button data-v="ac"><span><b>Academics</b><small>Review pages</small></span><span class="bd" hidden></span></button>
+  <button data-v="ac"><span><b>Academics</b><small>Sift pages</small></span><span class="bd" hidden></span></button>
   <button data-v="rs"><span><b>Research</b><small>One-time boosts</small></span><span class="bd" hidden></span></button>
   <button data-v="lg"><span><b>Logistics</b><small>Carry pages</small></span><span class="bd" hidden></span></button>
   <button data-v="st"><span><b>Study</b><small>Stronger solving</small></span><span class="bd" hidden></span></button>
@@ -352,8 +352,8 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <button data-v="proof"><span><b>Proof</b><small id="railP">Lemma 1 of 8</small></span><span class="bd" hidden></span></button>
  <div class="sparks" id="spark" aria-hidden="true">
   <div class="tile" title="Bananas, last 2 minutes (log scale)"><svg class="bn"><use href="#ban"/></svg><canvas id="skB" width="64" height="12"></canvas><b id="skvB" style="color:var(--ban)"></b></div>
-  <div class="tile tug" title="Tug-of-war, last 2 minutes: the workshop outbox grows up, the ivory tower inbox hangs down. Dotted line: where the stack topples."><span class="ics"></span><canvas id="skP" width="64" height="20"></canvas><b id="skvP"><span style="color:#f4efe2">▲<i id="skvO"></i></span> <span style="color:#9d86ff">▼<i id="skvI"></i></span></b></div>
-  <div class="tile" title="Reviewed pages toward the next lemma, last 2 minutes (resets when you publish)"><span class="ick">✓</span><canvas id="skR" width="64" height="12"></canvas><b id="skvR" style="color:#5cc8ff"></b></div>
+  <div class="tile tug" title="Tug-of-war, last 2 minutes: the workshop outbox grows up, the ivory tower's slush pile hangs down. Dotted line: where the stack topples."><span class="ics"></span><canvas id="skP" width="64" height="20"></canvas><b id="skvP"><span style="color:#f4efe2">▲<i id="skvO"></i></span> <span style="color:#9d86ff">▼<i id="skvI"></i></span></b></div>
+  <div class="tile" title="Sifted pages toward the next lemma, last 2 minutes (resets when you publish)"><span class="ick">✓</span><canvas id="skR" width="64" height="12"></canvas><b id="skvR" style="color:#5cc8ff"></b></div>
  </div>
  </nav>
  <section class="panel on" id="p-solve" role="tabpanel" aria-labelledby="t-solve" tabindex="-1">
@@ -382,7 +382,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
 <p>In a world where A.I. has made human writers obsolete, you decide to take matters into your own hands. That is, a monkey's hands.</p>
 <p>If hundreds of data centers collaborating together can solve a 167-year-old math problem, why can't we do the same with millions of monkeys?</p>
-<ol><li><b>Solve geometry problems</b> to earn bananas. Every right answer within 20 seconds builds momentum, and if you stop for a minute, the monkeys get distracted.</li><li><b>Hire monkeys</b> to type pages, <b>capuchin interns</b> to carry them to the ivory tower, and <b>academics</b> to peer-review them.</li><li><b>Publish 8 lemmas</b> to prove the Riemann Hypothesis. Then the other Millennium Problems. Your lab grows into a university.</li></ol>
+<ol><li><b>Solve geometry problems</b> to earn bananas. Every right answer within 20 seconds builds momentum, and if you stop for a minute, the monkeys get distracted.</li><li><b>Hire monkeys</b> to type pages, <b>capuchin interns</b> to carry them to the ivory tower, and <b>academics</b> to sift them for the rare usable sentence.</li><li><b>Publish 8 lemmas</b> to prove the Riemann Hypothesis. Then the other Millennium Problems. Your lab grows into a university.</li></ol>
 <button class="pub" id="introBtn" style="padding:0 20px">Hire your first monkey</button></div></div>
 <div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wH"><div class="card"><h3 id="wH">Q.E.D.</h3><p id="winTxt"></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="pub" id="winNext" style="padding:0 20px">Start the next problem</button><button class="ghost" id="winBtn" style="padding:0 20px">Keep typing</button></div></div></div>
 <div class="ov" id="rsOv" role="alertdialog" aria-modal="true" aria-labelledby="rsH" aria-describedby="rsP"><div class="card"><h3 id="rsH">Reset everything?</h3><p id="rsP">This erases all of your progress on this device: bananas, citations, monkeys, capuchins, academics, upgrades, lemmas, Millennium Problems, Fields Medals, mastery, awards and stats. You start again from the very beginning, story and all. <b>This can't be undone.</b></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="ghost" id="rsNo" style="padding:0 20px;min-height:46px">Cancel, keep my progress</button><button class="pub danger" id="rsYes" style="padding:0 20px">Yes, reset everything</button></div></div></div>
@@ -825,27 +825,27 @@ const GENS=[
  {id:'cy',n:'Cyber-baboon',d:'Runs on bananas instead of gigawatts.',c:9e5,r:6000,s:5,col:'#8a6a52',sh:'#5cc8ff'},
  {id:'mv',n:'Multiverse monkey',d:'Types every proof at once, in every universe. Beats a server farm.',c:3e7,r:8e4,s:6,col:'#b674de',sh:'#ffd23f'}];
 const ACS=[
- {id:'gs',n:'Grad student',d:'Reads every page. Understands some.',c:12,r:3,s:0,col:'#e85d75'},
- {id:'pd',n:'Postdoc',d:'Has seen this proof before. Sort of.',c:160,r:25,s:1,col:'#f4f4f0'},
- {id:'pf',n:'Professor',d:'Finds the error on page 4,812.',c:2400,r:220,s:2,col:'#8a5a3b'},
- {id:'ed',n:'Journal editor',d:'Sends it to three more referees.',c:4e4,r:2000,s:3,col:'#7d5cff'},
- {id:'cl',n:'Clay Institute panel',d:'Very serious. Very slow. Very thorough.',c:7e5,r:2e4,s:5,col:'#ffd23f'},
- {id:'ai',n:'Formal verifier',d:'Checks every step in Lean. Never sleeps.',c:1.2e7,r:2.5e5,s:6,col:'#5cc8ff'}];
+ {id:'gs',n:'Grad student',d:'Reads every page. Throws out 99.9% of them.',c:12,r:3,s:0,col:'#e85d75'},
+ {id:'pd',n:'Postdoc',d:'Can tell gibberish from a lemma in under a second. Usually.',c:160,r:25,s:1,col:'#f4f4f0'},
+ {id:'pf',n:'Professor',d:'Spots the one good sentence on page 4,812.',c:2400,r:220,s:2,col:'#8a5a3b'},
+ {id:'ed',n:'Journal editor',d:'Bins whole boxes at a glance and keeps only the gems.',c:4e4,r:2000,s:3,col:'#7d5cff'},
+ {id:'cl',n:'Clay Institute panel',d:'Very serious. Very thorough. Has seen every kind of nonsense.',c:7e5,r:2e4,s:5,col:'#ffd23f'},
+ {id:'ai',n:'Formal verifier',d:'Rejects nonsense at the speed of light. Never sleeps.',c:1.2e7,r:2.5e5,s:6,col:'#5cc8ff'}];
 const RES=[
- {id:'pen',n:'Red pens',d:'Grad students review 2× faster.',c:15},
- {id:'cof',n:'Department coffee machine',d:'Academics review 2× faster.',c:60},
+ {id:'pen',n:'Highlighters',d:'Grad students sift 2× faster.',c:15},
+ {id:'cof',n:'Department coffee machine',d:'Academics sift 2× faster.',c:60},
  {id:'tex',n:'LaTeX templates',d:'Monkeys type 1.5× faster.',c:250},
  {id:'arx',n:'arXiv preprints',d:'2× citations.',c:600},
  {id:'fut',n:'Banana futures',d:'+50% bananas from every problem.',c:1500},
- {id:'grn',n:'NSF grant',d:'Grad students and postdocs review 3× faster.',c:4000},
+ {id:'grn',n:'NSF grant',d:'Grad students and postdocs sift 3× faster.',c:4000},
  {id:'plt',n:'Banana plantation',d:'Golden bananas appear twice as often.',c:9000},
  {id:'adm',n:'Department administrator',d:'Hires monkeys, academics and capuchins for you, whenever you can afford the best-value one. Stays through every new problem.',c:3000,p:1},
- {id:'ten',n:'Tenure track',d:'Professors review 3× faster.',c:2.5e4},
- {id:'lea',n:'Proof assistant',d:'All reviewing 3× faster.',c:1e5},
+ {id:'ten',n:'Tenure track',d:'Professors sift 3× faster.',c:2.5e4},
+ {id:'lea',n:'grep',d:'Searches the slush for real words: all sifting 3× faster.',c:1e5},
  {id:'haw',n:'Conference in Hawaii',d:'3× citations.',c:5e5},
- {id:'zet',n:'Zeta-function plotter',d:'Typing and reviewing 2× faster.',c:3e6},
+ {id:'zet',n:'Zeta-function plotter',d:'Typing and sifting 2× faster.',c:3e6},
  {id:'hot',n:'Banana hotline',d:'Golden banana effects last twice as long.',c:2e7},
- {id:'dbl',n:'Double-blind review',d:'All reviewing 4× faster.',c:1.5e8}];
+ {id:'dbl',n:'Second readers',d:'Every page gets a second pair of eyes: all sifting 4× faster.',c:1.5e8}];
 /* Study: upgrades that only make solving stronger (bought by hand; the administrator never touches them) */
 const STUDY=[
  {id:'fl',n:'Flashcards',d:'Momentum can stack 10 higher.',c:40},
@@ -888,7 +888,7 @@ const priceRamp=(st=S.stage||0)=>S.prob>0?10:10**Math.min(1,st/6),CK=()=>K()*pri
 const goal=i=>ST[i].g*K();
 const JOURNALS=['the Annals of Simian Mathematics','Inventiones Bananae','the Journal of Primate Number Theory','Acta Monkeyca','Primates of Mathematics','Duke Mathematical Jungle Journal','Publications Mathématiques de l’IHÉS (Institut des Hautes Études Simiennes)','the Annals of Mathematics, somehow'];
 const TM=[1,3,8,20],LV=[3,8,15,25,40],LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
-const BUFF={fr:{n:'Banana frenzy',m:7,d:30,col:'#ffd23f',t:'typing ×7'},eu:{n:'Eureka!',m:10,d:20,col:'#5cc8ff',t:'review ×10'},cs:{n:'Capuchin stampede',m:10,d:25,col:'#f0a35e',t:'ferrying ×10'}};
+const BUFF={fr:{n:'Banana frenzy',m:7,d:30,col:'#ffd23f',t:'typing ×7'},eu:{n:'Eureka!',m:10,d:20,col:'#5cc8ff',t:'sifting ×10'},cs:{n:'Capuchin stampede',m:10,d:25,col:'#f0a35e',t:'ferrying ×10'}};
 const qCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const CLS=(()=>{try{const s=JSON.parse(localStorage.getItem('monkeys-class')||'null');return s&&qCode&&s.code===qCode?s:null}catch(e){return null}})();
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
@@ -926,7 +926,7 @@ const medalGain=()=>Math.max(0,medalsAt((S.lifeW||0)+(S.revRun||0)/K())-(S.medal
 /* production: sum over hires, then multiply (R = M · Σ n_i r_i u_i) */
 /* sinks: each costs 2× the last, so they soak up spare bananas and citations.
  A golden monkey types like 100 of your best monkey, needs no seat, and is never distracted and never runs off.
- A tenured professor reviews like 100 of your best academic, is never bored, and stays through every new problem. */
+ A tenured professor sifts like 100 of your best academic, is never bored, and stays through every new problem. */
 const sinkOn=()=>S.stage>=1||S.prob>0||(S.gm||0)+(S.tn||0)>0,SINK=100,bestG=()=>GENS.filter(g=>g.s<=S.stage).pop(),bestA=()=>ACS.filter(g=>g.s<=S.stage).pop();
 const gmCost=()=>150*bestG().c*CK()*2**(S.gm||0),tnCost=()=>150*bestA().c*CK()*2**(S.tn||0);
 const gmU=()=>SINK*bestG().r*2**S.tw*(1+.5*S.br)*K(),tnU=()=>SINK*bestA().r*(has('cof')?2:1)*(lgo('ms')?1.5:1);
@@ -951,8 +951,8 @@ const LGO=[
  {id:'wb',n:'Wheelbarrows',d:'Capuchins carry 4× as many pages.',c:400,s:0},
  {id:'rb',n:'Rope bridge',d:'Round trips are 2× faster.',c:2500,s:1},
  {id:'un',n:'Intern union',d:'For every 5 capuchins, a 6th joins unpaid.',c:9000,s:1},
- {id:'pa',n:'Paper-airplane express',d:'Every 30 seconds, a fleet of paper airplanes flies 30 seconds of typing straight to the inbox.',c:3e4,s:2},
- {id:'ms',n:'Mail sorting',d:'Pages arrive sorted: academics review 1.5× faster.',c:8e4,s:2},
+ {id:'pa',n:'Paper-airplane express',d:'Every 30 seconds, a fleet of paper airplanes flies 30 seconds of typing straight to the slush pile.',c:3e4,s:2},
+ {id:'ms',n:'Pre-sorted slush',d:'Pages arrive pre-sorted: academics sift 1.5× faster.',c:8e4,s:2},
  {id:'zl',n:'Zip line',d:'Round trips are 3× faster.',c:5e5,s:3},
  {id:'pt',n:'Pneumatic tubes',d:'Ferrying ×5.',c:8e6,s:4},
  {id:'cb',n:'Conveyor belt',d:'Ferrying ×10.',c:2e8,s:5},
@@ -986,6 +986,9 @@ const twCost=()=>80*10**S.tw*CK(),brCost=()=>300*7**S.br*CK(),rsCost=r=>r.c*CK()
 /* a right answer pays about 3 seconds of full-focus output, ×1/3/8/20 for difficulty, so solving keeps pace with production all game */
 const reward=t=>nice(TM[t-1]*(4*K()+3*rate(1))*(1+.1*Math.min(S.streak,10))*(has('fut')?1.5:1)*(S.insp>0?3:1)*studyM());
 const coher=()=>Math.min(.97,.06+.11*S.stage+.006*totL());
+/* flavour only: the usable sentences your academics have fished out of the junk. One per ~2,000 pages at 6% coherence, one per ~120 at 97%.
+ Nothing in the economy reads it: pages sifted still drive lemmas and citations exactly as before. */
+const finds=n=>Math.floor(n*coher()/120);
 function review(n){n=Math.max(0,Math.min(n,S.inbox));S.inbox-=n;S.proof+=n;S.revRun=(S.revRun||0)+n;const c=n*citM();S.cit+=c;S.citTot+=c;return n}
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No'];{const U=['','U','D','T','Qa','Qi','Sx','Sp','O','N'],T=['','Dc','Vg','Tg','Qag','Qig','Sxg','Stg','Og','Ng','Ce'];for(let k=11;k<=101;k++){const n=k-1;SUF.push(U[n%10]+T[Math.floor(n/10)])}}
 function fmt(n){if(!Number.isFinite(n))return n>0?'∞':'0';if(n<0)return'−'+fmt(-n);if(n<1000)return n<10&&n%1?n.toFixed(1):''+Math.floor(n);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length||S.numf==='sci')return n.toExponential(2).replace('+','');const v=n/10**(3*i);return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+SUF[i]}
@@ -1011,7 +1014,7 @@ function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach
 /* pages actually reviewed per second (smoothed); the HUD shows this, not the academics' capacity */
 var revAct=0,ferAct=0;
 /* offline progress */
-{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} reviewed. Solve a problem to refocus them.`),400)}}
+{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
 function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
@@ -1184,11 +1187,11 @@ function renderShop(){
   if(!S.gsvc)h+=row('#3a3d42',S.gor?'Hire another gorilla':'Gorilla bodyguard',S.gor||'',g_>=nb_?`Every building has its gorilla (${fmt(g_)} of ${fmt(nb_)}). A new building will need one too.`:S.gor?`${fmt(g_)} of ${fmt(nb_)} buildings guarded. Each gorilla guards one building: it chases that building's runaways, inside and across the campus. Each costs 1.6× the last.`:`Guards one building${nb_>1?` (you have ${fmt(nb_)})`:''}: smacks its runaway monkeys back to their desks. Misses 50% of the time until you feed it.`,'gor','');
   h+=`<div class="row"><span class="sw" style="background:#1d2b2b"></span><div class="nm">Gorilla Bodyguard Services${S.gsvc?'<span class="own">on</span>':''}</div><div class="ds">A gorilla in every building, now and in every building you add. In return they take ${GSVC*100}% of every banana you earn.${S.gsvc?` Taken so far: ${fmt(S.gsvcTot||0)} bananas.`:S.gor?' Your own gorillas wait in the break room while you subscribe.':''}</div><button class="aut gsvcB${S.gsvc?' on':''}" aria-pressed="${!!S.gsvc}">${S.gsvc?'Cancel':'Sign up'}</button></div>`}
   if(S.gor||S.gsvc)h+=row('#3a3d42',S.gor>1?'Feed the gorillas':'Feed the gorilla',S.gfeed,`Your ${gorN()>1?'gorillas miss':'bodyguard misses'} ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed','')}
- else if(S.stab==='ac'){h=`<p class="lede">Pages only count once they pass peer review. Academics review the pages in the ivory tower's inbox; reviewed pages earn citations. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
-  for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Reviews ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}
-  if(sinkOn())h+=row('#9b7b5a','Tenured professor',S.tn||'',`Reviews like ${SINK} ${bestA().n.toLowerCase()}s: ${fmt(tnU()*aMul()/focusM())} pg/s each. Never bored, and stays through every new problem: tenure is forever. Each costs 2× the last.`,'tn','ac')}
+ else if(S.stab==='ac'){h=`<p class="lede">Monkey pages are almost all junk. Academics sift the slush pile in the ivory tower, binning the gibberish and keeping the rare usable sentence for the manuscript. Every page sifted earns citations and counts toward the lemma. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
+  for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Sifts ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}
+  if(sinkOn())h+=row('#9b7b5a','Tenured professor',S.tn||'',`Sifts like ${SINK} ${bestA().n.toLowerCase()}s: ${fmt(tnU()*aMul()/focusM())} pg/s each. Never bored, and stays through every new problem: tenure is forever. Each costs 2× the last.`,'tn','ac')}
  else if(S.stab==='lg'){const F=ferryRate(),T=rate(),bott=F<T*.95;
-  h=`<p class="lede">Monkeys type into the outbox. Capuchin interns carry pages to the ivory tower's inbox, where the academics review them. Paid in bananas. Click the paper stack to carry ${fmt(curCap())} pages yourself.</p><p class="sm lgst">Ferrying <b>${fmt(F)}</b>/s vs typing <b>${fmt(T)}</b>/s${bott?' · <b class="bad">the capuchins are the bottleneck</b>':' · keeping up'}. Outbox topples at ${fmt(topAt())} pages.</p>`+bulkBar()+admBar();
+  h=`<p class="lede">Monkeys type into the outbox. Capuchin interns carry pages to the ivory tower's slush pile, where the academics sift them. Paid in bananas. Click the paper stack to carry ${fmt(curCap())} pages yourself.</p><p class="sm lgst">Ferrying <b>${fmt(F)}</b>/s vs typing <b>${fmt(T)}</b>/s${bott?' · <b class="bad">the capuchins are the bottleneck</b>':' · keeping up'}. Outbox topples at ${fmt(topAt())} pages.</p>`+bulkBar()+admBar();
   h+=row('#c98a4b','Capuchin intern',capN(),`Carries ${fmt(capC())} pages per ${tripS()<1?tripS().toFixed(2):tripS().toFixed(1)}s round trip: ${fmt(capC()/tripS()*frMul())} pg/s each.${S.capF?` ${fmt(S.capF)} joined free after your papers.`:''}`,'c:cap','',false,has('adm'));
   for(const r of LGL)h+=row('#f0a35e',r.n,lgl(r.id)||'',r.d,'l:'+r.id,'');
   const nl=LGO.find(r=>!lgo(r.id)&&r.s>S.stage);for(const r of LGO.filter(r=>!lgo(r.id)&&(r.s<=S.stage||r===nl)).slice(0,5)){const lock=r.s>S.stage;h+=row(lock?'#3a4a42':'#e8c07a',lock?'???':r.n,'',lock?`Publish lemma ${r.s} to find out.`:r.d,'o:'+r.id,'',lock)}
@@ -1284,24 +1287,24 @@ $('mast').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)r
 /* ---------- proof ---------- */
 const canPub=()=>S.stage<ST.length&&S.proof>=goal(S.stage)&&enL()>=req(ST[S.stage].m)&&S.rep>=.5;
 function renderProof(){
- $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the outbox. Capuchin interns, and you, carry them to the ivory tower's inbox, where academics peer-review them. Only reviewed pages count toward a lemma. Let the outbox grow past ${fmt(topAt())} pages and it topples, scattering a tenth of it.</li><li>Every lemma you publish draws more unpaid capuchin interns: 5, then 9, 16, 29… for each one.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li><li>Every right answer within 20 seconds adds <b>momentum</b> (watch the ⚡ timer by the topic): ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${grace()/60===1?'a minute':'2 minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. From 1¾ minutes idle they start making a run for the exit: most around 2 minutes, stragglers as late as 5. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
- $('lems').innerHTML=`<p class="ptitle">Problem ${S.prob+1}: <b>${PROB().n}</b></p>`+ST.map((s,i)=>{const ln=lemName(i);if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${ln}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${ln}</span><span class="sm">${fmt(goal(i))} reviewed pages · ${req(s.m)} mastery</span></div>`;
- return`<div class="lem"><span class="nm">Lemma ${i+1}: ${ln}</span><div class="req"><span>Reviewed</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div><div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('')+medalBox();
- const n=Object.keys(S.ach).length;$('awIntro').textContent=`${n} of ${ACH.length} earned. Each award adds 4% to typing and reviewing (now ×${achM().toFixed(2)}).`;
+ $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the outbox. Capuchin interns, and you, carry them to the ivory tower's slush pile, where academics sift them, binning the junk and keeping any usable sentence. Only sifted pages count toward a lemma. Let the outbox grow past ${fmt(topAt())} pages and it topples, scattering a tenth of it.</li><li>Every lemma you publish draws more unpaid capuchin interns: 5, then 9, 16, 29… for each one.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and sifting by 1.6 and unlocks new hires.</li><li>Every right answer within 20 seconds adds <b>momentum</b> (watch the ⚡ timer by the topic): ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${grace()/60===1?'a minute':'2 minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. From 1¾ minutes idle they start making a run for the exit: most around 2 minutes, stragglers as late as 5. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
+ $('lems').innerHTML=`<p class="ptitle">Problem ${S.prob+1}: <b>${PROB().n}</b></p>`+ST.map((s,i)=>{const ln=lemName(i);if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${ln}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${ln}</span><span class="sm">${fmt(goal(i))} pages sifted · ${req(s.m)} mastery</span></div>`;
+ return`<div class="lem"><span class="nm">Lemma ${i+1}: ${ln}</span><div class="req"><span>Sifted</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><p class="sm finds" id="pfind"></p><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div><div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('')+medalBox();
+ const n=Object.keys(S.ach).length;$('awIntro').textContent=`${n} of ${ACH.length} earned. Each award adds 4% to typing and sifting (now ×${achM().toFixed(2)}).`;
  $('aw').innerHTML=ACH.map(a=>`<div class="${S.ach[a[0]]?'got':''}"><b>${a[1]}</b>${a[2]}</div>`).join('');
  updProof();
 }
 function updProof(){
- $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.revRun||0)],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
- if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
+ $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages sifted',fmt(S.revRun||0)],['Usable sentences found',fmt(finds(S.revRun||0))],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;if($('pfind')){const nf=finds(S.proof);$('pfind').textContent=`Manuscript: ${fmt(nf)} usable sentence${nf===1?'':'s'} found so far (about 1 in every ${fmt(Math.round(120/coher()))} pages).`}$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
 $('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.proof=Math.max(0,S.proof-goal(S.stage));S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();if(!S.prob&&S.stage<=6)setTimeout(()=>toast(`Harder lemmas, pricier help: everything now costs ×${priceRamp().toFixed(1)} what it did at the start.`),2500);
- if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.revRun||0)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
- else{const g=GENS.find(x=>x.s===S.stage),a=ACS.find(x=>x.s===S.stage);toast(`Accepted by ${j}! +${fmt(bonus)} citations, ×1.6 output, ${fc} capuchins want an internship.${g?' New hire: '+g.n+'.':''}${a?' New reviewer: '+a.n+'.':''}`)}
+ if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.revRun||0)} pages sifted (${fmt(finds(S.revRun||0))} usable sentences) and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
+ else{const g=GENS.find(x=>x.s===S.stage),a=ACS.find(x=>x.s===S.stage);toast(`Accepted by ${j}! +${fmt(bonus)} citations, ×1.6 output, ${fc} capuchins want an internship.${g?' New hire: '+g.n+'.':''}${a?' New sifter: '+a.n+'.':''}`)}
  renderProof();renderShop();renderStars()});
 $('winBtn').onclick=()=>$('win').classList.remove('on');
 /* Fields Medals (prestige): L = floor(cbrt(W / 1e12)) where W = lifetime pages reviewed, each problem's pages counted in units of its K */
 function medalBox(){const done=S.stage>=ST.length,g=medalGain();if(!done&&!S.medals&&!S.prob)return`<p class="sm mbox">Prove all 8 lemmas to move on to the next Millennium Problem and earn Fields Medals.</p>`;
- return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, reviewing and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever reviewed: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale.</p>${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
+ return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, sifting and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever sifted: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale.</p>${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
 function nextProblem(){S.lifeW=(S.lifeW||0)+(S.revRun||0)/K();S.revRun=0;SK.b.length=SK.p.length=SK.i.length=SK.r.length=0;const got=medalsAt(S.lifeW)-S.medals;S.medals=medalsAt(S.lifeW);S.probsDone=(S.probsDone||0)+1;S.prob++;
  Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,gm:0,room:0,lastOk:Date.now(),inbox:0,cap:0,capF:0,lg:{}});S.ac={gs:1};lastB=null;
  $('win').classList.remove('on');confetti();sfx('pub');big(`${got} medal${got===1?'':'s'}`,'#ffd23f',PROB().n);toast(`New problem: ${PROB().n}. Everything costs and earns 10¹⁵× more, and your medals give ×${medM().toFixed(2)}.`,1);checkAch();save();renderProof();renderShop();newProb()}
@@ -1330,7 +1333,7 @@ $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),
  if(YPOS.length&&Zv>=.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const q of YPOS){const d=Math.hypot(q[0]-bx,q[1]-by);if(d<bd){bd=d;best=q}}if(best&&bd<=Math.max(9,cv.width/45)){sendBack(best[3],best[2]);YHIT=performance.now();sfx('bonk');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
  if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best,curBld());sfx('bonk');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
  if(Zv>=.5)return;const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;PTR=[bx,by];
- if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it at the inbox','#fff')}return}
+ if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it on the slush pile','#fff')}return}
  if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}});
 /* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
 var MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
@@ -1345,7 +1348,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&carry>0){S
 $('gold').addEventListener('click',()=>{{const r=$('gold').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30,undefined,130)}sfx('gold');big('GOLDEN!','#ffd23f');$('gold').hidden=true;goldAt=performance.now()+goldGap();S.golds++;const dur=has('hot')?2:1,r=Math.random(),b=$('gold').getBoundingClientRect(),rb=room.getBoundingClientRect(),x=b.left-rb.left+29,y=b.top-rb.top+29;let msg;
  if(r<.25){S.buffs.push({k:'fr',e:Date.now()+BUFF.fr.d*1000*dur});msg=`Banana frenzy! Typing ×7 for ${BUFF.fr.d*dur}s.`}
  else if(r<.42){S.buffs.push({k:'cs',e:Date.now()+BUFF.cs.d*1000*dur});msg=`Capuchin stampede! Ferrying ×10 for ${BUFF.cs.d*dur}s.`}
- else if(r<.58){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Reviewing ×10 for ${BUFF.eu.d*dur}s.`}
+ else if(r<.58){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Sifting ×10 for ${BUFF.eu.d*dur}s.`}
  else if(r<.75){const g=gCut(Math.max(30*K(),reward(tier())*6));S.coins+=g;msg=`Lucky bunch! +${fmt(g)} bananas.`}
  else if(r<.9){const c=Math.max(20*K(),revAct*citM()*150);S.cit+=c;S.citTot+=c;msg=`Citation storm! +${fmt(c)} citations.`}
  else{S.insp+=5;msg='Inspiration! Your next 5 correct answers pay ×3 bananas.';$('insp').hidden=false;$('insp').textContent=`Inspired ×3 (${S.insp} left)`}
@@ -1524,7 +1527,10 @@ function drawRoom(t){
   // the chalkboard: proof progress for the current lemma
   const b0=isoT(.4,0),b1=isoT(M-.4,0);
   poly([up(b0,10),up(b1,10),up(b1,33),up(b0,33)],'#6b4426');poly([up(b0,11),up(b1,11),up(b1,32),up(b0,32)],'#1d4a37');
-  c2.strokeStyle='rgba(238,243,232,.6)';c2.lineWidth=1;c2.beginPath();for(let r=0;r<3;r++){let k=.06,s=r*7+S.stage;while(k<.9){const len=.05+((s*37)%10)/80,p=up(lerp(b0,b1,k),27-r*4),q=up(lerp(b0,b1,Math.min(.94,k+len)),27-r*4);c2.moveTo(p[0],p[1]);c2.lineTo(q[0],q[1]);k+=len+.04;s++}}c2.stroke();
+  /* the lemma gets written out on the board line by line as pages are sifted; the newest phrase glints gold */
+  {const pr0=S.stage<ST.length?Math.min(1,S.proof/goal(S.stage)):1,seg=[];for(let r=0;r<3;r++){let k=.06,s=r*7+S.stage;while(k<.9){const len=.05+((s*37)%10)/80;seg.push([up(lerp(b0,b1,k),27-r*4),up(lerp(b0,b1,Math.min(.94,k+len)),27-r*4)]);k+=len+.04;s++}}
+   const nS=Math.floor(pr0*seg.length);c2.strokeStyle='rgba(238,243,232,.6)';c2.lineWidth=1;c2.beginPath();for(let i=0;i<nS;i++){c2.moveTo(...seg[i][0]);c2.lineTo(...seg[i][1])}c2.stroke();
+   if(nS>0&&nS<seg.length&&revAct>.01){c2.strokeStyle=`rgba(255,210,63,${.5+.4*Math.sin(t*5)})`;c2.beginPath();c2.moveTo(...seg[nS-1][0]);c2.lineTo(...seg[nS-1][1]);c2.stroke()}}
   const pr=S.stage<ST.length?Math.min(1,S.proof/goal(S.stage)):1;poly([up(b0,14),up(b1,14),up(b1,16),up(b0,16)],'#0f2a1f');poly([up(b0,14),up(lerp(b0,b1,pr),14),up(lerp(b0,b1,pr),16),up(b0,16)],'#5cc8ff');
   // carpet, and a plaque
   for(let x=0;x<M;x++)for(let y=0;y<M;y++)poly([isoT(x,y),isoT(x+1,y),isoT(x+1,y+1),isoT(x,y+1)],(x+y)%2?'#4b3d7a':'#433670');
@@ -1552,9 +1558,12 @@ function drawRoom(t){
    desk(X,Y,'#5a3a22','#3f2816','#33200f');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+2,Y-9,2,2,'#e9e2d0');rPos.push([X,Y])}
   else if(o[0]==='e'){/* an empty seat: a desk with its typewriter under a dust cover */desk(X,Y,...TH.dk);c2.globalAlpha=.35;desk(X,Y,'#000','#000','#000');c2.globalAlpha=1;rect(X-3,Y-8,6,3,'#77736b');rect(X-3,Y-8,6,1,'#8e8a80')}
   else if(o[0]==='r'){person(X,Y+dropY('r',o[2],t)+jumpY(o[2]+5,t),o[1],o[2],t);desk(X,Y,'#e9e2d0','#b8ad95','#9a8f78');rect(X-4,Y-8,5,2,'#fff');rect(X-3,Y-9,5,1,'#f0ece0');rect(X+1,Y-7,1,1,'#e23b3b');rPos.push([X,Y])}
-  else if(o[0]==='x'){/* the mailbox reviewed papers are posted into: blue, on a post, its red flag up while mail is arriving */
-   MBX=[X,Y-17];rect(X,Y-12,2,12,'#6b4426');rect(X-5,Y-21,11,9,'#2d5fb0');rect(X-4,Y-22,9,1,'#2d5fb0');rect(X-3,Y-23,7,1,'#2d5fb0');rect(X-5,Y-21,1,9,'#1f4688');rect(X-3,Y-18,7,1,'#0e1e40');
-   c2.font='bold 4px monospace';c2.fillStyle='#fff';c2.fillText('MAIL',X-4,Y-13);const up_=revAct>.01;rect(X+6,Y-(up_?24:18),1,up_?8:3,'#7a7f86');rect(X+6,Y-(up_?24:18),3,2,'#e23b3b')}
+  else if(o[0]==='x'){/* the manuscript stand (formerly the mailbox): where usable sentences end up */
+   /* the manuscript: a lectern where the gold finds collect, its stack growing with the usable sentences found for this lemma */
+   MBX=[X,Y-19];const nf=finds(S.proof||0),sh=Math.min(8,1+Math.floor(Math.log2(1+nf))),glow=revAct>.01?.12+.08*Math.sin(t*4):0;rect(X-1,Y-12,2,12,'#6b4426');rect(X-4,Y-1,8,2,'#4a2c18');
+   poly([[X-7,Y-13],[X+7,Y-17],[X+7,Y-14],[X-7,Y-10]],'#8a5a3b');for(let z=0;z<sh;z++)poly([[X-5,Y-14-z],[X+5,Y-18-z],[X+5,Y-17-z],[X-5,Y-13-z]],z%2?'#fffbe8':'#f0ead8');
+   rect(X+2,Y-17-sh,1,5,'#c8433a');if(glow>0){c2.globalAlpha=glow;c2.fillStyle='#ffd23f';c2.beginPath();c2.arc(X,Y-16-sh/2,7,0,7);c2.fill();c2.globalAlpha=1}
+   c2.font='bold 4px monospace';c2.fillStyle='#ffd23f';c2.fillText('DRAFT',X-6,Y-21-sh)}
   else if(o[0]==='i'){/* the inbox: a tray on a little table, with a stack that grows with the delivered pages */
    if(o[1]===0){IP=[X,Y];IHIT=[X,Y-6]}IBs[o[1]]=[X,Y];IHITS.push([X,Y-6]);desk(X,Y,'#7d5cff','#5b3fd0','#46309f');rect(X-6,Y-10,12,3,'#3a2a80');rect(X-5,Y-11,10,1,'#9d86ff');
    const ih=S.inbox<1?0:Math.min(14,1+Math.round(Math.log10(S.inbox/LN+1)*1.6));for(let i=0;i<ih;i++)rect(X-4+(hsh(i*5.3)-.5)*2,Y-12-i,8,1,i%3?'#f4f0e2':'#fffbe8');
@@ -1579,8 +1588,15 @@ function drawRoom(t){
  mPos.forEach((p,k)=>{if(!typing||k%3||k>90)return;const q=(t*.42+k*.31)%1,x=p[0]+(PP[0]-p[0])*q,y=p[1]-12+(PP[1]-4-pileH-p[1]+12)*q-Math.sin(q*Math.PI)*16;fsheet(x,y,q,k)});
  rPos.forEach((p,j)=>{if(!canRev)return;if(j%2===0){const q=(t*.5+j*.27)%1,x=RP[0]+(p[0]-RP[0])*q,y=RP[1]-14+(p[1]-10-RP[1]+14)*q-Math.sin(q*Math.PI)*14;fsheet(x,y,q,j+3)}
   const q=(t*.7+j*.41)%1;c2.globalAlpha=1-q;rect(p[0]-1+Math.sin(j+q*5)*3,p[1]-20-q*18,2,2,'#86e3a6');c2.globalAlpha=1;
-  /* a reviewed page, stamped with a green tick, flies off the desk and into the mailbox */
-  if(MB&&j%2===1&&j<70){const q2=(t*.45+j*.23)%1,x=p[0]+(MB[0]-p[0])*q2,y=p[1]-12+(MB[1]-p[1]+12)*q2-Math.sin(q2*Math.PI)*(18+hsh(j)*10);c2.globalAlpha=q2>.9?(1-q2)*10:1;fsheet(x,y,q2,j+7);rect(x-1,y-1,1,1,'#2e9e4f');rect(x,y,1,1,'#2e9e4f');rect(x+1,y-1,1,1,'#2e9e4f');rect(x+2,y-2,1,1,'#2e9e4f');c2.globalAlpha=1}});
+  /* sifting: almost every page is junk, crumpled and lobbed into the recycling bin by the desk; every so often one
+   turns out to hold a usable sentence, glows gold and flies to the manuscript. How often follows the prose's coherence (flavour only) */
+  if(j<70){const bx=p[0]+9,by=p[1]-3;rect(bx-2,by-5,5,6,'#4f6f82');rect(bx-2,by-5,5,1,'#7a9aad');rect(bx-1,by-3,1,3,'#3f5a6a');rect(bx+1,by-3,1,3,'#3f5a6a');
+   const full=Math.min(3,Math.floor(Math.log10(1+(S.proof||0))/3));for(let z=0;z<full;z++)rect(bx-2+z*2-(z>1?1:0),by-6-(z===2?1:0),2,1,z%2?'#e6e0cc':'#fffbe8');
+   const per=1.1+hsh(j)*.7,cyc=t/per+hsh(j*3.1),n=Math.floor(cyc),q2=cyc-n,gold=hsh(n*7.7+j*1.3)<.015+.08*coher();
+   if(gold&&MB){const x=p[0]+(MB[0]-p[0])*q2,y=p[1]-12+(MB[1]-p[1]+12)*q2-Math.sin(q2*Math.PI)*(22+hsh(j)*10);c2.globalAlpha=(q2>.9?(1-q2)*10:1)*.35;c2.fillStyle='#ffd23f';c2.beginPath();c2.arc(x,y,6,0,7);c2.fill();
+    c2.globalAlpha=q2>.9?(1-q2)*10:1;rect(x-3,y-2,6,4,'#ffe58a');rect(x-2,y-1,4,1,'#b8860b');rect(x-2,y+.5,3,1,'#b8860b');if((t*8+j)%2<1)rect(x+3,y-4,1,1,'#fff');c2.globalAlpha=1;
+    if(q2<.18){c2.globalAlpha=1-q2/.18;c2.font='bold 6px monospace';c2.fillStyle='#ffd23f';c2.fillText('found one!',p[0]-15,p[1]-24-q2*20);c2.globalAlpha=1}}
+   else if(q2<.6){const u=q2/.6,x=p[0]+(bx-p[0])*u,y=p[1]-12+(by-6-p[1]+12)*u-Math.sin(u*Math.PI)*10;rect(x-1,y-1,3,3,'#e6e0cc');rect(x,y-1,1,1,'#fffbe8');rect(x-1,y+1,1,1,'#b9b2a0')}}});
  /* paper weather, part 2: loose sheets drifting down through the room */
  {const na=weatherN(rate(),40,4);for(let i=0;i<na;i++){const q=(t*(.05+hsh(i*2.1)*.06)+hsh(i*8.8))%1,x=w*(.1+.8*hsh(i*4.4))+Math.sin(t*.8+i)*14,y=-10+q*(h*.85);c2.globalAlpha=Math.min(1,(1-q)*4);fsheet(x,y,(t*.3+i*.13)%1,i);c2.globalAlpha=1}}
  // capuchin interns run armfuls from each outbox to its inbox and back (up to 12 sprites a lane)
@@ -1768,7 +1784,7 @@ function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
  if(lv==='wing')drawWing(t);else if(lv==='world')drawWorld(t,hires);else{
   if(Zv<1){c2=rcx;drawRoom(t);c2=cx0}
   if(Zv<=0){if(cv.width!==rc.width||cv.height!==rc.height){cv.width=rc.width;cv.height=rc.height}c2.setTransform(1,0,0,1,0,0);c2.drawImage(rc,0,0);fxOverlay(rc.width,rc.height,SC,t);
-   const cb=curBld(),lbl=`${cb?'The '+BNAME[bKind(cb)].toLowerCase()+', one of your campus workshops':'Your workshop'}. Click the paper stack, or press Enter, to carry pages to the academics' inbox.`;if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
+   const cb=curBld(),lbl=`${cb?'The '+BNAME[bKind(cb)].toLowerCase()+', one of your campus workshops':'Your workshop'}. Click the paper stack, or press Enter, to carry pages to the academics' slush pile.`;if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
   else drawCampus(t,Zv,hires)}
  /* hovering a building, room or the planet names it */
  if(VHOV&&VH.length){const v=VH.find(x=>x[5]===VHOV);if(v){const fs=Math.max(5,Math.round(10*cv.width/Math.max(1,CW))),cx_=(v[0]+v[2])/2;c2.setTransform(1,0,0,1,0,0);c2.font=`bold ${fs}px monospace`;const tw_=Math.ceil(c2.measureText(VHOV).width),y_=Math.max(fs+2,v[1]);rect(cx_-tw_/2-3,y_-fs-1,tw_+6,fs+4,'rgba(0,0,0,.75)');c2.fillStyle='#ffd23f';c2.fillText(VHOV,Math.round(cx_-tw_/2),y_+1)}}
@@ -2045,8 +2061,8 @@ function frame(now){
  const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
  hudT+=dt;if(hudT>.12){hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
-  $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);{const idle=ferAct<fr*.9;$('pF').textContent=`ferry ${fmt(ferAct)}/s${idle?` · can do ${fmt(fr)}`:''}`;$('pF').title=idle?'The capuchins can only carry what the monkeys have typed into the outbox.':''}$('pI').textContent=`inbox ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);/* what the academics actually review: limited by what reaches their inbox; their spare capacity shows only when they're waiting */
-  {const starved=revAct<rr*.9;$('pR').textContent=`review ${fmt(revAct)}/s${starved?` · can do ${fmt(rr)}`:''}`;$('pR').title=starved?'The academics review only pages in their inbox, so ferrying is the limit right now.':''}
+  $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);{const idle=ferAct<fr*.9;$('pF').textContent=`ferry ${fmt(ferAct)}/s${idle?` · can do ${fmt(fr)}`:''}`;$('pF').title=idle?'The capuchins can only carry what the monkeys have typed into the outbox.':''}$('pI').textContent=`slush ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);/* what the academics actually review: limited by what reaches their inbox; their spare capacity shows only when they're waiting */
+  {const starved=revAct<rr*.9;$('pR').textContent=`sifting ${fmt(revAct)}/s${starved?` · can do ${fmt(rr)}`:''}`;$('pR').title=starved?'The academics can only sift pages that reach their slush pile, so ferrying is the limit right now.':''}
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();
   let fc='';if(fm<1)fc=`<span class="dis" title="Solve a problem to refocus them">Distracted · output ×${fm.toFixed(2)}</span>`;else if(idl>gr-15&&(nGen()||nAc()))fc=`<span class="rst">Restless · ${Math.ceil(gr-idl)}s</span>`;
   $('buffs').innerHTML=fc+(S.mom>0?`<span class="mom">Momentum ${Math.min(S.mom,momCap())} · ×${fmt(momM())}</span>`:'')+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');

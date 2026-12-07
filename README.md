@@ -46,6 +46,14 @@ Each topic in units 1–3 mixes its original problems with new problem types (ab
   - Radicals: simplify √n (√54 = 3√6), products √a · √b, and rationalize k/√m and √a/√b. The checker already rejects an unsimplified radical with "simplify" and a decimal with "give the exact answer".
 - **Pythagorean Theorem (3C–3D):** the triangle-inequality range, the area of a tilted square from its coordinates, and the altitude to the hypotenuse.
 
+## The slush pile (flavour)
+
+The academics don't peer-review the monkeys' pages. They sift them. Almost every page is gibberish: it gets crumpled and lobbed into the recycling bin beside each desk. Once in a while a page holds a usable sentence. That page glows gold and flies to the DRAFT manuscript stand, whose stack grows as finds pile up.
+
+How often that happens follows the prose's coherence, which rises with each lemma. The Proof tab counts the usable sentences found so far, and the chalkboard writes the lemma out line by line as the Sifted bar fills.
+
+None of this changes the numbers: pages sifted is exactly what pages reviewed used to be. The research upgrades are renamed: Highlighters, grep, Second readers and Pre-sorted slush.
+
 ## The math behind the game
 
 The economy follows the formulas that make idle games like Cookie Clicker work:
