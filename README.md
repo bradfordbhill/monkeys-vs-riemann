@@ -14,7 +14,8 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 
 | What | Formula |
 |---|---|
-| Price of the next hire | P(n) = 10 · P₀ · K · 1.15ⁿ (every price in the game is ×10 the base cost, to stretch the game out) |
+| Price of the next hire | P(n) = P₀ · K · r · 1.15ⁿ |
+| Price ramp | r = 10^(lemmas published ÷ 6), capped at 10 (and 10 on every problem after the first); applies to every price in the game, so lemma 1 is unchanged and costs climb as you go |
 | Buying k at once | P₀ · K · 1.15ⁿ · (1.15ᵏ − 1) / 0.15 |
 | "Max" button | n_max = ⌊log₁.₁₅(0.15 · C / P₀ + 1)⌋ |
 | Production | sum over hires, then multiply: R = M · Σ nᵢ · rᵢ |
@@ -32,7 +33,7 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 - **Millennium Problems:** after the Riemann Hypothesis come P vs NP, Navier–Stokes, Yang–Mills, Hodge, Birch and Swinnerton-Dyer, the Poincaré conjecture (again), then open problems. Starting a new problem resets the lab and pays out Fields Medals.
 - **Department administrator (late game):** a research upgrade that unlocks once the Riemann Hypothesis is proved. Whenever your balance is above the reserve you set (a share of your bananas and citations to keep), it buys the best-value hire it can afford: monkeys, academics, and capuchins while ferrying is behind typing. Per-row toggles; it stays through every new problem. Saves that bought it earlier get the 3,000 citations back.
 - **Sparklines:** at the bottom of the side menu, three live pixel sparklines of the last 2 minutes: bananas (yellow, log scale), a tug-of-war between the workshop outbox (parchment, growing up) and the ivory tower inbox (purple, hanging down) with a dotted topple line, so you can see whether the capuchins or the academics are the bottleneck, and reviewed pages toward the next lemma (blue). Publishing a lemma spends its reviewed pages, so the blue line drops back to zero.
-- **Workshop seats:** the workshop holds 20 primates. Expanding it (paid in citations, 250K × 5^level) doubles the seats each time, so hiring stops at 20 · 2^level until you expand. The seated monkeys' colors follow the mix of primates you actually own (largest-remainder split over the visible desks, lightly scattered), so new hires don't repaint the room.
+- **Workshop seats:** the workshop holds 20 primates. Expanding it (paid in citations, 25 · K · r × 5^level) doubles the seats each time, so hiring stops at 20 · 2^level until you expand. The seated monkeys' colors follow the mix of primates you actually own (largest-remainder split over the visible desks, lightly scattered), so new hires don't repaint the room.
 - **Buy all:** every shop tab has a Buy all button that buys each row you can afford, once, from the bottom of the tab up, at the current ×1/×10/×100/Max setting.
 - **Reset game…** (in the Proof tab) asks "Reset everything?" first, then erases all progress on that device, including medals and the story, and starts over.
 - **Campus:** at 60 hires the view zooms out from the workshop to a campus. Each 25% more hires adds a building. Landmarks come first, then dorms, offices and labs. The next building is a construction site that rises with every hire.

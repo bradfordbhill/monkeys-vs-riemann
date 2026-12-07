@@ -689,8 +689,9 @@ const PROB=()=>S.prob<PROBS.length?PROBS[S.prob]:{n:`Open problem #${S.prob-PROB
 const lemName=i=>{const P_=PROB();return P_.lem?P_.lem[i]:ST[i].n};
 const lemText=i=>{const P_=PROB();return i<2?ST[i].t:P_.t?P_.t[i-2]:ST[i].t};
 const K=()=>10**(15*Math.min(S.prob||0,MAXP));
-/* every price is ×10 (CK) to stretch the game; rewards, goals and output still scale with K */
-const CK=()=>10*K();
+/* prices ramp up as the proof goes on: ×1 for lemma 1, then ×10^(1/6) more per lemma published, ×10 from lemma 7 and on every later problem.
+ The early game is unchanged; rewards, goals and output still scale with K alone. */
+const priceRamp=(st=S.stage||0)=>S.prob>0?10:10**Math.min(1,st/6),CK=()=>K()*priceRamp();
 const goal=i=>ST[i].g*K();
 const JOURNALS=['the Annals of Simian Mathematics','Inventiones Bananae','the Journal of Primate Number Theory','Acta Monkeyca','Primates of Mathematics','Duke Mathematical Jungle Journal','Publications Mathématiques de l’IHÉS (Institut des Hautes Études Simiennes)','the Annals of Mathematics, somehow'];
 const TM=[1,3,8,20],LV=[3,8,15,25,40],LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
@@ -774,7 +775,7 @@ const nice=x=>x<1e15?Math.ceil(x):x;
 const bulkCost=(p0,n,k)=>nice(p0*CK()*1.15**n*(1.15**k-1)/.15);
 const maxAff=(p0,n,C)=>{const b=p0*CK()*1.15**n;return C<b?0:Math.floor(Math.log(.15*C/b+1)/Math.log(1.15))};
 const gcost=g=>bulkCost(g.c,S.g[g.id]||0,1),acost=g=>bulkCost(g.c,S.ac[g.id]||0,1);
-/* the workshop seats 20 × 2^L primates; each expansion costs 250 · 5^L · K citations (prices are ×10, CK) */
+/* the workshop seats 20 × 2^L primates; each expansion costs 25 · 5^L · CK citations (CK = K × the price ramp) */
 const roomCap=()=>20*2**(S.room||0),roomCost=()=>25*5**(S.room||0)*CK(),roomLeft=()=>Math.max(0,roomCap()-nGen());
 const twCost=()=>80*10**S.tw*CK(),brCost=()=>300*7**S.br*CK(),rsCost=r=>r.c*CK();
 /* a right answer pays about 3 seconds of full-focus output, ×1/3/8/20 for difficulty, so solving keeps pace with production all game */
@@ -964,7 +965,7 @@ const admBar=()=>has('adm')?`<div class="adm"><button class="aut${S.auto.on?' on
 function renderShop(){
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.stab));
  let h='';
- if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last.</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
+ if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last.${priceRamp()>1.01?` Prices on every tab are ×${priceRamp().toFixed(1)} now: they rise with each lemma you publish.`:''}</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
   for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.g[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} ${fmt(g.r*gMul())} pg/s each.`,'g:'+g.id,'',lock,!lock&&has('adm'))}
   h+=row('#7d5cff','Expand the workshop',S.room||'',roomCap()*2>ROOMV?`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}: ${fmt(roomCap()*2/ROOMV)} rooms in the wing. Paid in citations.`:`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}. A bigger room. Paid in citations.`,'room','ac');
   h+=S.tw<5?row(TW[S.tw+1][1],'Typewriter: '+TW[S.tw+1][0],'',`Doubles every primate's typing. Needs ${twReq()} mastery in your active units (you have ${enL()}).`,'tw',''):`<div class="row"><span class="sw" style="background:${TW[5][1]}"></span><div class="nm">Typewriter: ${TW[5][0]}</div><div class="ds">There is no better typewriter. ×32 typing.</div></div>`;
@@ -1076,7 +1077,7 @@ function renderProof(){
 function updProof(){
  $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.revRun||0)],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
-$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.proof=Math.max(0,S.proof-goal(S.stage));S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
+$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.proof=Math.max(0,S.proof-goal(S.stage));S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();if(!S.prob&&S.stage<=6)setTimeout(()=>toast(`Harder lemmas, pricier help: everything now costs ×${priceRamp().toFixed(1)} what it did at the start.`),2500);
  if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.revRun||0)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
  else{const g=GENS.find(x=>x.s===S.stage),a=ACS.find(x=>x.s===S.stage);toast(`Accepted by ${j}! +${fmt(bonus)} citations, ×1.6 output, ${fc} capuchins want an internship.${g?' New hire: '+g.n+'.':''}${a?' New reviewer: '+a.n+'.':''}`)}
  renderProof();renderShop();renderStars()});
