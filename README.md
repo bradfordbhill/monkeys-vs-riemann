@@ -1,0 +1,66 @@
+# Monkeys vs. Riemann
+
+A geometry incremental game for UHS Honors Geometry: solve problems, hire typewriter monkeys, get pages peer reviewed, and publish your way to the Riemann Hypothesis.
+
+## What's here
+
+- `public/index.html` is the game. It works on its own as a solo game, saved on each device.
+- `public/host.html` is the teacher screen for class games. Open `/host` on the projector.
+- `server.js` is a small class server with no dependencies. It serves both pages and runs class games: join codes, up to 36 players each, plus pause, units, lock, remove and end controls.
+
+## How a class game works
+
+1. The teacher opens `https://YOUR-SITE/host` and clicks **Start a class game**. A four-letter code appears.
+2. Students open `https://YOUR-SITE` on a phone or Chromebook, tap **Join class**, and type the code and their name. A link like `https://YOUR-SITE/?c=ABCD` skips typing the code.
+3. Each student gets a tile on the projector. Their monkeys' text streams faster as they hire more monkeys, and makes more sense as they publish lemmas and master topics: from `qjx;v` to "every nontrivial zero lies in the strip…". Tiles flash green on correct answers, shake on wrong ones and glow gold on publishing.
+4. Teacher controls:
+   - **Lockstep:** the whole class works the same problem at the same time, Kahoot-style. Pick a topic (or mixed from the units in play), a difficulty and a time limit (or none), then send it.
+     - Every device builds the identical problem, and the projector shows it big with a countdown and how many have answered.
+     - Answers lock in. Students don't see right or wrong until the reveal.
+     - Tiles show ✓ and an answer time, then turn green or red at the reveal.
+     - The reveal happens automatically when time runs out or everyone has answered. You can also reveal early.
+     - The reveal shows the answer, the explanation, the percent correct, the fastest three, and every answer students gave, with counts. Common wrong answers show up at a glance, or the vote for each choice on multiple choice.
+     - Then **Next problem**, **Change settings**, or **Back to free play**.
+   - **Pause** blacks out every student screen with "Eyes up front".
+   - **Units** pushes a set of units to everyone.
+   - **Lock** stops new joins.
+   - **Topics** shows class accuracy by topic, weakest first, and flags anything below 70%.
+   - Tap a tile to see one student's topic breakdown or remove them.
+   - **End** shows a podium and class totals.
+5. Class games start each student fresh. Their solo game stays saved separately on the device.
+
+Try it without students: `/host?demo` fills the board with 36 simulated students.
+
+## Putting it online (about 15 minutes, free)
+
+You need two free accounts: **GitHub** (to hold the files) and **Render** (to run the server).
+
+### 1. Put the files on GitHub
+1. Sign up at github.com, then click **+** (top right) and choose **New repository**. Name it `monkeys-vs-riemann` and click **Create repository**.
+2. On the new repo page, click **uploading an existing file**. Drag in `server.js`, `package.json`, `README.md` and the whole `public` folder. Click **Commit changes**.
+
+### 2. Run it on Render
+1. Sign up at render.com with your GitHub account.
+2. Click **New +**, choose **Web Service**, and pick your `monkeys-vs-riemann` repository.
+3. Settings:
+   - Runtime: **Node**
+   - Build command: leave blank, or `npm install`
+   - Start command: `node server.js`
+   - Instance type: **Free**
+4. Click **Create Web Service**. After a minute or two you'll get an address like `https://monkeys-vs-riemann.onrender.com`. That's YOUR-SITE.
+
+### 3. Before class
+- Free Render servers go to sleep after 15 minutes without visitors, and the first visit takes about a minute to wake them. Open `/host` five minutes before class.
+- Games live only in the server's memory. If the server restarts (redeploy, or sleep after class), the game code stops working. Students keep their progress on their devices, but a new game means a fresh start.
+- To update the game later, upload the changed files to GitHub. Render redeploys on its own.
+
+### Other options
+- **Your own laptop:** install Node 18+, then run `node server.js` in this folder. Students visit `http://YOUR-LAPTOP-IP:8080`. Many school networks block this, so test it first.
+- Railway, Fly.io and Glitch all run `node server.js` the same way.
+
+## Privacy
+The server stores only the name each student types, plus game stats (problems solved and missed by topic, progress, streaks). It keeps nothing on disk and forgets everything when it restarts. There are no accounts, cookies or analytics. Ask students to use a first name or nickname.
+
+## Limits
+- Up to 36 players per game.
+- Student stats come from their own browser, so a determined student could fake their score. It's a classroom game, not a test.

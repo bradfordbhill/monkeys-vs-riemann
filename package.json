@@ -1,0 +1,9 @@
+{
+  "name": "monkeys-vs-riemann",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Geometry incremental game with a classroom join mode",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,160 @@
+// Monkeys vs. Riemann: class server. No dependencies: `node server.js`.
+// Serves ./public and a small JSON API. All game state lives in memory; rooms vanish when idle or on restart.
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+
+const PORT = +process.env.PORT || 8080;
+const PUB = path.join(__dirname, 'public');
+const MAX_PLAYERS = 36, MAX_ROOMS = 300, ROOM_IDLE_MS = 6 * 3600e3, PLAYER_STALE_MS = 20e3;
+const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels: codes never spell words
+const TOPICS = 12, STAGES = 8;
+const TOPIC_IDS = ['ang', 'cong', 'quad', 'sim', 'pyt', 'spec', 'trig', 'uc', 'law', 'vol', 'coord', 'circ'];
+
+const rooms = new Map();
+const rnd = n => crypto.randomBytes(n).toString('hex');
+const now = () => Date.now();
+
+function newCode() {
+  for (let i = 0; i < 1000; i++) {
+    let c = ''; for (let j = 0; j < 4; j++) c += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)];
+    if (!rooms.has(c)) return c;
+  }
+  throw new Error('no codes left');
+}
+
+function cleanName(s) {
+  s = String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N} .'_-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  return s;
+}
+
+// Numbers from clients are untrusted: keep them finite and in range.
+const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
+function cleanState(s) {
+  s = s && typeof s === 'object' ? s : {};
+  const arr = (a, n, f) => Array.from({ length: n }, (_, i) => f(Array.isArray(a) ? a[i] : 0));
+  return {
+    stage: Math.round(num(s.stage, 0, STAGES)), prog: num(s.prog, 0, 1), proof: num(s.proof, 0, 1e300),
+    rate: num(s.rate, 0, 1e300), co: num(s.co, 0, 1), solved: Math.round(num(s.solved, 0, 1e7)), wrong: Math.round(num(s.wrong, 0, 1e7)),
+    streak: Math.round(num(s.streak, 0, 1e7)), best: Math.round(num(s.best, 0, 1e7)), rep: num(s.rep, 0, 1),
+    monkeys: Math.round(num(s.monkeys, 0, 1e9)), buff: ['fr', 'eu', ''].includes(s.buff) ? s.buff : '',
+    lv: arr(s.lv, TOPICS, v => Math.round(num(v, 0, 5))),
+    tr: arr(s.tr, TOPICS, v => [Math.round(num(v && v[0], 0, 1e6)), Math.round(num(v && v[1], 0, 1e6))]),
+    ls: s.ls && typeof s.ls === 'object' ? { n: Math.round(num(s.ls.n, 0, 1e6)), ok: !!s.ls.ok, a: String(s.ls.a ?? '').slice(0, 24), ms: Math.round(num(s.ls.ms, 0, 36e5)) } : null,
+  };
+}
+const score = st => st.stage + st.prog;
+
+function roomMeta(r) {
+  let ls = null;
+  if (r.ls) { let answered = 0; for (const p of r.players.values()) if (p.st.ls && p.st.ls.n === r.ls.n) answered++; ls = { ...r.ls, answered }; }
+  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, units: r.units, n: r.players.size, ls, now: now() };
+}
+function ranks(r) {
+  const ps = [...r.players.values()].sort((a, b) => score(b.st) - score(a.st) || b.st.solved - a.st.solved);
+  const m = new Map(); ps.forEach((p, i) => m.set(p.id, i + 1)); return m;
+}
+
+const routes = {
+  'GET /api/ping': () => ({ ok: true, app: 'monkeys-riemann' }),
+
+  'POST /api/host/create': () => {
+    for (const [c, r] of rooms) if (now() - r.touched > ROOM_IDLE_MS) rooms.delete(c);
+    if (rooms.size >= MAX_ROOMS) return [503, { error: 'Server is full. Try again later.' }];
+    const code = newCode(), key = rnd(16);
+    rooms.set(code, { code, key, created: now(), touched: now(), locked: false, paused: false, ended: false, units: null, players: new Map(), banned: new Set() });
+    return { code, key };
+  },
+
+  'POST /api/host/state': (b, r) => {
+    r.touched = now(); const rk = ranks(r);
+    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), st: p.st })) };
+  },
+
+  'POST /api/host/cmd': (b, r) => {
+    r.touched = now();
+    switch (b.cmd) {
+      case 'lock': r.locked = !!b.on; break;
+      case 'pause': r.paused = !!b.on; break;
+      case 'end': r.ended = !!b.on; r.paused = false; break;
+      case 'units': r.units = Array.isArray(b.units) ? [...new Set(b.units.map(u => Math.round(num(u, 1, 7))))].sort() : null; if (r.units && !r.units.length) r.units = null; break;
+      case 'ls': // lockstep: everyone gets the same seeded problem
+        if (!b.on) { r.ls = null; break; }
+        if (!TOPIC_IDS.includes(b.topic)) return [400, { error: 'unknown topic' }];
+        r.ls = { n: (r.lsN = (r.lsN || 0) + 1), seed: crypto.randomInt(2 ** 31), topic: b.topic, tier: Math.round(num(b.tier, 1, 4)), start: now(), dur: Math.round(num(b.dur, 0, 600)), reveal: false };
+        break;
+      case 'reveal': if (r.ls) r.ls.reveal = true; break;
+      case 'kick': { const p = r.players.get(String(b.id)); if (p) { r.banned.add(p.token); r.players.delete(p.id); } break; }
+      default: return [400, { error: 'unknown command' }];
+    }
+    return { room: roomMeta(r) };
+  },
+
+  'POST /api/join': (b, r) => {
+    r.touched = now();
+    if (b.id && b.token) { // rejoin after a reload
+      const p = r.players.get(String(b.id));
+      if (p && p.token === b.token) { p.seen = now(); return { id: p.id, token: p.token, name: p.name, room: roomMeta(r) }; }
+      if (r.banned.has(b.token)) return [403, { error: 'The host removed you from this game.' }];
+    }
+    if (r.ended) return [403, { error: 'That game has ended.' }];
+    if (r.locked) return [403, { error: 'The host has locked this game.' }];
+    if (r.players.size >= MAX_PLAYERS) return [403, { error: `This game is full (${MAX_PLAYERS} players).` }];
+    const name = cleanName(b.name);
+    if (!name) return [400, { error: 'Pick a name with letters or numbers.' }];
+    for (const p of r.players.values()) if (p.name.toLowerCase() === name.toLowerCase()) return [409, { error: 'Someone already has that name.' }];
+    const p = { id: rnd(6), token: rnd(16), name, joined: now(), seen: now(), st: cleanState({}) };
+    r.players.set(p.id, p);
+    return { id: p.id, token: p.token, name: p.name, room: roomMeta(r) };
+  },
+
+  'POST /api/sync': (b, r) => {
+    const p = r.players.get(String(b.id));
+    if (!p || p.token !== b.token) return [403, { error: r.banned.has(b.token) ? 'kicked' : 'unknown player', gone: true }];
+    p.seen = r.touched = now(); p.st = cleanState(b.st);
+    return { room: roomMeta(r), rank: ranks(r).get(p.id) };
+  },
+};
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
+
+function send(res, code, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  res.end(body);
+}
+
+function serveStatic(req, res) {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p === '/' ) p = '/index.html';
+  if (p === '/host' || p === '/teacher') p = '/host.html';
+  const f = path.normalize(path.join(PUB, p));
+  if (!f.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (err, data) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+    res.end(data);
+  });
+}
+
+http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x'), route = routes[`${req.method} ${u.pathname}`];
+  if (!u.pathname.startsWith('/api/')) return req.method === 'GET' || req.method === 'HEAD' ? serveStatic(req, res) : (res.writeHead(405), res.end());
+  if (!route) return send(res, 404, { error: 'not found' });
+  let body = '';
+  req.on('data', c => { body += c; if (body.length > 16384) { send(res, 413, { error: 'too large' }); req.destroy(); } });
+  req.on('end', () => {
+    if (res.writableEnded) return;
+    let b = {};
+    try { if (body) b = JSON.parse(body); } catch { return send(res, 400, { error: 'bad json' }); }
+    let room = null;
+    if (!/create|ping/.test(u.pathname)) {
+      room = rooms.get(String(b.code || '').toUpperCase());
+      if (!room) return send(res, 404, { error: 'No game with that code.', gone: true });
+      if (u.pathname.startsWith('/api/host/') && b.key !== room.key) return send(res, 403, { error: 'not the host' });
+    }
+    try {
+      const out = route(b, room);
+      Array.isArray(out) ? send(res, out[0], out[1]) : send(res, 200, out);
+    } catch (e) { console.error(e); send(res, 500, { error: 'server error' }); }
+  });
+}).listen(PORT, () => console.log(`Monkeys vs. Riemann on http://localhost:${PORT}  (teacher screen: /host)`));
