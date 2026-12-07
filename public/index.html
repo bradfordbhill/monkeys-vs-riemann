@@ -689,6 +689,8 @@ const PROB=()=>S.prob<PROBS.length?PROBS[S.prob]:{n:`Open problem #${S.prob-PROB
 const lemName=i=>{const P_=PROB();return P_.lem?P_.lem[i]:ST[i].n};
 const lemText=i=>{const P_=PROB();return i<2?ST[i].t:P_.t?P_.t[i-2]:ST[i].t};
 const K=()=>10**(15*Math.min(S.prob||0,MAXP));
+/* every price is ×10 (CK) to stretch the game; rewards, goals and output still scale with K */
+const CK=()=>10*K();
 const goal=i=>ST[i].g*K();
 const JOURNALS=['the Annals of Simian Mathematics','Inventiones Bananae','the Journal of Primate Number Theory','Acta Monkeyca','Primates of Mathematics','Duke Mathematical Jungle Journal','Publications Mathématiques de l’IHÉS (Institut des Hautes Études Simiennes)','the Annals of Mathematics, somehow'];
 const TM=[1,3,8,20],LV=[3,8,15,25,40],LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
@@ -722,7 +724,7 @@ const momM=()=>momB()**Math.min(S.mom||0,momCap());
 const grace=()=>st('caf')?120:60,idleS=()=>Math.max(0,(Date.now()-(S.lastOk||Date.now()))/1000);
 const focusM=()=>{const x=idleS()-grace();return x<=0?1:Math.max(.2,1-.8*x/60)};
 const studyM=()=>(st('fs')?2:1)*(st('qe')?3:1)*1.5**(S.pp||0);
-const ppCost=()=>100*8**(S.pp||0)*K(),stCost=r=>r.c*K();
+const ppCost=()=>100*8**(S.pp||0)*CK(),stCost=r=>r.c*CK();
 /* Fields Medals: L = floor(cbrt(W / 1e12)), W = lifetime pages reviewed, each problem's pages divided by its K. Each medal adds 25%. */
 const medM=()=>1+.25*(S.medals||0);
 const medalsAt=w=>Math.floor(Math.cbrt(Math.max(0,w)/1e12));
@@ -763,18 +765,18 @@ const frMul=()=>1.6**S.stage*achM()*medM()*bm('cs')*momM()*focusM()*(lgo('pt')?5
 function ferryRate(){return capN()*capC()/tripS()*frMul()}
 const curCap=()=>100*K()*2**lgl('cur')*1.6**S.stage+ferryRate()*lgl('cur');
 const topAt=()=>2*goal(Math.min(S.stage,ST.length-1))*3**lgl('pw');
-const lglCost=r=>r.c*r.g**lgl(r.id)*K(),lgoCost=r=>r.c*K();
+const lglCost=r=>r.c*r.g**lgl(r.id)*CK(),lgoCost=r=>r.c*CK();
 function ferry(n){n=Math.max(0,Math.min(n,S.pile));S.pile-=n;S.inbox+=n;return n}
 const autoTier=()=>{const r=rate(1)/momM()/K();return r<5?1:r<300?2:r<3e4?3:4};
 const tier=()=>Math.min(S.sel,autoTier());
 /* prices: P(n) = P0 · K · 1.15^n. Buying k from n: P0 · K · 1.15^n · (1.15^k − 1) / 0.15 */
 const nice=x=>x<1e15?Math.ceil(x):x;
-const bulkCost=(p0,n,k)=>nice(p0*K()*1.15**n*(1.15**k-1)/.15);
-const maxAff=(p0,n,C)=>{const b=p0*K()*1.15**n;return C<b?0:Math.floor(Math.log(.15*C/b+1)/Math.log(1.15))};
+const bulkCost=(p0,n,k)=>nice(p0*CK()*1.15**n*(1.15**k-1)/.15);
+const maxAff=(p0,n,C)=>{const b=p0*CK()*1.15**n;return C<b?0:Math.floor(Math.log(.15*C/b+1)/Math.log(1.15))};
 const gcost=g=>bulkCost(g.c,S.g[g.id]||0,1),acost=g=>bulkCost(g.c,S.ac[g.id]||0,1);
-/* the workshop seats 20 × 2^L primates; each expansion costs 25 · 5^L · K citations */
-const roomCap=()=>20*2**(S.room||0),roomCost=()=>25*5**(S.room||0)*K(),roomLeft=()=>Math.max(0,roomCap()-nGen());
-const twCost=()=>80*10**S.tw*K(),brCost=()=>300*7**S.br*K(),rsCost=r=>r.c*K();
+/* the workshop seats 20 × 2^L primates; each expansion costs 250 · 5^L · K citations (prices are ×10, CK) */
+const roomCap=()=>20*2**(S.room||0),roomCost=()=>25*5**(S.room||0)*CK(),roomLeft=()=>Math.max(0,roomCap()-nGen());
+const twCost=()=>80*10**S.tw*CK(),brCost=()=>300*7**S.br*CK(),rsCost=r=>r.c*CK();
 /* a right answer pays about 3 seconds of full-focus output, ×1/3/8/20 for difficulty, so solving keeps pace with production all game */
 const reward=t=>nice(TM[t-1]*(4*K()+3*rate(1))*(1+.1*Math.min(S.streak,10))*(has('fut')?1.5:1)*(S.insp>0?3:1)*studyM());
 const coher=()=>Math.min(.97,.06+.11*S.stage+.006*totL());
@@ -1593,7 +1595,7 @@ function escTick(dt){const m=perRoom();while(ESC.length<m)ESC.push({st:'desk',p:
 let escAlert=0;
 /* Gorilla bodyguard: smacks runaways back to their desks, but misses some of the time.
  Miss chance = 50% × 0.82^feedings: each bunch of bananas helps less than the last, and it never reaches 0. */
-const gFail=()=>.5*.82**(S.gfeed||0),gorCost=()=>1500*K(),feedCost=()=>150*1.7**(S.gfeed||0)*K();
+const gFail=()=>.5*.82**(S.gfeed||0),gorCost=()=>1500*CK(),feedCost=()=>150*1.7**(S.gfeed||0)*CK();
 const G={tgt:-1,t:0,cool:0,fx:[]};
 function gorTick(dt){if(!S.gor||escFrozen)return;const e=ESC[G.tgt];
  if(G.tgt<0||!e||e.st!=='out'){G.tgt=-1;if((G.cool-=dt)>0)return;let best=-1,bp=-1;ESC.forEach((x,k)=>{if(x.st==='out'&&x.p>bp){bp=x.p;best=k}});if(best>=0){G.tgt=best;G.t=0}return}
