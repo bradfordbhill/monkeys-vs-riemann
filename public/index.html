@@ -34,6 +34,7 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .pipe{position:absolute;left:6px;top:6px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none;max-width:70%}
 .pipe span{font:700 11px Silkscreen,monospace;background:rgba(0,0,0,.66);padding:3px 6px;border-radius:4px;white-space:nowrap}
 .pipe .t{color:var(--ban)}.pipe .p{color:#fff}.pipe .p.grow{color:var(--cit)}.pipe .r{color:var(--rev)}
+.vbtn{position:absolute;right:6px;top:6px;min-height:36px;padding:0 12px;border:1px solid var(--dim);border-radius:8px;background:rgba(0,0,0,.6);color:var(--chalk);font:700 12px Silkscreen,monospace}.room.hasv .buffs{top:48px}
 .buffs{position:absolute;right:6px;top:6px;display:grid;gap:4px;justify-items:end;pointer-events:none}
 .buffs span{font:700 11px Silkscreen,monospace;color:#1a1000;padding:3px 6px;border-radius:4px;white-space:nowrap}
 .hint{position:absolute;bottom:30px;line-height:1.4;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;background:rgba(0,0,0,.75);border:1px solid var(--dim);border-radius:6px;padding:6px 10px;font-size:13px;text-align:center;pointer-events:none}
@@ -88,6 +89,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .pad button{min-height:46px;border:0;border-radius:8px;background:var(--board2);font:600 21px Rubik;box-shadow:0 3px 0 #0d1612}
 .pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #0d1612}
+.pad .go .gw{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:2px 8px;border-radius:6px;background:#2a1d00;color:var(--ban);font-size:15px}.pad .go .bn{width:16px;height:16px}.worth{grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:14px;color:var(--dim)}.worth b{color:var(--ban);font:700 14px Silkscreen,monospace}.worth .bn{width:16px;height:16px}
 .pad .go{grid-column:1/-1;background:var(--ban);color:#2a1d00;font:700 17px Silkscreen,monospace}
 .pad .k2{background:#34574a;font-size:17px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}
@@ -100,7 +102,11 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--deep);padding:4px;border-radius:10px;margin-bottom:10px}
 .seg button{min-height:44px;border:0;border-radius:7px;background:none;font:700 12px Silkscreen,monospace;color:var(--dim)}
 .seg button.on[data-s=mk]{background:var(--ban);color:#2a1d00}.seg button.on[data-s=ac]{background:var(--rev);color:#00202e}.seg button.on[data-s=rs]{background:var(--pink);color:#2a0016}
+.ptitle{margin:0 0 10px;font-size:15px}.mbox{margin-top:16px;padding:12px 14px;border-radius:10px;background:#1b2b24;border:1px solid #3b5247}.mbox h3{margin:0 0 6px;font:700 15px Silkscreen,monospace;color:var(--ban)}.mbox .pub{margin-top:8px}
 .lede{font-size:13px;color:var(--dim);margin:0 0 6px}
+.bulk{display:flex;gap:4px;margin:4px 0 8px}.bulk button{flex:1;min-height:36px;border:1px solid #2c4037;border-radius:7px;background:var(--deep);color:var(--dim);font:700 12px Silkscreen,monospace}.bulk button.on{background:var(--chalk);color:#13201b}
+.adm{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 10px;margin:0 0 6px;border-radius:9px;background:#1b2b24;font-size:13px;color:var(--dim)}.adm select{min-height:36px;margin-left:4px;background:var(--deep);color:var(--chalk);border:1px solid #2c4037;border-radius:6px;font:inherit}
+.aut{min-height:28px;min-width:44px;padding:0 8px;border:1px solid #3b5247;border-radius:999px;background:none;color:var(--dim);font:700 11px Silkscreen,monospace;vertical-align:middle}.aut.on{background:var(--ok);border-color:var(--ok);color:#06210f}.adm .aut{min-height:36px}
 .row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px solid #26372f}
 .row .sw{grid-row:1/3;width:24px;height:24px;border-radius:6px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
 .row .nm{font-weight:500}.row .ds{grid-column:2;font-size:13px;color:var(--dim)}
@@ -108,7 +114,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .buy{grid-row:1/3;grid-column:3;min-height:44px;min-width:96px;border:0;border-radius:8px;background:var(--ban);color:#2a1d00;font:700 14px Silkscreen,monospace;display:flex;gap:5px;align-items:center;justify-content:center;padding:0 10px;box-shadow:0 3px 0 #8a6d0f}
 .buy.ac{background:var(--rev);color:#00202e;box-shadow:0 3px 0 #1d6f94}.buy.rs{background:var(--pink);color:#2a0016;box-shadow:0 3px 0 #a1386a}
 .buy:disabled{background:#2f4239;color:#7f9688;box-shadow:none;cursor:default}
-.row.lock{opacity:.5}
+.row.lock .nm,.row.lock .ds{color:var(--dim)}.row.lock .sw{opacity:.5}
 .owned{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .owned span{font-size:12px;border:1px solid var(--pink);color:var(--pink);border-radius:12px;padding:2px 8px}
 /* mastery */
@@ -142,6 +148,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 @keyframes up{to{translate:0 -34px;opacity:0}}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;z-index:10;padding:20px}
 .ov.on{display:grid}
+.story{max-width:440px}.ov .story,.ov .story p,.ov .story ol{text-align:left}.ov .story h2{font-family:Silkscreen,monospace;color:var(--ban);font-size:26px;line-height:1.15;margin:0 0 12px}.ov .story .kick{text-align:left}.story p{line-height:1.55;margin:0 0 10px}.story ol{margin:4px 0 16px;padding-left:22px;line-height:1.55}.story li{margin-bottom:4px}.story .kick{font:700 11px Silkscreen,monospace;color:var(--dim);letter-spacing:.06em;margin-bottom:4px;text-transform:uppercase}.story h3{margin-top:0}
 .card{background:var(--board);border:6px solid var(--wood);border-radius:10px;padding:24px;max-width:420px;text-align:center}
 .card h3{font:700 40px/1.05 Silkscreen,monospace;color:var(--ban);margin:0 0 10px}
 .mute{flex:none;min-width:44px;min-height:44px;border:0;background:none;color:var(--dim);padding:8px;margin:-8px -6px -8px 0}.mute svg{width:24px;height:24px;display:block}.mute .x{display:none}.mute.off .x{display:inline}.mute.off .w{display:none}
@@ -196,7 +203,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .clsb{flex:none;min-height:36px;border:2px solid var(--rev);background:rgba(92,200,255,.12);color:var(--rev);border-radius:18px;padding:0 10px;font:700 12px Silkscreen,monospace;display:flex;align-items:center;gap:5px;white-space:nowrap}.clsb svg{width:16px;height:16px}.clsb.off{border-color:var(--bad);color:var(--bad)}.clsb.in{background:var(--rev);color:#06202d}
 .cf2{display:grid;gap:10px;text-align:left;margin:14px 0 4px}.cf2 label{font-size:13px;color:var(--dim);display:grid;gap:4px}.cf2 input{min-height:48px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:700 22px Silkscreen,monospace;padding:0 12px;width:100%}.cf2 input#jCode{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:28px}
 .cerr{color:var(--bad);font-size:14px;min-height:18px;margin:4px 0}.card .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}.card .ghost{margin-top:0}.card p{line-height:1.45}
-#clsOv .pub{animation:none}#clsPause .card h3{font-size:34px}#clsPause .eyes{font-size:64px;line-height:1;animation:bump 1.2s infinite}
+#clsOv .pub,.ov .pub{animation:none}#clsPause .card h3{font-size:34px}#clsPause .eyes{font-size:64px;line-height:1;animation:bump 1.2s infinite}
 .lsb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--rev);color:#06202d;font:700 12px Silkscreen,monospace;border-radius:8px;padding:7px 10px;margin-bottom:10px;box-shadow:0 3px 0 #1d6b91}.lsb .tm{margin-left:auto;font-size:16px}.lsb.low{background:var(--bad);color:#300;box-shadow:0 3px 0 #8a2a20;animation:pulse .5s infinite}.lsb.rev{background:var(--ban);color:#2a1d00;box-shadow:0 3px 0 #8a6d0f}
 #p-solve.lock .pad,#p-solve.lock .choices{opacity:.45;pointer-events:none}.choices button.pick{outline:3px solid var(--rev);outline-offset:2px}
 .fb.wait{color:var(--rev)}
@@ -264,13 +271,14 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="cur b" title="Bananas: earned by solving problems"><svg class="bn"><use href="#ban"/></svg><span id="coins">0</span></div>
   <div class="cur c" title="Citations: earned when pages pass peer review"><svg class="bn"><use href="#cit"/></svg><span id="cits">0</span></div>
   <div class="stg"><b id="stgName">Lemma 1</b><div class="bar"><i id="stgBar"></i></div></div>
-  <button class="clsb" id="cls" hidden aria-label="Class game"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span id="clsT">Join class</span></button>
+  <button class="clsb" id="cls" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span class="vh">Class game: </span><span id="clsT">Join class</span></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </header>
  <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Tap, or press Enter, to peer-review pages yourself."></canvas>
   <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">pile 0</span><span class="r" id="pR">review 0/s</span><span id="pRep">rep 100%</span></div>
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
   <div class="buffs" id="buffs"></div>
+  <button class="vbtn" id="vbtn" hidden>Campus</button>
   <div class="hint" id="hint">Solve problems for bananas and hire monkeys to type. Tap the workshop to review pages yourself.</div>
   <button class="gold" id="gold" hidden aria-label="Golden banana! Tap it"><svg><use href="#gban"/></svg></button>
   <div class="tick"><span id="tick"></span></div></div>
@@ -297,13 +305,18 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  </section>
  <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys</button><button data-s="ac">Academics</button><button data-s="rs">Research</button></div><div id="shop"></div></section>
  <section class="panel" id="p-mastery" role="tabpanel" aria-labelledby="t-mastery" tabindex="-1"><h2>Mastery</h2><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
- <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="proofIntro"></div><div id="lems"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
+ <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="proofIntro"></div><div id="lems"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="story">Story</button> <button class="ghost" id="reset">Reset game</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="ov" id="clsOv" role="dialog" aria-modal="true" aria-labelledby="cH"><div class="card"><h3 id="cH">Join class</h3><div id="cBody"></div></div></div>
 <div class="ov" id="clsPause" role="alertdialog" aria-modal="true" aria-labelledby="pH"><div class="card"><div class="eyes" aria-hidden="true">👀</div><h3 id="pH">Eyes up front</h3><p>Your teacher paused the game. Your monkeys will wait.</p></div></div>
-<div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wH"><div class="card"><h3 id="wH">Q.E.D.</h3><p id="winTxt"></p><button class="pub" id="winBtn" style="padding:0 20px">Keep typing</button></div></div>
+<div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
+<p>In a world where A.I. has made human writers obsolete, you decide to take matters into your own hands. That is, a monkey's hands.</p>
+<p>If hundreds of data centers collaborating together can solve a 167-year-old math problem, why can't we do the same with millions of monkeys?</p>
+<ol><li><b>Solve geometry problems</b> to earn bananas.</li><li><b>Hire monkeys</b> to type pages, and <b>academics</b> to peer-review them.</li><li><b>Publish 8 lemmas</b> to prove the Riemann Hypothesis. Then the other Millennium Problems. Your lab grows into a university.</li></ol>
+<button class="pub" id="introBtn" style="padding:0 20px">Hire your first monkey</button></div></div>
+<div class="ov" id="win" role="dialog" aria-modal="true" aria-labelledby="wH"><div class="card"><h3 id="wH">Q.E.D.</h3><p id="winTxt"></p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="pub" id="winNext" style="padding:0 20px">Start the next problem</button><button class="ghost" id="winBtn" style="padding:0 20px">Keep typing</button></div></div></div>
 <script>
 main:{
 const $=id=>document.getElementById(id);
@@ -545,12 +558,12 @@ if(/[?&]gen\b/.test(location.search)){/* teacher screen builds lockstep problems
 const UNITS={1:'Constructions and rigid transformations',2:'Congruence',3:'Similarity',4:'Right triangle trigonometry',5:'Solid geometry',6:'Coordinate geometry',7:'Circles'};
 /* ---------- economy ---------- */
 const GENS=[
- {id:'mk',n:'Typing monkey',d:'Bangs the keys. Mostly "jjjjjk".',c:10,r:1,s:0,col:'#a0632f',sh:'#e85d75'},
+ {id:'mk',n:'Typing monkey',d:'Bangs the keys. Mostly "jjjjjk". Still cheaper than a GPU.',c:10,r:1,s:0,col:'#a0632f',sh:'#e85d75'},
  {id:'ch',n:'Chimp scholar',d:'Owns a thesaurus. Has eaten half of it.',c:150,r:9,s:1,col:'#4a3022',sh:'#4fb3bf'},
  {id:'or',n:'Orangutan professor',d:'Tenured. Types with all four hands.',c:2200,r:70,s:2,col:'#e07a2e',sh:'#7d5cff'},
  {id:'go',n:'Silverback editor',d:'Deletes nonsense, loudly.',c:4e4,r:600,s:3,col:'#5d6268',sh:'#5bbf6b'},
- {id:'cy',n:'Cyber-baboon',d:'Runs on bananas and a proof assistant.',c:9e5,r:6000,s:5,col:'#8a6a52',sh:'#5cc8ff'},
- {id:'mv',n:'Multiverse monkey',d:'Types every proof at once, in every universe.',c:3e7,r:8e4,s:6,col:'#b674de',sh:'#ffd23f'}];
+ {id:'cy',n:'Cyber-baboon',d:'Runs on bananas instead of gigawatts.',c:9e5,r:6000,s:5,col:'#8a6a52',sh:'#5cc8ff'},
+ {id:'mv',n:'Multiverse monkey',d:'Types every proof at once, in every universe. Beats a server farm.',c:3e7,r:8e4,s:6,col:'#b674de',sh:'#ffd23f'}];
 const ACS=[
  {id:'gs',n:'Grad student',d:'Reads every page. Understands some.',c:12,r:3,s:0,col:'#e85d75'},
  {id:'pd',n:'Postdoc',d:'Has seen this proof before. Sort of.',c:160,r:25,s:1,col:'#f4f4f0'},
@@ -566,6 +579,7 @@ const RES=[
  {id:'fut',n:'Banana futures',d:'+50% bananas from every problem.',c:1500},
  {id:'grn',n:'NSF grant',d:'Grad students and postdocs review 3× faster.',c:4000},
  {id:'plt',n:'Banana plantation',d:'Golden bananas appear twice as often.',c:9000},
+ {id:'adm',n:'Department administrator',d:'Hires monkeys and academics for you, picking whichever pays for itself fastest. Stays through every new problem.',c:3000,s:2},
  {id:'ten',n:'Tenure track',d:'Professors review 3× faster.',c:2.5e4},
  {id:'lea',n:'Proof assistant',d:'All reviewing 3× faster.',c:1e5},
  {id:'haw',n:'Conference in Hawaii',d:'3× citations.',c:5e5},
@@ -582,13 +596,28 @@ const ST=[
  {n:'Analytic continuation',g:3e11,m:.55,t:'zeta extends to the whole complex plane except for a pole at s equals one'},
  {n:'The critical strip',g:2e13,m:.7,t:'every nontrivial zero lies in the strip where the real part is between zero and one'},
  {n:'The Riemann Hypothesis',g:1e15,m:.85,t:'every nontrivial zero of zeta has real part one half q e d'}];
+/* Millennium Problems: each one is a new paper. Problem p scales every price, rate and goal by K = 10^(15p). */
+const PROBS=[
+ {n:'The Riemann Hypothesis',sh:'Riemann',lem:null,t:null},
+ {n:'P vs NP',sh:'P vs NP',lem:['Bang on the keys','A real word','Boolean logic','Turing machines','The Cook–Levin theorem','Reductions everywhere','Circuit lower bounds','P ≠ NP'],t:['true and false are all you need','a turing machine reads one symbol at a time','satisfiability is np complete','every problem in np reduces to sat in polynomial time','no small circuit decides clique','p does not equal np q e d']},
+ {n:'Navier–Stokes smoothness',sh:'Navier–Stokes',lem:['Bang on the keys','A real word','Things that flow','Conservation of momentum','Weak solutions','Energy estimates','No blow-up','Smooth forever'],t:['water flows downhill and so do bananas','momentum in equals momentum out plus pressure','a weak solution satisfies the equation on average','the energy never exceeds what you started with','the velocity never becomes infinite','smooth solutions exist for all time q e d']},
+ {n:'The Yang–Mills mass gap',sh:'Yang–Mills',lem:['Bang on the keys','A real word','Gauge symmetry','Quantum fields','Lattice approximations','The continuum limit','Confinement','The mass gap'],t:['a gauge field looks the same after you twist it','every field is quantized','space is a lattice until it is not','shrink the lattice to nothing and keep the physics','quarks never leave home','the lightest particle has positive mass q e d']},
+ {n:'The Hodge conjecture',sh:'Hodge',lem:['Bang on the keys','A real word','Complex manifolds','Cohomology','Harmonic forms','Algebraic cycles','Hodge classes','The Hodge conjecture'],t:['a complex manifold looks like complex space up close','cohomology counts the holes','every class has a harmonic representative','a cycle is cut out by polynomials','hodge classes sit in the middle','every hodge class is a combination of algebraic cycles q e d']},
+ {n:'Birch and Swinnerton-Dyer',sh:'BSD',lem:['Bang on the keys','A real word','Elliptic curves','Rational points','Counting mod p','L-functions','Analytic rank','BSD'],t:['y squared equals x cubed plus a x plus b','rational points form a group','count the points mod every prime','build an l function from the counts','the order of vanishing at one','the rank equals the order of vanishing q e d']},
+ {n:'The Poincaré conjecture (again)',sh:'Poincaré',lem:['Bang on the keys','A real word','Three-manifolds','Ricci flow','Surgery','Extinction in finite time','Geometrization','Already proved by Perelman'],t:['a three manifold looks like space up close','ricci flow smooths out the bumps','cut out the singularities and keep flowing','the flow dies in finite time','every three manifold has a geometry','every simply connected closed three manifold is a sphere q e d']}];
+const MAXP=16;/* K tops out at 10^240, so prices and goals stay far below the 10^308 limit of a double */
+const PROB=()=>S.prob<PROBS.length?PROBS[S.prob]:{n:`Open problem #${S.prob-PROBS.length+1}`,sh:`Open #${S.prob-PROBS.length+1}`,lem:['Bang on the keys','A real word','The conjecture','Partial results','Special cases','The general case','No counterexamples','Q.E.D.'],t:null};
+const lemName=i=>{const P_=PROB();return P_.lem?P_.lem[i]:ST[i].n};
+const lemText=i=>{const P_=PROB();return i<2?ST[i].t:P_.t?P_.t[i-2]:ST[i].t};
+const K=()=>10**(15*Math.min(S.prob||0,MAXP));
+const goal=i=>ST[i].g*K();
 const JOURNALS=['the Annals of Simian Mathematics','Inventiones Bananae','the Journal of Primate Number Theory','Acta Monkeyca','Primates of Mathematics','Duke Mathematical Jungle Journal','Publications Mathématiques de l’IHÉS (Institut des Hautes Études Simiennes)','the Annals of Mathematics, somehow'];
 const TM=[1,3,8,20],LV=[3,8,15,25,40],LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
 const BUFF={fr:{n:'Banana frenzy',m:7,d:30,col:'#ffd23f',t:'typing ×7'},eu:{n:'Eureka!',m:10,d:20,col:'#5cc8ff',t:'review ×10'}};
 const qCode=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const CLS=(()=>{try{const s=JSON.parse(localStorage.getItem('monkeys-class')||'null');return s&&qCode&&s.code===qCode?s:null}catch(e){return null}})();
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
-const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0});
+const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0});
 let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(def(),d)}catch(e){}
 const save=()=>{S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvl=id=>{const x=S.xp[id]||0;let l=0;while(l<5&&x>=LV[l])l++;return l};
@@ -596,27 +625,38 @@ const totL=()=>TOP.reduce((a,t)=>a+lvl(t.id),0);
 let cTop=null;/* topics the teacher put in play for a class game */
 const enT=()=>TOP.filter(t=>cTop?cTop.includes(t.id):S.units.includes(t.u)),enL=()=>enT().reduce((a,t)=>a+lvl(t.id),0),req=f=>Math.max(1,Math.ceil(f*5*enT().length)),twReq=()=>req(TWF[S.tw]);
 const mastered=()=>TOP.filter(t=>lvl(t.id)>=5).length;
-const has=id=>!!S.rs[id];
+const has=id=>id==='adm'?!!S.adm:!!S.rs[id];
 const nGen=()=>GENS.reduce((a,g)=>a+(S.g[g.id]||0),0),nAc=()=>ACS.reduce((a,g)=>a+(S.ac[g.id]||0),0);
 const buffOn=k=>S.buffs.some(b=>b.k===k&&b.e>Date.now()),bm=k=>buffOn(k)?BUFF[k].m:1;
 const achM=()=>1+.04*Object.keys(S.ach).length;
-const raw=()=>GENS.reduce((a,g)=>a+(S.g[g.id]||0)*g.r,0)*2**S.tw*(1+.5*S.br);
+/* Fields Medals: L = floor(cbrt(W / 1e12)), W = lifetime pages reviewed, each problem's pages divided by its K. Each medal adds 25%. */
+const medM=()=>1+.25*(S.medals||0);
+const medalsAt=w=>Math.floor(Math.cbrt(Math.max(0,w)/1e12));
+const medalGain=()=>Math.max(0,medalsAt((S.lifeW||0)+S.proof/K())-(S.medals||0));
+/* production: sum over hires, then multiply (R = M · Σ n_i r_i u_i) */
+const raw=()=>GENS.reduce((a,g)=>a+(S.g[g.id]||0)*g.r,0)*2**S.tw*(1+.5*S.br)*K();
 const insight=()=>(1+.15*totL())*1.25**mastered();
-const rate=()=>raw()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*bm('fr');
+const gMul=()=>2**S.tw*(1+.5*S.br)*K()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr');
+const aMul=()=>K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep);
+const rate=()=>raw()*insight()*1.6**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr');
 const acR=g=>g.r*(has('cof')?2:1)*((g.id==='gs'||g.id==='pd')&&has('grn')?3:1)*(g.id==='pf'&&has('ten')?3:1);
-const revRate=()=>(2+ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0))*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*bm('eu')*(.5+.5*S.rep);
+const revRate=()=>(2+ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0))*K()*1.6**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*(.5+.5*S.rep);
 const citM=()=>.1*(has('arx')?2:1)*(has('haw')?3:1)*S.rep;
 const repCol=()=>S.rep>=.8?'#86e3a6':S.rep>=.5?'#ffd23f':'#ff8a7a';
-const tapAmt=()=>(1+revRate()*.08)*(has('pen')?3:1);
-const autoTier=()=>{const r=rate();return r<5?1:r<300?2:r<3e4?3:4};
+const tapAmt=()=>(K()+revRate()*.08)*(has('pen')?3:1);
+const autoTier=()=>{const r=rate()/K();return r<5?1:r<300?2:r<3e4?3:4};
 const tier=()=>Math.min(S.sel,autoTier());
-const gcost=g=>Math.ceil(g.c*1.15**(S.g[g.id]||0)),acost=g=>Math.ceil(g.c*1.15**(S.ac[g.id]||0));
-const twCost=()=>80*10**S.tw,brCost=()=>300*7**S.br;
-const reward=t=>Math.round(4*TM[t-1]*(1+rate()**.6)*(1+.1*Math.min(S.streak,10))*(has('fut')?1.5:1)*(S.insp>0?3:1));
+/* prices: P(n) = P0 · K · 1.15^n. Buying k from n: P0 · K · 1.15^n · (1.15^k − 1) / 0.15 */
+const nice=x=>x<1e15?Math.ceil(x):x;
+const bulkCost=(p0,n,k)=>nice(p0*K()*1.15**n*(1.15**k-1)/.15);
+const maxAff=(p0,n,C)=>{const b=p0*K()*1.15**n;return C<b?0:Math.floor(Math.log(.15*C/b+1)/Math.log(1.15))};
+const gcost=g=>bulkCost(g.c,S.g[g.id]||0,1),acost=g=>bulkCost(g.c,S.ac[g.id]||0,1);
+const twCost=()=>80*10**S.tw*K(),brCost=()=>300*7**S.br*K(),rsCost=r=>r.c*K();
+const reward=t=>nice(4*TM[t-1]*(1+(rate()/K())**.6)*K()*(1+.1*Math.min(S.streak,10))*(has('fut')?1.5:1)*(S.insp>0?3:1)*medM());
 const coher=()=>Math.min(.97,.06+.11*S.stage+.006*totL());
 function review(n){n=Math.max(0,Math.min(n,S.pile));S.pile-=n;S.proof+=n;const c=n*citM();S.cit+=c;S.citTot+=c;return n}
-const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
-function fmt(n){if(n<1000)return n<10&&n%1?n.toFixed(1):''+Math.floor(n);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length)return n.toExponential(2).replace('+','');const v=n/10**(3*i);return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+SUF[i]}
+const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No'];{const U=['','U','D','T','Qa','Qi','Sx','Sp','O','N'],T=['','Dc','Vg','Tg','Qag','Qig','Sxg','Stg','Og','Ng','Ce'];for(let k=11;k<=101;k++){const n=k-1;SUF.push(U[n%10]+T[Math.floor(n/10)])}}
+function fmt(n){if(!Number.isFinite(n))return n>0?'∞':'0';if(n<0)return'−'+fmt(-n);if(n<1000)return n<10&&n%1?n.toFixed(1):''+Math.floor(n);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length||S.numf==='sci')return n.toExponential(2).replace('+','');const v=n/10**(3*i);return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+SUF[i]}
 const banI='<svg class="bn"><use href="#ban"/></svg>',citI='<svg class="bn"><use href="#cit"/></svg>';
 $('room').append($('toast'));
 let toastT;function toast(m,g){const e=$('toast');e.textContent=m;e.className='toast on'+(g?' g':'');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)}
@@ -630,10 +670,13 @@ const ACH=[
  ['p1e4','Paper mountain','Let 10K unreviewed pages pile up.',()=>S.pile>=1e4],['g1','Golden opportunity','Catch a golden banana.',()=>S.golds>=1],['g10','Banana baron','Catch 10 golden bananas.',()=>S.golds>=10],
  ['ms','Master of one','Master any topic.',()=>mastered()>=1],['r5','Well funded','Buy 5 research upgrades.',()=>Object.keys(S.rs).length>=5],
  ['l1','Published!','Publish a lemma.',()=>S.stage>=1],['l4','Halfway to Riemann','Publish 4 lemmas.',()=>S.stage>=4],['l8','Q.E.D.','Prove the Riemann Hypothesis.',()=>S.stage>=8],
- ['c1','Erratum','Publish a correction.',()=>S.corDone>=1],['c10','Learns from mistakes','Publish 10 corrections.',()=>S.corDone>=10],['cb','Comeback kid','Climb from under 50% reputation back to 100%.',()=>!!S.comeback]];
+ ['c1','Erratum','Publish a correction.',()=>S.corDone>=1],['c10','Learns from mistakes','Publish 10 corrections.',()=>S.corDone>=10],['cb','Comeback kid','Climb from under 50% reputation back to 100%.',()=>!!S.comeback],
+ ['adm','Delegation','Hire a department administrator.',()=>!!S.adm],['fm','Fields medalist','Earn a Fields Medal.',()=>S.medals>=1],['p3','Millennium man… monkey','Prove 3 problems.',()=>S.probsDone>=3],
+ ['b2','Campus expansion','Build a second building.',()=>bCount(nGen()+nAc())>=2],['b20','University town','Grow your campus to 20 buildings.',()=>bCount(nGen()+nAc())>=20],
+ ['dc','Decillion pages','Type 10³³ pages across all problems.',()=>S.typedAll>=1e33],['goo','Googol','Type a googol (10¹⁰⁰) pages.',()=>S.typedAll>=1e100]];
 function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach[id]=1;sfx('award');toast(`Award: ${n}${/[!.]$/.test(n)?'':'!'} All output +4%.`,1)}}
 /* offline progress */
-{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away: ${fmt(g)} pages typed, ${fmt(r)} reviewed.`),400)}}
+{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away: ${fmt(g)} pages typed, ${fmt(r)} reviewed.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
 function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop()}
@@ -696,10 +739,11 @@ const sadX=(k,t)=>{const p=t-sadT;return p<0||p>.8?0:Math.round(Math.sin(p*40+k)
 const dropY=(kind,k,t)=>{const s=(kind==='m'?spM:spA)[k];if(s==null)return 0;const p=(t-s)/.5;return p<1?-Math.round((1-p)**2*60):p<1.25?Math.round(Math.sin((p-1)*4*Math.PI)*-2):0};
 $('mute').onclick=()=>{S.mute=!S.mute;$('mute').classList.toggle('off',S.mute);$('mute').setAttribute('aria-label',S.mute?'Unmute sound':'Mute sound');$('mute').setAttribute('aria-pressed',S.mute);save();sfx('ok',0)};$('mute').classList.toggle('off',!!S.mute);
 /* ---------- bad publicity ---------- */
-const OUTLETS=['The Daily Banana','Primate Post','Retraction Watch','The Jungle Gazette','Weekly Scandal','Monkey Business Insider'];
+const OUTLETS=['The Daily Banana','Primate Post','Retraction Watch','The Jungle Gazette','Weekly Scandal','Monkey Business Insider','Data Center Digest','The Obsolete Writer'];
+const AIJAB=['DATA CENTERS LAUGH AS MONKEY LAB FLUBS GEOMETRY','CHATBOT: "I WOULD NEVER MAKE THAT MISTAKE" (IT WOULD)','GPU CLUSTER SPOTTED SMIRKING AT MONKEY LAB','AI LAB SPENDS BILLIONS ON CHIPS; MONKEY LAB SPENDS $40 ON BANANAS, GETS ANSWER WRONG','"JUST USE A LANGUAGE MODEL," SAYS EVERY COMMENTER'];
 const HEAD={ang:['VERTICAL ANGLES "MORE OF A SUGGESTION," SAYS MONKEY LAB','LAB CLAIMS STRAIGHT LINE MEASURES 190°'],cong:['LAB PROVES TRIANGLES CONGRUENT BY "VIBES"','SSA SPOTTED IN PEER-REVIEWED PROOF; REFEREES FAINT'],quad:['MONKEYS CALL TRAPEZOID A PARALLELOGRAM; GEOMETERS WEEP','RHOMBUS DIAGONALS "PROBABLY PERPENDICULAR-ISH"'],sim:['SCALE FACTOR SCANDAL: LAB SHRINKS FLAGPOLE TO 2 INCHES','SIMILAR TRIANGLES "NOT EVEN THAT SIMILAR," ADMITS LAB'],pyt:['HYPOTENUSE SHORTER THAN LEG, CLAIMS MONKEY LAB','LAB SQUARES THE WRONG SIDE, BLAMES BANANA'],spec:['30-60-90 TRIANGLE FOUND TO HAVE A 91° ANGLE','√2 AND √3 SWAPPED IN WORKSHOP MIX-UP'],trig:['LAB CALCULATOR FOUND IN RADIAN MODE','SOH-CAH-OOPS: MONKEYS MIX UP SINE AND COSINE'],uc:['UNIT CIRCLE HAS RADIUS 2, LAB INSISTS','MONKEYS LOSE TRACK OF WHICH QUADRANT THEY ARE IN'],law:['LAW OF SINES BROKEN; POLICE CALLED','AMBIGUOUS CASE MADE EVEN MORE AMBIGUOUS'],vol:['LAB FORGETS THE ⅓; CONE NOW HOLDS A CYLINDER OF BANANAS','VOLUME SCALED BY k² IN EMBARRASSING MIX-UP'],coord:['LAB LOSES THE ORIGIN; LAST SEEN AT (0, 0)','MONKEYS FLIP SLOPE UPSIDE DOWN, CALL IT PERPENDICULAR'],circ:['INSCRIBED ANGLE "BASICALLY THE SAME" AS CENTRAL ANGLE, SAYS LAB','TANGENT LINE ACCIDENTALLY GOES THROUGH CIRCLE']};
 let newsT;
-function headline(id){sfx('news');shake($('room'));const lines=HEAD[id]||['MONKEY LAB BOTCHES BASIC GEOMETRY'],h=(S.scand>=3?`BLUNDER #${S.scand} THIS SESSION: `:'')+pick(lines);
+function headline(id){sfx('news');shake($('room'));const lines=HEAD[id]||['MONKEY LAB BOTCHES BASIC GEOMETRY'],h=(S.scand>=3?`BLUNDER #${S.scand} THIS SESSION: `:'')+(Math.random()<.25?pick(AIJAB):pick(lines));
  $('newsO').textContent=pick(OUTLETS);$('newsH').textContent=h;$('newsR').textContent=`Reputation ${Math.round(S.rep*100)}%. Publish a correction to win it back.`;const n=$('news');n.hidden=false;n.classList.remove('spin');void n.offsetWidth;n.classList.add('spin');clearTimeout(newsT);newsT=setTimeout(()=>n.hidden=true,4200);S.news++}
 $('news').addEventListener('click',()=>{$('news').hidden=true});
 /* ---------- solving ---------- */
@@ -713,7 +757,7 @@ function newProb(){
  const rec=S.recent||(S.recent=[]);for(let i=0;i<80;i++){P=tp.f(t);if(!rec.includes(P.q))break}
  rec.push(P.q);if(rec.length>20)rec.shift();P.tp=tp;P.t=t;P.cor=!!cor;showProb()}
 function showProb(){const cor=P.cor,tp=P.tp;inp='';mode='ask';$('corb').hidden=!cor;$('lsb').hidden=!P.ls;$('p-solve').classList.remove('lock');
- $('topic').textContent=`${tp.c} · ${tp.n}`;$('hon').hidden=!P.h;$('insp').hidden=!S.insp;$('insp').textContent=`Inspired ×3 (${S.insp} left)`;$('q').textContent=P.q;$('fig').innerHTML=P.f||'';$('fig').hidden=!P.f;$('unit').textContent=P.u==='π'?'π':P.u||'';$('fb').className='fb';$('fb').innerHTML='';$('go').textContent='Check';$('inp').className='inp';
+ $('topic').textContent=`${tp.c} · ${tp.n}`;$('hon').hidden=!P.h;$('insp').hidden=!S.insp;$('insp').textContent=`Inspired ×3 (${S.insp} left)`;$('q').textContent=P.q;$('fig').innerHTML=P.f||'';$('fig').hidden=!P.f;$('unit').textContent=P.u==='π'?'π':P.u||'';$('fb').className='fb';$('fb').innerHTML='';$('go').textContent='Check';goLbl();$('inp').className='inp';
  const C=!!P.ch;$('ansrow').hidden=C;$('pad').hidden=C;$('choices').hidden=!C;$('choices').innerHTML=C?P.ch.map((c,i)=>`<button data-c="${i}"><span class="n">${i+1}</span>${c}</button>`).join(''):'';
  renderStars();showInp();enterFx();
 }
@@ -769,33 +813,67 @@ function result(ok){
  }
  checkAch();save();renderStars();if(tab==='mastery')renderMast();if(tab==='proof')renderProof();
 }
+/* the Check button shows what a right answer pays right now (it grows with typing speed and streak) */
+let goW='';function goLbl(){const g=$('go');if(mode!=='ask'||!P)return;const v=fmt(reward(P.t));if(v===goW&&(P.ch?$('worth'):g.querySelector('.gw')))return;goW=v;
+ if(P.ch){let w=$('worth');if(!w){w=document.createElement('div');w.id='worth';w.className='worth';$('choices').prepend(w)}w.innerHTML=`Worth ${banI}<b>${v}</b>`}
+ else{$('go').innerHTML=`Check <span class="gw">${banI}<span class="vh">, worth </span>${v}<span class="vh"> bananas</span></span>`}}
 function pop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;document.querySelector('.hud').appendChild(e);setTimeout(()=>e.remove(),950)}
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
 $('choices').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)choose(+b.dataset.c)});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,tg=e.target;if(tg&&tg.closest&&(tg.closest('input,textarea,select,[contenteditable]')||document.querySelector('.ov.on')))return;if((k==='Enter'||k===' ')&&tg&&tg.closest&&tg.closest('#pad')){e.preventDefault();if(k==='Enter')key('go');return}if((k==='Enter'||k===' ')&&tg&&tg!==document.body&&tg.closest('button,a,[role=button]'))return;if(/^[0-9]$/.test(k))key(k);else if(k==='.'||k===',')key('.');else if(k==='-')key('-');else if(k==='/')key('/');else if(k==='r'||k==='s')key('r');else if(k==='Backspace')key('b');else if(k==='Enter'){e.preventDefault();key('go')}else return;if(innerWidth<900&&tab!=='solve')setTab('solve')});
 /* ---------- shop ---------- */
-const row=(sw,nm_,own,ds,id,cls,lock)=>`<div class="row${lock?' lock':''}"><span class="sw" style="background:${sw}"></span><div class="nm">${nm_}${own!==''?`<span class="own">${own}</span>`:''}</div><div class="ds">${ds}</div><button class="buy ${cls}" data-b="${id}" ${lock?'disabled':''}>${cls?citI:banI}<span></span></button></div>`;
+const row=(sw,nm_,own,ds,id,cls,lock,au)=>`<div class="row${lock?' lock':''}"><span class="sw" style="background:${sw}"></span><div class="nm">${nm_}${own!==''?`<span class="own">${fmt(own)}</span>`:''}</div><div class="ds">${ds}${au?` <button class="aut${S.auto.x[id]!==0?' on':''}" data-a="${id}" aria-pressed="${S.auto.x[id]!==0}" title="Let the administrator buy these">auto</button>`:''}</div><button class="buy ${cls}" data-b="${id}" ${lock?'disabled':''}>${cls?citI:banI}<span></span></button></div>`;
+const bulkBar=()=>`<div class="bulk" role="group" aria-label="How many to buy">${[1,10,100,0].map(k=>`<button data-k="${k}" aria-pressed="${S.bulk===k}" class="${S.bulk===k?'on':''}">${k?'×'+k:'Max'}</button>`).join('')}</div>`;
+const admBar=()=>has('adm')?`<div class="adm"><button class="aut${S.auto.on?' on':''}" id="aOn" aria-pressed="${!!S.auto.on}">Administrator ${S.auto.on?'on':'off'}</button><label>Keep in reserve <select id="aRes">${[0,25,50,75].map(v=>`<option value="${v}"${S.auto.res===v?' selected':''}>${v}% of new earnings</option>`).join('')}</select></label></div>`:'';
 function renderShop(){
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.stab));
  let h='';
- if(S.stab==='mk'){h=`<p class="lede">Primates type pages. Paid in bananas.</p>`;const nl=GENS.find(g=>g.s>S.stage);
-  for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(g.col,g.n,S.g[g.id]||0,lock?`Unlocks after lemma ${g.s}.`:`${g.d} ${fmt(g.r)} pg/s each.`,'g:'+g.id,'',lock)}
+ if(S.stab==='mk'){h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs 15% more than the last.</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
+  for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.g[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} ${fmt(g.r*gMul())} pg/s each.`,'g:'+g.id,'',lock,!lock&&has('adm'))}
   h+=S.tw<5?row(TW[S.tw+1][1],'Typewriter: '+TW[S.tw+1][0],'',`Doubles every primate's typing. Needs ${twReq()} mastery in your active units (you have ${enL()}).`,'tw',''):`<div class="row"><span class="sw" style="background:${TW[5][1]}"></span><div class="nm">Typewriter: ${TW[5][0]}</div><div class="ds">There is no better typewriter. ×32 typing.</div></div>`;
   h+=row('#f6a54c','Banana break room',S.br,'Well-fed primates type faster: +50% per level.','br','')}
- else if(S.stab==='ac'){h=`<p class="lede">Pages only count once they pass peer review. Academics review the pile; reviewed pages earn citations. Paid in citations.</p>`;const nl=ACS.find(g=>g.s>S.stage);
-  for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(g.col,g.n,S.ac[g.id]||0,lock?`Unlocks after lemma ${g.s}.`:`${g.d} Reviews ${fmt(acR(g))} pg/s.`,'a:'+g.id,'ac',lock)}}
- else{h=`<p class="lede">One-time upgrades, paid in citations.</p>`;const av=RES.filter(r=>!has(r.id)).slice(0,6);
+ else if(S.stab==='ac'){h=`<p class="lede">Pages only count once they pass peer review. Academics review the pile; reviewed pages earn citations. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
+  for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Reviews ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}}
+ else{h=`<p class="lede">One-time upgrades, paid in citations.</p>`;const av=RES.filter(r=>!has(r.id)&&(r.s||0)<=S.stage).slice(0,6);
   h+=av.map(r=>row('#ff7bb0',r.n,'',r.d,'r:'+r.id,'rs')).join('')||'<p class="sm">Every upgrade bought. The monkeys are fully funded.</p>';
-  const own=RES.filter(r=>has(r.id));if(own.length)h+=`<div class="owned">${own.map(r=>`<span>${r.n}</span>`).join('')}</div>`}
+  const own=RES.filter(r=>has(r.id));if(!has('adm')&&S.stage<2)h+=`<p class="sm">Publish lemma 2 to hire a department administrator who buys monkeys and academics for you.</p>`;if(own.length)h+=`<div class="owned">${own.map(r=>`<span>${r.n}</span>`).join('')}</div>`}
  $('shop').innerHTML=h;updShop();
 }
-function costOf(id){if(id==='tw')return[twCost(),'b'];if(id==='br')return[brCost(),'b'];const[k,x]=id.split(':');if(k==='g')return[gcost(GENS.find(g=>g.id===x)),'b'];if(k==='a')return[acost(ACS.find(g=>g.id===x)),'c'];return[RES.find(r=>r.id===x).c,'c']}
-function updShop(){for(const b of document.querySelectorAll('#shop .buy')){const id=b.dataset.b,[c,cur]=costOf(id);b.lastElementChild.textContent=fmt(c);const[k,x]=id.split(':'),gs=k==='g'?GENS.find(g=>g.id===x):k==='a'?ACS.find(g=>g.id===x):null;b.disabled=(cur==='b'?S.coins:S.cit)<c||(id==='tw'&&enL()<twReq())||(gs&&gs.s>S.stage)}}
+/* how many a buy button buys: 1, 10, 100, or the most you can afford (n_max = floor(log_1.15(0.15·C/P0 + 1))) */
+function qty(id){const[k,x]=id.split(':');if(k!=='g'&&k!=='a')return 1;const gs=(k==='g'?GENS:ACS).find(g=>g.id===x),n=(k==='g'?S.g:S.ac)[x]||0;return S.bulk?S.bulk:Math.max(1,maxAff(gs.c,n,k==='g'?S.coins:S.cit))}
+function costOf(id,q){if(id==='tw')return[twCost(),'b'];if(id==='br')return[brCost(),'b'];const[k,x]=id.split(':');q=q||qty(id);if(k==='g'){const g=GENS.find(g=>g.id===x);return[bulkCost(g.c,S.g[x]||0,q),'b']}if(k==='a'){const g=ACS.find(g=>g.id===x);return[bulkCost(g.c,S.ac[x]||0,q),'c']}return[rsCost(RES.find(r=>r.id===x)),'c']}
+function updShop(){for(const b of document.querySelectorAll('#shop .buy')){const id=b.dataset.b,[c,cur]=costOf(id);const q=qty(id);b.lastElementChild.textContent=(q>1?`×${fmt(q)} `:'')+fmt(c);b.setAttribute('aria-label',`Buy ${q>1?fmt(q)+' ':''}for ${fmt(c)} ${cur==='b'?'bananas':'citations'}`);const[k,x]=id.split(':'),gs=k==='g'?GENS.find(g=>g.id===x):k==='a'?ACS.find(g=>g.id===x):null;b.disabled=(cur==='b'?S.coins:S.cit)<c||(id==='tw'&&enL()<twReq())||(gs&&gs.s>S.stage)}}
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');S.stab=b.dataset.s;renderShop()});
-$('shop').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.disabled)return;buyFx(b);const id=b.dataset.b,[c,cur]=costOf(id);if(cur==='b')S.coins-=c;else S.cit-=c;
+$('shop').addEventListener('change',e=>{if(e.target.id==='aRes'){S.auto.res=+e.target.value;save()}});
+$('shop').addEventListener('click',e=>{const bk=e.target.closest('.bulk button');if(bk){S.bulk=+bk.dataset.k;sfx('tab');save();renderShop();return}
+ const at=e.target.closest('.aut');if(at){if(at.id==='aOn'){S.auto.on=S.auto.on?0:1;toast(S.auto.on?'The administrator is back at their desk.':'The administrator is on a long lunch.')}else{const id=at.dataset.a;S.auto.x[id]=S.auto.x[id]===0?1:0}sfx('tab');save();renderShop();return}
+ const b=e.target.closest('.buy');if(!b||b.disabled)return;buyFx(b);const id=b.dataset.b,q=qty(id),[c,cur]=costOf(id,q);if(cur==='b'){S.coins-=c;S.potB=Math.min(S.potB,S.coins)}else{S.cit-=c;S.potC=Math.min(S.potC,S.cit)}
  if(id==='tw'){S.tw++;toast(`New typewriters: ${TW[S.tw][0]}!`)}else if(id==='br')S.br++;
- else{const[k,x]=id.split(':');if(k==='g')S.g[x]=(S.g[x]||0)+1;else if(k==='a')S.ac[x]=(S.ac[x]||0)+1;else{S.rs[x]=1;toast(`Research: ${RES.find(r=>r.id===x).n}`,1)}}
+ else{const[k,x]=id.split(':');if(k==='g')S.g[x]=(S.g[x]||0)+q;else if(k==='a')S.ac[x]=(S.ac[x]||0)+q;else if(x==='adm'){S.adm=1;{const f=1-(S.auto.res||0)/100;S.potB=S.coins*f;S.potC=S.cit*f;lastB=null}toast('Hired a department administrator! Turn on auto-buy for each row in the Hire tabs.',1)}else{S.rs[x]=1;toast(`Research: ${RES.find(r=>r.id===x).n}`,1)}}
  checkAch();save();renderShop()});
+/* ---------- department administrator (auto-buy) ----------
+ Only new earnings, minus the reserve, go into a spending pot. The administrator picks the hire with the smallest payback time
+ T = max(P − pot, 0) / income + P / ΔR  (time to afford it + time for it to pay for itself), and buys it once the pot covers it. */
+let lastB=null,lastC=null,incB=0,incC=0;
+function admTick(dt){if(lastB===null){lastB=S.coins;lastC=S.cit}
+ const dB=S.coins-lastB,dC=S.cit-lastC,f=1-(S.auto.res||0)/100;
+ if(dB>0)S.potB+=dB*f;if(dC>0)S.potC+=dC*f;incB+=((dB>0?dB*f:0)/dt-incB)*Math.min(1,dt/30);incC+=((dC>0?dC*f:0)/dt-incC)*Math.min(1,dt/30);
+ S.potB=Math.min(S.potB,S.coins);S.potC=Math.min(S.potC,S.cit);let got=0;
+ if(has('adm')&&S.auto.on)for(const[L,own,cur,mul,dr]of[[GENS,S.g,'b',gMul(),g=>g.r],[ACS,S.ac,'c',aMul(),g=>acR(g)]]){
+  for(let n=0;n<60;n++){let best=null,bt=Infinity;
+   for(const g of L){if(g.s>S.stage)continue;const id=(cur==='b'?'g:':'a:')+g.id;if(S.auto.x[id]===0)continue;
+    const P=bulkCost(g.c,own[g.id]||0,1),pot=cur==='b'?S.potB:S.potC,inc=cur==='b'?incB:incC,dR=dr(g)*mul;
+    const T=(P>pot?(inc>0?(P-pot)/inc:Infinity):0)+P/Math.max(dR,1e-300);if(T<bt){bt=T;best=[g,P]}}
+   if(!best)break;const[g,P]=best;if(cur==='b'?P>S.potB:P>S.potC)break;
+   if(cur==='b'){S.coins-=P;S.potB-=P}else{S.cit-=P;S.potC-=P}own[g.id]=(own[g.id]||0)+1;got++}}
+ lastB=S.coins;lastC=S.cit;
+ if(got){if(tab==='shop')renderShop();if(!admFx||performance.now()-admFx>1500){admFx=performance.now();sfx('buy')}}}
+let admFx=0;
+/* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
+function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
+ for(const k of['coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage'])fix(S,k,0);fix(S,'rep',1);
+ for(const o of[S.g,S.ac,S.xp])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
+sanitize();
 /* ---------- mastery ---------- */
 function renderMast(){
  $('units').innerHTML=Object.entries(UNITS).map(([u,n])=>`<button class="uchip${S.units.includes(+u)?' on':''}" data-u="${u}" aria-pressed="${S.units.includes(+u)}" title="${n}">Unit ${u}</button>`).join('');
@@ -809,24 +887,39 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='Arrow
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('clsOv').classList.contains('on')&&$('jX'))$('clsOv').classList.remove('on')});
 $('mast').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)return;if(b.dataset.f!=='mix'&&!enT().some(t=>t.id===b.dataset.f)){toast(cTop?'Your teacher left that topic out of this class game.':'Turn on its unit first.');return}S.focus=b.dataset.f;save();renderMast();newProb();if(innerWidth<900)setTab('solve')});
 /* ---------- proof ---------- */
-const canPub=()=>S.stage<ST.length&&S.proof>=ST[S.stage].g&&enL()>=req(ST[S.stage].m)&&S.rep>=.5;
+const canPub=()=>S.stage<ST.length&&S.proof>=goal(S.stage)&&enL()>=req(ST[S.stage].m)&&S.rep>=.5;
 function renderProof(){
  $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the pile. Academics, and you tapping the workshop, peer-review them. Only reviewed pages count toward a lemma.</li><li>Each lemma also needs mastery in your active units.</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and reviewing by 1.6 and unlocks new hires.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
- $('lems').innerHTML=ST.map((s,i)=>{if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${s.n}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${s.n}</span><span class="sm">${fmt(s.g)} reviewed pages · ${req(s.m)} mastery</span></div>`;
- return`<div class="lem"><span class="nm">Lemma ${i+1}: ${s.n}</span><div class="req"><span>Reviewed</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div><div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('');
+ $('lems').innerHTML=`<p class="ptitle">Problem ${S.prob+1}: <b>${PROB().n}</b></p>`+ST.map((s,i)=>{const ln=lemName(i);if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${ln}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${ln}</span><span class="sm">${fmt(goal(i))} reviewed pages · ${req(s.m)} mastery</span></div>`;
+ return`<div class="lem"><span class="nm">Lemma ${i+1}: ${ln}</span><div class="req"><span>Reviewed</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div><div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('')+medalBox();
  const n=Object.keys(S.ach).length;$('awIntro').textContent=`${n} of ${ACH.length} earned. Each award adds 4% to typing and reviewing (now ×${achM().toFixed(2)}).`;
  $('aw').innerHTML=ACH.map(a=>`<div class="${S.ach[a[0]]?'got':''}"><b>${a[1]}</b>${a[2]}</div>`).join('');
  updProof();
 }
 function updProof(){
- $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages reviewed',fmt(S.proof)],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Best streak',S.best],['Golden bananas',S.golds],['Review taps',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
- if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage];$('pb1').style.width=Math.min(100,S.proof/s.g*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,s.g))} / ${fmt(s.g)}`;$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
-$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.stage++;const bonus=ST[S.stage-1].g*.02*citM();S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
- if(S.stage>=ST.length){S.won=1;$('winTxt').textContent=`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.proof)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`;$('win').classList.add('on')}
+ $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages reviewed',fmt(S.proof)],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Best streak',S.best],['Golden bananas',S.golds],['Review taps',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
+$('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.stage++;const bonus=goal(S.stage-1)*.02*citM();S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();
+ if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.proof)} pages peer-reviewed and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
  else{const g=GENS.find(x=>x.s===S.stage),a=ACS.find(x=>x.s===S.stage);toast(`Accepted by ${j}! +${fmt(bonus)} citations, ×1.6 output.${g?' New hire: '+g.n+'.':''}${a?' New reviewer: '+a.n+'.':''}`)}
  renderProof();renderShop();renderStars()});
 $('winBtn').onclick=()=>$('win').classList.remove('on');
-let rsT=0;$('reset').onclick=()=>{if(!rsT){rsT=1;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{rsT=0;$('reset').textContent='Reset game'},3000);return}try{localStorage.removeItem(KEY)}catch(e){}S=def();rsT=0;$('reset').textContent='Reset game';newProb();renderProof();renderShop();toast('Fresh start. The monkeys have forgotten everything.')};
+/* Fields Medals (prestige): L = floor(cbrt(W / 1e12)) where W = lifetime pages reviewed, each problem's pages counted in units of its K */
+function medalBox(){const done=S.stage>=ST.length,g=medalGain();if(!done&&!S.medals&&!S.prob)return`<p class="sm mbox">Prove all 8 lemmas to move on to the next Millennium Problem and earn Fields Medals.</p>`;
+ return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, reviewing and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever reviewed: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale.</p>${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
+function nextProblem(){S.lifeW=(S.lifeW||0)+S.proof/K();const got=medalsAt(S.lifeW)-S.medals;S.medals=medalsAt(S.lifeW);S.probsDone=(S.probsDone||0)+1;S.prob++;
+ Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1});lastB=null;
+ $('win').classList.remove('on');confetti();sfx('pub');big(`${got} medal${got===1?'':'s'}`,'#ffd23f',PROB().n);toast(`New problem: ${PROB().n}. Everything costs and earns 10¹⁵× more, and your medals give ×${medM().toFixed(2)}.`,1);checkAch();save();renderProof();renderShop();newProb()}
+$('lems').addEventListener('click',e=>{if(e.target.id==='nextP')nextProblem()});
+$('winNext').onclick=nextProblem;
+/* opening story: shown once per device */
+const INTRO='monkeys-intro';
+function openIntro(){$('introBtn').textContent=nGen()?'Back to work':'Hire your first monkey';$('intro').classList.add('on');setTimeout(()=>$('introBtn').focus(),50)}
+function closeIntro(){$('intro').classList.remove('on');try{localStorage.setItem(INTRO,'1')}catch(e){}if(!nGen()){S.g.mk=1;sfx('buy');toast('Your first monkey is on the payroll. It types 1 page a second, give or take the quality.',1);save();renderShop()}}
+$('introBtn').onclick=closeIntro;$('story').onclick=openIntro;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('intro').classList.contains('on'))closeIntro()});
+try{if(!localStorage.getItem(INTRO))setTimeout(openIntro,250)}catch(e){}
+let rsT=0;$('reset').onclick=()=>{if(!rsT){rsT=1;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{rsT=0;$('reset').textContent='Reset game'},3000);return}try{localStorage.removeItem(KEY)}catch(e){}S=def();lastB=null;rsT=0;$('reset').textContent='Reset game';newProb();renderProof();renderShop();toast('Fresh start. The monkeys have forgotten everything.')};
 /* ---------- golden bananas and tapping ---------- */
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
@@ -834,14 +927,14 @@ $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),
 $('gold').addEventListener('click',()=>{{const r=$('gold').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,30,undefined,130)}sfx('gold');big('GOLDEN!','#ffd23f');$('gold').hidden=true;goldAt=performance.now()+goldGap();S.golds++;const dur=has('hot')?2:1,r=Math.random(),b=$('gold').getBoundingClientRect(),rb=room.getBoundingClientRect(),x=b.left-rb.left+29,y=b.top-rb.top+29;let msg;
  if(r<.3){S.buffs.push({k:'fr',e:Date.now()+BUFF.fr.d*1000*dur});msg=`Banana frenzy! Typing ×7 for ${BUFF.fr.d*dur}s.`}
  else if(r<.55){S.buffs.push({k:'eu',e:Date.now()+BUFF.eu.d*1000*dur});msg=`Eureka! Reviewing ×10 for ${BUFF.eu.d*dur}s.`}
- else if(r<.75){const g=Math.max(30,reward(tier())*6);S.coins+=g;msg=`Lucky bunch! +${fmt(g)} bananas.`}
- else if(r<.9){const c=Math.max(20,revRate()*citM()*150);S.cit+=c;S.citTot+=c;msg=`Citation storm! +${fmt(c)} citations.`}
+ else if(r<.75){const g=Math.max(30*K(),reward(tier())*6);S.coins+=g;msg=`Lucky bunch! +${fmt(g)} bananas.`}
+ else if(r<.9){const c=Math.max(20*K(),revRate()*citM()*150);S.cit+=c;S.citTot+=c;msg=`Citation storm! +${fmt(c)} citations.`}
  else{S.insp+=5;msg='Inspiration! Your next 5 correct answers pay ×3 bananas.';$('insp').hidden=false;$('insp').textContent=`Inspired ×3 (${S.insp} left)`}
  flo(x,y,'golden!','#ffd23f');toast(msg,1);checkAch();save()});
 const goldGap=()=>ri(50,120)*1000/(has('plt')?2:1);
 function goldTick(now){const g=$('gold');if(g.hidden){if(now>goldAt){const b=room.getBoundingClientRect();g.style.left=ri(10,Math.max(12,b.width-70))+'px';g.style.top=ri(34,Math.max(36,b.height-90))+'px';g.hidden=false;goldEnd=now+13000;sfx('goldIn')}}else if(now>goldEnd){g.hidden=true;goldAt=now+goldGap()}}
 /* ---------- workshop canvas ---------- */
-const cv=$('cv'),c2=cv.getContext('2d');let CW=300,CH=180,SC=1,tapFx=[],conf=[];
+const cv=$('cv'),cx0=cv.getContext('2d'),rc=document.createElement('canvas'),rcx=rc.getContext('2d');let c2=cx0;let CW=300,CH=180,SC=1,tapFx=[],conf=[];
 const cro=new ResizeObserver(()=>{const b=cv.getBoundingClientRect();CW=b.width||300;CH=b.height||180});cro.observe(cv);
 const hsh=n=>{n=Math.sin(n*127.1+.3)*43758.5453;return n-Math.floor(n)};
 const SKIN=['#f1c7a1','#d9a066','#a86b3c','#6e4325','#ffdbb5'],HAIR=['#2b1b10','#5a3a1a','#c9a040','#1a1a1a','#b5452a','#d8d8d8'],HOOD=['#e85d75','#4fb3bf','#f6a54c','#7d5cff','#5bbf6b','#ff7bb0'];
@@ -861,13 +954,13 @@ function person(X,Y,gi,j,t){const g=ACS[gi],sk=SKIN[Math.floor(hsh(j)*5)],hr=HAI
  const body=gi===0?HOOD[Math.floor(hsh(j+3)*6)]:g.col;rect(X-3,Y-13,6,6,body);if(gi===1)rect(X,Y-13,1,6,'#c9d6dd');if(gi===2)rect(X-1,Y-13,2,1,'#e23b3b');if(gi===4)rect(X-3,Y-13,6,1,'#b8860b');
  rect(X-2,Y-18,5,5,sk);rect(X-2,Y-19,5,2,gi===2?'#d8d8d8':hr);rect(X-1,Y-16,1,1,'#222');rect(X+1,Y-16,1,1,'#222');if(gi===4)rect(X-3,Y-20,7,1,'#222');
  const w=Math.sin(t*6+j)>.3?1:0;rect(X+3,Y-10-w,2,3,body);rect(X+4,Y-11-w,1,2,'#e23b3b')}
-function draw(t){
+function drawRoom(t){
  const mk=[];GENS.forEach((g,gi)=>{for(let i=0;i<(S.g[g.id]||0)&&mk.length<150;i++)mk.push(gi)});
  const ac=[];ACS.forEach((g,gi)=>{for(let i=0;i<(S.ac[g.id]||0)&&ac.length<90;i++)ac.push(gi)});
  const m=mk.length,a=ac.length,N=Math.max(5,Math.min(18,Math.ceil(Math.sqrt((m+a+5)*1.7))+1)),tw=16,th=8,WH=40;
  trackSpawn(m,a,t);
  const sc=Math.max(.5,Math.min(CW/(N*tw+24),CH/(N*th+WH+30)));SC=sc;
- const w=Math.max(1,Math.round(CW/sc)),h=Math.max(1,Math.round(CH/sc));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const w=Math.max(1,Math.round(CW/sc)),h=Math.max(1,Math.round(CH/sc));if(rc.width!==w||rc.height!==h){rc.width=w;rc.height=h}
  const ox=Math.round(w/2),oy=Math.round((h-(N*th+WH))/2+WH-2),iso=(x,y)=>[ox+(x-y)*tw/2,oy+(x+y)*th/2],up=(p,d)=>[p[0],p[1]-d],lerp=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
  const ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
  const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.55));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);
@@ -885,7 +978,7 @@ function draw(t){
  const bEnd=Math.max(1.6,N-2.2),b0=iso(.4,0),b1=iso(bEnd,0);
  poly([up(b0,10),up(b1,10),up(b1,33),up(b0,33)],'#6b4426');poly([up(b0,11),up(b1,11),up(b1,32),up(b0,32)],'#1d4a37');
  c2.strokeStyle='rgba(238,243,232,.6)';c2.lineWidth=1;c2.beginPath();for(let r=0;r<3;r++){let k=.06,s=r*7+S.stage;while(k<.9){const len=.05+((s*37)%10)/80,p=up(lerp(b0,b1,k),27-r*4),q=up(lerp(b0,b1,Math.min(.94,k+len)),27-r*4);c2.moveTo(p[0],p[1]);c2.lineTo(q[0],q[1]);k+=len+.04;s++}}c2.stroke();
- const pr=S.stage<ST.length?Math.min(1,S.proof/ST[S.stage].g):1;poly([up(b0,14),up(b1,14),up(b1,16),up(b0,16)],'#0f2a1f');poly([up(b0,14),up(lerp(b0,b1,pr),14),up(lerp(b0,b1,pr),16),up(b0,16)],'#5cc8ff');
+ const pr=S.stage<ST.length?Math.min(1,S.proof/goal(S.stage)):1;poly([up(b0,14),up(b1,14),up(b1,16),up(b0,16)],'#0f2a1f');poly([up(b0,14),up(lerp(b0,b1,pr),14),up(lerp(b0,b1,pr),16),up(b0,16)],'#5cc8ff');
  const s0=iso(bEnd+.3,0),s1=iso(N-.2,0);for(let i=0;i<3;i++){poly([up(s0,9+i*8),up(s1,9+i*8),up(s1,10+i*8),up(s0,10+i*8)],'#6b4426');for(let k=0;k<8;k++){const p=up(lerp(s0,s1,k/8+.03),11+i*8);rect(p[0],p[1]-5+(k%3?0:1),1,5-(k%3?0:1),HOOD[(k+i*3)%6])}}
  // floor
  for(let x=0;x<N;x++)for(let y=0;y<N;y++)poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(x+y)%2?'#c88a52':'#b9793f');
@@ -909,22 +1002,100 @@ function draw(t){
  // lamp glow
  for(const lx of [.3,.7]){const p=iso(N*lx,N*lx),gr=c2.createRadialGradient(p[0],p[1]-6,1,p[0],p[1]-6,N*6);gr.addColorStop(0,`rgba(255,220,140,${night?.28:.12})`);gr.addColorStop(1,'rgba(255,220,140,0)');c2.fillStyle=gr;c2.fillRect(0,0,w,h)}
  if(night){c2.fillStyle='rgba(20,24,70,.22)';c2.fillRect(0,0,w,h)}
+ // reporters gather outside when reputation is low
+ const nRep=S.rep<.95?Math.min(7,Math.ceil((1-S.rep)*9)):0;for(let i=0;i<nRep;i++){const p=iso(N+.55+(i%2)*.5,N-1.2-i*.9).map(Math.round),X=p[0],Y=p[1];rect(X-3,Y-12,6,7,['#3b3f4a','#6b2d2d','#2d4a6b','#4a4a2d'][i%4]);rect(X-2,Y-17,5,5,SKIN[i%5]);rect(X-2,Y-18,5,2,HAIR[(i+2)%6]);rect(X-6,Y-14,4,3,'#222');if(Math.sin(t*3+i*2.3)>.93){c2.globalAlpha=.9;rect(X-9,Y-17,6,6,'#fff');c2.globalAlpha=.35;rect(X-13,Y-21,14,14,'#fff');c2.globalAlpha=1}if(i===0){rect(X+3,Y-24,10,7,'#f4f4f0');rect(X+4,Y-22,8,1,'#c8433a');rect(X+4,Y-20,6,1,'#151515');rect(X+7,Y-17,1,6,'#6b4426')}}
+}
+/* ---------- shared screen effects on the canvas ---------- */
+function fxOverlay(w,h,sc,t){
  // weather, frenzy sparkles, fireworks
  FW=[w,h];if(S.rep<.35&&Math.sin(t*1.3)>.996){c2.fillStyle='rgba(255,255,255,.55)';c2.fillRect(0,0,w,h);if(!thunderOn){thunderOn=1;sfx('thunder')}}else thunderOn=0;
  if(buffOn('fr'))for(let i=0;i<26;i++){const q=Math.floor(t*10);rect(hsh(i+q)*w,hsh(i*7+q)*h,2,2,pick(['#ffd23f','#ff7bb0','#fff']))}
  if(buffOn('eu'))for(let i=0;i<14;i++){const p=((t*.6+hsh(i))%1);rect(hsh(i*5)*w,h-p*h,1,3,'#9fe8ff')}
  fw=fw.filter(p=>p.l>0);for(const p of fw){p.x+=p.vx*.016;p.y+=p.vy*.016;p.vy+=30*.016;p.vx*=.985;p.l-=.016;c2.globalAlpha=Math.max(0,Math.min(1,p.l));rect(p.x,p.y,2,2,p.c);c2.globalAlpha=1}
- // reporters gather outside when reputation is low
- const nRep=S.rep<.95?Math.min(7,Math.ceil((1-S.rep)*9)):0;for(let i=0;i<nRep;i++){const p=iso(N+.55+(i%2)*.5,N-1.2-i*.9).map(Math.round),X=p[0],Y=p[1];rect(X-3,Y-12,6,7,['#3b3f4a','#6b2d2d','#2d4a6b','#4a4a2d'][i%4]);rect(X-2,Y-17,5,5,SKIN[i%5]);rect(X-2,Y-18,5,2,HAIR[(i+2)%6]);rect(X-6,Y-14,4,3,'#222');if(Math.sin(t*3+i*2.3)>.93){c2.globalAlpha=.9;rect(X-9,Y-17,6,6,'#fff');c2.globalAlpha=.35;rect(X-13,Y-21,14,14,'#fff');c2.globalAlpha=1}if(i===0){rect(X+3,Y-24,10,7,'#f4f4f0');rect(X+4,Y-22,8,1,'#c8433a');rect(X+4,Y-20,6,1,'#151515');rect(X+7,Y-17,1,6,'#6b4426')}}
  // tap rings and confetti
  const now=performance.now();tapFx=tapFx.filter(f=>now-f.t<400);for(const f of tapFx){const k=(now-f.t)/400;c2.strokeStyle=`rgba(92,200,255,${1-k})`;c2.lineWidth=1;c2.beginPath();c2.arc(f.x/sc,f.y/sc,3+k*10,0,7);c2.stroke()}
  conf=conf.filter(p=>p.l>0);for(const p of conf){p.x+=p.vx*.016;p.y+=p.vy*.016;p.l-=.016;rect(p.x*w,p.y*h,2,2,p.c)}
 }
+/* ---------- the campus: one building per 25% more hires ----------
+ buildings(h) = 1 + floor(log_1.25(h / 60)) once you have 60 hires; the next one is a construction site that rises with every hire. */
+const CAMPUS_AT=60,BMAX=48,LANDMARKS=['Math building','Library','Lecture hall','Clock tower','Observatory','Stadium','Greenhouse','Banana storage (formerly an AI data center)'];
+const bLog=h=>Math.log(Math.max(h,1)/CAMPUS_AT)/Math.log(1.25);
+const bCount=h=>h<CAMPUS_AT?1:Math.min(BMAX,1+Math.floor(bLog(h)));
+const bFrac=h=>h<CAMPUS_AT?h/CAMPUS_AT:bCount(h)>=BMAX?1:bLog(h)-Math.floor(bLog(h));
+const SP=(()=>{const a=[[0,0]];for(let r=1;r<=4;r++){const ring=[];for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)if(Math.max(Math.abs(x),Math.abs(y))===r)ring.push([x,y]);const ang=c=>(Math.atan2(c[1],c[0])-Math.PI/4+Math.PI*4)%(Math.PI*2);ring.sort((p,q)=>ang(p)-ang(q));a.push(...ring)}return a})();
+const ringOf=i=>Math.max(Math.abs(SP[i][0]),Math.abs(SP[i][1]));
+const bKind=i=>i<8?i:8+Math.floor(hsh(i*3.7)*3);/* 8 dorm, 9 office, 10 lab */
+let lastZ=0,Zv=0,lastDT=0,cam=null,bornAt=[],prevNb=null,viewOn=false;
+const TW_=8,TH_=4,isoW=(x,y)=>[(x-y)*TW_/2,(x+y)*TH_/2],upW=(p,d)=>[p[0],p[1]-d],lerpW=(p,q,k)=>[p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k];
+function box(x,y,d1,d2,H,cl,cr,roof){const a=isoW(x,y+d2),b=isoW(x+d1,y+d2),c=isoW(x+d1,y),o=isoW(x,y);poly([a,b,upW(b,H),upW(a,H)],cl);poly([b,c,upW(c,H),upW(b,H)],cr);poly([upW(o,H),upW(c,H),upW(b,H),upW(a,H)],roof);return{a,b,c,o}}
+function wins(p,q,H,night,seed,lo=4,step=5,cols=0){const n=cols||Math.max(2,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/3.2));for(let z=lo;z<H-3;z+=step)for(let k=0;k<n;k++){const v=lerpW(p,q,(k+.5)/n),lit=hsh(seed+k*7+z*3)<(night?.65:.15);rect(v[0]-.5,v[1]-z-2,1,2,lit?'#ffe9a0':night?'#2a3350':'#8fb8e0')}}
+function building(i,t,night,grow){const[cx,cy]=SP[i],x=cx*4,y=cy*4,k=bKind(i),g=grow;
+ const H=v=>Math.max(1,v*g);
+ if(k===0){const h=H(24),f=box(x,y,2,2,h,'#e2a93f','#2f8f8a','#7a3e2b');wins(f.a,f.b,h,night,i*13);wins(f.b,f.c,h,night,i*17);const top=upW(isoW(x+1,y+1),h);rect(top[0],top[1]-12,1,12,'#ddd');rect(top[0]+1,top[1]-12,5,3,'#ff7bb0');const d=lerpW(f.a,f.b,.5);rect(d[0]-1.5,d[1]-5,3,5,'#4a2c18');return}
+ if(k===1){const h=H(16),f=box(x,y,2,2,h,'#d8cfb8','#bfb59c','#9a8f78');for(let q=0;q<6;q++){const v=lerpW(f.a,f.b,(q+.5)/6);rect(v[0]-.5,v[1]-h+2,1,h-3,'#a69c84')}const top=upW(isoW(x+1,y+1),h);c2.fillStyle='#7fa7a0';c2.beginPath();c2.arc(top[0],top[1],5*g,Math.PI,0);c2.fill();return}
+ if(k===2){const h=H(12),f=box(x,y,2,2,h,'#b5523b','#94412f','#5a2c22');wins(f.a,f.b,h,night,i*5,4,6,3);wins(f.b,f.c,h,night,i*9,4,6,3);return}
+ if(k===3){const h=H(46),f=box(x+.6,y+.6,.8,.8,h,'#c9b28a','#a89270','#8a7656');const tp=upW(isoW(x+1.4,y+1.4),h);poly([upW(f.o,h),upW(f.c,h),[tp[0],tp[1]-10*g],upW(f.a,h)],'#5a3a2a');poly([upW(f.a,h),upW(f.b,h),[tp[0],tp[1]-10*g]],'#4a2c20');poly([upW(f.b,h),upW(f.c,h),[tp[0],tp[1]-10*g]],'#3a2218');
+  const cc=upW(lerpW(f.a,f.b,.5),h-7);c2.fillStyle='#f4efe2';c2.beginPath();c2.arc(cc[0],cc[1],2.4,0,7);c2.fill();const d=new Date(),hr=(d.getHours()%12+d.getMinutes()/60)/12*6.283,mn=d.getMinutes()/60*6.283;c2.strokeStyle='#222';c2.lineWidth=.5;c2.beginPath();c2.moveTo(cc[0],cc[1]);c2.lineTo(cc[0]+Math.sin(hr)*1.3,cc[1]-Math.cos(hr)*1.3);c2.moveTo(cc[0],cc[1]);c2.lineTo(cc[0]+Math.sin(mn)*2,cc[1]-Math.cos(mn)*2);c2.stroke();return}
+ if(k===4){const h=H(14),f=box(x,y,2,2,h,'#e8ecef','#c5ccd2','#aab3bb');wins(f.a,f.b,h,night,i*3,4,6,3);const top=upW(isoW(x+1,y+1),h);c2.fillStyle='#b7c3cc';c2.beginPath();c2.arc(top[0],top[1],6*g,Math.PI,0);c2.fill();c2.save();c2.translate(top[0],top[1]-3*g);c2.rotate(Math.sin(t*.2)*.6);c2.fillStyle='#2a3350';c2.fillRect(-.6,-3*g,1.2,3*g);c2.restore();return}
+ if(k===5){const c=isoW(x+1,y+1);c2.fillStyle='#8a939d';c2.beginPath();c2.ellipse(c[0],c[1]-2*g,9,4.6,0,0,7);c2.fill();c2.fillStyle='#6e7781';c2.beginPath();c2.ellipse(c[0],c[1],9,4.6,0,0,Math.PI);c2.fill();c2.fillStyle='#3f8f4a';c2.beginPath();c2.ellipse(c[0],c[1]-2*g,6,3,0,0,7);c2.fill();c2.strokeStyle='rgba(255,255,255,.6)';c2.lineWidth=.4;c2.beginPath();c2.moveTo(c[0],c[1]-5*g);c2.lineTo(c[0],c[1]+1-2*g);c2.stroke();
+  for(let q=0;q<18;q++){const a=q/18*6.283;rect(c[0]+Math.cos(a)*7.6,c[1]-2*g+Math.sin(a)*3.8-(Math.sin(t*8+q)>.6?1:0),1,1,HOOD[q%6])}return}
+ if(k===6){const h=H(10);c2.globalAlpha=.75;const f=box(x,y,2,2,h,'#9fe8d0','#7fd0b8','#c8fff0');c2.globalAlpha=1;for(let q=1;q<4;q++){const v=lerpW(f.a,f.b,q/4),u=lerpW(f.b,f.c,q/4);rect(v[0],v[1]-h,.4,h,'#5aa890');rect(u[0],u[1]-h,.4,h,'#5aa890')}for(let q=0;q<5;q++){const v=lerpW(f.a,f.b,(q+.5)/5);c2.fillStyle='#3f8f4a';c2.beginPath();c2.arc(v[0],v[1]-2,1.2,0,7);c2.fill()}return}
+ if(k===7){const h=H(12),f=box(x,y,2,2,h,'#3b4048','#2c3036','#4a505a');for(let q=0;q<8;q++){const v=lerpW(f.a,f.b,(q+.5)/8);for(let z=3;z<h-2;z+=3)rect(v[0]-.4,v[1]-z,.8,.8,hsh(q*9+z+Math.floor(t*3+q))>.5?'#86e3a6':'#ff3b3b')}
+  const top=upW(isoW(x+1,y+1),h);c2.strokeStyle='#ffd23f';c2.lineWidth=1.4;c2.beginPath();c2.arc(top[0],top[1]-6,4,.3,2.6);c2.stroke();return}
+ if(k===8){const h=H(14+Math.floor(hsh(i)*10)),f=box(x,y,2,2,h,'#a8553f','#8a4433','#6b3428');wins(f.a,f.b,h,night,i*11);wins(f.b,f.c,h,night,i*19);return}
+ if(k===9){const h=H(22+Math.floor(hsh(i+1)*18)),f=box(x+.2,y+.2,1.6,1.6,h,'#6d7f99','#56667d','#8b9bb3');wins(f.a,f.b,h,night,i*7,4,3);wins(f.b,f.c,h,night,i*23,4,3);return}
+ const h=H(11),f=box(x,y,2,2,h,'#d9dde0','#b8bec4','#9aa1a8');wins(f.a,f.b,h,night,i*29,4,5);const ch=upW(isoW(x+1.6,y+.4),h);rect(ch[0]-1,ch[1]-6,2,6,'#7a7f86');for(let q=0;q<4;q++){const p_=((t*.4+q/4)%1);c2.globalAlpha=(1-p_)*.6;c2.fillStyle='#dfe6ea';c2.beginPath();c2.arc(ch[0]+p_*4,ch[1]-7-p_*9,1+p_*2,0,7);c2.fill()}c2.globalAlpha=1}
+function site(i,fr,t){const[cx,cy]=SP[i],x=cx*4,y=cy*4,H=Math.max(2,20*fr);
+ const a=isoW(x,y+2),b=isoW(x+2,y+2),c=isoW(x+2,y),o=isoW(x,y);poly([o,c,b,a],'#8a6a4a');
+ c2.strokeStyle='#d08a3a';c2.lineWidth=.6;c2.beginPath();for(const p of[o,a,b,c]){c2.moveTo(p[0],p[1]);c2.lineTo(p[0],p[1]-H)}for(let z=4;z<=H;z+=4){c2.moveTo(a[0],a[1]-z);c2.lineTo(b[0],b[1]-z);c2.lineTo(c[0],c[1]-z)}c2.stroke();
+ const m=isoW(x+2.6,y+.2);c2.strokeStyle='#ffd23f';c2.lineWidth=.8;c2.beginPath();c2.moveTo(m[0],m[1]);c2.lineTo(m[0],m[1]-34);const sw=Math.sin(t*.5)*10;c2.moveTo(m[0]-14+sw*.3,m[1]-34);c2.lineTo(m[0]+6,m[1]-34);c2.stroke();const hk=m[0]-10+sw*.3;c2.strokeStyle='#ddd';c2.lineWidth=.3;c2.beginPath();c2.moveTo(hk,m[1]-34);c2.lineTo(hk,m[1]-24);c2.stroke();rect(hk-1,m[1]-24,2,2,'#c88a52')}
+function tree(x,y,s){const p=isoW(x,y);rect(p[0]-.4,p[1]-3,.8,3,'#6b4426');c2.fillStyle=s>.5?'#3f8f4a':'#2f7a3e';c2.beginPath();c2.arc(p[0],p[1]-4.5,2+s,0,7);c2.fill()}
+function walker(x,y,col,t,k){const p=isoW(x,y),b=Math.sin(t*12+k)>0?.5:0;rect(p[0]-.6,p[1]-3-b,1.2,2.2,col);rect(p[0]-.5,p[1]-4.2-b,1,1,'#e8c49a')}
+function drawCampus(t,Z,hires){
+ const PX=2,w=Math.max(1,Math.round(CW/PX)),h=Math.max(1,Math.round(CH/PX));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ const nb=bCount(hires),fr=bFrac(hires),hasSite=nb<BMAX,last=hasSite?nb:nb-1,rMax=Math.max(1,ringOf(last));
+ if(prevNb===null)prevNb=nb;if(nb>prevNb){for(let i=prevNb;i<nb;i++){bornAt[i]=t;if(i<8&&i>0)toast(`New on campus: ${LANDMARKS[i]}!`,1)}sfx('tier');prevNb=nb}else if(nb<prevNb)prevNb=nb;
+ const ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
+ c2.setTransform(1,0,0,1,0,0);const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.45));bg.addColorStop(1,'#0b1a12');c2.fillStyle=bg;c2.fillRect(0,0,w,h);
+ if(night)for(let q=0;q<30;q++)rect(hsh(q)*w,hsh(q+50)*h*.5,1,1,'rgba(255,255,255,.7)');
+ // camera: zoom from the math building (Z=0) out to the whole campus (Z=1)
+ const L=-rMax*4,Rr=rMax*4+4,cs=[isoW(L,L),isoW(Rr,L),isoW(L,Rr),isoW(Rr,Rr)],bx0=Math.min(...cs.map(p=>p[0])),bx1=Math.max(...cs.map(p=>p[0])),by0=Math.min(...cs.map(p=>p[1]))-44,by1=Math.max(...cs.map(p=>p[1]));
+ const fit={s:Math.min(w/(bx1-bx0+10),h/(by1-by0+10)),x:(bx0+bx1)/2,y:(by0+by1)/2};
+ if(!cam)cam={...fit};else{for(const k of['s','x','y'])cam[k]+=(fit[k]-cam[k])*.04}
+ const mb={x0:-8,x1:8,y0:-26,y1:8},mfit={s:Math.min(w/(mb.x1-mb.x0),h/(mb.y1-mb.y0)),x:0,y:(mb.y0+mb.y1)/2};
+ const e=Z*Z*(3-2*Z),S_=Math.exp(Math.log(mfit.s)+(Math.log(cam.s)-Math.log(mfit.s))*e),CX=mfit.x+(cam.x-mfit.x)*e,CY=mfit.y+(cam.y-mfit.y)*e;
+ c2.setTransform(S_,0,0,S_,w/2-CX*S_,h/2-CY*S_);
+ // ground: grass, paths on every cell's far edge
+ for(let cx=-rMax;cx<=rMax;cx++)for(let cy=-rMax;cy<=rMax;cy++)for(let lx=0;lx<4;lx++)for(let ly=0;ly<4;ly++){const X=cx*4+lx,Y=cy*4+ly,path=lx===3||ly===3;poly([isoW(X,Y),isoW(X+1,Y),isoW(X+1,Y+1),isoW(X,Y+1)],path?((X+Y)%2?'#cdbf98':'#c4b58c'):((X+Y)%2?'#4f8a4a':'#4a8245'))}
+ // objects, back to front
+ const obj=[];
+ for(let i=0;i<nb;i++){const[cx,cy]=SP[i],g=bornAt[i]!==undefined?Math.min(1,(t-bornAt[i])/.9):1;obj.push([cx*4+cy*4+2,()=>building(i,t,night,RM?1:1-(1-g)**3)])}
+ if(hasSite){const[cx,cy]=SP[nb];obj.push([cx*4+cy*4+2,()=>site(nb,fr,t)])}
+ for(let cx=-rMax;cx<=rMax;cx++)for(let cy=-rMax;cy<=rMax;cy++)for(let q=0;q<4;q++){const s_=hsh(cx*31+cy*17+q*5);if(s_>.55)continue;const lx=q<2?2.5:.5+q%2,ly=q<2?.5+q%2:2.5,X=cx*4+lx,Y=cy*4+ly;obj.push([X+Y,()=>tree(X,Y,s_)])}
+ const nw=Math.min(70,6+nb*4),span=(2*rMax+1)*4,cols=[...GENS.map(g=>g.col),...ACS.map(g=>g.col)];
+ for(let k=0;k<nw;k++){const lane=-rMax+Math.floor(hsh(k*3)*(2*rMax+1)),dir=hsh(k*5)>.5,sp=.6+hsh(k*7)*.8,u=((t*sp+hsh(k)*span)%span),pos=-rMax*4+(dir?u:span-u),X=k%2?pos:lane*4+3.5,Y=k%2?lane*4+3.5:pos;obj.push([X+Y,()=>walker(X,Y,cols[k%cols.length],t,k)])}
+ obj.sort((p,q)=>p[0]-q[0]);for(const o of obj)o[1]();
+ c2.setTransform(1,0,0,1,0,0);
+ if(night){c2.fillStyle='rgba(20,24,70,.25)';c2.fillRect(0,0,w,h)}
+ // the workshop shrinks into the math building
+ if(Z<1&&rc.width){const k=Math.min(1,e/.75),al=1-k;if(al>0){const r0=[0,0,w,h],bx=w/2+(mb.x0-CX)*S_,by=h/2+(mb.y0-CY)*S_,r1=[bx,by,(mb.x1-mb.x0)*S_,(mb.y1-mb.y0)*S_],rr=r0.map((v,j)=>v+(r1[j]-v)*e);c2.globalAlpha=al;c2.imageSmoothingEnabled=false;c2.drawImage(rc,rr[0],rr[1],rr[2],rr[3]);c2.globalAlpha=1}}
+ fxOverlay(w,h,PX,t);
+ const lbl=`Your campus: ${nb} building${nb>1?'s':''}${nb>1?', including the '+LANDMARKS.slice(1,Math.min(nb,8)).map(x=>x.toLowerCase().replace(' ai ',' AI ')).join(', '):''}${hasSite?`. The next building is ${Math.round(fr*100)}% built`:''}. Tap, or press Enter, to peer-review pages yourself.`;if(cv.getAttribute('aria-label')!==lbl&&Math.floor(t)%2===0)cv.setAttribute('aria-label',lbl)}
+function draw(t){const dt=Math.min(.1,Math.max(0,t-(lastDT||t)));lastDT=t;
+ const hires=nGen()+nAc(),can=hires>=CAMPUS_AT,want=can&&S.view!=='inside'?1:0;
+ if(can!==viewOn){viewOn=can;$('vbtn').hidden=!can;$('room').classList.toggle('hasv',can)}
+ if(!dt&&!lastZ){Zv=want;lastZ=1}Zv+=(want-Zv)*Math.min(1,dt*(RM?99:1.4));if(Math.abs(want-Zv)<.003)Zv=want;
+ $('vbtn').textContent=want?'Inside':'Campus';
+ if(Zv<1){c2=rcx;drawRoom(t);c2=cx0}
+ if(Zv<=0){if(cv.width!==rc.width||cv.height!==rc.height){cv.width=rc.width;cv.height=rc.height}c2.setTransform(1,0,0,1,0,0);c2.drawImage(rc,0,0);fxOverlay(rc.width,rc.height,SC,t);
+  const lbl='Your workshop. Tap, or press Enter, to peer-review pages yourself.';if(cv.getAttribute('aria-label')!==lbl)cv.setAttribute('aria-label',lbl)}
+ else drawCampus(t,Zv,hires)}
+$('vbtn').onclick=()=>{S.view=S.view==='inside'?'auto':'inside';sfx('whoosh');save()};
 /* ---------- ticker ---------- */
 const tk={i:0,buf:'',acc:0};
 function tickText(dt){
  const r=rate();if(!nGen()){$('tick').textContent='No monkeys yet. Solve a problem to earn bananas.';return}
- tk.acc+=dt*Math.min(28,3+Math.log10(r+1)*4);const tg=ST[Math.min(S.stage,ST.length-1)].t,co=coher();let ch=0;
+ tk.acc+=dt*Math.min(28,3+Math.log10(r+1)*4);const tg=lemText(Math.min(S.stage,ST.length-1)),co=coher();let ch=0;
  while(tk.acc>=1){tk.acc--;ch=1;const want=tg[tk.i];tk.buf+=Math.random()<co||want===' '&&Math.random()<.5?want:'abcdefghijklmnopqrstuvwxyz,.;'[ri(0,28)];tk.i++;if(tk.i>=tg.length){tk.i=0;tk.buf+='  ¶  '}}
  if(ch){tk.buf=tk.buf.slice(-160);$('tick').textContent=tk.buf}
 }
@@ -954,7 +1125,7 @@ function lsUI(){const b=$('lsb');if(!LS||!P||P.ls!==LS.n){b.hidden=true;return}b
 setInterval(()=>{if(LS)lsUI()},250);
 async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error('No class server here.');if(!r.ok)throw Object.assign(new Error(j.error||'Network error'),{gone:j.gone});return j}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,monkeys:nGen(),buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null}}
+function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{prob:S.prob||0,stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof/K()+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,monkeys:nGen(),buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null}}
 function clsChip(){const b=$('cls');if(CLS){b.hidden=false;b.classList.add('in');b.classList.toggle('off',cFail>2);$('clsT').textContent=cFail>2?'offline':cRank?`#${cRank}/${cN}`:CLS.code}else{$('clsT').textContent='Join class';b.classList.add('join')}}
 function applyRoom(r){cRoom=r;cN=r.n;if(r.now)srvOff=r.now-Date.now();
  if(!r.ls){if(LS){LS=null;$('lsb').hidden=true;$('p-solve').classList.remove('lock');if(P&&P.ls&&!busy)newProb()}}
@@ -979,19 +1150,20 @@ $('cls').onclick=()=>openCls(CLS?'info':'join');
 (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(j=>{if(j.app!=='monkeys-riemann')return;$('cls').hidden=false;clsChip();if(CLS){sync();let k=0;setInterval(()=>{if(LS||++k%2===0)sync()},1000)}else if(qCode)openCls('join')}).catch(()=>{if(CLS){cFail=3;clsChip()}});
 /* ---------- loop ---------- */
 let thunderOn=0,lt=performance.now(),hudT=0,saveT=0,achT=0,lastAuto=autoTier();
+let admT=0;
 function frame(now){
- const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate();S.pile+=tr*dt;S.typed+=tr*dt;review(rr*dt);
+ const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;review(rr*dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
  hudT+=dt;if(hudT>.12){hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
   $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`pile ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>rr*1.05&&S.pile>=1);$('pR').textContent=`review ${fmt(rr)}/s`;
   const bs=S.buffs.filter(b=>b.e>Date.now());$('buffs').innerHTML=bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
-  if(S.stage<ST.length){const s=ST[S.stage];$('stgName').textContent=`Lemma ${S.stage+1}: ${s.n}`;$('stgBar').style.width=Math.min(100,S.proof/s.g*100)+'%'}else{$('stgName').textContent='Riemann Hypothesis: proved';$('stgBar').style.width='100%'}
+  if(S.stage<ST.length){$('stgName').title=PROB().n;$('stgName').textContent=`${S.prob?'P'+(S.prob+1)+' · ':''}Lemma ${S.stage+1}: ${lemName(S.stage)}`;$('stgBar').style.width=Math.min(100,S.proof/goal(S.stage)*100)+'%'}else{$('stgName').textContent=`${PROB().sh}: proved`;$('stgBar').style.width='100%'}
   $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=nGen()||S.taps>2?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
-  if(tab==='shop')updShop();if(tab==='proof')updProof();
+  if(tab==='shop')updShop();if(tab==='proof')updProof();goLbl();
   const a=autoTier();if(a!==lastAuto){if(a>lastAuto&&a>S.seenTier){S.seenTier=a;sfx('tier');big('★'.repeat(a),'#ffd23f','harder problems unlocked');rain(50);toast(`Your monkeys type so fast that ${'★'.repeat(a)} problems unlocked: ×${TM[a-1]} bananas.`)}lastAuto=a;if(mode==='ask'&&!busy&&!inp)newProb();else renderStars()}
  }
  S.rep=Math.min(1,S.rep+dt*.01/60);const rp=$('pRep');rp.textContent=`rep ${Math.round(S.rep*100)}%`;rp.style.color=repCol();
- achT+=dt;if(achT>1){achT=0;S.buffs=S.buffs.filter(b=>b.e>Date.now());checkAch()}
+ achT+=dt;if(achT>1){achT=0;sanitize();S.buffs=S.buffs.filter(b=>b.e>Date.now());checkAch()}
  saveT+=dt;if(saveT>5){saveT=0;save()}
  requestAnimationFrame(frame);
 }

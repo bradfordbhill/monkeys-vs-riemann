@@ -213,7 +213,7 @@ const SCOL=['#9fb8a8','#86e3a6','#5cc8ff','#b79cff','#ff7bb0','#ff8f6b','#ffd23f
 const LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
 const JUNK='abcdefghijklmnopqrstuvwxyz,.;';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const score=st=>st.stage+st.prog;
+const score=st=>(st.prob||0)*9+st.stage+st.prog;const PN=s=>s.prob?`P${s.prob+1}·`:'';
 const acc=st=>st.solved+st.wrong?st.solved/(st.solved+st.wrong):0;
 const fmt=n=>n<1e3?String(Math.round(n)):n<1e6?(n/1e3).toFixed(n<1e4?1:0)+'K':n<1e9?(n/1e6).toFixed(1)+'M':n.toExponential(1).replace('e+','e');
 
@@ -286,13 +286,13 @@ function mkTile(p){const el=document.createElement('div');el.className='tile';el
 
 function flash(T,c){T.el.classList.remove('okf','badf','pubf');void T.el.offsetWidth;T.el.classList.add(c)}
 function diff(T,p){const a=T.p.st,b=p.st;if(T.p===p)return;
- if(b.stage>a.stage){flash(T,'pubf');SND.pub();feed(`<b></b> published Lemma ${b.stage}${b.stage>=8?': the Riemann Hypothesis!':': '+ST[b.stage-1][0]}`,p.name,SCOL[b.stage]);if(b.stage>=8)confetti(160)}
+ if((b.prob||0)>(a.prob||0)){flash(T,'pubf');SND.pub();feed(`<b></b> moved on to Millennium Problem ${b.prob+1}`,p.name,SCOL[8]);confetti(80)}else if(b.stage>a.stage){flash(T,'pubf');SND.pub();feed(`<b></b> published Lemma ${b.stage}${b.stage>=8?': the Riemann Hypothesis!':': '+ST[b.stage-1][0]}`,p.name,SCOL[b.stage]);if(b.stage>=8)confetti(160)}
  else if(b.solved>a.solved)flash(T,'okf');else if(b.wrong>a.wrong)flash(T,'badf');
  if(b.streak>=5&&Math.floor(b.streak/5)>Math.floor(a.streak/5)){feed(`<b></b> is on a ${b.streak} streak`,p.name,'#ff8f6b');SND.streak()}
  b.lv.forEach((l,i)=>{if(l===5&&a.lv[i]<5)feed(`<b></b> mastered ${TOP[i][0]}`,p.name,'#86e3a6')})}
 
 function paint(T){const p=T.p,s=p.st,el=T.el;el.style.setProperty('--sc',SCOL[Math.min(8,s.stage)]);
- el.querySelector('.rk').textContent='#'+p.rank;el.querySelector('.lm').textContent=s.stage>=8?'Q.E.D.':'L'+(s.stage+1);
+ el.querySelector('.rk').textContent='#'+p.rank;el.querySelector('.lm').textContent=PN(s)+(s.stage>=8?'Q.E.D.':'L'+(s.stage+1));
  el.querySelector('.pg i').style.width=(s.stage>=8?100:s.prog*100)+'%';
  const f=el.querySelector('.tf');const n=s.solved+s.wrong,ac=Math.round(acc(s)*100);
  f.children[0].textContent='✓'+s.solved;f.children[0].className='a ok';
@@ -301,7 +301,7 @@ function paint(T){const p=T.p,s=p.st,el=T.el;el.style.setProperty('--sc',SCOL[Ma
  f.children[3].textContent=fmt(s.rate)+'/s';
  {const L=R.ls,a=L&&s.ls&&s.ls.n===L.n?s.ls:null,bd=el.querySelector('.lsb');if(L){if(!L.reveal){bd.className='lsb '+(a?'in':'th');bd.textContent=a?`✓ ${(a.ms/1000).toFixed(0)}s`:'…'}else{bd.className='lsb '+(a?a.ok?'ok':'no':'th');bd.textContent=a?(a.ok?`✓ ${(a.ms/1000).toFixed(0)}s`:'✗'):'—'}}}
  el.classList.toggle('off',!p.online);el.classList.toggle('first',p.rank===1&&score(s)>0);el.classList.toggle('fr',s.buff==='fr');el.classList.toggle('eu',s.buff==='eu');
- el.title=`${p.name}: Lemma ${Math.min(8,s.stage+1)}, ${s.solved} solved, ${n?ac+'%':'no'} accuracy, reputation ${Math.round(s.rep*100)}%`}
+ el.title=`${p.name}: ${s.prob?'Problem '+(s.prob+1)+', ':''}Lemma ${Math.min(8,s.stage+1)}, ${s.solved} solved, ${n?ac+'%':'no'} accuracy, reputation ${Math.round(s.rep*100)}%`}
 
 /* stream: same rules as the student's own ticker. Speed grows with typing rate; coherence with lemma and mastery. */
 function typeStreams(dt){for(const T of tiles.values()){const s=T.p.st;
@@ -352,7 +352,7 @@ $('bTopics').onclick=()=>{const rows=TOP.map(([n,u],i)=>{let r=0,w=0,lv=0,m=0;fo
 
 let dId=null;
 function openDetail(id){const p=players.find(q=>q.id===id);if(!p)return;dId=id;const s=p.st,n=s.solved+s.wrong;$('dName').textContent=p.name;
- $('dStats').innerHTML=`<span>#<b>${p.rank}</b></span><span>Lemma <b>${Math.min(8,s.stage+1)}</b></span><span>solved <b>${s.solved}</b></span><span>accuracy <b>${n?Math.round(acc(s)*100)+'%':'–'}</b></span><span>best streak <b>${s.best}</b></span><span>reputation <b>${Math.round(s.rep*100)}%</b></span><span>monkeys <b>${fmt(s.monkeys)}</b></span>`;
+ $('dStats').innerHTML=`<span>#<b>${p.rank}</b></span>${s.prob?`<span>Problem <b>${s.prob+1}</b></span>`:''}<span>Lemma <b>${Math.min(8,s.stage+1)}</b></span><span>solved <b>${s.solved}</b></span><span>accuracy <b>${n?Math.round(acc(s)*100)+'%':'–'}</b></span><span>best streak <b>${s.best}</b></span><span>reputation <b>${Math.round(s.rep*100)}%</b></span><span>monkeys <b>${fmt(s.monkeys)}</b></span>`;
  $('dBody').innerHTML='<div class="trow h"><span>Topic</span><span>Accuracy</span><span>Tries</span><span>Level</span></div>'+TOP.map(([nm,u],i)=>{const [r,w]=s.tr[i],a=r+w?r/(r+w):-1,col=a<0?'#4d6b5d':a<.6?'#ff8a7a':a<.8?'#ffd23f':'#86e3a6';
   return`<div class="trow"><span>${nm}</span><div class="tbar"><i style="width:${a<0?0:Math.round(a*100)}%;background:${col}"></i><span>${a<0?'–':Math.round(a*100)+'%'}</span></div><span>${r+w}</span><span>${LVN[s.lv[i]]}</span></div>`}).join('');
  $('detail').classList.add('on')}

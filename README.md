@@ -8,6 +8,27 @@ A geometry incremental game for UHS Honors Geometry: solve problems, hire typewr
 - `public/host.html` is the teacher screen for class games. Open `/host` on the projector.
 - `server.js` is a small class server with no dependencies. It serves both pages and runs class games: join codes, up to 36 players each, plus pause, units, lock, remove and end controls.
 
+## The math behind the game
+
+The economy follows the formulas that make idle games like Cookie Clicker work:
+
+| What | Formula |
+|---|---|
+| Price of the next hire | P(n) = P₀ · K · 1.15ⁿ |
+| Buying k at once | P₀ · K · 1.15ⁿ · (1.15ᵏ − 1) / 0.15 |
+| "Max" button | n_max = ⌊log₁.₁₅(0.15 · C / P₀ + 1)⌋ |
+| Production | sum over hires, then multiply: R = M · Σ nᵢ · rᵢ |
+| Auto-buy choice | the hire with the smallest payback time T = max(P − saved, 0) / income + P / ΔR |
+| Fields Medals (prestige) | L = ⌊∛(W / 10¹²)⌋, each +25% |
+| Problem scale | K = 10^(15 · problem), capped at 10²⁴⁰ |
+
+- **Opening story** on first launch (reopen it from the Proof tab).
+- **Millennium Problems:** after the Riemann Hypothesis come P vs NP, Navier–Stokes, Yang–Mills, Hodge, Birch and Swinnerton-Dyer, the Poincaré conjecture (again), then open problems. Starting a new problem resets the lab and pays out Fields Medals.
+- **Department administrator:** a research upgrade after Lemma 2. It auto-buys monkeys and academics, with per-row toggles and a reserve setting, and it stays through every new problem.
+- **Campus:** at 60 hires the view zooms out from the workshop to a campus. Each 25% more hires adds a building. Landmarks come first, then dorms, offices and labs. The next building is a construction site that rises with every hire.
+- **Big numbers:** names run up to 10³⁰³ (Dc, UDc … DTg = 10⁹⁹ …). A sanity pass keeps every value finite.
+- The **Check** button shows how many bananas a right answer pays.
+
 ## How a class game works
 
 1. The teacher opens `https://YOUR-SITE/host` and clicks **Start a class game**. A four-letter code appears.

@@ -33,7 +33,7 @@ function cleanState(s) {
   s = s && typeof s === 'object' ? s : {};
   const arr = (a, n, f) => Array.from({ length: n }, (_, i) => f(Array.isArray(a) ? a[i] : 0));
   return {
-    stage: Math.round(num(s.stage, 0, STAGES)), prog: num(s.prog, 0, 1), proof: num(s.proof, 0, 1e300),
+    prob: Math.round(num(s.prob, 0, 99)), stage: Math.round(num(s.stage, 0, STAGES)), prog: num(s.prog, 0, 1), proof: num(s.proof, 0, 1e300),
     rate: num(s.rate, 0, 1e300), co: num(s.co, 0, 1), solved: Math.round(num(s.solved, 0, 1e7)), wrong: Math.round(num(s.wrong, 0, 1e7)),
     streak: Math.round(num(s.streak, 0, 1e7)), best: Math.round(num(s.best, 0, 1e7)), rep: num(s.rep, 0, 1),
     monkeys: Math.round(num(s.monkeys, 0, 1e9)), buff: ['fr', 'eu', ''].includes(s.buff) ? s.buff : '',
@@ -42,7 +42,7 @@ function cleanState(s) {
     ls: s.ls && typeof s.ls === 'object' ? { n: Math.round(num(s.ls.n, 0, 1e6)), ok: !!s.ls.ok, a: String(s.ls.a ?? '').slice(0, 24), ms: Math.round(num(s.ls.ms, 0, 36e5)) } : null,
   };
 }
-const score = st => st.stage + st.prog;
+const score = st => (st.prob || 0) * (STAGES + 1) + st.stage + st.prog; // each proved Millennium Problem counts as a full board
 
 function roomMeta(r) {
   let ls = null;
