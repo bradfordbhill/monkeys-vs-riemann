@@ -86,7 +86,7 @@ A headless bot plays the first problem: it solves a problem every ~20 s at 85% a
 | | Before | After |
 |---|---|---|
 | Time to prove Riemann | 25 ± 2 min | 26 ± 2 min |
-| Bottleneck (typing / carrying / sifting) | 0 / 21 / 79 % | 42 / 25 / 33 % |
+| Bottleneck (typing / carrying / sifting) | sifting 79% of the time | 42 / 25 / 33 % |
 | Outbox topples | ~400 | 0 |
 | Typing vs carrying | 800× | 1× |
 | Primate and carrier tiers bought | some | all |
