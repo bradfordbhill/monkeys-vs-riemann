@@ -9,7 +9,8 @@ const { spawn } = require('child_process');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const STUDENTS = ['Ada', 'Euclid', 'Noether', 'Gauss'];
+const NAMES = require('../names');
+const N_STUDENTS = 4, STUDENTS = []; // names are rolled in the join dialog and filled in below
 
 async function startServer() {
   if (process.env.BASE_URL) return { base: process.env.BASE_URL.replace(/\/$/, ''), stop() {} };
@@ -45,25 +46,32 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   const { key } = await teacher.evaluate(() => JSON.parse(localStorage.getItem('monkeys-host')));
 
   // Students open site/CODE on their own devices (separate contexts = separate localStorage).
-  const pages = await Promise.all(STUDENTS.map(async (name, i) => {
+  const pages = await Promise.all(Array.from({ length: N_STUDENTS }, async (_, i) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(() => localStorage.setItem('monkeys-intro', '1'));
     const pg = await ctx.newPage();
     const errors = []; pg.on('pageerror', e => errors.push(e.message));
     await pg.goto(`${srv.base}/${code.toLowerCase()}`);
     await pg.waitForSelector('#clsOv.on #jCode');
-    assert.equal(await pg.inputValue('#jCode'), code, `${name}: code is pre-filled`);
-    await pg.fill('#jName', name);
+    assert.equal(await pg.inputValue('#jCode'), code, `student ${i}: code is pre-filled`);
+    assert.equal(await pg.locator('#jForm input').count(), 1, 'only the code can be typed, not the name');
+    await pg.waitForFunction(() => / /.test(document.getElementById('jName').textContent));
+    const first = await pg.textContent('#jName');
+    await pg.click('#jRoll');
+    const name = await pg.textContent('#jName');
+    assert.notEqual(name, first, 'the dice roll a new name'); assert.ok(NAMES.isName(name), `"${name}" is from the lists`);
     await pg.click(`#jForm .avm button[data-m="${i}"]`); // student i picks monkey i, colour 2
     await pg.click('#jForm .avc button[data-c="2"]');
     await pg.click('#jGo');
     await pg.waitForURL(u => u.search === '?c=' + code);
     await pg.waitForFunction(() => /^#\d+\/\d+$/.test(document.getElementById('clsT').textContent), null, { timeout: 15e3 });
     assert.deepEqual(errors, [], `${name}: no page errors`);
+    STUDENTS[i] = await pg.evaluate(() => JSON.parse(localStorage.getItem('monkeys-class')).name);
     return pg;
   }));
 
   // Everyone is on the teacher's board.
+  assert.equal(new Set(STUDENTS).size, N_STUDENTS, 'no repeated names');
   await teacher.waitForFunction(n => document.querySelectorAll('#grid .tile').length === n, STUDENTS.length, { timeout: 15e3 });
   const st = await post(srv.base, 'host/state', { code, key });
   assert.deepEqual(st.body.players.map(p => p.name).sort(), [...STUDENTS].sort());
@@ -71,8 +79,16 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   for (const [i, name] of STUDENTS.entries()) assert.equal(st.body.players.find(p => p.name === name).av, i * 6 + 2, `${name}'s avatar`);
   assert.equal(await teacher.locator('#grid .tile .avt').count(), STUDENTS.length, 'avatars on the teacher board');
 
-  // A duplicate name is refused, and the teacher's pause reaches students.
-  assert.equal((await post(srv.base, 'join', { code, name: 'ada' })).status, 409);
+  // Typed or made-up names are refused; a taken name is refused with a fresh one suggested.
+  for (const bad of ['Ada', 'Mango', 'Mango Smith', 'Rude Word', ' Mango Euler', 'Mango  Euler']) {
+    const r = await post(srv.base, 'join', { code, name: bad });
+    assert.equal(r.status, 400, `"${bad}" refused`); assert.ok(NAMES.isName(r.body.suggest));
+  }
+  const dup = await post(srv.base, 'join', { code, name: STUDENTS[0] });
+  assert.equal(dup.status, 409); assert.ok(NAMES.isName(dup.body.suggest) && !STUDENTS.includes(dup.body.suggest), 'suggests an unused name');
+  assert.equal((await post(srv.base, 'join', { code, name: STUDENTS[0].toLowerCase() })).status, 400, 'case must match the lists');
+
+  // The teacher's pause reaches students.
   await post(srv.base, 'host/cmd', { code, key, cmd: 'pause', on: true });
   await pages[0].waitForSelector('#clsPause.on', { timeout: 10e3 });
   await post(srv.base, 'host/cmd', { code, key, cmd: 'pause', on: false });
@@ -95,6 +111,6 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   const lost = await (await browser.newContext()).newPage();
   await lost.addInitScript(() => localStorage.setItem('monkeys-intro', '1'));
   await lost.goto(srv.base + '/ZZZZ');
-  await lost.fill('#jName', 'Lost'); await lost.click('#jGo');
+  await lost.waitForFunction(() => / /.test(document.getElementById('jName').textContent)); await lost.click('#jGo');
   await lost.waitForFunction(() => /No game with that code/.test(document.getElementById('jErr').textContent));
 });

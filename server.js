@@ -10,6 +10,7 @@ const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels: codes never spell words
 const TOPICS = 12, STAGES = 8, AVATARS = 42; // avatar = monkey (0-6) * 6 + colour (0-5)
 const TOPIC_IDS = ['ang', 'cong', 'quad', 'sim', 'pyt', 'spec', 'trig', 'uc', 'law', 'vol', 'coord', 'circ'];
 
+const NAMES = require('./names');
 const rooms = new Map();
 const rnd = n => crypto.randomBytes(n).toString('hex');
 const now = () => Date.now();
@@ -20,11 +21,6 @@ function newCode() {
     if (!rooms.has(c)) return c;
   }
   throw new Error('no codes left');
-}
-
-function cleanName(s) {
-  s = String(s || '').normalize('NFKC').replace(/[^\p{L}\p{N} .'_-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  return s;
 }
 
 // Numbers from clients are untrusted: keep them finite and in range.
@@ -57,6 +53,7 @@ function ranks(r) {
 
 const routes = {
   'GET /api/ping': () => ({ ok: true, app: 'monkeys-riemann' }),
+  'GET /api/names': () => ({ first: NAMES.FIRST, last: NAMES.LAST }),
 
   'POST /api/host/create': () => {
     for (const [c, r] of rooms) if (now() - r.touched > ROOM_IDLE_MS) rooms.delete(c);
@@ -101,9 +98,10 @@ const routes = {
     if (r.ended) return [403, { error: 'That game has ended.' }];
     if (r.locked) return [403, { error: 'The host has locked this game.' }];
     if (r.players.size >= MAX_PLAYERS) return [403, { error: `This game is full (${MAX_PLAYERS} players).` }];
-    const name = cleanName(b.name);
-    if (!name) return [400, { error: 'Pick a name with letters or numbers.' }];
-    for (const p of r.players.values()) if (p.name.toLowerCase() === name.toLowerCase()) return [409, { error: 'Someone already has that name.' }];
+    // Names come only from the monkey + mathematician lists (no typed names), and each is used once per class.
+    const name = String(b.name || ''), taken = new Set([...r.players.values()].map(p => p.name.toLowerCase()));
+    if (!NAMES.isName(name)) return [400, { error: 'Roll a name with the dice.', suggest: NAMES.freeName(taken) }];
+    if (taken.has(name.toLowerCase())) return [409, { error: 'Someone just took that name. Here is a new one.', suggest: NAMES.freeName(taken) }];
     const av = Number.isInteger(b.av) && b.av >= 0 && b.av < AVATARS ? b.av : crypto.randomInt(AVATARS);
     const p = { id: rnd(6), token: rnd(16), name, av, joined: now(), seen: now(), st: cleanState({}) };
     r.players.set(p.id, p);
@@ -153,7 +151,7 @@ http.createServer((req, res) => {
     let b = {};
     try { if (body) b = JSON.parse(body); } catch { return send(res, 400, { error: 'bad json' }); }
     let room = null;
-    if (!/create|ping/.test(u.pathname)) {
+    if (!/create|ping|names/.test(u.pathname)) {
       room = rooms.get(String(b.code || '').toUpperCase());
       if (!room) return send(res, 404, { error: 'No game with that code.', gone: true });
       if (u.pathname.startsWith('/api/host/') && b.key !== room.key) return send(res, 403, { error: 'not the host' });
