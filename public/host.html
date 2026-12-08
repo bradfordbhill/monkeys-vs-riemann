@@ -159,6 +159,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ghost{min-height:44px;border:1px solid #4d6b5d;background:none;border-radius:8px;padding:0 14px;color:var(--dim)}
 .ghost.warn{border-color:var(--bad);color:var(--bad)}
 .dstats{display:flex;gap:18px;flex-wrap:wrap;font:700 16px Silkscreen;color:var(--dim);margin-bottom:10px}.dstats b{color:var(--chalk)}
+/* avatars */
+.avt{display:inline-grid;place-items:center;flex:none;width:1.5em;height:1.5em;border-radius:50%;border:2px solid #000;line-height:1;font-size:1em}
+.pod .avt{font-size:clamp(34px,4.5vw,56px);border-width:3px}
+/* final report */
+.rep{margin-top:22px;text-align:left}.rep h3{font:700 20px Silkscreen,monospace;color:var(--ban);margin:0 0 8px}
+.rep table{width:100%;border-collapse:collapse;font-size:15px}.rep th{font:700 12px Silkscreen,monospace;color:var(--dim);text-align:left;padding:6px;border-bottom:2px solid #4d6b5d}
+.rep td{padding:6px;border-bottom:1px solid #2c4238;vertical-align:middle}.rep td.n{text-align:right;font-variant-numeric:tabular-nums}.rep .who{display:flex;align-items:center;gap:8px;font-weight:700}
+.rep .lo{color:#ff8a7a}.rep .hi{color:var(--ok)}
+@media print{body>*:not(#podium){display:none!important}#podium{position:static;background:#fff;padding:0}#podium .card{max-height:none;overflow:visible;background:#fff;color:#000;border:0;box-shadow:none}#podium .row2,#cf{display:none!important}#podium h2,.rep h3,.totals b,.rep th{color:#000}.pod>div{animation:none}.rep td{border-color:#ccc}}
 /* podium */
 #podium .card{text-align:center;max-width:900px}
 .pod{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:26px 0 10px;min-height:320px}
@@ -191,7 +200,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="ctl">
    <span class="mleg" title="Card color shows each student's momentum: blackboard green at 0, banana gold at 25 or more">Momentum <i></i></span>
    <select id="sort" aria-label="Sort students"><option value="rank">Sort: progress</option><option value="solved">Sort: solved</option><option value="acc">Sort: accuracy</option><option value="streak">Sort: streak</option><option value="mom">Sort: momentum</option><option value="name">Sort: name</option></select>
-   <button id="bLs">Lockstep</button><button id="bTopics">Accuracy</button><button id="bUnits">Topics</button><button id="bLock">Lock</button><button id="bPause">Pause</button><button id="bSnd" aria-label="Sound">♪ on</button><button id="bFull">⛶</button><button class="warn" id="bEnd">End</button>
+   <button id="bLs">Lockstep</button><button id="bTopics">Accuracy</button><button id="bUnits">Topics</button><button id="bLock">Lock</button><button id="bPause">Pause</button><button id="bSnd" aria-label="Sound">♪ on</button><button id="bFull">⛶</button><button class="warn" id="bEnd">End session</button>
   </div>
  </div>
  <div id="main"><section id="lsP" hidden aria-live="polite"></section>
@@ -208,7 +217,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="fld">Difficulty<div class="seg4" id="lsTier"><button data-v="1">★</button><button data-v="2">★★</button><button data-v="3">★★★</button><button data-v="4">★★★★</button></div></div>
 <label class="fld">Time limit<select id="lsDur"><option value="0">No limit</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="45">45 seconds</option><option value="60">1 minute</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></label>
 <p class="perr" id="lsErr" role="alert"></p><div class="row2"><button class="big" id="lsGo" style="margin:0">Send to the class</button></div></div></div>
-<div class="ov" id="podium"><div class="card"><h2 style="text-align:center">Q.E.D. for today</h2><div class="pod" id="pod"></div><div class="totals" id="totals"></div><div class="row2" style="justify-content:center"><button class="ghost" id="pBack">Back to the board</button><button class="big alt" id="pResume" style="margin:0">Reopen the game</button></div></div></div>
+<div class="ov" id="podium"><div class="card"><h2 style="text-align:center">Q.E.D. for today</h2><div class="pod" id="pod"></div><div class="totals" id="totals"></div><div class="rep" id="rep"></div><div class="row2" style="justify-content:center"><button class="ghost" id="pCsv">Download report (CSV)</button><button class="ghost" id="pPrint">Print</button><button class="ghost" id="pBack">Back to the board</button><button class="big alt" id="pResume" style="margin:0">Reopen the game</button></div></div></div>
 <canvas id="cf"></canvas>
 
 <script>
@@ -223,6 +232,8 @@ const LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
 const JUNK='abcdefghijklmnopqrstuvwxyz,.;';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const score=st=>(st.prob||0)*9+st.stage+st.prog;const PN=s=>s.prob?`P${s.prob+1}·`:'';
+const AV_M=['🐵','🐒','🙈','🙉','🙊','🦍','🦧'],AV_C=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#b79cff','#ff8f6b'];
+function avEl(av){const e=document.createElement('span');e.className='avt';e.setAttribute('aria-hidden','true');av=Number.isInteger(av)&&av>=0&&av<42?av:0;e.style.background=AV_C[av%6];e.textContent=AV_M[av/6|0];return e}
 const acc=st=>st.solved+st.wrong?st.solved/(st.solved+st.wrong):0;
 const fmt=n=>n<1e3?String(Math.round(n)):n<1e6?(n/1e3).toFixed(n<1e4?1:0)+'K':n<1e9?(n/1e6).toFixed(1)+'M':n.toExponential(1).replace('e+','e');
 
@@ -239,7 +250,7 @@ const NAMES=['Ava','Mateo','Priya','Jonah','Leilani','Diego','Hana','Malik','Sof
 function Demo(){
  const room={code:'DEMO',locked:false,paused:false,ended:false,units:null,n:0,ls:null},bots=[],t0=Date.now();let lsN=0;
  NAMES.forEach((name,i)=>{const sk=i<4?.8+Math.random()*.2:.25+Math.random()*.75,head=i<4?[6.6,5.4,4.5,3.7][i]:Math.random()<.7?Math.random()*Math.random()*4:0;
-  bots.push({id:'b'+i,name,joinAt:t0+300+i*260+Math.random()*400,sk,acc:.5+.45*sk,sc:head,
+  bots.push({id:'b'+i,name,av:(i*17)%42,joinAt:t0+300+i*260+Math.random()*400,sk,acc:.5+.45*sk,sc:head,
    st:{stage:Math.floor(head),prog:head%1,proof:0,rate:0,co:0,solved:Math.round(head*20*sk),wrong:Math.round(head*6*(1-sk)),streak:0,best:Math.round(head*3),rep:1,mom:Math.floor(Math.random()*head*9),momx:1,dis:0,monkeys:head?Math.round(3+head*6):0,buff:'',lv:TOP.map(()=>Math.min(5,Math.floor(Math.random()*head*1.4))),tr:TOP.map(()=>{const n=Math.round(Math.random()*head*6);return[Math.round(n*(.5+.45*sk)),Math.round(n*(.5-.45*sk+.1))]})}})});
  let last=Date.now();
  function demoAns(b){const L=room.ls,p=LSP;if(!L||L.reveal||!p||p.n!==L.n||b.st.ls&&b.st.ls.n===L.n)return;
@@ -262,7 +273,7 @@ function Demo(){
  return{demo:true,code:'DEMO',
   state:async()=>{step();const ps=bots.filter(b=>Date.now()>=b.joinAt&&!b.gone);room.n=ps.length;const rk=[...ps].sort((a,b)=>score(b.st)-score(a.st)||b.st.solved-a.st.solved);
    if(room.ls)room.ls.answered=ps.filter(b=>b.st.ls&&b.st.ls.n===room.ls.n).length;
-   return{room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,st:JSON.parse(JSON.stringify(b.st))}))}},
+   return{room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,av:b.av,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,st:JSON.parse(JSON.stringify(b.st))}))}},
   cmd:async(cmd,x={})=>{if(cmd==='lock')room.locked=x.on;if(cmd==='pause')room.paused=x.on;if(cmd==='end'){room.ended=x.on;room.paused=false}if(cmd==='units'){room.units=x.units&&x.units.length?x.units:null;room.topics=null}if(cmd==='topics'){room.topics=x.topics&&x.topics.length?x.topics:null;room.units=null}if(cmd==='ls')room.ls=x.on?{n:++lsN,seed:Math.floor(Math.random()*2**31),topic:x.topic,tier:x.tier,start:Date.now(),dur:x.dur,reveal:false,answered:0}:null;if(cmd==='reveal'&&room.ls)room.ls.reveal=true;if(cmd==='kick'){const b=bots.find(b=>b.id===x.id);if(b)b.gone=1}return{room:{...room}}}};
 }
 
@@ -290,7 +301,7 @@ function update(j){R={...j.room,polled};
 
 function mkTile(p){const el=document.createElement('div');el.className='tile';el.tabIndex=0;el.setAttribute('role','button');
  el.innerHTML='<div class="th"><span class="rk"></span><span class="nm"></span><span class="lsb"></span><span class="lm"></span></div><div class="pg"><i></i></div><div class="sr"><span></span></div><div class="tf"><span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span></div>';
- el.querySelector('.nm').textContent=p.name;el.onclick=()=>openDetail(p.id);el.onkeydown=e=>{if(e.key==='Enter')openDetail(p.id)};
+ el.querySelector('.nm').textContent=p.name;el.querySelector('.nm').before(avEl(p.av));el.onclick=()=>openDetail(p.id);el.onkeydown=e=>{if(e.key==='Enter')openDetail(p.id)};
  return{el,p,buf:[],i:0,acc:0,dirty:1}}
 
 function flash(T,c){T.el.classList.remove('okf','badf','pubf');void T.el.offsetWidth;T.el.classList.add(c)}
@@ -352,7 +363,7 @@ $('bLock').onclick=()=>cmd('lock',{on:!R.locked});
 $('bPause').onclick=()=>cmd('pause',{on:!R.paused});
 $('bSnd').onclick=()=>{snd=!snd;localStorage.setItem('monkeys-host-snd',snd?'1':'0');$('bSnd').textContent=snd?'♪ on':'♪ off';SND.tick()};$('bSnd').textContent=snd?'♪ on':'♪ off';
 $('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
-$('bEnd').onclick=()=>{if(!R.ended&&!confirm('End the game for everyone and show the podium?'))return;cmd('end',{on:true});showPodium()};
+$('bEnd').onclick=()=>{if(!R.ended&&!confirm('End the session for everyone and show the podium and class report?'))return;cmd('end',{on:true});showPodium()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.remove('on'));
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='podium')o.classList.remove('on')}));
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(o=>{if(o.id!=='podium')o.classList.remove('on')})});
@@ -375,10 +386,21 @@ function openDetail(id){const p=players.find(q=>q.id===id);if(!p)return;dId=id;c
 $('dKick').onclick=()=>{const p=players.find(q=>q.id===dId);if(!p||!confirm(`Remove ${p.name} from the game? They can rejoin with a different name unless the game is locked.`))return;cmd('kick',{id:dId});$('detail').classList.remove('on')};
 
 function showPodium(){const ps=[...players].sort((a,b)=>a.rank-b.rank),top=[ps[1],ps[0],ps[2]],H=[200,280,150],C=['#c9d3dc','#ffd23f','#d08b4a'],N=[2,1,3];
- $('pod').innerHTML='';top.forEach((p,i)=>{const d=document.createElement('div');if(!p){d.style.visibility='hidden'}d.innerHTML=`<div class="pn"></div><div class="ps"></div><div class="blk" style="height:${H[i]}px;background:${C[i]}">${N[i]}</div>`;if(p){d.querySelector('.pn').textContent=p.name;d.querySelector('.ps').textContent=`Lemma ${Math.min(8,p.st.stage+1)} · ${p.st.solved} solved`}$('pod').append(d)});
+ $('pod').innerHTML='';top.forEach((p,i)=>{const d=document.createElement('div');if(!p){d.style.visibility='hidden'}d.innerHTML=`<div class="pa"></div><div class="pn"></div><div class="ps"></div><div class="blk" style="height:${H[i]}px;background:${C[i]}">${N[i]}</div>`;if(p){d.querySelector('.pa').append(avEl(p.av));d.querySelector('.pn').textContent=p.name;d.querySelector('.ps').textContent=`Lemma ${Math.min(8,p.st.stage+1)} · ${p.st.solved} solved`}$('pod').append(d)});
  const sol=players.reduce((a,p)=>a+p.st.solved,0),wr=players.reduce((a,p)=>a+p.st.wrong,0),lem=players.reduce((a,p)=>a+p.st.stage,0),bs=Math.max(0,...players.map(p=>p.st.best));
  $('totals').innerHTML=`<span><b>${sol}</b>problems solved</span><span><b>${sol+wr?Math.round(sol/(sol+wr)*100)+'%':'–'}</b>class accuracy</span><span><b>${lem}</b>lemmas published</span><span><b>${bs}</b>best streak</span>`;
- $('podium').classList.add('on');SND.end();setTimeout(()=>confetti(220),2300)}
+ renderReport();$('podium').classList.add('on');SND.end();setTimeout(()=>confetti(220),2300)}
+// Final report: every student, in finishing order, with where they got to and which topic needs work.
+function repRows(){return[...players].sort((a,b)=>a.rank-b.rank).map(p=>{const s=p.st,t=TOP.map((x,i)=>{const [r,w]=s.tr[i]||[0,0];return{n:x[0],a:r+w?r/(r+w):-1,k:r+w}}).filter(x=>x.k>=3);
+ const best=t.length?t.reduce((a,b)=>b.a>a.a?b:a):null,low=t.length>1?t.reduce((a,b)=>b.a<a.a?b:a):null;
+ return{p,rank:p.rank,name:p.name,where:(s.prob?`Problem ${s.prob+1}, `:'')+`Lemma ${Math.min(8,s.stage+1)}`,solved:s.solved,wrong:s.wrong,acc:s.solved+s.wrong?Math.round(acc(s)*100):null,best:s.best,strong:best&&best.a>=.7?best.n:'',weak:low&&low!==best&&low.a<.7?`${low.n} (${Math.round(low.a*100)}%)`:''}})}
+function renderReport(){const R=repRows(),box=$('rep');box.innerHTML=R.length?'<h3>Class report</h3><table><thead><tr><th>#</th><th>Student</th><th>Reached</th><th>Solved</th><th>Accuracy</th><th>Best streak</th><th>Strongest</th><th>Needs work</th></tr></thead><tbody></tbody></table>':'';
+ const tb=box.querySelector('tbody');for(const r of R){const tr=document.createElement('tr');tr.innerHTML='<td class="n"></td><td><span class="who"></span></td><td></td><td class="n"></td><td class="n"></td><td class="n"></td><td class="hi"></td><td class="lo"></td>';const c=tr.children;
+  c[0].textContent=r.rank;c[1].firstChild.append(avEl(r.p.av),r.name);c[2].textContent=r.where;c[3].textContent=r.solved;c[4].textContent=r.acc==null?'–':r.acc+'%';c[5].textContent=r.best;c[6].textContent=r.strong||'–';c[7].textContent=r.weak||'–';tb.append(tr)}}
+$('pCsv').onclick=()=>{const q=v=>{v=String(v??'');return /^[=+\-@]/.test(v)?`"'${v.replace(/"/g,'""')}"`:/[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v};
+ const lines=[['Rank','Name','Reached','Solved','Wrong','Accuracy %','Best streak','Strongest topic','Needs work'],...repRows().map(r=>[r.rank,r.name,r.where,r.solved,r.wrong,r.acc??'',r.best,r.strong,r.weak])].map(l=>l.map(q).join(','));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download=`class-report-${B&&B.code||'game'}-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('pPrint').onclick=()=>print();
 $('pBack').onclick=()=>$('podium').classList.remove('on');
 $('pResume').onclick=()=>{cmd('end',{on:false});$('podium').classList.remove('on')};
 

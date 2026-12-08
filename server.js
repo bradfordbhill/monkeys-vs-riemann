@@ -7,7 +7,7 @@ const PORT = +process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
 const MAX_PLAYERS = 36, MAX_ROOMS = 300, ROOM_IDLE_MS = 6 * 3600e3, PLAYER_STALE_MS = 20e3;
 const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels: codes never spell words
-const TOPICS = 12, STAGES = 8;
+const TOPICS = 12, STAGES = 8, AVATARS = 42; // avatar = monkey (0-6) * 6 + colour (0-5)
 const TOPIC_IDS = ['ang', 'cong', 'quad', 'sim', 'pyt', 'spec', 'trig', 'uc', 'law', 'vol', 'coord', 'circ'];
 
 const rooms = new Map();
@@ -68,7 +68,7 @@ const routes = {
 
   'POST /api/host/state': (b, r) => {
     r.touched = now(); const rk = ranks(r);
-    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), st: p.st })) };
+    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), st: p.st })) };
   },
 
   'POST /api/host/cmd': (b, r) => {
@@ -95,7 +95,7 @@ const routes = {
     r.touched = now();
     if (b.id && b.token) { // rejoin after a reload
       const p = r.players.get(String(b.id));
-      if (p && p.token === b.token) { p.seen = now(); return { id: p.id, token: p.token, name: p.name, room: roomMeta(r) }; }
+      if (p && p.token === b.token) { p.seen = now(); return { id: p.id, token: p.token, name: p.name, av: p.av, room: roomMeta(r) }; }
       if (r.banned.has(b.token)) return [403, { error: 'The host removed you from this game.' }];
     }
     if (r.ended) return [403, { error: 'That game has ended.' }];
@@ -104,9 +104,10 @@ const routes = {
     const name = cleanName(b.name);
     if (!name) return [400, { error: 'Pick a name with letters or numbers.' }];
     for (const p of r.players.values()) if (p.name.toLowerCase() === name.toLowerCase()) return [409, { error: 'Someone already has that name.' }];
-    const p = { id: rnd(6), token: rnd(16), name, joined: now(), seen: now(), st: cleanState({}) };
+    const av = Number.isInteger(b.av) && b.av >= 0 && b.av < AVATARS ? b.av : crypto.randomInt(AVATARS);
+    const p = { id: rnd(6), token: rnd(16), name, av, joined: now(), seen: now(), st: cleanState({}) };
     r.players.set(p.id, p);
-    return { id: p.id, token: p.token, name: p.name, room: roomMeta(r) };
+    return { id: p.id, token: p.token, name: p.name, av: p.av, room: roomMeta(r) };
   },
 
   'POST /api/sync': (b, r) => {
