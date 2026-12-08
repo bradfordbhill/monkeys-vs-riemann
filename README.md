@@ -28,7 +28,7 @@ The game has three courses. Each is its own set of units, topics and problem gen
 
 - **Honors Geometry** (the default): units 1–7, below.
 - **Pre-Calculus Readiness**: Chapter 0, packet sections 0.1–0.8, one topic per RDY problem type on Tests A/B (evaluating, integer exponents, polynomial operations, special products, factoring completely, rational expressions, complex fractions, radicals, rationalizing, rational exponents, complex numbers). Answers are simplified exact forms: numbers, fractions and square-root radicals are typed; anything with variables, cube roots or i is multiple choice, where each wrong choice is a classic slip (for factoring, a correct but incomplete factorization).
-- **Basic Math Facts**: addition, subtraction, multiplication, division, integers and order of operations, all with whole-number answers. ★ is single-digit facts and ★★★★ is three-digit numbers.
+- **Basic Math Facts**: addition, subtraction, multiplication, division, integers and order of operations, all with whole-number answers. Addition and subtraction go from single digits (★) to two-digit numbers with carrying and borrowing (★★★★); multiplication and division go from facts to 5 (★) to the 12s–19s tables (★★★★).
 
 In solo play, the course is picked on the Mastery tab. **Switching course erases all progress** after a warning, so mastery earned in an easy course can't carry over to a hard one. In a class game the teacher picks the course on the host screen before starting the game, and every student plays it.
 

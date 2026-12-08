@@ -1109,20 +1109,25 @@ const PCR_TOP=[
  {id:'rdycx',u:6,c:'0.8 · Q6c–d, Q7a',n:'Complex numbers',f:rCx,pk:'i² = −1, typed from memory.'}];
 
 /* ---------- Basic Math Facts pack: the four operations with integers, easy to hard ----------
- ★ single-digit facts, ★★ facts to 20 and the times tables to 10, ★★★ two-digit numbers and tables to 12, ★★★★ bigger numbers.
+ Addition and subtraction: ★ single digits, ★★ facts to 20, ★★★ two-digit numbers without regrouping, ★★★★ two-digit with
+ carrying or borrowing. Multiplication and division: ★ to 5, ★★ tables to 10, ★★★ tables to 12, ★★★★ the 12s to 19s tables.
  Every answer is a whole number (division always comes out even). About a third are "missing number" questions. */
 const fq=(a,op,b,c,miss)=>miss===0?`? ${op} ${b} = ${c}`:miss===1?`${a} ${op} ? = ${c}`:`${a} ${op} ${b} = ?`;
-function fAdd(t){const H=[9,20,99,999][t-1],a=ri(t>2?10:0,H),b=ri(t>2?10:1,H),m=Math.random()<.3?ri(0,1):2,v=[a,b,a+b][m];
- return{q:fq(a,'+',b,a+b,m),a:v,u:'',ex:m===2?`${a} + ${b} = ${a+b}.`:`Subtract: ${a+b} − ${m?a:b} = ${v}.`}}
-function fSub(t){const H=[9,20,99,999][t-1],x=ri(0,H),y=ri(0,H),a=Math.max(x,y),b=Math.min(x,y),m=Math.random()<.3?ri(0,1):2,v=[a,b,a-b][m];
- return{q:fq(a,'−',b,a-b,m),a:v,u:'',ex:m===0?`Add back: ${a-b} + ${b} = ${a}.`:m===1?`${a} − ${a-b} = ${b}.`:`${a} − ${b} = ${a-b}.`}}
-function fMul(t){const [A,B]=[[[Math.random()<.1?0:1,5],[1,5]],[[Math.random()<.1?0:1,10],[2,10]],[[2,12],[2,12]],[[11,99],[2,9]]][t-1],a=ri(...A),b=ri(...B),m=Math.random()<.3&&a&&b?ri(0,1):2,v=[a,b,a*b][m];
- return{q:fq(a,'×',b,a*b,m),a:v,u:'',ex:m===2?`${a} × ${b} = ${a*b}.`:`Divide: ${a*b} ÷ ${m?a:b} = ${v}.`}}
-function fDiv(t){const [A,B]=[[[1,5],[1,5]],[[1,10],[1,10]],[[2,12],[2,12]],[[2,9],[11,99]]][t-1],d=ri(...A),q=ri(...B),n=d*q,m=Math.random()<.3&&q?ri(0,1):2,v=[n,d,q][m];
+function fAdd(t){let a,b;if(t<3){const H=t<2?9:10;a=ri(0,H);b=ri(t<2?0:1,H)}else do{a=ri(10,89);b=ri(10,99-a)}while(t===3?a%10+b%10>9:a%10+b%10<10);
+ const m=Math.random()<.3?ri(0,1):2,v=[a,b,a+b][m],rg=t>3&&a%10+b%10>9;
+ return{q:fq(a,'+',b,a+b,m),a:v,u:'',ex:m===2?(rg?`Ones: ${a%10} + ${b%10} = ${a%10+b%10}, write ${(a+b)%10} and carry 1. Tens: ${a/10|0} + ${b/10|0} + 1 = ${(a+b)/10|0}. So ${a} + ${b} = ${a+b}.`:`${a} + ${b} = ${a+b}.`):`Subtract: ${a+b} − ${m?a:b} = ${v}.`}}
+function fSub(t){let a,b;if(t<3){const H=t<2?9:20;b=ri(0,t<2?9:10);a=b+ri(0,H-b>9?9:H-b)}else do{a=ri(20,99);b=ri(10,a-1)}while(t===3?a%10<b%10:a%10>=b%10);
+ const m=Math.random()<.3?ri(0,1):2,v=[a,b,a-b][m],br=t>3&&a%10<b%10;
+ return{q:fq(a,'−',b,a-b,m),a:v,u:'',ex:m===0?`Add back: ${a-b} + ${b} = ${a}.`:m===1?`${a} − ${a-b} = ${b}.`:br?`Ones: ${a%10} is less than ${b%10}, so borrow a ten: ${a%10+10} − ${b%10} = ${(a-b)%10}. Tens: ${(a/10|0)-1} − ${b/10|0} = ${(a-b)/10|0}. So ${a} − ${b} = ${a-b}.`:`${a} − ${b} = ${a-b}.`}}
+function fMul(t){/* ★★★★: the 12s to 19s times tables */const [A,B]=[[[Math.random()<.1?0:1,5],[1,5]],[[Math.random()<.1?0:1,10],[2,10]],[[2,12],[2,12]],[[12,19],[2,12]]][t-1];let a=ri(...A),b=ri(...B);if(t>3&&Math.random()<.5)[a,b]=[b,a];
+ const m=Math.random()<.3&&a&&b?ri(0,1):2,v=[a,b,a*b][m],big=Math.max(a,b),sm=Math.min(a,b);
+ return{q:fq(a,'×',b,a*b,m),a:v,u:'',ex:m===2?(t>3?`Split ${big} into 10 + ${big-10}: ${sm} × 10 = ${sm*10} and ${sm} × ${big-10} = ${sm*(big-10)}, so ${a} × ${b} = ${a*b}.`:`${a} × ${b} = ${a*b}.`):`Divide: ${a*b} ÷ ${m?a:b} = ${v}.`}}
+function fDiv(t){/* ★★★★: dividing by (or into) the 12s to 19s */let [A,B]=[[[1,5],[1,5]],[[1,10],[1,10]],[[2,12],[2,12]],[[12,19],[2,12]]][t-1];if(t>3&&Math.random()<.5)[A,B]=[B,A];const d=ri(...A),q=ri(...B),n=d*q;
+ const m=Math.random()<.3&&q?ri(0,1):2,v=[n,d,q][m];
  return{q:fq(n,'÷',d,q,m),a:v,u:'',ex:m===2?`${d} × ${q} = ${n}, so ${n} ÷ ${d} = ${q}.`:m===1?`${n} ÷ ${q} = ${d}.`:`Multiply: ${q} × ${d} = ${n}.`}}
 function fIad(t){const H=[5,10,20,100][t-1];let a,b;do{a=ri(-H,H);b=ri(-H,H)||1}while(a>=0&&b>0);const sub=Math.random()<.5,v=sub?a-b:a+b;
  return{q:`${nm(a)} ${sub?'−':'+'} ${ng(b)} = ?`,a:v,u:'',ex:sub?`Subtracting ${ng(b)} is adding its opposite: ${nm(a)} + ${ng(-b)} = ${nm(v)}.`:`${b<0?`Adding a negative moves left: `:''}${nm(a)} + ${ng(b)} = ${nm(v)}.`}}
-function fImd(t){const H=[5,10,12,15][t-1];let a,b;do{a=ri(-H,H)||-1;b=ri(1,H)*pick([1,-1])}while(a>0&&b>0);const div=Math.random()<.5;
+function fImd(t){const H=[5,10,12,19][t-1];let a,b;do{a=ri(-H,H)||-1;b=ri(1,H)*pick([1,-1])}while(a>0&&b>0);const div=Math.random()<.5;
  if(div){const n=a*b;return{q:`${nm(n)} ÷ ${ng(b)} = ?`,a:a,u:'',ex:`${Math.abs(n)} ÷ ${Math.abs(b)} = ${Math.abs(a)}. ${n<0===b<0?'Same signs give a positive':'Different signs give a negative'}: ${nm(a)}.`}}
  const v=a*b;return{q:`${nm(a)} × ${ng(b)} = ?`,a:v,u:'',ex:`${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(v)}. ${a<0===b<0?'Same signs give a positive':'Different signs give a negative'}: ${nm(v)}.`}}
 function fMix(t){/* order of operations: a op b op c, with whole answers */
