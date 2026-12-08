@@ -154,6 +154,15 @@ After the seven Millennium Problems come ten of Hilbert's 23 problems (the 1st, 
 - **Review due:** a topic with no right answer for two proved problems shows ⏰ review due in the Mastery tab. Mixed practice serves it first, and a right answer on it counts double toward E. Mastery levels never drop.
 - **Mixed practice earns full credit;** a single-topic focus earns half. This rewards spaced, interleaved practice, which beats blocked practice on delayed tests in classroom trials ([Rohrer & Hartwig, 2023](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-spaced-and-interleaved-mathematics-practice-rohrer-hartwig.pdf)).
 
+## Era III: large numbers
+
+After the ten Hilbert problems come famous large numbers, then an endless tower.
+
+- **The exponent becomes a tower:** E = 10↑↑H, where H (`S.tH`) is the tower's height. It starts where Era II's E left off (about 1.5, since 10↑↑1.53 ≈ 420), so the numbers on screen carry straight on. They now read as stacked exponents (ee9.18e603) and then as towers (10↑↑5.54).
+- **Right answers raise H** by `TWG` × w (0.03 × 1, 1.25, 1.5 or 2 for ★ to ★★★★), with the same review-due doubling, mixed-practice credit and no-banking cut as Era II. Bananas can't buy height.
+- **Chapters:** Skewes's number needs H = 3.53, enough for the numbers on screen to pass 10^10^10^34 (about 45 right answers at ★★★). Toward Graham's number and Toward TREE(3) each need one more layer (about 22 answers), and then the tower goes on forever, one layer a problem ("The tower, layer N").
+- Skewes's number was the first bound on where the prime-counting function overtakes li(x), and its first proof assumed the Riemann Hypothesis, so the game ends up back where it started.
+
 ## Big numbers
 
 The late game will pass 1.8 × 10³⁰⁸, the largest number a JavaScript double can hold. The game inlines [break_eternity.js](https://github.com/Patashu/break_eternity.js) (MIT, 48 KB) as `Decimal` for those values. The economy itself stays in ordinary numbers; only scales, lifetime totals and the display need `Decimal`.
