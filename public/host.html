@@ -187,6 +187,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <h1>Monkeys vs. Riemann</h1>
  <p class="px" style="color:var(--rev)">Teacher screen</p>
  <p id="sIntro">Start a class game, then put this screen on the projector. Students go to the link on the board (the site address followed by the code), or open the game, tap <b>Join class</b> and type the code. Up to 36 players.</p>
+ <label class="evopt" id="sPackL" hidden>Course <select id="sPack"></select></label>
  <label class="evopt" id="sEvL" hidden><input type="checkbox" id="sEv"> Interruption events: the janitor, the broken coffee machine, Reviewer 2 and photo-ops. Off keeps the class focused on problems.</label>
  <div id="sBtns"><button class="big" id="sLive" hidden>Start a class game</button><button class="big alt" id="sDemo">Preview with 36 demo students</button></div>
  <p class="err" id="sErr" role="alert"></p>
@@ -212,7 +213,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="feed" aria-live="polite"></div>
 
 <div class="ov" id="topics"><div class="card"><button class="x" data-close>×</button><h2>Class topics</h2><p style="color:var(--dim);margin-top:0">Accuracy across every student this game, weakest first. Topics with 10+ attempts below 70% are flagged.</p><div id="tBody"></div></div></div>
-<div class="ov" id="units"><div class="card" style="max-width:780px"><button class="x" data-close>×</button><h2>Topics in play</h2><p style="color:var(--dim);margin-top:0">Pick any mix of topics. They become every student's mixed practice and lock their unit toggles. Lemma mastery goals scale to the number of topics.</p><div id="uBody"></div><p class="perr" id="uErr" role="alert"></p><div class="row2"><button class="ghost" id="uFree">Let students choose</button><button class="big" id="uSet" style="margin:0">Set topics</button></div></div></div>
+<div class="ov" id="units"><div class="card" style="max-width:780px"><button class="x" data-close>×</button><h2>Topics in play<span id="uPk"></span></h2><p style="color:var(--dim);margin-top:0">Pick any mix of topics. They become every student's mixed practice and lock their unit toggles. Lemma mastery goals scale to the number of topics.</p><div id="uBody"></div><p class="perr" id="uErr" role="alert"></p><div class="row2"><button class="ghost" id="uFree">Let students choose</button><button class="big" id="uSet" style="margin:0">Set topics</button></div></div></div>
 <div class="ov" id="detail"><div class="card"><button class="x" data-close>×</button><h2 id="dName"></h2><div class="dstats" id="dStats"></div><div id="dBody"></div><div class="row2"><button class="ghost warn" id="dKick">Remove from game</button></div></div></div>
 <div class="ov" id="lsDlg"><div class="card" style="max-width:780px"><button class="x" data-close>×</button><h2>Lockstep</h2><p style="color:var(--dim);margin-top:0">Everyone gets the same problem at the same moment. Answers lock in, and nobody sees right or wrong until you reveal.</p>
 <div class="fld">Topics: each problem picks one of the checked topics at random<div id="lsPick"></div></div>
@@ -226,8 +227,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 {
 'use strict';
 const $=id=>document.getElementById(id);
-const TOP=[['Angles and transformations',1],['Congruence',2],['Quadrilaterals',2],['Dilations and similarity',3],['Pythagorean Theorem',3],['Special right triangles',4],['Trigonometric ratios',4],['Radians and the unit circle',4],['Laws of Sines and Cosines',4],['Solids and scaling',5],['Coordinate geometry',6],['Circles',7]];
-const UNITS={1:'Constructions and rigid transformations',2:'Congruence',3:'Similarity',4:'Right triangle trigonometry',5:'Solid geometry',6:'Coordinate geometry',7:'Circles'};
+/* Topic packs (courses): [id, name, unit, curriculum code] per topic, in the game's order. Keep in step with PACKS in index.html
+ and server.js (test/packs.test.js checks). quick: shortcut buttons in the topic picker, as [label, unit test]. ul: the unit names already say
+ which lesson they are, so the picker shows them without "Unit n". */
+const PACKS={
+ geo:{n:'Honors Geometry',units:{1:'Constructions and rigid transformations',2:'Congruence',3:'Similarity',4:'Right triangle trigonometry',5:'Solid geometry',6:'Coordinate geometry',7:'Circles'},
+  top:[['ang','Angles and transformations',1,'1B–1D'],['cong','Congruence',2,'2A–2B'],['quad','Quadrilaterals',2,'2C–2D'],['sim','Dilations and similarity',3,'3A–3B, 3D'],['pyt','Pythagorean Theorem',3,'3C'],['spec','Special right triangles',4,'4A'],['trig','Trigonometric ratios',4,'4B–4C'],['uc','Radians and the unit circle',4,'4D.13–15'],['law','Laws of Sines and Cosines',4,'4D.16–21'],['vol','Solids and scaling',5,'5A–5E'],['coord','Coordinate geometry',6,'6A–6C'],['circ','Circles',7,'7A–7E']],
+  quick:[['Semester 1 (Units 1–3)',u=>u<=3],['Semester 2 (Units 4–7)',u=>u>=4]]},
+ pcr:{n:'Pre-Calculus Readiness',units:{1:'Review: real numbers and exponents (0.1–0.2)',2:'PR.1 Polynomials (0.3)',3:'PR.2 Factoring completely (0.4)',4:'PR.3 Rational expressions (0.5)',5:'PR.4 Radicals and rational exponents (0.6–0.7)',6:'PR.5 Complex numbers (0.8)'},ul:1,
+  top:[['rdyeval','Evaluating expressions',1,'0.1 · Q1'],['rdyexp','Integer exponents',1,'0.2 · Q3'],['rdypoly','Polynomial operations',2,'0.3 · Q2a, Q2c'],['rdyspec','Special products',2,'0.3 · Q2b'],['rdyfac','Factoring completely',3,'0.4 · Q4'],['rdyrat','Rational expressions',4,'0.5 · Q6a–b'],['rdycfr','Complex fractions',4,'0.5 · bonus b'],['rdyrad','Radicals',5,'0.6 · Q2d–e, Q7b'],['rdyrtz','Rationalizing',5,'0.6 · Q5'],['rdyrxp','Rational exponents',5,'0.7 · Q8'],['rdycx','Complex numbers',6,'0.8 · Q6c–d, Q7a']],
+  quick:[['Taught in class (PR.1–PR.5)',u=>u>=2],['Independent review (0.1–0.2)',u=>u===1]]},
+ facts:{n:'Basic Math Facts',units:{1:'Adding and subtracting',2:'Multiplying and dividing',3:'Integers (negative numbers)',4:'Order of operations'},
+  top:[['fadd','Addition',1,'+'],['fsub','Subtraction',1,'−'],['fmul','Multiplication',2,'×'],['fdiv','Division',2,'÷'],['fiad','Adding and subtracting integers',3,'±'],['fimd','Multiplying and dividing integers',3,'×÷'],['fmix','Order of operations',4,'( )']],
+  quick:[['Whole numbers',u=>u<=2],['Integers',u=>u>=3]]}};
+/* the pack this game uses: TOP is [name, unit] per topic, TIDS the ids, CODES the curriculum codes */
+let PK='',TOP,UNITS,TIDS,CODES,QUICK;
+function setPack(id){PK=PACKS[id]?id:'geo';const p=PACKS[PK];TOP=p.top.map(t=>[t[1],t[2]]);TIDS=p.top.map(t=>t[0]);CODES=p.top.map(t=>t[3]);UNITS=p.units;QUICK=p.quick||[];$('uPk').textContent=Object.keys(PACKS).length>1?': '+p.n:''}
 const ST=[['Bang on the keys','the quick brown fox jumps over the lazy dog'],['A real word','to be or not to be that is the question'],['Euclid, Book I','things equal to the same thing are equal to each other'],['Pythagoras, typed by monkeys','the square on the hypotenuse equals the sum of the squares on the legs'],["Euler's product formula",'zeta of s equals the product over all primes of one over one minus p to the minus s'],['Analytic continuation','zeta extends to the whole complex plane except for a pole at s equals one'],['The critical strip','every nontrivial zero lies in the strip where the real part is between zero and one'],['The Riemann Hypothesis','every nontrivial zero of zeta has real part one half q e d']];
 const SCOL=['#9fb8a8','#86e3a6','#5cc8ff','#b79cff','#ff7bb0','#ff8f6b','#ffd23f','#fff3a8','#ffffff'];
 const LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
@@ -250,7 +265,7 @@ const Live=s=>({demo:false,code:s.code,state:()=>api('host/state',{code:s.code,k
 
 const NAMES=['Banjo Agnesi','Cocoa Euclid','Maple Lagrange','Pickles Pythagoras','Toffee Bernoulli','Bongo Galois','Jelly Mirzakhani','Noodle Tao','Pretzel Conway','Zuzu Hypatia','Coco Noether','Mango Archimedes','Pepper Euler','Tango Laplace','Biscuit Ramanujan','Ginger Blackwell','Muffin Gauss','Pippin Napier','Ziggy Turing','Cashew Descartes','Kiki Johnson','Peanut Pascal','Taffy Aryabhata','Bingo Fermat','Fig Leibniz','Momo Riemann','Pip Cantor','Waffles Germain','Bubbles Nash','Jojo Vaughan','Nutmeg Erdos','Sprout Khayyam','Banjo Poincare','Cocoa Banneker','Maple Fibonacci','Pickles Lovelace'];
 function Demo(){
- const room={code:'DEMO',locked:false,paused:false,ended:false,units:null,n:0,ls:null},bots=[],t0=Date.now();let lsN=0;
+ const room={code:'DEMO',pack:PK,locked:false,paused:false,ended:false,units:null,n:0,ls:null},bots=[],t0=Date.now();let lsN=0;
  NAMES.forEach((name,i)=>{const sk=i<4?.8+Math.random()*.2:.25+Math.random()*.75,head=i<4?[6.6,5.4,4.5,3.7][i]:Math.random()<.7?Math.random()*Math.random()*4:0;
   bots.push({id:'b'+i,name,av:(i*17)%42,joinAt:t0+300+i*260+Math.random()*400,sk,acc:.5+.45*sk,sc:head,
    st:{stage:Math.floor(head),prog:head%1,proof:0,rate:0,co:0,solved:Math.round(head*20*sk),wrong:Math.round(head*6*(1-sk)),streak:0,best:Math.round(head*3),rep:1,mom:Math.floor(Math.random()*head*9),momx:1,dis:0,monkeys:head?Math.round(3+head*6):0,buff:'',lv:TOP.map(()=>Math.min(5,Math.floor(Math.random()*head*1.4))),tr:TOP.map(()=>{const n=Math.round(Math.random()*head*6);return[Math.round(n*(.5+.45*sk)),Math.round(n*(.5-.45*sk+.1))]})}})});
@@ -272,7 +287,7 @@ function Demo(){
    s.rate=s.monkeys?s.monkeys*Math.pow(10,b.sc*1.3)*(.5+b.sk):0;
    s.co=Math.min(.97,.06+.11*s.stage+.006*s.lv.reduce((a,v)=>a+v,0));
    s.buff=s.buff&&Math.random()<dt*.15?'':!s.buff&&Math.random()<dt*.01?pick(['fr','eu']):s.buff}}
- return{demo:true,code:'DEMO',
+ return{demo:true,code:'DEMO',pack:PK,
   state:async()=>{step();const ps=bots.filter(b=>Date.now()>=b.joinAt&&!b.gone);room.n=ps.length;const rk=[...ps].sort((a,b)=>score(b.st)-score(a.st)||b.st.solved-a.st.solved);
    if(room.ls)room.ls.answered=ps.filter(b=>b.st.ls&&b.st.ls.n===room.ls.n).length;
    return{room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,av:b.av,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,st:JSON.parse(JSON.stringify(b.st))}))}},
@@ -282,7 +297,7 @@ function Demo(){
 /* ---------- board ---------- */
 let polled=0,B=null,R={},players=[],tiles=new Map(),order=[],pollT=0,fails=0;
 const joinUrl=()=>location.host+(location.pathname.replace(/\/(host|teacher)(\.html)?$/,'/').replace(/index\.html$/,''));
-function startBoard(be){B=be;$('setup').style.display='none';$('board').classList.add('on');
+function startBoard(be){B=be;setPack(be.pack||'geo');$('setup').style.display='none';$('board').classList.add('on');
  $('jCode').textContent=$('lCode').textContent=be.code;const u=be.demo?'your class site':joinUrl()+be.code;$('jUrl').textContent=u;$('lUrl').textContent='';const i=u.lastIndexOf('/'),h=document.createElement('span'),c=document.createElement('span');h.textContent=i<0?u:u.slice(0,i);c.textContent=i<0?'':u.slice(i);$('lUrl').append(h,document.createElement('wbr'),c);
  $('demoPill').hidden=!be.demo;poll();layout()}
 
@@ -291,7 +306,7 @@ async function poll(){clearTimeout(pollT);
  catch(e){fails++;if(e.status===404||e.status===403){localStorage.removeItem('monkeys-host');$('conn').textContent='game expired';$('conn').hidden=false;return}if(fails>2)$('conn').hidden=false}
  pollT=setTimeout(poll,1000)}
 
-function update(j){R={...j.room,polled};
+function update(j){if(j.room.pack&&j.room.pack!==PK)setPack(j.room.pack);R={...j.room,polled};
  $('count').textContent=`${j.players.length}/36`;$('bLock').classList.toggle('on',R.locked);$('bLock').textContent=R.locked?'Locked':'Lock';
  $('bPause').classList.toggle('on',R.paused);$('bPause').textContent=R.paused?'Resume':'Pause';$('pausePill').hidden=!R.paused;$('bUnits').classList.toggle('on',!!(R.units||R.topics));
  const seen=new Set();
@@ -413,25 +428,25 @@ gReady=new Promise(r=>addEventListener('message',e=>{if(genF&&e.source===genF.co
 genF=document.createElement('iframe');genF.src='index.html?gen';genF.hidden=true;genF.title='problem generator';genF.setAttribute('aria-hidden','true');document.body.append(genF);
 const gen=(id,t,seed)=>new Promise((res,rej)=>{const rid=Math.random();const h=e=>{if(e.source===genF.contentWindow&&e.data&&e.data.rid===rid){removeEventListener('message',h);res(e.data.p)}};addEventListener('message',h);
  gReady.then(()=>genF.contentWindow.postMessage({gen:[id,t,seed],rid},'*'));setTimeout(()=>rej(new Error('generator timeout')),8000)});
-const TIDS=['ang','cong','quad','sim','pyt','spec','trig','uc','law','vol','coord','circ'];
 const lsCfg=Object.assign({topics:null,tier:2,dur:60},JSON.parse(localStorage.getItem('monkeys-host-ls')||'{}'));
-const CODES=['1B–1D','2A–2B','2C–2D','3A–3B, 3D','3C','4A','4B–4C','4D.13–15','4D.16–21','5A–5E','6A–6C','7A–7E'];
 /* topics in play right now: the teacher's pick, else their units, else everything */
 const inPlay=()=>R.topics?R.topics.slice():R.units?TIDS.filter((id,i)=>R.units.includes(TOP[i][1])):TIDS.slice();
 /* checkbox list of every topic grouped by unit, with whole-unit toggles; returns a getter for the checked ids */
 function picker(el,sel){
- el.innerHTML=`<div class="pq"><button type="button" data-q="all">All</button><button type="button" data-q="s1">Semester 1 (Units 1–3)</button><button type="button" data-q="s2">Semester 2 (Units 4–7)</button><button type="button" data-q="none">None</button><span class="pc"></span></div>`+
-  Object.entries(UNITS).map(([u,n])=>`<div class="pu"><label class="uh"><input type="checkbox" data-u="${u}"> Unit ${u}: ${n}</label><div class="pl">${TOP.map((t,i)=>t[1]==u?`<label><input type="checkbox" value="${TIDS[i]}"${sel.has(TIDS[i])?' checked':''}>${t[0]} <span class="cd">${CODES[i]}</span></label>`:'').join('')}</div></div>`).join('');
+ el.innerHTML=`<div class="pq"><button type="button" data-q="all">All</button>${QUICK.map((q,i)=>`<button type="button" data-q="${i}">${q[0]}</button>`).join('')}<button type="button" data-q="none">None</button><span class="pc"></span></div>`+
+  Object.entries(UNITS).map(([u,n])=>`<div class="pu"><label class="uh"><input type="checkbox" data-u="${u}"> ${PACKS[PK].ul?n:`Unit ${u}: ${n}`}</label><div class="pl">${TOP.map((t,i)=>t[1]==u?`<label><input type="checkbox" value="${TIDS[i]}"${sel.has(TIDS[i])?' checked':''}>${t[0]} <span class="cd">${CODES[i]}</span></label>`:'').join('')}</div></div>`).join('');
  const tops=()=>[...el.querySelectorAll('.pl input')];
  const sync=()=>{for(const ub of el.querySelectorAll('input[data-u]')){const ts=[...ub.closest('.pu').querySelectorAll('.pl input')],k=ts.filter(t=>t.checked).length;ub.checked=k===ts.length;ub.indeterminate=k>0&&k<ts.length}const k=tops().filter(t=>t.checked).length;el.querySelector('.pc').textContent=`${k} of ${TIDS.length} topics`};
  el.onchange=e=>{const ub=e.target.closest('input[data-u]');if(ub)ub.closest('.pu').querySelectorAll('.pl input').forEach(t=>t.checked=ub.checked);sync()};
- el.querySelector('.pq').onclick=e=>{const q=e.target.closest('button')?.dataset.q;if(!q)return;tops().forEach(t=>{const u=TOP[TIDS.indexOf(t.value)][1];t.checked=q==='all'||q==='s1'&&u<=3||q==='s2'&&u>=4});sync()};
+ el.querySelector('.pq').onclick=e=>{const q=e.target.closest('button')?.dataset.q;if(!q)return;tops().forEach(t=>{const u=TOP[TIDS.indexOf(t.value)][1];t.checked=q==='all'||q!=='none'&&!!QUICK[q]&&QUICK[q][1](u)});sync()};
  sync();return()=>tops().filter(t=>t.checked).map(t=>t.value)}
 let lsGet=null;
-function openLsDlg(){$('lsErr').textContent='';lsGet=picker($('lsPick'),new Set(lsCfg.topics&&lsCfg.topics.length?lsCfg.topics:inPlay()));
+/* lockstep topics saved from an earlier game, minus any from another course */
+const lsTops=()=>(lsCfg.topics||[]).filter(id=>TIDS.includes(id));
+function openLsDlg(){$('lsErr').textContent='';lsGet=picker($('lsPick'),new Set(lsTops().length?lsTops():inPlay()));
  $('lsDur').value=lsCfg.dur;document.querySelectorAll('#lsTier button').forEach(b=>b.classList.toggle('on',+b.dataset.v===lsCfg.tier));$('lsDlg').classList.add('on')}
 $('lsTier').onclick=e=>{const b=e.target.closest('button');if(!b)return;lsCfg.tier=+b.dataset.v;document.querySelectorAll('#lsTier button').forEach(x=>x.classList.toggle('on',x===b))};
-function sendLs(){const pool=lsCfg.topics&&lsCfg.topics.length?lsCfg.topics:inPlay();let topic=pick(pool);if(LSP&&pool.length>1)while(topic===LSP.tp.id)topic=pick(pool)
+function sendLs(){const pool=lsTops().length?lsTops():inPlay();let topic=pick(pool);if(LSP&&pool.length>1)while(topic===LSP.tp.id)topic=pick(pool)
  cmd('ls',{on:true,topic,tier:lsCfg.tier,dur:lsCfg.dur})}
 $('lsGo').onclick=()=>{const ids=lsGet();if(!ids.length){$('lsErr').textContent='Check at least one topic.';return}lsCfg.topics=ids;lsCfg.dur=+$('lsDur').value;localStorage.setItem('monkeys-host-ls',JSON.stringify(lsCfg));$('lsDlg').classList.remove('on');sendLs()};
 $('bLs').onclick=()=>R.ls?cmd('ls',{on:false}):openLsDlg();
@@ -474,12 +489,13 @@ function frame(now){const dt=Math.min(.25,(now-lt)/1000);lt=now;typeStreams(dt);
 requestAnimationFrame(frame);
 
 /* ---------- start ---------- */
-$('sDemo').onclick=()=>startBoard(Demo());
-$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const j=await api('host/create',{ev:$('sEv').checked});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
+$('sDemo').onclick=()=>{setPack($('sPack').value);startBoard(Demo())};
+$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const j=await api('host/create',{ev:$('sEv').checked,pack:$('sPack').value});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
+$('sPack').innerHTML=Object.entries(PACKS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');setPack('geo');$('sPackL').hidden=Object.keys(PACKS).length<2;
 if(/[?&]demo\b/.test(location.search))startBoard(Demo());
 else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sEvL').hidden=false;
   const s=JSON.parse(localStorage.getItem('monkeys-host')||'null');
-  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sEvL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
+  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sEvL').hidden=$('sPackL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
    const nb=document.createElement('button');nb.className='big alt';nb.textContent='New game';nb.onclick=async()=>{localStorage.removeItem('monkeys-host');location.reload()};$('sBtns').insertBefore(nb,$('sDemo'));$('sDemo').hidden=true}catch(e){localStorage.removeItem('monkeys-host')}})
  .catch(()=>{$('sIntro').innerHTML='Real class games need the game running on a class server (a hosted copy of this site). You can still preview the teacher screen with simulated students.'});
 }

@@ -1,0 +1,38 @@
+// Topic packs: the game (index.html), the teacher screen (host.html) and the class server (server.js) each keep a list of
+// every pack's topics. A class game breaks quietly if they disagree, so this checks ids, order, names, units and codes match.
+const test = require('node:test'), assert = require('node:assert');
+const fs = require('fs'), path = require('path');
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const idx = read('public/index.html'), host = read('public/host.html'), srv = read('server.js');
+const block = (src, re, what) => { const m = src.match(re); assert.ok(m, 'missing ' + what); return m[1]; };
+
+// index.html: each pack's topic table is a const X_TOP=[ … ]; with one {id,u,c,n,…} row per line
+const tables = {};
+for (const m of idx.matchAll(/const (\w+_TOP)=\[\n([\s\S]*?)\];\n/g))
+  tables[m[1]] = [...m[2].matchAll(/\{id:'([\w-]+)',u:(\d+),c:'([^']*)',n:'([^']*)'/g)].map(r => ({ id: r[1], u: +r[2], c: r[3], n: r[4] }));
+const G = new Function(...Object.keys(tables), 'return {' + block(idx, /const PACKS=\{\n([\s\S]*?)\};\n/, 'PACKS in index.html') + '}');
+const game = G(...Object.values(tables));
+const hostP = new Function('return {' + block(host, /const PACKS=\{\n([\s\S]*?)\};\n/, 'PACKS in host.html') + '}')();
+const srvP = new Function('return {' + block(srv, /const PACKS = \{\n([\s\S]*?)\};\n/, 'PACKS in server.js') + '}')();
+
+test('the same packs everywhere, geometry first', () => {
+  assert.deepEqual(Object.keys(hostP), Object.keys(game));
+  assert.deepEqual(Object.keys(srvP), Object.keys(game));
+  assert.equal(Object.keys(game)[0], 'geo');
+});
+for (const k of Object.keys(game)) test(`pack ${k}: topics and units agree`, () => {
+  const g = game[k];
+  assert.ok(g.top.length > 0, 'no topics');
+  assert.equal(hostP[k].n, g.n, 'course name');
+  assert.deepEqual(hostP[k].top, g.top.map(t => [t.id, t.n, t.u, t.c]), 'host topics');
+  assert.deepEqual(hostP[k].units, g.units, 'host units');
+  assert.equal(!!hostP[k].ul, !!g.ul, 'unit labels');
+  assert.deepEqual(srvP[k].ids, g.top.map(t => t.id), 'server topic ids');
+  assert.deepEqual(srvP[k].units, Object.keys(g.units).map(Number), 'server units');
+  for (const t of g.top) assert.ok(g.units[t.u], `${t.id} is in unit ${t.u}, which the pack doesn't list`);
+  for (const u of g.def) assert.ok(g.units[u], `default unit ${u} missing`);
+});
+test('topic ids are unique across packs (mastery is saved by topic id)', () => {
+  const ids = Object.values(game).flatMap(p => p.top.map(t => t.id));
+  assert.equal(new Set(ids).size, ids.length);
+});
