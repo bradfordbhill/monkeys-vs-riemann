@@ -79,6 +79,30 @@ In the room view, every flying sheet stands for the same number of pages, U, at 
 
 So a starved ferry, a growing outbox or idle academics are all visible. When ferrying outpaces sifting, the tower's IN tray keeps about 4 seconds of sifting (at least 20 pages) and the rest of the slush spills onto the tower floor at the same pages per sheet: up to 220 loose sheets, then six heaps that grow with the square root of the overflow, about 1,650 sheets in all. While there's a backlog, academics pick sheets up off the floor first, so the litter clears as they catch up. While the largest flow is small, one sheet is one page. U grows once that flow passes a budget of 4 sheets/s plus 0.6 per monkey on screen (at most 40), or when a capuchin's bundle would pass 36 sheets.
 
+## Pacing
+
+A headless bot plays the first problem: it solves a problem every ~20 s at 85% accuracy and, every 2 s, buys whatever raises throughput most per second of income. Results are means over 6–8 runs.
+
+| | Before | After |
+|---|---|---|
+| Time to prove Riemann | 25 ± 2 min | 26 ± 2 min |
+| Bottleneck (typing / carrying / sifting) | 0 / 21 / 79 % | 42 / 25 / 33 % |
+| Outbox topples | ~400 | 0 |
+| Typing vs carrying | 800× | 1× |
+| Primate and carrier tiers bought | some | all |
+
+Before, the bot bought only monkeys and academics: typing ran far ahead of carrying and sifting, so the carriers did not matter.
+
+Slower players (35 s per problem, 75% right) take 47 min, and fast players (12 s, 95%) take 22 min.
+
+What changed:
+
+- Problems pay for **pipeline** throughput, the slowest of typing, carrying and sifting (`PIPEK`). A pile of monkeys the carriers can't keep up with no longer pays.
+- Staff prices never rise when a lemma is published. They grow 15% per hire, then about 20% from the 10th of a kind, 25% from the 25th, and 20% after the 60th (`RMPE`).
+- Each published lemma multiplies all output by `STAGEM` (1.6).
+- The tenured professor is paid in **bananas**, so late bananas have something to buy that speeds up sifting. Banana sinks cost ×`SINKG` (3) more each time; the tenured professor starts at `TNK` (3000) × the best primate's price.
+- The longest lemma is L8, at about 7 minutes.
+
 ## Wishlist
 
 - A personnel file for every monkey: a name from a list of about 200 (Mr. Bubbles, Fuzzy, Silly Goober, Bart …), hire date, lines typed and escape attempts. Grad students and the other academics get the same, with their own stats.
