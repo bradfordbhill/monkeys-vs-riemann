@@ -1,0 +1,81 @@
+// End-to-end check of class games: starts server.js, opens the teacher screen, and joins students
+// in separate browsers through the short link (site/CODE), the way a class would.
+// Run: npm run test:class   (needs Playwright: npm i -D playwright && npx playwright install chromium)
+// Against a deployed copy instead of a local server: BASE_URL=https://your-site.onrender.com npm run test:class
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { spawn } = require('child_process');
+const path = require('path');
+const { chromium } = require('playwright');
+
+const STUDENTS = ['Ada', 'Euclid', 'Noether', 'Gauss'];
+
+async function startServer() {
+  if (process.env.BASE_URL) return { base: process.env.BASE_URL.replace(/\/$/, ''), stop() {} };
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const p = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT: port }, stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise((ok, bad) => { p.stdout.on('data', d => /localhost/.test(d) && ok()); p.on('exit', c => bad(new Error('server exited ' + c))); });
+  return { base: `http://localhost:${port}`, stop: () => p.kill() };
+}
+
+const post = (base, p, b) => fetch(`${base}/api/${p}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+  .then(async r => ({ status: r.status, body: await r.json() }));
+
+test('students join a class game from the short link', { timeout: 120e3 }, async t => {
+  const srv = await startServer(); t.after(() => srv.stop());
+  const browser = await chromium.launch(); t.after(() => browser.close());
+
+  await t.test('site/CODE redirects to the game with the code filled in', async () => {
+    for (const [from, to] of [['/GXNF', '/?c=GXNF'], ['/gxnf/', '/?c=GXNF']]) {
+      const r = await fetch(srv.base + from, { redirect: 'manual' });
+      assert.equal(r.status, 302, from); assert.equal(r.headers.get('location'), to);
+    }
+    for (const p of ['/host', '/teacher']) assert.equal((await fetch(srv.base + p)).status, 200, p);
+  });
+
+  // Teacher starts a game.
+  const teacher = await (await browser.newContext()).newPage();
+  await teacher.goto(srv.base + '/host');
+  await teacher.click('#sLive');
+  await teacher.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('jCode').textContent));
+  const code = await teacher.textContent('#jCode');
+  const shown = await teacher.textContent('#jUrl');
+  assert.ok(shown.endsWith('/' + code), `teacher screen shows the full link (got "${shown}")`);
+  const { key } = await teacher.evaluate(() => JSON.parse(localStorage.getItem('monkeys-host')));
+
+  // Students open site/CODE on their own devices (separate contexts = separate localStorage).
+  const pages = await Promise.all(STUDENTS.map(async name => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => localStorage.setItem('monkeys-intro', '1'));
+    const pg = await ctx.newPage();
+    const errors = []; pg.on('pageerror', e => errors.push(e.message));
+    await pg.goto(`${srv.base}/${code.toLowerCase()}`);
+    await pg.waitForSelector('#clsOv.on #jCode');
+    assert.equal(await pg.inputValue('#jCode'), code, `${name}: code is pre-filled`);
+    await pg.fill('#jName', name);
+    await pg.click('#jGo');
+    await pg.waitForURL(u => u.search === '?c=' + code);
+    await pg.waitForFunction(() => /^#\d+\/\d+$/.test(document.getElementById('clsT').textContent), null, { timeout: 15e3 });
+    assert.deepEqual(errors, [], `${name}: no page errors`);
+    return pg;
+  }));
+
+  // Everyone is on the teacher's board.
+  await teacher.waitForFunction(n => document.querySelectorAll('#grid .tile').length === n, STUDENTS.length, { timeout: 15e3 });
+  const st = await post(srv.base, 'host/state', { code, key });
+  assert.deepEqual(st.body.players.map(p => p.name).sort(), [...STUDENTS].sort());
+  assert.ok(st.body.players.every(p => p.online), 'every student is syncing');
+
+  // A duplicate name is refused, and the teacher's pause reaches students.
+  assert.equal((await post(srv.base, 'join', { code, name: 'ada' })).status, 409);
+  await post(srv.base, 'host/cmd', { code, key, cmd: 'pause', on: true });
+  await pages[0].waitForSelector('#clsPause.on', { timeout: 10e3 });
+
+  // A wrong code gives a clear message instead of "Not found".
+  const lost = await (await browser.newContext()).newPage();
+  await lost.addInitScript(() => localStorage.setItem('monkeys-intro', '1'));
+  await lost.goto(srv.base + '/ZZZZ');
+  await lost.fill('#jName', 'Lost'); await lost.click('#jGo');
+  await lost.waitForFunction(() => /No game with that code/.test(document.getElementById('jErr').textContent));
+});

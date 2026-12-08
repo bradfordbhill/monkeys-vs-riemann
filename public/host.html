@@ -131,7 +131,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #lobby{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
 #lobby .card{pointer-events:auto}
 #lobby .code{font-size:clamp(60px,10vw,140px);display:inline-block;margin:12px 0}
-#lobby .url{font:700 clamp(20px,2.6vw,34px) Rubik;color:var(--chalk)}
+#lobby .url{font:700 clamp(15px,1.9vw,34px) Rubik;color:var(--chalk)}#lobby .url span span{white-space:nowrap}
 .dots span{display:inline-block;animation:bounce 1.2s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 @keyframes bounce{40%{transform:translateY(-8px)}}
 /* feed */
@@ -176,7 +176,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="setup"><div class="card">
  <h1>Monkeys vs. Riemann</h1>
  <p class="px" style="color:var(--rev)">Teacher screen</p>
- <p id="sIntro">Start a class game, then put this screen on the projector. Students open the game on their phones, tap <b>Join class</b> and type the code. Up to 36 players.</p>
+ <p id="sIntro">Start a class game, then put this screen on the projector. Students go to the link on the board (the site address followed by the code), or open the game, tap <b>Join class</b> and type the code. Up to 36 players.</p>
  <div id="sBtns"><button class="big" id="sLive" hidden>Start a class game</button><button class="big alt" id="sDemo">Preview with 36 demo students</button></div>
  <p class="err" id="sErr" role="alert"></p>
 </div></div>
@@ -195,7 +195,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
  </div>
  <div id="main"><section id="lsP" hidden aria-live="polite"></section>
- <div id="grid"><div id="lobby"><div class="card" style="text-align:center"><p class="px" style="color:var(--rev);margin:0">Waiting for players<span class="dots"><span>.</span><span>.</span><span>.</span></span></p><div class="url">Go to <span id="lUrl"></span></div><div>and tap <b>Join class</b></div><div class="code" id="lCode">····</div><p style="margin:0">Each student's monkeys type on this screen. Higher levels type faster, and the text slowly becomes an actual proof.</p></div></div></div>
+ <div id="grid"><div id="lobby"><div class="card" style="text-align:center"><p class="px" style="color:var(--rev);margin:0">Waiting for players<span class="dots"><span>.</span><span>.</span><span>.</span></span></p><div class="url">Go to <span id="lUrl"></span></div><div>or open the game, tap <b>Join class</b> and type</div><div class="code" id="lCode">····</div><p style="margin:0">Each student's monkeys type on this screen. Higher levels type faster, and the text slowly becomes an actual proof.</p></div></div></div>
 </div></div>
 
 <div id="feed" aria-live="polite"></div>
@@ -270,7 +270,7 @@ function Demo(){
 let polled=0,B=null,R={},players=[],tiles=new Map(),order=[],pollT=0,fails=0;
 const joinUrl=()=>location.host+(location.pathname.replace(/\/(host|teacher)(\.html)?$/,'/').replace(/index\.html$/,''));
 function startBoard(be){B=be;$('setup').style.display='none';$('board').classList.add('on');
- $('jCode').textContent=$('lCode').textContent=be.code;const u=be.demo?'your class site':joinUrl();$('jUrl').textContent=$('lUrl').textContent=u;
+ $('jCode').textContent=$('lCode').textContent=be.code;const u=be.demo?'your class site':joinUrl()+be.code;$('jUrl').textContent=u;$('lUrl').textContent='';const i=u.lastIndexOf('/'),h=document.createElement('span'),c=document.createElement('span');h.textContent=i<0?u:u.slice(0,i);c.textContent=i<0?'':u.slice(i);$('lUrl').append(h,document.createElement('wbr'),c);
  $('demoPill').hidden=!be.demo;poll();layout()}
 
 async function poll(){clearTimeout(pollT);
