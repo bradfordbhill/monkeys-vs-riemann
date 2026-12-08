@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Monkeys vs. Riemann</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;700&family=Courier+Prime&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Rubik:wght@400;500;700&family=Courier+Prime&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cheeky old flash game; chalk dust, bananas, a hopeless goal taken very seriously
 IDEA: a math department run by monkeys: they type, academics sift the junk for the rare good sentence, you teach both
@@ -91,28 +91,28 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .q{font-size:17px;margin:8px 0}
 .figbox{height:clamp(84px,17vh,190px);display:flex;justify-content:center;margin:2px 0 8px}
 .figbox svg{height:100%;width:auto;max-width:100%}
-.fg line,.fg polygon,.fg circle,.fg path,.fg ellipse{stroke:var(--chalk);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fg line,.fg polygon,.fg circle,.fg path,.fg ellipse{stroke:var(--fig,var(--chalk));stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .fg .dash{stroke-dasharray:4 4;opacity:.75}.fg .gr{stroke-width:.6;opacity:.18}.fg .ax{stroke-width:1.2;opacity:.6}
-.fg .dot{fill:var(--ban);stroke:none}.fg .fill{fill:rgba(255,210,63,.16)}
-.fg text{fill:var(--ban);stroke:none;font:600 13px Rubik,sans-serif;text-anchor:middle;dominant-baseline:middle}
-.fg text.q{fill:var(--bad);font-size:16px}.fg text.s{font-size:11px;fill:var(--chalk)}
+.fg .dot{fill:var(--acc,var(--ban));stroke:none}.fg .fill{fill:rgba(255,210,63,.16)}
+.fg text{fill:var(--acc,var(--ban));stroke:none;font:600 13px Rubik,sans-serif;text-anchor:middle;dominant-baseline:middle}
+.fg text.q{fill:var(--bad);font-size:16px}.fg text.s{font-size:11px;fill:var(--fig,var(--chalk))}
 .ansrow{display:flex;align-items:center;gap:8px}
-.inp{flex:1;min-height:50px;display:flex;align-items:center;justify-content:flex-end;background:var(--deep);border:2px solid #4d6b5d;border-radius:8px;padding:4px 12px;font:700 26px Silkscreen,monospace;color:var(--chalk);overflow:hidden}
+.inp{flex:1;min-height:50px;display:flex;align-items:center;justify-content:flex-end;background:var(--deep);border:2px solid var(--edge,#4d6b5d);border-radius:8px;padding:4px 12px;font:700 26px Silkscreen,monospace;color:var(--chalk);overflow:hidden}
 .inp.ok{border-color:var(--ok)}.inp.bad{border-color:var(--bad)}.inp.nd{border-color:var(--ban)}
-.inp .ph{color:#4d6b5d}
-.unit{font:700 22px Rubik;color:var(--ban);min-width:1ch}
+.inp .ph{color:var(--edge,#4d6b5d)}
+.unit{font:700 22px Rubik;color:var(--acc,var(--ban));min-width:1ch}
 .fb{margin:8px 0;font-size:15px}
 .fb.ok{color:var(--ok)}.fb.nd{color:var(--ban)}
 .fb.bad{background:rgba(0,0,0,.3);border-left:4px solid var(--bad);padding:8px 10px;border-radius:4px}
 .fb.bad b{color:var(--bad)}
 .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
-.pad button{min-height:46px;border:0;border-radius:8px;background:var(--board2);font:600 21px Rubik;box-shadow:0 3px 0 #0d1612}
-.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #0d1612}
+.pad button{min-height:46px;border:0;border-radius:8px;background:var(--board2);font:600 21px Rubik;box-shadow:0 3px 0 var(--shd,#0d1612)}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shd,#0d1612)}
 .pad .go .gw{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:2px 8px;border-radius:6px;background:#2a1d00;color:var(--ban);font-size:15px}.pad .go .bn{width:16px;height:16px}.worth{grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:14px;color:var(--dim)}.worth b{color:var(--ban);font:700 14px Silkscreen,monospace}.worth .bn{width:16px;height:16px}
 .pad .go{grid-column:1/-1;background:var(--ban);color:#2a1d00;font:700 17px Silkscreen,monospace}
-.pad .k2{background:#34574a;font-size:17px}
+.pad .k2{background:var(--k2,#34574a);font-size:17px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}
-.choices button{min-height:52px;border:0;border-radius:8px;background:var(--board2);font:500 16px Rubik;text-align:left;padding:8px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 0 #0d1612}
+.choices button{min-height:52px;border:0;border-radius:8px;background:var(--board2);font:500 16px Rubik;text-align:left;padding:8px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 0 var(--shd,#0d1612)}
 .choices .n{font:700 12px Silkscreen,monospace;color:var(--dim)}
 .choices button.right{background:var(--ok);color:#06210f}.choices button.wrong{background:var(--bad);color:#2a0600}
 .choices button.right .n,.choices button.wrong .n{color:inherit}
@@ -227,6 +227,52 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .lsb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--rev);color:#06202d;font:700 12px Silkscreen,monospace;border-radius:8px;padding:7px 10px;margin-bottom:10px;box-shadow:0 3px 0 #1d6b91}.lsb .tm{margin-left:auto;font-size:16px}.lsb.low{background:var(--bad);color:#300;box-shadow:0 3px 0 #8a2a20;animation:pulse .5s infinite}.lsb.rev{background:var(--ban);color:#2a1d00;box-shadow:0 3px 0 #8a6d0f}
 #p-solve.lock .pad,#p-solve.lock .choices{opacity:.45;pointer-events:none}.choices button.pick{outline:3px solid var(--rev);outline-offset:2px}
 .fb.wait{color:var(--rev)}
+
+/* ---------- the decorator: looks for the problem board, bought with Fields Medal prize money ---------- */
+#p-solve{color:var(--chalk);transition:background-color .3s}#p-solve::before{z-index:0}#p-solve>*{position:relative;z-index:1}
+#p-solve .q,#p-solve .pad button:not(.go),#p-solve .choices button,#p-solve .fg text{font-family:var(--qf,Rubik),system-ui,sans-serif}
+#p-solve[data-fnt=type]{--qf:'Courier Prime'}#p-solve[data-fnt=pixel]{--qf:Silkscreen}#p-solve[data-fnt=hand]{--qf:'Patrick Hand'}#p-solve[data-fnt=hand] .q{font-size:20px}#p-solve[data-fnt=pixel] .q{font-size:15px;line-height:1.6}
+#p-solve[data-bt=white]{--board:#eef2f0;--board2:#dde3e0;--chalk:#1c2830;--dim:#5d6c72;--deep:#fff;--edge:#9fb0b3;--shd:#b5c0c2;--k2:#c9d3cf;--acc:#b35c00;--ok:#18884a;--bad:#c23a2e}
+#p-solve[data-bt=white]::before{background-image:radial-gradient(ellipse 120px 40px at 20% 30%,rgba(90,110,140,.07),transparent),radial-gradient(ellipse 160px 50px at 75% 70%,rgba(90,110,140,.06),transparent);background-size:auto;animation:none}
+#p-solve[data-bt=blue]{--board:#14417a;--board2:#1d5596;--chalk:#e8f3ff;--dim:#9fc0e6;--deep:#0d2f59;--edge:#5d8cc6;--shd:#0a2547;--k2:#2a68ad;--acc:#ffe28a}
+#p-solve[data-bt=blue]::before{background-image:linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:60px 60px,60px 60px,12px 12px,12px 12px;animation:none}
+#p-solve[data-bt=note]{--board:#fbf8ee;--board2:#ece6d2;--chalk:#23304a;--dim:#6a7183;--deep:#fff;--edge:#a9b4c8;--shd:#cdc4a8;--k2:#dcd5bd;--acc:#2e5db8;--ok:#1d8a4a;--bad:#c8433a}
+#p-solve[data-bt=note]::before{background-image:linear-gradient(90deg,transparent 34px,rgba(232,110,110,.55) 34px 35px,transparent 35px),repeating-linear-gradient(transparent 0 27px,rgba(120,160,220,.35) 27px 28px);background-size:auto;animation:none}
+#p-solve[data-bt=night]{--board:#0f1430;--board2:#1d2550;--chalk:#eef0ff;--dim:#9aa3d6;--deep:#090c20;--edge:#4a5590;--shd:#05071a;--k2:#2b3570;--acc:#ffd76b}
+#p-solve[data-bt=night]::before{background-image:radial-gradient(circle,#fff 1px,transparent 1.6px),radial-gradient(circle,rgba(255,240,200,.8) 1px,transparent 1.4px),radial-gradient(circle,rgba(180,200,255,.6) .8px,transparent 1.2px);background-size:97px 89px,61px 67px,37px 41px;animation:twinkle 3.5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+#p-solve[data-bt=term]{--board:#071208;--board2:#0e2410;--chalk:#7dff8a;--dim:#3fae4a;--deep:#030803;--edge:#2a7a32;--shd:#000;--k2:#123a16;--acc:#b8ff6b;--ok:#7dff8a;--bad:#ff6b5a;text-shadow:0 0 6px rgba(125,255,138,.45)}
+#p-solve[data-bt=term]::before{background-image:repeating-linear-gradient(rgba(0,0,0,.28) 0 1px,transparent 1px 3px);background-size:auto;animation:none}
+#p-solve[data-bt=parch]{--board:#efe0bd;--board2:#e0cc9f;--chalk:#3b2a16;--dim:#7a6444;--deep:#f7ecd2;--edge:#b39a6a;--shd:#b8a074;--k2:#d4bd8a;--acc:#8a2b1a;--ok:#3d7a2a;--bad:#a8321f}
+#p-solve[data-bt=parch]::before{background-image:radial-gradient(ellipse at center,transparent 50%,rgba(120,80,30,.28));background-size:auto;animation:none}
+#p-solve[data-bt=banana]{--board:#ffe680;--board2:#ffd23f;--chalk:#3a2a00;--dim:#7a5f10;--deep:#fff6c8;--edge:#c9a21a;--shd:#b8900a;--k2:#f2c230;--acc:#a8460f;--ok:#2f7a1f;--bad:#b3261e}
+#p-solve[data-bt=banana]::before{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 14px,transparent 14px 28px);background-size:auto;animation:none}
+#p-solve[data-bt=banana] .pad .go,#p-solve[data-bt=banana] .choices .nx{background:#6b3b12;color:#ffe680}
+#p-solve[data-bt=sakura]{--board:#3a1f2e;--board2:#5a3046;--chalk:#ffeef6;--dim:#d9a7bf;--deep:#25121d;--edge:#8a5470;--shd:#1a0b13;--k2:#6e3a55;--acc:#ffb3d1}
+#p-solve[data-bt=sakura]::before{background-image:radial-gradient(ellipse 4px 3px,rgba(255,183,214,.75) 60%,transparent 70%),radial-gradient(ellipse 3px 2px,rgba(255,220,235,.6) 60%,transparent 70%);background-size:83px 71px,53px 47px;animation:petals 26s linear infinite}
+@keyframes petals{to{background-position:166px 710px,-106px 470px}}
+#p-solve[data-light] .worth{background:#2a1d00}#p-solve[data-light] .fb.bad{background:rgba(0,0,0,.06)}
+#p-solve[data-ink=pastel]{--fig:#ffd1e8;--acc:#b8e6ff}#p-solve[data-ink=pastel][data-light]{--fig:#b0507e;--acc:#3a7fb0}
+#p-solve[data-ink=neon]{--fig:#39ff88;--acc:#ff4fd8}#p-solve[data-ink=neon][data-light]{--fig:#00873a;--acc:#c0008a}
+#p-solve[data-ink=sunset]{--fig:#ffb36b;--acc:#ff5f8f}#p-solve[data-ink=sunset][data-light]{--fig:#c25a00;--acc:#c2185b}
+#p-solve[data-ink=ocean]{--fig:#7fe3ff;--acc:#6fb0ff}#p-solve[data-ink=ocean][data-light]{--fig:#00708f;--acc:#1d4fbf}
+#p-solve[data-ink=gold]{--fig:#ffd76b;--acc:#fff3c4}#p-solve[data-ink=gold][data-light]{--fig:#9a6a00;--acc:#6b4a00}
+#p-solve[data-ink=rainbow]{--fig:#ff6b6b;--acc:#ff6b6b}#p-solve[data-ink=rainbow] .figbox svg{animation:hue 6s linear infinite}
+.figbox{position:relative}.figbox[data-stk]::after{content:attr(data-stk);position:absolute;right:2%;bottom:0;font-size:30px;line-height:1;transform:rotate(12deg);filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));pointer-events:none}
+.figbox[data-stk=π]::after{font:700 34px Rubik,serif;color:var(--acc,var(--ban))}
+.decb{min-height:30px;border:2px solid var(--edge,#4d6b5d);background:none;border-radius:15px;padding:0 10px;font:700 11px Silkscreen,monospace;color:var(--dim);display:inline-flex;align-items:center;gap:5px}.decb:hover{color:var(--ban);border-color:var(--ban)}
+@media(max-width:420px){.decb .dl{display:none}}
+.dcard{max-width:600px;width:100%;text-align:left;max-height:calc(100dvh - 40px);overflow:auto;padding:18px}
+.dcard h3{font-size:24px;margin:0 0 4px}.dcard .purse{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:10px}.dcard .purse b{font:700 18px Silkscreen,monospace;color:var(--ban)}
+.dcard .seg{grid-template-columns:repeat(5,1fr)}.dcard .seg button.on{background:var(--ban);color:#2a1d00}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.dit{border:2px solid #3b5247;background:#16241e;border-radius:10px;padding:8px;display:grid;gap:6px;text-align:left;color:var(--chalk)}.dit:hover{border-color:var(--dim)}
+.dit.eq{border-color:var(--ok);box-shadow:0 0 0 2px rgba(134,227,166,.25)}.dit.pv{border-color:var(--ban)}
+.dit .sw{height:46px;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:20px;overflow:hidden;border:1px solid rgba(0,0,0,.4)}
+.dit .nm{font-weight:700;font-size:14px}.dit .pr{font:700 11px Silkscreen,monospace;color:var(--ban)}.dit.own .pr{color:var(--ok)}
+.dbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;min-height:48px}.dbar .msg{flex:1;font-size:13px;color:var(--dim)}.dbar .pub{margin:0}
+.spark.emo{background:none!important;box-shadow:none;width:auto;height:auto;font-size:18px;line-height:1;clip-path:none}.spark.glyph{font:700 20px Rubik,serif}
+.spark.heart{width:12px;height:11px;border-radius:0;clip-path:path('M6 11 L0.6 5.4 A3 3 0 0 1 6 1.8 A3 3 0 0 1 11.4 5.4 Z')}
 /* ---------- QoL: legibility, spacing, accessibility ---------- */
 .vh{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 :focus-visible{outline:3px solid var(--ban);outline-offset:2px}
@@ -361,7 +407,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  </nav>
  <section class="panel on" id="p-solve" role="tabpanel" aria-labelledby="t-solve" tabindex="-1">
   <div class="lsb" id="lsb" hidden></div>
-  <div class="meta"><span class="tp" id="topic">Angles</span><span class="worth" id="worth" title="Bananas for a right answer"></span><span class="mt" id="momT" title="Answer within 20 seconds to build momentum"></span><span class="hon" id="hon" hidden>Honors</span><span class="insp" id="insp" hidden></span><span class="corb" id="corb" hidden>Correction</span><span class="stars" id="stars"></span><span id="streak"></span></div>
+  <div class="meta"><span class="tp" id="topic">Angles</span><span class="worth" id="worth" title="Bananas for a right answer"></span><span class="mt" id="momT" title="Answer within 20 seconds to build momentum"></span><span class="hon" id="hon" hidden>Honors</span><span class="insp" id="insp" hidden></span><span class="corb" id="corb" hidden>Correction</span><span class="stars" id="stars"></span><span id="streak"></span><button type="button" class="decb" id="decb" title="Decorate your problem board with Fields Medal prize money"><span aria-hidden="true">🎨</span><span class="dl">Decorate</span></button></div>
   <p class="q" id="q" aria-live="polite"></p>
   <div class="figbox" id="fig"></div>
   <div class="ansrow" id="ansrow"><div class="inp" id="inp" role="status" aria-label="Your answer"></div><span class="unit" id="unit"></span></div>
@@ -380,6 +426,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 </main>
 <div id="fx" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ov" id="decOv" role="dialog" aria-modal="true" aria-labelledby="dH"><div class="card dcard"><h3 id="dH">Decorate your board</h3><div class="purse" id="dPurse"></div><div class="seg" id="dSeg" role="tablist" aria-label="What to decorate"></div><div class="dgrid" id="dGrid"></div><div class="dbar"><span class="msg" id="dMsg" aria-live="polite"></span><button class="pub" id="dBuy" hidden></button><button class="ghost" id="dClose">Done</button></div></div></div>
 <div class="ov" id="clsOv" role="dialog" aria-modal="true" aria-labelledby="cH"><div class="card"><h3 id="cH">Join class</h3><div id="cBody"></div></div></div>
 <div class="ov" id="clsPause" role="alertdialog" aria-modal="true" aria-labelledby="pH"><div class="card"><div class="eyes" aria-hidden="true">👀</div><h3 id="pH">Eyes up front</h3><p>Your teacher paused the game. Your monkeys will wait.</p></div></div>
 <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
@@ -1117,14 +1164,14 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,fxL=$('fx');
 const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function bump(el,k='bump'){if(!el)return;el.classList.remove(k);void el.offsetWidth;el.classList.add(k)}
 function fly(from,to,n,html){if(RM){bump(to);return}const[x0,y0]=Array.isArray(from)?from:ctr(from),[x1,y1]=ctr(to);for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fly';e.innerHTML=html;e.style.left=x0+'px';e.style.top=y0+'px';fxL.appendChild(e);const dx=x1-x0,dy=y1-y0,mx=dx*.5+(Math.random()-.5)*180,my=dy*.5-60-Math.random()*100;e.animate([{transform:'translate(-50%,-50%) scale(.4)'},{transform:`translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) scale(1.5) rotate(${(Math.random()-.5)*500}deg)`,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.5) rotate(720deg)`,opacity:.7}],{duration:650+i*70,easing:'cubic-bezier(.5,0,.6,1)'}).onfinish=()=>{e.remove();bump(to)}}}
-function burst(x,y,n=14,cols=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#ff8f6b'],dist=90){if(RM)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='spark'+(i%3?'':' star');e.style.left=x+'px';e.style.top=y+'px';e.style.background=cols[i%cols.length];fxL.appendChild(e);const a=Math.random()*6.28,d=dist*(.4+Math.random()*.8);e.animate([{transform:'translate(-50%,-50%) scale(1.2)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d+24}px)) scale(0) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:500+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>e.remove()}}
+function burst(x,y,n=14,cols=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#ff8f6b'],dist=90,kind){if(RM)return;for(let i=0;i<n;i++){const e=document.createElement('i');if(kind&&kind.txt){e.className='spark emo'+(kind.glyph?' glyph':'');e.textContent=kind.txt[i%kind.txt.length];e.style.color=cols[i%cols.length]}else e.className='spark'+(kind&&kind.cls?' '+kind.cls:i%3?'':' star');e.style.left=x+'px';e.style.top=y+'px';e.style.background=cols[i%cols.length];fxL.appendChild(e);const a=Math.random()*6.28,d=dist*(.4+Math.random()*.8);e.animate([{transform:'translate(-50%,-50%) scale(1.2)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d+24}px)) scale(0) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:500+Math.random()*600,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>e.remove()}}
 function big(t,col,sub){if(RM)return;const e=document.createElement('div');e.className='big';e.style.color=col;e.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;e.append(s)}fxL.appendChild(e);setTimeout(()=>e.remove(),1350)}
 function flash(col){const e=document.createElement('div');e.className='vig';e.style.setProperty('--c',col);fxL.appendChild(e);setTimeout(()=>e.remove(),700)}
 function shake(el,k='shake'){if(RM||!el)return;el.classList.remove(k);void el.offsetWidth;el.classList.add(k);setTimeout(()=>el.classList.remove(k),650)}
 function stamp(t,col){const e=document.createElement('div');e.className='stamp';e.textContent=t;e.style.color=col;e.style.borderColor=col;fxL.appendChild(e);setTimeout(()=>e.remove(),1900)}
 function rain(n=80){if(RM)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=pick(['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#ff8f6b','#b674de']);e.style.width=(5+Math.random()*6)+'px';e.style.height=(8+Math.random()*10)+'px';fxL.appendChild(e);e.animate([{transform:'translate(0,-20px) rotate(0)'},{transform:`translate(${(Math.random()-.5)*220}px,${innerHeight+40}px) rotate(${Math.random()*1440}deg)`}],{duration:1600+Math.random()*1900,delay:Math.random()*700,fill:'backwards',easing:'cubic-bezier(.3,.2,.6,1)'}).onfinish=()=>e.remove()}}
 let jumpT=0,sadT=0,pm=-1,pa=-1,fw=[],FW=[300,180];const spM=[],spA=[];
-function okFx(r,cor){sfx(cor?'fix':'ok',S.streak);flash('rgba(134,227,166,.5)');const[x,y]=ctr(P.ch?$('choices'):$('inp'));burst(x,y,18);fly([x,y],$('coins').parentElement,Math.min(10,3+Math.floor(Math.log10(r+1))),'<svg><use href="#ban"/></svg>');jumpT=performance.now()/1000;bump($('inp'),'yay');
+function okFx(r,cor){sfx(cor?'fix':'ok',S.streak);flash('rgba(134,227,166,.5)');const[x,y]=ctr(P.ch?$('choices'):$('inp'));celeb(x,y);fly([x,y],$('coins').parentElement,Math.min(10,3+Math.floor(Math.log10(r+1))),'<svg><use href="#ban"/></svg>');jumpT=performance.now()/1000;bump($('inp'),'yay');
  if(S.streak>=5&&S.streak%5===0){setTimeout(()=>{sfx('combo',S.streak);big(`STREAK ${S.streak}!`,pick(['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6']),pick(['on fire','unstoppable','Euclid is proud','the monkeys are weeping','absolutely cooking','Riemann is sweating']))},250)}
  if(cor)setTimeout(()=>stamp('CORRECTED','#86e3a6'),150)}
 function badFx(){sfx('bad');flash('rgba(255,70,70,.6)');shake($('p-solve'));shake($('room'));sadT=performance.now()/1000}
@@ -1305,7 +1352,7 @@ function admTick(dt){if(!has('adm')||!S.auto.on)return;const res=(S.auto.res||0)
 let admFx=0;
 /* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
 function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
- for(const k of['room','revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','prob','tw','br','stage','mom','pp','gfeed','smacks','gm','tn','rk','gsvcTot'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
+ for(const k of['room','revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','mSpent','prob','tw','br','stage','mom','pp','gfeed','smacks','gm','tn','rk','gsvcTot'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
  if(!S.fr||typeof S.fr!=='object')S.fr={};for(const o of[S.g,S.ac,S.xp,S.lg,S.fr])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
 /* saves from before the carrier ladder: the retired ferry upgrades are refunded at today's prices */
@@ -1383,6 +1430,51 @@ function openReset(){$('rsOv').classList.add('on');setTimeout(()=>$('rsNo').focu
 function closeReset(){$('rsOv').classList.remove('on');$('reset').focus()}
 $('reset').onclick=openReset;$('rsNo').onclick=closeReset;
 $('rsOv').addEventListener('click',e=>{if(e.target.id==='rsOv')closeReset()});
+/* ---------- the decorator ----------
+ A Fields Medal comes with prize money. Spend it on looks for the problem board: boards, ink, fonts, celebrations, stickers.
+ Spending never lowers the medals' bonus (that counts every medal you've earned); it only uses the prize money.
+ Purely cosmetic, and it carries over to every problem. */
+const COS={
+ bt:{n:'Boards',it:[['chalk','Chalkboard',0,['#1f3a2e','#eef3e8','#ffd23f']],['white','Whiteboard',2,['#eef2f0','#1c2830','#b35c00'],1],['blue','Blueprint',2,['#14417a','#e8f3ff','#ffe28a']],['note','Notebook paper',3,['#fbf8ee','#23304a','#2e5db8'],1],['parch','Parchment',3,['#efe0bd','#3b2a16','#8a2b1a'],1],['night','Night sky',4,['#0f1430','#eef0ff','#ffd76b']],['term','Retro terminal',4,['#071208','#7dff8a','#b8ff6b']],['sakura','Cherry blossom',4,['#3a1f2e','#ffeef6','#ffb3d1']],['banana','Banana split',5,['#ffe680','#3a2a00','#a8460f'],1]]},
+ ink:{n:'Ink',it:[['chalk','Board default',0,['#eef3e8','#ffd23f']],['pastel','Pastel',1,['#ffd1e8','#b8e6ff']],['ocean','Ocean',1,['#7fe3ff','#6fb0ff']],['sunset','Sunset',2,['#ffb36b','#ff5f8f']],['neon','Neon',2,['#39ff88','#ff4fd8']],['gold','Gold leaf',3,['#ffd76b','#fff3c4']],['rainbow','Rainbow',4,['#ff6b6b','#6bd0ff']]]},
+ fnt:{n:'Fonts',it:[['rubik','Rubik',0,'Rubik'],['type','Typewriter',1,"'Courier Prime'"],['pixel','Pixel',1,'Silkscreen'],['hand','Handwritten',2,"'Patrick Hand'"]]},
+ fx:{n:'Cheers',it:[['confetti','Confetti',0],['chalk','Chalk dust',1],['hearts','Hearts',2],['bananas','Banana shower',2],['math','Flying symbols',3],['fireworks','Fireworks',3]]},
+ stk:{n:'Stickers',it:[['none','No sticker',0,''],['ban','Banana',1,'🍌'],['monk','Monkey',1,'🐒'],['star','Gold star',1,'⭐'],['owl','Wise owl',1,'🦉'],['pi','Pi',1,'π'],['medal','Medal',2,'🏅'],['cat','Workshop cat',2,'🐈']]}};
+const cosInit=()=>{if(!S.cos||typeof S.cos!=='object')S.cos={};if(!S.cos.own||typeof S.cos.own!=='object')S.cos.own={};if(!S.cos.eq||typeof S.cos.eq!=='object')S.cos.eq={};for(const c in COS)if(!COS[c].it.some(i=>i[0]===S.cos.eq[c]))S.cos.eq[c]=COS[c].it[0][0]};
+const purse=()=>Math.max(0,(S.medals||0)-(S.mSpent||0));
+const cosItem=(c,id)=>COS[c].it.find(i=>i[0]===id)||COS[c].it[0];
+const cosOwn=(c,id)=>cosItem(c,id)[2]===0||!!S.cos.own[c+':'+id];
+let cosPv=null;/* [category,id] being previewed */
+function cosApply(){cosInit();const eq={...S.cos.eq};if(cosPv)eq[cosPv[0]]=cosPv[1];const ps=$('p-solve');if(!ps)return;
+ const b=cosItem('bt',eq.bt);if(eq.bt==='chalk')delete ps.dataset.bt;else ps.dataset.bt=eq.bt;if(b[4])ps.dataset.light='';else delete ps.dataset.light;
+ if(eq.ink==='chalk')delete ps.dataset.ink;else ps.dataset.ink=eq.ink;if(eq.fnt==='rubik')delete ps.dataset.fnt;else ps.dataset.fnt=eq.fnt;
+ const st=cosItem('stk',eq.stk)[3];if(st)$('fig').dataset.stk=st;else delete $('fig').dataset.stk}
+const CHEER={confetti:[null,null],chalk:[['#ffffff','#e8e8e0','#cfd6d0'],{cls:'chalkd'},26,60],hearts:[['#ff7bb0','#ff4f8b','#ffb3d1'],{cls:'heart'}],bananas:[['#ffd23f'],{txt:['🍌']}],math:[null,{txt:['π','∑','√','∞','∫','θ','Δ','≈'],glyph:1}],fireworks:[['#ffd23f','#ff7bb0','#5cc8ff','#ffffff'],{cls:'star'},34,150]};
+function celeb(x,y,id){cosInit();const k=id||(cosPv&&cosPv[0]==='fx'?cosPv[1]:S.cos.eq.fx),c=CHEER[k]||CHEER.confetti;if(k==='math'){const ps=getComputedStyle($('p-solve'));c[0]=[ps.getPropertyValue('--acc').trim()||'#ffd23f',ps.getPropertyValue('--fig').trim()||'#eef3e8']}
+ burst(x,y,c[2]||18,c[0]||undefined,c[3]||90,c[1]||undefined);if(k==='fireworks')setTimeout(()=>burst(x+(Math.random()-.5)*120,y-40-Math.random()*40,22,c[0],110,c[1]),220)}
+let decCat='bt';
+function swatch(c,i){if(c==='bt')return`<div class="sw" style="background:${i[3][0]};color:${i[3][1]}"><span style="font:600 15px Rubik">3√2</span><span style="color:${i[3][2]};font:700 15px Rubik">x°</span></div>`;
+ if(c==='ink')return`<div class="sw" style="background:#1f3a2e"><svg width="64" height="34" viewBox="0 0 64 34"><polygon points="6,30 58,30 20,4" fill="none" stroke="${i[3][0]}" stroke-width="2.5" stroke-linejoin="round"/><text x="40" y="20" fill="${i[3][1]}" font="700 11px Rubik" font-size="11" font-weight="700">5</text></svg></div>`;
+ if(c==='fnt')return`<div class="sw" style="background:#1f3a2e;font-family:${i[3]},sans-serif;font-size:${i[0]==='pixel'?13:19}px">Find x: 3√2</div>`;
+ if(c==='fx'){const ch=CHEER[i[0]],t=ch[1]&&ch[1].txt?ch[1].txt.slice(0,4).join(' '):i[0]==='hearts'?'💗 💗 💗':i[0]==='fireworks'?'✦ ✸ ✦':i[0]==='chalk'?'· ∙ · ∙ ·':'▪ ✦ ▪ ✦';return`<div class="sw" style="background:#1f3a2e;color:${ch[0]?ch[0][0]:'#ffd23f'}">${t}</div>`}
+ return`<div class="sw" style="background:#1f3a2e;font:700 26px Rubik">${i[3]||'<span style="font-size:12px;color:#9fb8a8">none</span>'}</div>`}
+function decRender(){cosInit();const m=S.medals||0,p=purse();
+ $('dPurse').innerHTML=`<span>Prize money:</span> <b>${p} 🏅</b> <span>${m?`of ${m} medal${m===1?'':'s'} earned. Spending it never lowers the medals' bonus.`:'Earn Fields Medals by proving all 8 lemmas and starting the next problem. Each medal’s prize money buys one 🏅 of decorating.'}</span>`;
+ $('dSeg').innerHTML=Object.entries(COS).map(([k,v])=>`<button type="button" role="tab" aria-selected="${k===decCat}" class="${k===decCat?'on':''}" data-c="${k}">${v.n}</button>`).join('');
+ $('dGrid').innerHTML=COS[decCat].it.map(i=>{const own=cosOwn(decCat,i[0]),eq=S.cos.eq[decCat]===i[0],pv=cosPv&&cosPv[0]===decCat&&cosPv[1]===i[0];return`<button type="button" class="dit${own?' own':''}${eq?' eq':''}${pv?' pv':''}" data-i="${i[0]}" aria-pressed="${eq}">${swatch(decCat,i)}<span class="nm">${i[1]}</span><span class="pr">${eq?'In use':own?'Owned · tap to use':i[2]+' 🏅'}</span></button>`}).join('');
+ const b=$('dBuy');if(cosPv&&cosPv[0]===decCat){const i=cosItem(...cosPv);b.hidden=false;b.textContent=`Buy ${i[1]} · ${i[2]} 🏅`;b.disabled=p<i[2];$('dMsg').textContent=p<i[2]?`Previewing. You need ${i[2]-p} more 🏅.`:'Previewing. Like it?'}else{b.hidden=true;if(!$('dMsg').dataset.keep)$('dMsg').textContent=''}delete $('dMsg').dataset.keep}
+function decOpen(){cosPv=null;decRender();$('decOv').classList.add('on');setTimeout(()=>{const f=$('dGrid').querySelector('.eq')||$('dClose');f.focus()},30)}
+function decClose(){cosPv=null;cosApply();$('decOv').classList.remove('on');$('decb').focus()}
+$('decb').addEventListener('click',decOpen);$('dClose').addEventListener('click',decClose);
+$('decOv').addEventListener('click',e=>{if(e.target.id==='decOv')decClose()});$('decOv').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();decClose()}});
+$('dSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;decCat=b.dataset.c;cosPv=null;cosApply();decRender()});
+$('dGrid').addEventListener('click',e=>{const b=e.target.closest('.dit');if(!b)return;const id=b.dataset.i;
+ if(cosOwn(decCat,id)){S.cos.eq[decCat]=id;cosPv=null;sfx('tuck');save()}else cosPv=[decCat,id];cosApply();decRender();
+ if(decCat==='fx'){const r=b.getBoundingClientRect();celeb(r.left+r.width/2,r.top+r.height/2,id)}
+ const nb=$('dGrid').querySelector(`[data-i="${id}"]`);if(nb)nb.focus()});
+$('dBuy').addEventListener('click',()=>{if(!cosPv)return;const[c,id]=cosPv,i=cosItem(c,id);if(purse()<i[2])return;S.mSpent=(S.mSpent||0)+i[2];S.cos.own[c+':'+id]=1;S.cos.eq[c]=id;cosPv=null;sfx('buy');{const r=$('dBuy').getBoundingClientRect();celeb(r.left+r.width/2,r.top,c==='fx'?id:undefined)}$('dMsg').textContent=`${i[1]}: yours.`;$('dMsg').dataset.keep=1;save();cosApply();decRender()});
+cosApply();
+
 addEventListener('keydown',e=>{if(!$('rsOv').classList.contains('on'))return;if(e.key==='Escape'){e.preventDefault();closeReset()}else if(e.key==='Tab'){const a=$('rsNo'),b=$('rsYes');if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}});
 $('rsYes').onclick=()=>{wiping=true;try{localStorage.removeItem(KEY);localStorage.removeItem(INTRO)}catch(e){}location.reload()};
 /* ---------- golden bananas and tapping ---------- */

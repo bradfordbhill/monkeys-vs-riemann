@@ -127,6 +127,25 @@ The workshop is a place to hang out, not just a factory. None of this changes th
 
 Everything is unlocked from your second problem on. Positions are saved as fractions of the floor, so they stay put as the workshop grows, and they carry over to new problems.
 
+## The decorator
+
+A Fields Medal comes with prize money. The **🎨 Decorate** button on the problem board spends it on looks:
+
+| Category | Choices (cost in medals) |
+|---|---|
+| Boards | Chalkboard (free), Whiteboard 2, Blueprint 2, Notebook paper 3, Parchment 3, Night sky 4, Retro terminal 4, Cherry blossom 4, Banana split 5 |
+| Ink | Board default (free), Pastel 1, Ocean 1, Sunset 2, Neon 2, Gold leaf 3, Rainbow 4 |
+| Fonts | Rubik (free), Typewriter 1, Pixel 1, Handwritten 2 |
+| Cheers | Confetti (free), Chalk dust 1, Hearts 2, Banana shower 2, Flying symbols 3, Fireworks 3 |
+| Stickers | None (free), Banana, Monkey, Gold star, Wise owl, Pi (1 each), Medal, Workshop cat (2 each) |
+
+The full catalogue costs 64 medals, a long-term goal across several problems.
+
+- **Preview first:** click anything to try it on the live board. Cheers burst right there. Buy it, or close the decorator to put things back as they were.
+- **Spending never lowers the medals' bonus:** that counts every medal you've earned (`S.medals`). Spending only uses up the prize money (`S.mSpent`).
+- **Purely cosmetic,** and it carries over to every problem.
+- **How it works:** boards, ink and fonts are CSS variables and data attributes on `#p-solve`, and stickers sit in a corner of the figure. Ink has a darker variant for light boards.
+
 ## Wishlist
 
 - A personnel file for every monkey: a name from a list of about 200 (Mr. Bubbles, Fuzzy, Silly Goober, Bart …), hire date, lines typed and escape attempts. Grad students and the other academics get the same, with their own stats.
