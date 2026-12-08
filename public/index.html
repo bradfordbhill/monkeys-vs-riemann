@@ -268,6 +268,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .figbox{position:relative}.figbox[data-stk]::after{content:attr(data-stk);position:absolute;right:2%;bottom:0;font-size:30px;line-height:1;transform:rotate(12deg);filter:drop-shadow(0 2px 0 rgba(0,0,0,.35));pointer-events:none}
 .figbox[data-stk=π]::after{font:700 34px Rubik,serif;color:var(--acc,var(--ban))}
 .decb{min-height:30px;border:2px solid var(--edge,#4d6b5d);background:none;border-radius:15px;padding:0 10px;font:700 11px Silkscreen,monospace;color:var(--dim);display:inline-flex;align-items:center;gap:5px}.decb:hover{color:var(--ban);border-color:var(--ban)}
+.skipb:disabled{opacity:.4}
 @media(max-width:420px){.decb .dl{display:none}}
 .dcard{max-width:600px;width:100%;text-align:left;max-height:calc(100dvh - 40px);overflow:auto;padding:18px}
 .dcard h3{font-size:24px;margin:0 0 4px}.dcard .purse{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin-bottom:10px}.dcard .purse b{font:700 18px Silkscreen,monospace;color:var(--ban)}
@@ -434,7 +435,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  </nav>
  <section class="panel on" id="p-solve" role="tabpanel" aria-labelledby="t-solve" tabindex="-1">
   <div class="lsb" id="lsb" hidden></div>
-  <div class="meta"><span class="tp" id="topic">Angles</span><span class="worth" id="worth" title="Bananas for a right answer"></span><span class="mt" id="momT" title="Answer within 50 seconds to build momentum"></span><span class="hon" id="hon" hidden>Honors</span><span class="r2tag" id="r2tag" hidden title="Get this one right and Reviewer 2 accepts the paper">Reviewer 2 asks</span><span class="insp" id="insp" hidden></span><span class="corb" id="corb" hidden>Correction</span><span class="stars" id="stars"></span><span id="streak"></span><button type="button" class="decb" id="decb" title="Decorate your problem board with Fields Medal prize money"><span aria-hidden="true">🎨</span><span class="dl">Decorate</span></button></div>
+  <div class="meta"><span class="tp" id="topic">Angles</span><span class="worth" id="worth" title="Bananas for a right answer"></span><span class="mt" id="momT" title="Answer within 50 seconds to build momentum"></span><span class="hon" id="hon" hidden>Honors</span><span class="r2tag" id="r2tag" hidden title="Get this one right and Reviewer 2 accepts the paper">Reviewer 2 asks</span><span class="insp" id="insp" hidden></span><span class="corb" id="corb" hidden>Correction</span><span class="stars" id="stars"></span><span id="streak"></span><button type="button" class="decb" id="decb" title="Decorate your problem board with Fields Medal prize money"><span aria-hidden="true">🎨</span><span class="dl">Decorate</span></button><button type="button" class="decb skipb" id="skipb" title="Skip this problem. It counts as a wrong answer: you lose your streak, half your momentum and some reputation.">⏭ Skip</button></div>
   <p class="q" id="q" aria-live="polite"></p>
   <div class="figbox" id="fig"></div>
   <div class="ansrow" id="ansrow"><div class="inp" id="inp" role="status" aria-label="Your answer"></div><span class="unit" id="unit"></span></div>
@@ -1306,11 +1307,16 @@ $('mute').onclick=()=>{S.mute=!S.mute;$('mute').classList.toggle('off',S.mute);$
 /* ---------- bad publicity ---------- */
 const OUTLETS=['The Daily Banana','Primate Post','Retraction Watch','The Jungle Gazette','Weekly Scandal','Monkey Business Insider','Data Center Digest','The Obsolete Writer'];
 const AIJAB=['DATA CENTERS LAUGH AS MONKEY LAB FLUBS GEOMETRY','CHATBOT: "I WOULD NEVER MAKE THAT MISTAKE" (IT WOULD)','GPU CLUSTER SPOTTED SMIRKING AT MONKEY LAB','AI LAB SPENDS BILLIONS ON CHIPS; MONKEY LAB SPENDS $40 ON BANANAS, GETS ANSWER WRONG','"JUST USE A LANGUAGE MODEL," SAYS EVERY COMMENTER'];
+/* skipping counts as a wrong answer, but the press covers it differently */
+const SKIPH=['MONKEY LAB WALKS AWAY FROM TRIANGLE, WHISTLING','LAB "WILL GET BACK TO" GEOMETRY QUESTION; SOURCES SAY IT WON\'T','MONKEYS DECLARE PROBLEM "LEFT AS AN EXERCISE FOR THE READER"','PROOF ABANDONED MID-SENTENCE; CHALK FOUND STILL WARM','LAB SKIPS QUESTION, CITES "PRESSING BANANA BUSINESS"','REFEREES CONFIRM: A BLANK PAGE IS NOT A PROOF','MONKEY LAB: MARGIN TOO SMALL TO CONTAIN ANSWER','"NEXT!" SAYS MONKEY LAB, TO NOBODY\'S SURPRISE','LAB PASSES ON GEOMETRY QUESTION; QUESTION UNHURT'];
 const HEAD={ang:['VERTICAL ANGLES "MORE OF A SUGGESTION," SAYS MONKEY LAB','LAB CLAIMS STRAIGHT LINE MEASURES 190°'],cong:['LAB PROVES TRIANGLES CONGRUENT BY "VIBES"','SSA SPOTTED IN PEER-REVIEWED PROOF; REFEREES FAINT'],quad:['MONKEYS CALL TRAPEZOID A PARALLELOGRAM; GEOMETERS WEEP','RHOMBUS DIAGONALS "PROBABLY PERPENDICULAR-ISH"'],sim:['SCALE FACTOR SCANDAL: LAB SHRINKS FLAGPOLE TO 2 INCHES','SIMILAR TRIANGLES "NOT EVEN THAT SIMILAR," ADMITS LAB'],pyt:['HYPOTENUSE SHORTER THAN LEG, CLAIMS MONKEY LAB','LAB SQUARES THE WRONG SIDE, BLAMES BANANA'],spec:['30-60-90 TRIANGLE FOUND TO HAVE A 91° ANGLE','√2 AND √3 SWAPPED IN WORKSHOP MIX-UP'],trig:['LAB CALCULATOR FOUND IN RADIAN MODE','SOH-CAH-OOPS: MONKEYS MIX UP SINE AND COSINE'],uc:['UNIT CIRCLE HAS RADIUS 2, LAB INSISTS','MONKEYS LOSE TRACK OF WHICH QUADRANT THEY ARE IN'],law:['LAW OF SINES BROKEN; POLICE CALLED','AMBIGUOUS CASE MADE EVEN MORE AMBIGUOUS'],vol:['LAB FORGETS THE ⅓; CONE NOW HOLDS A CYLINDER OF BANANAS','VOLUME SCALED BY k² IN EMBARRASSING MIX-UP'],coord:['LAB LOSES THE ORIGIN; LAST SEEN AT (0, 0)','MONKEYS FLIP SLOPE UPSIDE DOWN, CALL IT PERPENDICULAR'],circ:['INSCRIBED ANGLE "BASICALLY THE SAME" AS CENTRAL ANGLE, SAYS LAB','TANGENT LINE ACCIDENTALLY GOES THROUGH CIRCLE']};
 let newsT;
-function headline(id){sfx('news');shake($('room'));const lines=HEAD[id]||['MONKEY LAB BOTCHES BASIC GEOMETRY'],h=(S.scand>=3?`BLUNDER #${S.scand} THIS SESSION: `:'')+(Math.random()<.25?pick(AIJAB):pick(lines));
+function headline(id,skip){sfx('news');shake($('room'));const lines=HEAD[id]||['MONKEY LAB BOTCHES BASIC GEOMETRY'],h=skip?(S.scand>=3?`SKIP #${S.scand} THIS SESSION: `:'')+pick(SKIPH):(S.scand>=3?`BLUNDER #${S.scand} THIS SESSION: `:'')+(Math.random()<.25?pick(AIJAB):pick(lines));
  $('newsO').textContent=pick(OUTLETS);$('newsH').textContent=h;$('newsR').textContent=`Reputation ${Math.round(S.rep*100)}%. Publish a correction to win it back.`;const n=$('news');n.hidden=false;n.classList.remove('spin');void n.offsetWidth;n.classList.add('spin');clearTimeout(newsT);newsT=setTimeout(()=>n.hidden=true,4200);S.news++}
 $('news').addEventListener('click',()=>{$('news').hidden=true});
+/* Skip: the same as a wrong answer (streak, momentum, reputation, a correction next), with its own headlines */
+function skipProb(){if(mode!=='ask'||busy||!P)return;sfx('key','5');if(P.ls)return lsSubmit(false,'(skipped)');inp='';result(false,true)}
+$('skipb').addEventListener('click',skipProb);
 /* ---------- solving ---------- */
 let P=null,inp='',mode='ask',busy=0;
 function newProb(){
@@ -1362,7 +1368,7 @@ function check(){
  if(P.ls)return lsSubmit(ok,inp);
  result(ok);
 }
-function result(ok){
+function result(ok,skip){
  const id=P.tp.id,before=lvl(id);evAnswer(ok);
  if(ok){
   const wasDis=focusM()<1;S.lastOk=Date.now();const secs=P.ls&&S.lsA&&S.lsA.n===P.ls?S.lsA.ms/1000:(P.el||0),fast=secs<MOMT;if(fast)S.mom=Math.min(momCap(),(S.mom||0)+1+(st('grp')?1:0)+(P.t>=3?1:0));if(wasDis){distT=0;toast('Back to work! Your monkeys and academics are focused again.')}const r=gCut(reward(P.t));S.coins+=r;/* a right answer feeds every monkey a banana (golden ones too), from the bunch you just earned */const fed=Math.min(S.coins,(nGen()+(S.gm||0))*K());S.coins-=fed;if(fed>0)feedT=performance.now()/1000;if(S.insp>0)S.insp--;S.streak++;S.best=Math.max(S.best,S.streak);S.solved++;lastExG=exGain(id,P.t);(S.tLast||(S.tLast={}))[id]=S.probsDone||0;S.semOk=(S.semOk||0)+1;S.pOk=(S.pOk||0)+1;S.pBest=Math.max(S.pBest||0,S.streak);{const q=S.tr[id]||[0,0];S.tr[id]=[q[0]+1,q[1]]}if(P.h)S.honOK++;S.xp[id]=(S.xp[id]||0)+P.t;
@@ -1373,9 +1379,9 @@ function result(ok){
   busy=1;setTimeout(()=>{busy=0;newProb();flushQ()},700);
  }else{
   S.streak=0;S.mom=Math.floor((S.mom||0)*(st('ofh')?.75:.5));S.wrong++;S.pBad=(S.pBad||0)+1;{const q=S.tr[id]||[0,0];S.tr[id]=[q[0],q[1]+1]}mode='fb';
-  const hit=Math.min(.2,.08*1.5**S.scand);S.scand++;const was=S.rep;S.rep=Math.max(.2,S.rep-hit);if(S.rep<.5)S.low=1;S.cor={id,t:Math.min(P.t,(S.cor&&S.cor.id===id)?S.cor.t:4),amt:Math.min(.8,((S.cor&&S.cor.id===id)?S.cor.amt:0)+(was-S.rep))};badFx();setTimeout(()=>headline(id),850);$('inp').className='inp bad';$('fb').className='fb bad';
+  const hit=Math.min(.2,.08*1.5**S.scand);S.scand++;const was=S.rep;S.rep=Math.max(.2,S.rep-hit);if(S.rep<.5)S.low=1;S.cor={id,t:Math.min(P.t,(S.cor&&S.cor.id===id)?S.cor.t:4),amt:Math.min(.8,((S.cor&&S.cor.id===id)?S.cor.amt:0)+(was-S.rep))};badFx();setTimeout(()=>headline(id,skip),850);$('inp').className='inp bad';$('fb').className='fb bad';
   const sp=document.createElement('span');sp.textContent=ansStr();
-  $('fb').innerHTML=`Not quite. The answer is <b>${sp.innerHTML}</b>. `;$('fb').append(P.ex);const cn=document.createElement('div');cn.className='cn';cn.textContent=`Bad press: reputation −${Math.round(hit*100)}%. Your next problem is a ${P.tp.n} correction: get it right to win it back.`;$('fb').append(cn);$('go').textContent='Next';
+  $('fb').innerHTML=skip?`Skipped. The answer was <b>${sp.innerHTML}</b>. `:`Not quite. The answer is <b>${sp.innerHTML}</b>. `;$('fb').append(P.ex);const cn=document.createElement('div');cn.className='cn';cn.textContent=`${skip?'Skipping counts as a wrong answer, and the press noticed':'Bad press'}: reputation −${Math.round(hit*100)}%. Your next problem is a ${P.tp.n} correction: get it right to win it back.`;$('fb').append(cn);$('go').textContent='Next';
   if(P.ch){const nx=document.createElement('button');nx.className='nx';nx.textContent='Next';nx.onclick=()=>newProb();$('choices').append(nx)}
   $('fb').scrollIntoView({block:'nearest'});
  }
