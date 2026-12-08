@@ -7,8 +7,15 @@ const PORT = +process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
 const MAX_PLAYERS = 36, MAX_ROOMS = 300, ROOM_IDLE_MS = 6 * 3600e3, PLAYER_STALE_MS = 20e3;
 const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels: codes never spell words
-const TOPICS = 12, STAGES = 8, AVATARS = 42; // avatar = monkey (0-6) * 6 + colour (0-5)
-const TOPIC_IDS = ['ang', 'cong', 'quad', 'sim', 'pyt', 'spec', 'trig', 'uc', 'law', 'vol', 'coord', 'circ'];
+const STAGES = 8, AVATARS = 42; // avatar = monkey (0-6) * 6 + colour (0-5)
+// Topic packs (courses): each one's topic ids in the game's order, and its unit numbers. Keep in step with PACKS in
+// public/index.html and public/host.html (test/packs.test.js checks). The teacher picks one when starting a game; 'geo' is the default.
+const PACKS = {
+  geo: { ids: ['ang', 'cong', 'quad', 'sim', 'pyt', 'spec', 'trig', 'uc', 'law', 'vol', 'coord', 'circ'], units: [1, 2, 3, 4, 5, 6, 7] },
+  pcr: { ids: ['rdyeval', 'rdyexp', 'rdypoly', 'rdyspec', 'rdyfac', 'rdyrat', 'rdycfr', 'rdyrad', 'rdyrtz', 'rdyrxp', 'rdycx'], units: [1, 2, 3, 4, 5, 6] },
+  facts: { ids: ['fadd', 'fsub', 'fmul', 'fdiv', 'fiad', 'fimd', 'fmix'], units: [1, 2, 3, 4] },
+};
+const packOf = r => PACKS[r.pack] || PACKS.geo;
 
 const NAMES = require('./names');
 const rooms = new Map();
@@ -25,7 +32,7 @@ function newCode() {
 
 // Numbers from clients are untrusted: keep them finite and in range.
 const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
-function cleanState(s) {
+function cleanState(s, TOPICS) {
   s = s && typeof s === 'object' ? s : {};
   const arr = (a, n, f) => Array.from({ length: n }, (_, i) => f(Array.isArray(a) ? a[i] : 0));
   return {
@@ -44,7 +51,7 @@ const score = st => (st.prob || 0) * (STAGES + 1) + st.stage + st.prog; // each 
 function roomMeta(r) {
   let ls = null;
   if (r.ls) { let answered = 0; for (const p of r.players.values()) if (p.st.ls && p.st.ls.n === r.ls.n) answered++; ls = { ...r.ls, answered }; }
-  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, units: r.units, topics: r.topics || null, ev: !!r.ev, n: r.players.size, ls, now: now() };
+  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, n: r.players.size, ls, now: now() };
 }
 function ranks(r) {
   const ps = [...r.players.values()].sort((a, b) => score(b.st) - score(a.st) || b.st.solved - a.st.solved);
@@ -58,9 +65,9 @@ const routes = {
   'POST /api/host/create': (b) => {
     for (const [c, r] of rooms) if (now() - r.touched > ROOM_IDLE_MS) rooms.delete(c);
     if (rooms.size >= MAX_ROOMS) return [503, { error: 'Server is full. Try again later.' }];
-    const code = newCode(), key = rnd(16);
-    rooms.set(code, { code, key, created: now(), touched: now(), locked: false, paused: false, ended: false, units: null, ev: !!(b && b.ev), players: new Map(), banned: new Set() });
-    return { code, key };
+    const code = newCode(), key = rnd(16), pack = b && typeof b.pack === 'string' && Object.hasOwn(PACKS, b.pack) ? b.pack : 'geo';
+    rooms.set(code, { code, key, created: now(), touched: now(), locked: false, paused: false, ended: false, pack, units: null, ev: !!(b && b.ev), players: new Map(), banned: new Set() });
+    return { code, key, pack };
   },
 
   'POST /api/host/state': (b, r) => {
@@ -74,11 +81,11 @@ const routes = {
       case 'lock': r.locked = !!b.on; break;
       case 'pause': r.paused = !!b.on; break;
       case 'end': r.ended = !!b.on; r.paused = false; break;
-      case 'units': r.units = Array.isArray(b.units) ? [...new Set(b.units.map(u => Math.round(num(u, 1, 7))))].sort() : null; if (r.units && !r.units.length) r.units = null; r.topics = null; break;
-      case 'topics': r.topics = Array.isArray(b.topics) ? TOPIC_IDS.filter(id => b.topics.includes(id)) : null; if (r.topics && !r.topics.length) r.topics = null; r.units = null; break;
+      case 'units': r.units = Array.isArray(b.units) ? [...new Set(b.units.map(u => Math.round(num(u, 1, 99))))].filter(u => packOf(r).units.includes(u)).sort((x, y) => x - y) : null; if (r.units && !r.units.length) r.units = null; r.topics = null; break;
+      case 'topics': r.topics = Array.isArray(b.topics) ? packOf(r).ids.filter(id => b.topics.includes(id)) : null; if (r.topics && !r.topics.length) r.topics = null; r.units = null; break;
       case 'ls': // lockstep: everyone gets the same seeded problem
         if (!b.on) { r.ls = null; break; }
-        if (!TOPIC_IDS.includes(b.topic)) return [400, { error: 'unknown topic' }];
+        if (!packOf(r).ids.includes(b.topic)) return [400, { error: 'unknown topic' }];
         r.ls = { n: (r.lsN = (r.lsN || 0) + 1), seed: crypto.randomInt(2 ** 31), topic: b.topic, tier: Math.round(num(b.tier, 1, 4)), start: now(), dur: Math.round(num(b.dur, 0, 600)), reveal: false };
         break;
       case 'reveal': if (r.ls) r.ls.reveal = true; break;
@@ -103,7 +110,7 @@ const routes = {
     if (!NAMES.isName(name)) return [400, { error: 'Roll a name with the dice.', suggest: NAMES.freeName(taken) }];
     if (taken.has(name.toLowerCase())) return [409, { error: 'Someone just took that name. Here is a new one.', suggest: NAMES.freeName(taken) }];
     const av = Number.isInteger(b.av) && b.av >= 0 && b.av < AVATARS ? b.av : crypto.randomInt(AVATARS);
-    const p = { id: rnd(6), token: rnd(16), name, av, joined: now(), seen: now(), st: cleanState({}) };
+    const p = { id: rnd(6), token: rnd(16), name, av, joined: now(), seen: now(), st: cleanState({}, packOf(r).ids.length) };
     r.players.set(p.id, p);
     return { id: p.id, token: p.token, name: p.name, av: p.av, room: roomMeta(r) };
   },
@@ -111,7 +118,7 @@ const routes = {
   'POST /api/sync': (b, r) => {
     const p = r.players.get(String(b.id));
     if (!p || p.token !== b.token) return [403, { error: r.banned.has(b.token) ? 'kicked' : 'unknown player', gone: true }];
-    p.seen = r.touched = now(); p.st = cleanState(b.st);
+    p.seen = r.touched = now(); p.st = cleanState(b.st, packOf(r).ids.length);
     return { room: roomMeta(r), rank: ranks(r).get(p.id) };
   },
 };

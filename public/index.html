@@ -143,6 +143,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .units{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
 .uchip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #4d6b5d;background:none;color:var(--dim);font:700 12px Silkscreen,monospace}
 .uchip.on{background:var(--ban);border-color:var(--ban);color:#2a1d00}
+.units.packs{display:flex;flex-wrap:wrap}.packs .uchip{font:600 14px Rubik,system-ui,sans-serif;padding:0 16px;white-space:nowrap}
 .mrow{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #26372f;padding:10px 4px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;min-height:44px}
 .mrow.on{background:rgba(255,210,63,.08);box-shadow:inset 3px 0 0 var(--ban)}
 .mrow.off{opacity:.5}.mrow .cd{font-size:12px;color:var(--dim);font-weight:400}
@@ -229,7 +230,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .jn{display:grid;gap:4px}.jn .sm{font-size:13px;color:var(--dim)}.jnr{display:flex;gap:8px;align-items:center}#jName{flex:1;min-height:48px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:700 20px Rubik;display:flex;align-items:center;padding:0 12px}#jRoll{min-height:48px;white-space:nowrap;padding:0 12px}
 .cf2{display:grid;gap:10px;text-align:left;margin:14px 0 4px}.cf2 label{font-size:13px;color:var(--dim);display:grid;gap:4px}.cf2 input{min-height:48px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:700 22px Silkscreen,monospace;padding:0 12px;width:100%}.cf2 input#jCode{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:28px}
 .cerr{color:var(--bad);font-size:14px;min-height:18px;margin:4px 0}.card .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}.card .ghost{margin-top:0}.card p{line-height:1.45}
-#clsOv .pub,.ov .pub{animation:none}#clsPause .card h3{font-size:34px}#clsPause .eyes{font-size:64px;line-height:1;animation:bump 1.2s infinite}
+#clsOv .pub,.ov .pub{animation:none}#clsPause .card h3,#soloPause .card h3{font-size:34px}#clsPause .eyes,#soloPause .eyes{font-size:64px;line-height:1;animation:bump 1.2s infinite}
 .lsb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--rev);color:#06202d;font:700 12px Silkscreen,monospace;border-radius:8px;padding:7px 10px;margin-bottom:10px;box-shadow:0 3px 0 #1d6b91}.lsb .tm{margin-left:auto;font-size:16px}.lsb.low{background:var(--bad);color:#300;box-shadow:0 3px 0 #8a2a20;animation:pulse .5s infinite}.lsb.rev{background:var(--ban);color:#2a1d00;box-shadow:0 3px 0 #8a6d0f}
 #p-solve.lock .pad,#p-solve.lock .choices{opacity:.45;pointer-events:none}.choices button.pick{outline:3px solid var(--rev);outline-offset:2px}
 .fb.wait{color:var(--rev)}
@@ -401,6 +402,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="wds" id="wds" title="Real words your monkeys have typed by accident, across every problem (about 4 per page of gibberish)"><span class="wl">words</span><b id="wdN">0</b><i id="wdW" aria-hidden="true"></i></div>
   <div class="stg"><b id="stgName">Lemma 1</b><div class="bar"><i id="stgBar"></i></div></div>
   <button class="clsb" id="cls" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span class="vh">Class game: </span><span id="clsT">Join class</span></button>
+  <button class="mute" id="pauseB" aria-label="Pause the game" title="Pause the game" hidden><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </header>
  <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Click the paper stack, or press Enter, to carry pages to the academics' slush pile."></canvas>
@@ -449,7 +451,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="choices" id="choices" hidden></div>
  </section>
  <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys<span class="bd" hidden></span></button><button data-s="ac">Academics<span class="bd" hidden></span></button><button data-s="lg">Logistics<span class="bd" hidden></span></button><button data-s="rs">Research<span class="bd" hidden></span></button><button data-s="st">Study<span class="bd" hidden></span></button></div><div id="shop"></div></section>
- <section class="panel" id="p-mastery" role="tabpanel" aria-labelledby="t-mastery" tabindex="-1"><h2>Mastery</h2><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
+ <section class="panel" id="p-mastery" role="tabpanel" aria-labelledby="t-mastery" tabindex="-1"><h2>Mastery</h2><div id="packBox" hidden><p class="sm">Course. Switching to another course starts a new game.</p><div class="units packs" id="packs" role="group" aria-label="Course"></div></div><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
  <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="lems"></div><h2 style="margin-top:22px">How it works</h2><div id="proofIntro"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="story">Story</button> <button class="ghost" id="numf" aria-pressed="false">Numbers: 1.5M</button> <button class="ghost" id="reset">Reset game…</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
 </main>
 <div id="fx" aria-hidden="true"></div>
@@ -457,6 +459,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <div class="ov" id="decOv" role="dialog" aria-modal="true" aria-labelledby="dH"><div class="card dcard"><h3 id="dH">Decorate your board</h3><div class="purse" id="dPurse"></div><div class="seg" id="dSeg" role="tablist" aria-label="What to decorate"></div><div class="dgrid" id="dGrid"></div><div class="dbar"><span class="msg" id="dMsg" aria-live="polite"></span><button class="pub" id="dBuy" hidden></button><button class="ghost" id="dClose">Done</button></div></div></div>
 <div class="ov" id="pfOv" role="dialog" aria-modal="true" aria-labelledby="pfH"><div class="card dcard pfcard"><div class="pftop"><h3 id="pfH">Personnel files</h3><button class="ghost" id="pfClose">Close</button></div><div class="seg" id="pfSeg" role="tablist" aria-label="Whose files"></div><div id="pfBody"></div></div></div>
 <div class="ov" id="clsOv" role="dialog" aria-modal="true" aria-labelledby="cH"><div class="card"><h3 id="cH">Join class</h3><div id="cBody"></div></div></div>
+<div class="ov" id="soloPause" role="dialog" aria-modal="true" aria-labelledby="spH"><div class="card"><div class="eyes" aria-hidden="true">🍌</div><h3 id="spH">Paused</h3><p>Your monkeys are on a banana break. Nothing moves until you come back: no typing, no events, no clocks.</p><button class="pub" id="spGo" style="padding:0 28px">Resume</button></div></div>
 <div class="ov" id="clsPause" role="alertdialog" aria-modal="true" aria-labelledby="pH"><div class="card"><div class="eyes" aria-hidden="true">👀</div><h3 id="pH">Eyes up front</h3><p>Your teacher paused the game. Your monkeys will wait.</p></div></div>
 <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
 <p>In a world where A.I. has made human writers obsolete, you decide to take matters into your own hands. That is, a monkey's hands.</p>
@@ -900,7 +903,247 @@ function gCirc(t){
  if(k===1){const a=ri(2,8),c=ri(2,10),e=ex(1,a*(a+c));return{q:`From P, a tangent touches the circle at T and a secant passes through A and then B. PA = ${a} and AB = ${c}. Find PT.`+(e.exact?EXA:''),...e,u:'',ex:`Secant-tangent: PT² = PA · PB = ${a} × ${a+c} = ${a*(a+c)}, so PT = ${e.as}.`,f:tsF(a,c,'?'),h:1}}
  if(k===2){const x=ri(2,10),a=ri(2,5),c=a+ri(1,3),b=ri(1,12),d=a*x+b-c*x;return{q:`From point P, two tangent segments touch a circle at A and B. PA = ${cx1(a)}${sg(b)} and PB = ${cx1(c)}${sg(d)}. Find PA.`,a:a*x+b,u:'',ex:`Two tangent segments from the same point are congruent: x = ${x}, PA = ${a*x+b}.`}}
  const q=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[6,8,10],[20,21,29]]);return{q:`A circle is inscribed in a right triangle with sides ${q.join(', ')}. What is its radius?`,a:(q[0]+q[1]-q[2])/2,u:'',ex:`Walk around the triangle with equal tangent segments: r = (a + b − c)/2 = (${q[0]} + ${q[1]} − ${q[2]})/2 = ${(q[0]+q[1]-q[2])/2}.`,h:1}}
-const TOP=[
+/* ---------- Pre-Calculus Readiness pack (Chapter 0, packet sections 0.1–0.8: the RDY problem types of Tests A/B) ----------
+ Answers are simplified exact forms, as on the test: positive exponents, simplest radical form, a + bi. Numbers and radicals
+ are typed; anything with variables, cube roots or i is multiple choice, built so the right choice is the question's own
+ expression rearranged and each distractor is a classic slip. Questions are plain text (exponents as superscripts). */
+const ng=n=>n<0?`(${nm(n)})`:''+n,SUPC='⁰¹²³⁴⁵⁶⁷⁸⁹',sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,d=>SUPC[d]);
+/* polynomials in x and y: {"i,j": coefficient} for coefficient·xⁱyʲ */
+const pT=(c,i=0,j=0)=>({[i+','+j]:c}),pAdd=(...ps)=>{const r={};for(const p of ps)for(const k in p)r[k]=(r[k]||0)+p[k];for(const k in r)if(!r[k])delete r[k];return r},
+ pNeg=p=>{const r={};for(const k in p)r[k]=-p[k];return r},pSc=(p,c)=>{const r={};for(const k in p)if(p[k]*c)r[k]=p[k]*c;return r},
+ pMul=(...ps)=>ps.reduce((a,b)=>{const r={};for(const ka in a)for(const kb in b){const[i,j]=ka.split(',').map(Number),[u,v]=kb.split(',').map(Number),k=(i+u)+','+(j+v);r[k]=(r[k]||0)+a[ka]*b[kb]}for(const k in r)if(!r[k])delete r[k];return r}),
+ pLin=(a,b,v='x')=>pAdd(v==='y'?pT(a,0,1):pT(a,1),pT(b)),
+ pX=p=>pAdd(...Object.entries(p).map(([k,c])=>{const[i,j]=k.split(',').map(Number);return pT(c,i,j)}));
+const mon=(i,j,V='xy')=>(i?V[0]+(i>1?sup(i):''):'')+(j?V[1]+(j>1?sup(j):''):'');
+function pStr(p,V='xy'){const ks=Object.keys(p).filter(k=>p[k]).map(k=>k.split(',').map(Number)).sort((a,b)=>b[0]+b[1]-a[0]-a[1]||b[0]-a[0]);if(!ks.length)return'0';
+ return ks.map(([i,j],n)=>{const c=p[i+','+j],m=mon(i,j,V),a=Math.abs(c),body=(a===1&&m?'':a)+m;return(n?(c<0?' − ':' + '):(c<0?'−':''))+body}).join('')}
+const par=s=>/[ +]/.test(s.replace(/^−/,''))?`(${s})`:s;/* wrap a sum in parentheses */
+const lin=(a,b,v='x')=>pStr(pLin(a,b,v));
+/* multiple choice from a right answer and candidate slips; fill() makes more slips if the candidates collide */
+function mcq(q,right,cands,exs,fill,h){const w=[];for(const c of cands)if(c&&c!==right&&!w.includes(c)&&w.length<3)w.push(c);
+ for(let i=0;w.length<3&&i<60;i++){const c=fill();if(c&&c!==right&&!w.includes(c))w.push(c)}
+ while(w.length<3)w.push(`${right} + ${w.length+1}`);/* never seen in testing; keeps four choices */const o=chq(q,right,w,exs);if(h)o.h=1;return o}
+/* perturb one coefficient of a polynomial: the generic "small slip" distractor */
+const pSlip=p=>()=>{const ks=Object.keys(p),k=pick(ks),r={...p};r[k]+=pick([-2,-1,1,2]);if(!r[k])r[k]=pick([3,-3]);return pStr(r)};
+const exS=(c,r,d)=>ex(c,r,d).as;/* exact value as text, e.g. 3√2/2 */
+const fr=(n,d)=>{const e=ex(n,1,d);return e};/* typed fraction answer */
+const cxS=(a,b)=>{if(!b)return nm(a);const bi=(Math.abs(b)===1?'':Math.abs(b))+'i';return a?`${nm(a)} ${b<0?'−':'+'} ${bi}`:(b<0?'−':'')+bi};
+const cbS=(c,r)=>r===1?nm(c):(c===1?'':c===-1?'−':nm(c))+'∛'+r;/* c∛r */
+
+/* RDY.EVALUATE (0.1): substitute and follow the order of operations */
+function rEval(t){const k=ri(0,t<2?1:3);
+ if(k===0){const x=ri(-4,5)||2,y=ri(-4,4)||-3,a=ri(1,3),b=ri(1,5),c=ri(1,4),v=a*x*x-b*x*y+c*y*y;
+  return{q:`Evaluate ${a===1?'':a}x² − ${b===1?'':b}xy + ${c===1?'':c}y² when x = ${nm(x)} and y = ${nm(y)}.`,a:v,u:'',ex:`${a===1?'':a}(${nm(x)})² − ${b===1?'':b}(${nm(x)})(${nm(y)}) + ${c===1?'':c}(${nm(y)})² = ${nm(a*x*x)} ${-b*x*y<0?'−':'+'} ${Math.abs(b*x*y)} + ${c*y*y} = ${nm(v)}.`}}
+ if(k===1){/* −a² + b(c − d)² ÷ e: the −a² trap */const a=ri(2,6),b=ri(2,5),c=ri(1,6),d=c+ri(1,4),D=[2,3,4,6,8,9,12].filter(x=>(b*(c-d)**2)%x===0),e=D.length?pick(D):1,w=b*(c-d)**2/e,v=-a*a+w;
+  return{q:`Evaluate −${a}² + ${b}(${c} − ${d})² ÷ ${e}.`,a:v,u:'',ex:`Exponents first, and −${a}² means −(${a}²) = −${a*a}. (${c} − ${d})² = (${nm(c-d)})² = ${(c-d)**2}, so ${b} · ${(c-d)**2} ÷ ${e} = ${w}. Then −${a*a} + ${w} = ${nm(v)}.`}}
+ if(k===2){let x,y,n,d;do{x=ri(-5,6);y=ri(-5,5);n=x-y;d=x+2*y}while(!d||!x||!y);const e=fr(n,d);
+  return{q:`Evaluate (x − y)/(x + 2y) when x = ${nm(x)} and y = ${nm(y)}. Give a reduced fraction if it isn't whole.`,...e,u:'',ex:`(${nm(x)} − ${y<0?'(':''}${nm(y)}${y<0?')':''}) / (${nm(x)} + 2·${y<0?'(':''}${nm(y)}${y<0?')':''}) = ${nm(n)}/${nm(d)} = ${e.as}.`}}
+ const x=ri(-6,6)||4,y=ri(-6,6)||-2,v=Math.abs(x-2*y)-Math.abs(y)*x;
+ return{q:`Evaluate |x − 2y| − |y|·x when x = ${nm(x)} and y = ${nm(y)}.`,a:v,u:'',ex:`|${nm(x)} − ${ng(2*y)}| = ${Math.abs(x-2*y)} and |${nm(y)}| = ${Math.abs(y)}, so ${Math.abs(x-2*y)} − ${Math.abs(y)}·${x<0?'('+nm(x)+')':x} = ${nm(v)}.`}}
+
+/* RDY.INT_EXPONENTS (0.2): negative and zero exponents, monomials, scientific notation */
+function rExp(t){const k=ri(0,t<2?1:t<3?2:3);
+ if(k===0){const p=ri(2,5),q=pick([1,2,3,5,7].filter(x=>gcd(x,p)===1)),n=ri(1,p>3?2:3),e=fr(q**n,p**n);
+  return{q:q===1?`Evaluate ${p}${sup(-n)}.`:`Evaluate (${p}/${q})${sup(-n)}.`,...e,u:'',ex:`A negative exponent flips the base: ${q===1?p:`(${p}/${q})`}${sup(-n)} = ${q===1?'1/'+p+sup(n):`(${q}/${p})${sup(n)}`} = ${e.as}.`}}
+ if(k===1){const a=pick([2,3,5,10]),m=ri(2,6),n=ri(-2,3)+m,d=n-m,v=d>=0?fr(a**d,1):fr(1,a**-d);
+  return{q:`Evaluate ${a}${sup(n)} · ${a}${sup(-m)}.`,...v,u:'',ex:`Same base, so add the exponents: ${nm(n)} + (${nm(-m)}) = ${nm(d)}. ${a}${sup(d)} = ${v.as}.`}}
+ if(k===2){/* (c xᵃ yᵇ)ⁿ ÷ (d xᵉ yᶠ), answered with positive exponents */
+  const c=ri(2,3),n=pick([2,3,-1,-2]),a=ri(1,3),b=pick([-2,-1,1,2]),d=pick([2,3,4,6,8,9]),e=ri(-2,4),f=pick([-2,-1,1,2,3]);
+  const mono=(N,D,X,Y)=>{const g=gcd(N,D);N/=g;D/=g;const top=(N!==1||(X<=0&&Y<=0)?''+N:'')+(X>0?mon(X,0):'')+(Y>0?mon(0,Y):''),bot=(D!==1?''+D:'')+(X<0?mon(-X,0):'')+(Y<0?mon(0,-Y):'');return bot?`${top}/${bot}`:top};
+  const cN=n>0?c**n:1,cD=n>0?1:c**(-n),X=a*n-e,Y=b*n-f,right=mono(cN,cD*d,X,Y),xs=v=>v?'x'+(v===1?'':sup(v)):'',ys=v=>v?'y'+(v===1?'':sup(v)):'';
+  return mcq(`Simplify, with positive exponents only: (${c}${xs(a)}${ys(b)})${sup(n)} ÷ (${d}${xs(e)}${ys(f)})`,right,[mono(cN,cD*d,a+n-e,b+n-f),mono(n>0?c:1,n>0?d:c*d,X,Y),mono(cN,cD*d,-X,-Y),mono(cD*d,cN,X,Y)],`Raise every factor to the power ${nm(n)} (multiply exponents): ${n>0?c+'→'+c**n:c+'→1/'+c**(-n)}, ${xs(a)}→${xs(a*n)}, ${ys(b)}→${ys(b*n)}. Dividing subtracts exponents, leaving ${xs(X)||'x⁰'}${ys(Y)||'y⁰'}. Negative exponents move to the denominator: ${right}.`,()=>mono(cN+ri(1,3),cD*d,X,Y))}
+ const a=ri(11,95)/10,b=ri(11,95)/10,m=ri(-8,9),n=ri(-9,8);let c=+(a*b).toFixed(4),e=m+n;if(c>=10){c=+(c/10).toFixed(5);e++}
+ const sci=(c,e)=>`${+c.toFixed(4)} × 10${sup(e)}`,right=sci(c,e);
+ return mcq(`Multiply, in scientific notation: (${a} × 10${sup(m)})(${b} × 10${sup(n)}).`,right,[sci(c,m*n),sci(c,e+(c>=a*b/10&&a*b>=10?-1:1)),sci(c,e-1),sci(+(a+b).toFixed(4)<10?+(a+b).toFixed(4):c,e)],`Multiply the numbers (${a} × ${b} = ${+(a*b).toFixed(4)}) and add the exponents (${nm(m)} + ${nm(n)} = ${nm(m+n)}), then adjust so the number is between 1 and 10: ${right}.`,()=>sci(c,e+pick([2,-2,3])))}
+
+/* RDY.POLY_OPS (0.3): add and subtract several polynomials, binomial × trinomial, three binomials, divide by a monomial */
+function rPoly(t){const k=ri(0,t<2?1:t<3?2:3),R=()=>ri(-7,7)||1;
+ if(k===0){const A=pAdd(pT(ri(1,5),2),pT(R(),1),pT(R())),B=pAdd(pT(ri(1,4),2),pT(R(),1),pT(R())),C=pAdd(pT(R(),1),pT(R())),ans=pAdd(A,pNeg(B),C);if(Object.keys(ans).length<2)return rPoly(t);
+  return mcq(`Simplify: ${par(pStr(A))} − ${par(pStr(B))} + ${par(pStr(C))}`,pStr(ans),[pStr(pAdd(A,B,C)),pStr(pAdd(A,pNeg(B),pNeg(C))),pStr(pAdd(A,pNeg(pT(B['2,0']||0,2)),pT(B['1,0']||0,1),pT(B['0,0']||0),C))],`Subtracting a polynomial subtracts every term: distribute the minus sign, then combine like terms to get ${pStr(ans)}.`,pSlip(ans))}
+ if(k===1){const a=ri(1,3),b=R(),c=R(),d=R(),A=pLin(a,b),B=pAdd(pT(1,2),pT(c,1),pT(d)),ans=pMul(A,B),typed=Math.random()<.5;
+  if(typed){const n=pick([1,2]);return{q:`Expand (${lin(a,b)})(${pStr(B)}). What is the coefficient of ${n===1?'x':'x²'}?`,a:ans[n+',0']||0,u:'',ex:`(${lin(a,b)})(${pStr(B)}) = ${pStr(ans)}, so the coefficient of ${n===1?'x':'x²'} is ${nm(ans[n+',0']||0)}.`}}
+  return mcq(`Multiply: (${lin(a,b)})(${pStr(B)})`,pStr(ans),[pStr(pAdd(pT(a,3),pT(b*d))),pStr(pAdd(pMul(pT(a,1),B),pT(b))),pStr(pMul(pLin(a,-b),B))],`Multiply each term of the binomial by each term of the trinomial and combine like terms: ${pStr(ans)}.`,pSlip(ans))}
+ if(k===2){const a=R(),b=R(),c=R(),ans=pMul(pLin(1,a),pLin(1,b),pLin(1,c)),n=pick([0,1,2]);
+  return{q:`Expand (${lin(1,a)})(${lin(1,b)})(${lin(1,c)}). What is the ${n?'coefficient of '+(n===1?'x':'x²'):'constant term'}?`,a:ans[n+',0']||0,u:'',ex:`Multiply two of the binomials first, then the third: ${pStr(ans)}. ${n?'The coefficient of '+(n===1?'x':'x²'):'The constant term'} is ${nm(ans[n+',0']||0)}.`}}
+ /* divide by a monomial: (Q·m xᵉ) ÷ m xᵉ */const m=ri(2,6),e=ri(1,3),Q=pAdd(pT(ri(1,4),2),pT(R(),1),pT(R())),num=pMul(Q,pT(m,e));
+ return mcq(`Divide: (${pStr(num)}) ÷ ${m}${mon(e,0)}`,pStr(Q),[pStr(pAdd(pT(Q['2,0'],2),pT(Q['1,0'],1),pT(Q['0,0']*m,e))),pStr(pMul(Q,pT(1,1))),pStr(pMul(Q,pT(m,0)))],`Divide every term by ${m}${mon(e,0)}: divide the coefficients and subtract the exponents, giving ${pStr(Q)}.`,pSlip(Q))}
+
+/* RDY.SPECIAL_PRODUCTS (0.3): squares of binomials, conjugates, cubes, cube products, Pascal's triangle, variable exponents */
+function rSpec(t){const k=ri(0,t<2?2:t<3?4:6);
+ if(k===0){const a=ri(1,5),b=(ri(1,7))*pick([1,-1]),ans=pMul(pLin(a,b),pLin(a,b));
+  return mcq(`Expand: (${lin(a,b)})²`,pStr(ans),[pStr(pAdd(pT(a*a,2),pT(b*b))),pStr(pAdd(pT(a*a,2),pT(a*b,1),pT(b*b))),pStr(pAdd(pT(a*a,2),pT(-2*a*b,1),pT(b*b)))],`(a + b)² = a² + 2ab + b², so the middle term is 2·${a===1?'x':a+'x'}·${b<0?'('+nm(b)+')':b} = ${nm(2*a*b)}x: ${pStr(ans)}.`,pSlip(ans))}
+ if(k===1){const a=ri(1,6),b=ri(1,6),ans=pAdd(pT(a*a,2),pT(-b*b,0,2));
+  return mcq(`Multiply: (${pStr(pAdd(pT(a,1),pT(-b,0,1)))})(${pStr(pAdd(pT(a,1),pT(b,0,1)))})`,pStr(ans),[pStr(pAdd(pT(a*a,2),pT(b*b,0,2))),pStr(pAdd(pT(a*a,2),pT(-2*a*b,1,1),pT(-b*b,0,2))),pStr(pAdd(pT(a*a,2),pT(-2*a*b,1,1),pT(b*b,0,2)))],`(a − b)(a + b) = a² − b²: the middle terms cancel, leaving ${pStr(ans)}.`,pSlip(ans))}
+ if(k===2){const a=ri(1,5)*pick([1,-1]),ans=pMul(pLin(1,a),pLin(1,a),pLin(1,a));
+  return mcq(`Expand: (${lin(1,a)})³`,pStr(ans),[pStr(pAdd(pT(1,3),pT(a**3))),pStr(pAdd(pT(1,3),pT(a,2),pT(a*a,1),pT(a**3))),pStr(pAdd(pT(1,3),pT(3*a,2),pT(3*a,1),pT(a**3)))],`(a + b)³ = a³ + 3a²b + 3ab² + b³ (row 1 3 3 1 of Pascal's triangle): ${pStr(ans)}.`,pSlip(ans))}
+ if(k===3){const a=ri(1,5),s=pick([1,-1]),A=pAdd(pT(1,1),pT(s*a,0,1)),B=pAdd(pT(1,2),pT(-s*a,1,1),pT(a*a,0,2)),ans=pMul(A,B);
+  return mcq(`Multiply: (${pStr(A)})(${pStr(B)})`,pStr(ans),[pStr(pAdd(pT(1,3),pT(-s*a**3,0,3))),pStr(pMul(A,A,A)),pStr(pAdd(pT(1,3),pT(s*a**3,0,3),pT(-s*2*a,2,1)))],`This is the ${s>0?'sum':'difference'}-of-cubes product: every middle term cancels, leaving ${pStr(ans)}.`,pSlip(ans))}
+ if(k===4){const n=ri(4,6),a=ri(1,3)*pick([1,-1]),j=ri(1,n-1),C=[1];for(let i=1;i<=n;i++)C[i]=C[i-1]*(n-i+1)/i;const v=C[j]*a**(n-j);
+  return{q:`Use Pascal's triangle: in the expansion of (x ${a<0?'−':'+'} ${Math.abs(a)})${sup(n)}, what is the coefficient of x${j>1?sup(j):''}?`,a:v,u:'',ex:`Row ${n} of Pascal's triangle is ${C.join(', ')}. The x${j>1?sup(j):''} term is ${C[j]}·x${j>1?sup(j):''}·(${nm(a)})${sup(n-j)}, so the coefficient is ${C[j]}·${nm(a**(n-j))} = ${nm(v)}.`}}
+ if(k===5){const p=ri(2,4),ans=`x${sup(2*p)}ᵇ + 2x${sup(p)}ᵇyᵃ + y²ᵃ`;
+  return mcq(`Expand: (x${sup(p)}ᵇ + yᵃ)²`,ans,[`x${sup(2*p)}ᵇ + y²ᵃ`,`x${sup(p*p)}ᵇ + 2x${sup(p)}ᵇyᵃ + yᵃ²`,`x${sup(2*p)}ᵇ + x${sup(p)}ᵇyᵃ + y²ᵃ`],`Square each term by doubling its exponent, and the middle term is 2·x${sup(p)}ᵇ·yᵃ: ${ans}.`,()=>`x${sup(2*p+pick([1,-1]))}ᵇ + 2x${sup(p)}ᵇyᵃ + y²ᵃ`)}
+ /* honors: a coefficient from (ax + by)ⁿ, like the PR.1 challenge */
+ const n=5,a=pick([2,3]),b=pick([-3,-2,2,3]),j=pick([2,3]),C=[1,5,10,10,5,1],v=C[j]*a**j*b**(n-j);
+ return{q:`Find the coefficient of x${sup(j)}y${sup(n-j)} in (${a}x ${b<0?'−':'+'} ${Math.abs(b)}y)⁵.`,a:v,u:'',h:1,ex:`The term is C(5, ${n-j})·(${a}x)${sup(j)}·(${nm(b)}y)${sup(n-j)} = ${C[j]}·${a**j}·${nm(b**(n-j))} x${sup(j)}y${sup(n-j)}, so the coefficient is ${nm(v)}.`}}
+
+/* RDY.FACTOR (0.4): GCF, grouping, ac method, squares, cubes, quadratic form, primes */
+const PRIME='Prime: it does not factor';
+function rFac(t){const k=ri(0,t<2?2:t<3?5:7),R=()=>ri(1,7)*pick([1,-1]);
+ if(k===0){/* GCF then a monic trinomial */let p,q;do{p=R();q=R()}while(p===-q);const g=ri(2,5),gx=pick([0,1]),G=pT(g,gx),poly=pMul(G,pLin(1,p),pLin(1,q)),gs=pStr(G);
+  return mcq(`Factor completely: ${pStr(poly)}`,`${gs}(${lin(1,p)})(${lin(1,q)})`,[`${gx?'x':''}(${pStr(pLin(g,g*p))})(${lin(1,q)})`,`${gs}(${lin(1,-p)})(${lin(1,-q)})`,`${gs}(${pStr(pAdd(pT(1,2),pT(p+q,1),pT(p*q)))})`,`${gs}(${lin(1,-p)})(${lin(1,q)})`],`Take out the GCF ${gs} first, then find two numbers with product ${nm(p*q)} and sum ${nm(p+q)}: ${nm(p)} and ${nm(q)}.`,()=>`${gs}(${lin(1,p+pick([1,-1]))})(${lin(1,q)})`)}
+ if(k===1){/* difference of squares, maybe with a GCF */const a=ri(1,4),b=ri(1,9),g=pick([1,1,2,3]),gx=pick([0,1]),G=pT(g,gx),poly=pMul(G,pAdd(pT(a*a,2),pT(-b*b))),gs=pStr(G)==='1'?'':pStr(G);
+  return mcq(`Factor completely: ${pStr(poly)}`,`${gs}(${lin(a,-b)})(${lin(a,b)})`,[`${gs}(${lin(a,-b)})²`,gs?`${gs}(${pStr(pAdd(pT(a*a,2),pT(-b*b)))})`:`(${lin(a*a,-b)})(${lin(1,b)})`,`${gs}(${lin(a,b)})²`],`${gs?`Take out ${gs}. `:''}${pStr(pAdd(pT(a*a,2),pT(-b*b)))} is a difference of squares, (${a===1?'x':a+'x'})² − ${b}², so it factors as (${lin(a,-b)})(${lin(a,b)}).`,()=>`${gs}(${lin(a,-b-1)})(${lin(a,b+1)})`)}
+ if(k===2){/* ac method */let p,q,r,s;do{p=ri(1,4);r=ri(2,5);q=R();s=R()}while(gcd(p,q)>1||gcd(r,s)>1||p===r||q===s||p*s===r*q||p*s===-r*q);
+  const poly=pMul(pLin(p,q),pLin(r,s)),ac=poly['2,0']*poly['0,0'];
+  return mcq(`Factor completely: ${pStr(poly)}`,`(${lin(p,q)})(${lin(r,s)})`,[`(${lin(p,-q)})(${lin(r,-s)})`,`(${lin(p,s)})(${lin(r,q)})`,`(${lin(p,-q)})(${lin(r,s)})`],`ac = ${nm(ac)}: find two numbers with product ${nm(ac)} and sum ${nm(poly['1,0']||0)} (${nm(p*s)} and ${nm(q*r)}), split the middle term and group: (${lin(p,q)})(${lin(r,s)}).`,()=>`(${lin(p,q+pick([1,-1]))})(${lin(r,s)})`)}
+ if(k===3){/* sum or difference of cubes */const a=ri(1,3),b=ri(1,5),s=pick([1,-1]),poly=pAdd(pT(a**3,3),pT(s*b**3));
+  const right=`(${lin(a,s*b)})(${pStr(pAdd(pT(a*a,2),pT(-s*a*b,1),pT(b*b)))})`;
+  return mcq(`Factor completely: ${pStr(poly)}`,right,[`(${lin(a,s*b)})(${pStr(pAdd(pT(a*a,2),pT(s*a*b,1),pT(b*b)))})`,`(${lin(a,s*b)})³`,`(${lin(a,s*b)})(${pStr(pAdd(pT(a*a,2),pT(-s*2*a*b,1),pT(b*b)))})`,`(${lin(a,s*b)})(${pStr(pAdd(pT(a*a,2),pT(b*b)))})`],`a³ ${s>0?'+':'−'} b³ = (a ${s>0?'+':'−'} b)(a² ${s>0?'−':'+'} ab + b²) with a = ${a===1?'x':a+'x'} and b = ${b}: ${right}. The quadratic factor is prime.`,()=>`(${lin(a,-s*b)})(${pStr(pAdd(pT(a*a,2),pT(s*a*b,1),pT(b*b)))})`)}
+ if(k===4){/* grouping, 4 terms: x³ + ax² − c²x − ac² */const a=R(),c=ri(1,5),poly=pMul(pLin(1,a),pAdd(pT(1,2),pT(-c*c)));
+  return mcq(`Factor completely: ${pStr(poly)}`,`(${lin(1,a)})(${lin(1,-c)})(${lin(1,c)})`,[`(${lin(1,a)})(${pStr(pAdd(pT(1,2),pT(-c*c)))})`,`(${lin(1,a)})(${lin(1,-c)})²`,`(${lin(1,-a)})(${lin(1,-c)})(${lin(1,c)})`],`Group: x²(${lin(1,a)}) − ${c*c}(${lin(1,a)}) = (${lin(1,a)})(x² − ${c*c}). Then x² − ${c*c} is a difference of squares, so keep going: (${lin(1,a)})(${lin(1,-c)})(${lin(1,c)}).`,()=>`(${lin(1,a)})(${lin(1,-c-1)})(${lin(1,c+1)})`)}
+ if(k===5){/* prime or not */
+  if(Math.random()<.5){const c=pick([1,4,9,16,25,36]),b=pick([0,0,1,3,5]),cc=b?pick([3,5,7,11].filter(x=>b*b<4*x)):c,p=pAdd(pT(1,2),pT(b,1),pT(cc));
+   return mcq(`Factor completely: ${pStr(p)}`,PRIME,[b?`(${lin(1,1)})(${lin(1,cc)})`:`(x + ${Math.sqrt(cc)})²`,b?`(${lin(1,-1)})(${lin(1,-cc)})`:`(x + ${Math.sqrt(cc)})(x − ${Math.sqrt(cc)})`,b?`(${lin(1,b)})(${lin(1,1)})`:`(x − ${Math.sqrt(cc)})²`],b?`No two integers have product ${cc} and sum ${b}, so ${pStr(p)} is prime.`:`${pStr(p)} is a sum of squares, and a sum of squares does not factor over the reals: it is prime.`,()=>`(${lin(1,ri(2,9))})(${lin(1,ri(2,9))})`)}
+  let a,b;do{a=R();b=R()}while(a===-b);const p=pMul(pLin(1,a),pLin(1,b));
+  return mcq(`Factor completely: ${pStr(p)}`,`(${lin(1,a)})(${lin(1,b)})`,[PRIME,`(${lin(1,-a)})(${lin(1,-b)})`,`(${lin(1,-a)})(${lin(1,b)})`],`${nm(a)} and ${nm(b)} have product ${nm(a*b)} and sum ${nm(a+b)}, so it factors: (${lin(1,a)})(${lin(1,b)}).`,()=>`(${lin(1,a+1)})(${lin(1,b-1)})`)}
+ if(k===6){/* quadratic form xᵃ */let p,q;do{p=R();q=R()}while(p===-q||p===q);const S1=p+q,P1=p*q,xa='xᵃ',Q=s=>`(${xa} ${s<0?'−':'+'} ${Math.abs(s)})`;
+  return mcq(`Factor completely: x²ᵃ ${S1<0?'−':'+'} ${Math.abs(S1)===1?'':Math.abs(S1)}xᵃ ${P1<0?'−':'+'} ${Math.abs(P1)}`.replace(/ \+ 0xᵃ| − 0xᵃ/,''),`${Q(p)}${Q(q)}`,[`${Q(-p)}${Q(-q)}`,`(x²ᵃ ${p<0?'−':'+'} ${Math.abs(p)})(x ${q<0?'−':'+'} ${Math.abs(q)})`,`${Q(-p)}${Q(q)}`],`Let u = xᵃ: u² ${S1<0?'−':'+'} ${Math.abs(S1)}u ${P1<0?'−':'+'} ${Math.abs(P1)} = (u ${p<0?'−':'+'} ${Math.abs(p)})(u ${q<0?'−':'+'} ${Math.abs(q)}). Put xᵃ back for u.`,()=>`${Q(p+1)}${Q(q-1)}`)}
+ /* honors: x⁶ − 64 or x⁴ + 4 */
+ if(Math.random()<.5)return mcq('Factor completely: x⁶ − 64','(x − 2)(x + 2)(x² + 2x + 4)(x² − 2x + 4)',['(x³ − 8)(x³ + 8)','(x − 2)(x + 2)(x⁴ + 4x² + 16)','(x − 2)³(x + 2)³'],'Difference of squares first: (x³ − 8)(x³ + 8). Then the difference and sum of cubes: (x − 2)(x² + 2x + 4)(x + 2)(x² − 2x + 4).',()=>'(x − 2)(x + 2)(x² + 4)²',1);
+ return mcq('Factor completely: x⁴ + 4','(x² + 2x + 2)(x² − 2x + 2)',[PRIME,'(x² + 2)²','(x + 1)(x³ + 4)'],'Add and subtract 4x²: x⁴ + 4x² + 4 − 4x² = (x² + 2)² − (2x)², a difference of squares (the Sophie Germain identity).',()=>'(x² + 2)(x² − 2)',1)}
+
+/* RDY.RATIONAL_EXPR (0.5): simplify, multiply and divide, add and subtract over the LCD, opposite denominators */
+const rf=(n,d)=>`${par(n)}/${par(d)}`;
+function rRat(t){const k=ri(0,t<2?1:3),R=()=>ri(1,7)*pick([1,-1]);
+ if(k===0){let a,b,c;do{a=R();b=R();c=R()}while(new Set([a,b,c]).size<3);const N=pMul(pLin(1,a),pLin(1,b)),D=pMul(pLin(1,a),pLin(1,c));
+  return mcq(`Simplify: ${rf(pStr(N),pStr(D))}`,rf(lin(1,b),lin(1,c)),[rf(lin(1,c),lin(1,b)),rf(lin(1,-b),lin(1,-c)),rf(lin(1,b),lin(1,-c)),rf(lin(1,a),lin(1,c))],`Factor first: (${lin(1,a)})(${lin(1,b)}) / ((${lin(1,a)})(${lin(1,c)})). Cancel the common factor ${lin(1,a)} (x ≠ ${nm(-a)}): ${rf(lin(1,b),lin(1,c))}.`,()=>rf(lin(1,b+pick([1,-1])),lin(1,c)))}
+ if(k===1){/* opposite denominators */const a=ri(1,9),p=ri(1,9);let q;do q=ri(1,9);while(q===p);
+  return mcq(`Simplify: ${p}/(x − ${a}) + ${q}/(${a} − x)`,`${rf(nm(p-q),'x − '+a)}`.replace(/^0\/.*/,'0'),[rf(nm(p+q),'x − '+a),rf(nm(p-q),'x + '+a),rf(nm(q-p),'x − '+a),rf(nm(p+q),'(x − '+a+')('+a+' − x)')],`${a} − x = −(x − ${a}), so ${q}/(${a} − x) = −${q}/(x − ${a}). Then ${p}/(x − ${a}) − ${q}/(x − ${a}) = ${p===q?'0':rf(nm(p-q),'x − '+a)}.`,()=>rf(nm(p-q+pick([1,-1,2])),'x − '+a))}
+ if(k===2){/* a/x + b/(x + c) */const a=ri(1,6),b=R(),c=R(),N=pAdd(pLin(a+b,a*c));const D=`x(${lin(1,c)})`;
+  return mcq(`Add: ${a}/x ${b<0?'−':'+'} ${Math.abs(b)}/(${lin(1,c)})`,`${par(pStr(N))}/(${D})`,[rf(nm(a+b),`${lin(2,c)}`),`${par(pStr(pLin(a+b,c)))}/(${D})`,`${par(pStr(pLin(a+b,b*c)))}/(${D})`],`The LCD is ${D}: ${a}(${lin(1,c)}) ${b<0?'−':'+'} ${Math.abs(b)}x over ${D} = ${par(pStr(N))}/(${D}).`,()=>`${par(pStr(pLin(a+b+pick([1,-1]),a*c)))}/(${D})`)}
+ let a,b,c,d;do{a=R();b=R();c=R();d=R()}while(new Set([a,b,c,d]).size<4);
+ const N1=pMul(pLin(1,a),pLin(1,b)),D1=pMul(pLin(1,c),pLin(1,d));
+ return mcq(`Divide ${rf(pStr(N1),pStr(D1))} by ${rf(lin(1,b),lin(1,c))}.`,rf(lin(1,a),lin(1,d)),[`(${lin(1,a)})(${lin(1,b)})²/((${lin(1,c)})²(${lin(1,d)}))`,rf(lin(1,d),lin(1,a)),rf(lin(1,a),lin(1,c))],`Dividing means multiplying by the reciprocal, ${rf(lin(1,c),lin(1,b))}. Factor: (${lin(1,a)})(${lin(1,b)})/((${lin(1,c)})(${lin(1,d)})) · (${lin(1,c)})/(${lin(1,b)}) = ${rf(lin(1,a),lin(1,d))}.`,()=>rf(lin(1,a+pick([1,-1])),lin(1,d)))}
+
+/* RDY.COMPLEX_FRACTION (0.5): fractions of fractions, and difference quotients with h */
+function rCfr(t){const k=ri(0,t<2?1:3);
+ if(k===0){let a,b;do{a=ri(2,9);b=ri(2,9)}while(a===b);const e=fr(b+a,b-a);
+  return{q:`Simplify the complex fraction (1/${a} + 1/${b}) ÷ (1/${a} − 1/${b}). Give a reduced fraction if it isn't whole.`,...e,u:'',ex:`Multiply the top and bottom by ${a*b/gcd(a,b)} (the LCD): (${b}+${a})/(${b}−${a})${gcd(a,b)>1?' after reducing':''} = ${e.as}.`}}
+ if(k===1){const a=ri(1,9);
+  return mcq(`Simplify: (1 + ${a}/x) / (1 − ${a*a}/x²)`,`x/(x − ${a})`,[`x/(x + ${a})`,`1/(x − ${a})`,`(x + ${a})/(x − ${a})`],`Multiply the top and bottom by x²: (x² + ${a}x)/(x² − ${a*a}) = x(x + ${a})/((x − ${a})(x + ${a})) = x/(x − ${a}).`,()=>`x/(x − ${a+1})`)}
+ if(k===2){const a=ri(1,5);const A=a===1?'':a;
+  return mcq(`Simplify the difference quotient: [${a}/(x + h) − ${a}/x] / h`,`−${A}${A?'':'1'}/(x(x + h))`,[`${A}${A?'':'1'}/(x(x + h))`,`−${A}${A?'':'1'}/x²`,`−${a}h/(x(x + h))`],`Combine the top over x(x + h): (${a}x − ${a}(x + h))/(x(x + h)) = −${a}h/(x(x + h)). Dividing by h leaves −${a}/(x(x + h)).`,()=>`−${a+1}/(x(x + h))`)}
+ const b=ri(-6,6),c=ri(-5,5);const f=pStr(pAdd(pT(1,2),pT(b,1),pT(c)));
+ return mcq(`For f(x) = ${f}, simplify [f(x + h) − f(x)] / h.`,`2x + h${b?` ${b<0?'−':'+'} ${Math.abs(b)}`:''}`,[`2x${b?` ${b<0?'−':'+'} ${Math.abs(b)}`:''}`,`2x + h²${b?` ${b<0?'−':'+'} ${Math.abs(b)}`:''}`,`h${b?` ${b<0?'−':'+'} ${Math.abs(b)}`:''}`],`f(x + h) − f(x) = 2xh + h²${b?` ${b<0?'−':'+'} ${Math.abs(b)}h`:''}. Divide every term by h: 2x + h${b?` ${b<0?'−':'+'} ${Math.abs(b)}`:''}.`,()=>`2x + 2h${b?` ${b<0?'−':'+'} ${Math.abs(b)}`:''}`)}
+
+/* RDY.RADICALS (0.6): simplest radical form, like radicals, products, cube roots with variables */
+function rRad(t){const k=ri(0,t<2?2:4),sf=[2,3,5,6,7,10];
+ if(k===0){const c=ri(2,t<3?6:10),r=pick(sf),n=c*c*r,e=ex(1,n);
+  return{q:`Write √${n} in simplest radical form.`,...e,u:'',ex:`${n} = ${c*c} · ${r}, and ${c*c} is a perfect square: √${n} = ${e.as}.`}}
+ if(k===1){const r=pick([2,3,5,6]),m=ri(1,4),n=ri(2,5),a=ri(1,5),b=ri(1,4)*pick([1,-1]),e=ex(a*m+b*n,r);
+  if(e.a===0)return rRad(t);
+  return{q:`Simplify: ${a===1?'':a}√${m*m*r} ${b<0?'−':'+'} ${Math.abs(b)===1?'':Math.abs(b)}√${n*n*r}`,...e,u:'',ex:`√${m*m*r} = ${exS(m,r)} and √${n*n*r} = ${exS(n,r)}, so this is ${a*m}√${r} ${b<0?'−':'+'} ${Math.abs(b*n)}√${r} = ${e.as}.`}}
+ if(k===2){const a=ri(2,6),b=ri(2,6),p=pick([2,3,5,6]),q=pick([2,3,6,10,15].filter(x=>x!==p)),e=ex(a*b,p*q);
+  return{q:`Multiply: (${a}√${p})(${b}√${q})`,...e,u:'',ex:`Multiply outside by outside and inside by inside: ${a*b}√${p*q} = ${e.as}.`}}
+ if(k===3){const a=ri(1,7),b=pick([2,3,5,6,7,10].filter(x=>x!==a*a)),v=a*a-b;
+  return{q:`Multiply: (${a} + √${b})(${a} − √${b})`,a:v,u:'',ex:`Conjugates: (a + √b)(a − √b) = a² − b = ${a*a} − ${b} = ${nm(v)}.`}}
+ /* cube roots with variables: ∛(c³r · x^(3p+s) · y³) */
+ const c=ri(2,3),r=pick([2,3,4,5]),p=ri(1,2),s=pick([1,2]),inside=`${c**3*r}x${sup(3*p+s)}y³`,right=`${c}x${p>1?sup(p):''}y∛(${r}x${s>1?sup(s):''})`;
+ return mcq(`Simplify: ∛(${inside})`,right,[`${c}x${sup(3*p+s>3?3*p+s-3:1)}y∛${r}`,`${c*c}x${p>1?sup(p):''}y∛(${r}x${s>1?sup(s):''})`,`${c}x${sup(p+s)}y∛${r}`,`${c}x${p>1?sup(p):''}∛(${r}x${s>1?sup(s):''}y)`],`${c**3*r} = ${c**3} · ${r}, and pull out every complete cube: x${sup(3*p+s)} = (x${p>1?sup(p):''})³ · x${s>1?sup(s):''}. So ∛(${inside}) = ${right}.`,()=>`${c}x${sup(p+1)}y∛(${r}x)`)}
+
+/* RDY.RATIONALIZE (0.6): monomial and conjugate denominators, cube-root denominators, numerators */
+function rRtz(t){const k=ri(0,t<2?1:t<3?2:4);
+ if(k===0){const m=pick([2,3,5,6,7,10]),c=ri(1,12),e=ex(c,m,m);
+  return{q:`Rationalize the denominator: ${c}/√${m}`,...e,u:'',ex:`Multiply the top and bottom by √${m}: ${c}√${m}/${m} = ${e.as}.`}}
+ if(k===1){const a=pick([2,3,5,7]),b=pick([2,3,5,6,7].filter(x=>x!==a)),e=ex(1,a*b,b);
+  return{q:`Rationalize the denominator: √${a}/√${b}`,...e,u:'',ex:`Multiply the top and bottom by √${b}: √${a*b}/${b}${e.as===`√${a*b}/${b}`?'':' = '+e.as}.`}}
+ if(k===2){/* c/(a ± √b) → c(a ∓ √b)/(a² − b) */let a,b;do{a=ri(1,5);b=pick([2,3,5,6,7,10,11])}while(a*a===b);const s=pick([1,-1]),d=a*a-b,c=pick([d,2*d,Math.abs(d),ri(1,6)])||1;
+  const form=(c,a,s,d)=>{let p=c*a,q=-s*c,D=d;const g=gcd(gcd(p,q),D);p/=g;q/=g;D/=g;if(D<0){p=-p;q=-q;D=-D}const nu=`${nm(p)} ${q<0?'−':'+'} ${Math.abs(q)===1?'':Math.abs(q)}√${b}`;return D===1?nu:`(${nu})/${D}`};
+  const right=form(c,a,s,d);
+  return mcq(`Rationalize the denominator: ${c}/(${a} ${s>0?'+':'−'} √${b})`,right,[form(c,a,-s,d),form(c,a,s,a*a+b),form(c,a,s,-d),`${c}(${a} ${s>0?'−':'+'} √${b})`],`Multiply the top and bottom by the conjugate ${a} ${s>0?'−':'+'} √${b}. The bottom becomes ${a*a} − ${b} = ${nm(d)}, so the answer is ${right}.`,()=>form(c+ri(1,3),a,s,d))}
+ if(k===3){const r=pick([2,3,5]),c=r*ri(1,4);
+  return mcq(`Rationalize the denominator: ${c}/∛${r}`,cbS(c/r,r*r),[cbS(c,r*r),cbS(c/r,r),`${c}∛${r}/${r*r}`.replace(/^1∛/,'∛'),cbS(c/r,r*r*r)],`Multiply the top and bottom by ∛${r*r} to make a perfect cube, ∛${r**3} = ${r}, on the bottom: ${c}∛${r*r}/${r} = ${cbS(c/r,r*r)}.`,()=>cbS(c/r+1,r*r))}
+ return mcq('Rationalize the numerator: (√(x + h) − √x) / h','1/(√(x + h) + √x)',['1/(√(x + h) − √x)','(x + h − x)/h','h/(√(x + h) + √x)'],'Multiply the top and bottom by the conjugate √(x + h) + √x. The top becomes (x + h) − x = h, which cancels the h on the bottom.',()=>'1/(2√x)',1)}
+
+/* RDY.RATIONAL_EXPONENTS (0.7): evaluate a^(m/n), rules of exponents, single radicals */
+function rRxp(t){const k=ri(0,t<2?1:t<3?2:3);
+ if(k===0){const n=pick([2,3,4]),b=n===2?ri(2,9):n===3?ri(2,4):ri(2,3),m=pick([1,2,3].filter(x=>x!==n&&b**x<=1000)),neg=t>1&&Math.random()<.5,base=b**n,v=b**m,e=neg?fr(1,v):fr(v,1);
+  return{q:`Evaluate ${base}^(${neg?'−':''}${m}/${n}).`,...e,u:'',ex:`Take the root first: the ${n===2?'square':n===3?'cube':'fourth'} root of ${base} is ${b}, then ${b}${sup(m)} = ${v}${neg?`. The negative exponent makes it 1/${v}`:''}.`}}
+ if(k===1){/* (p/q)^(m/n) */const n=pick([2,3]),p=ri(1,n===2?7:3),q=pick([2,3,4,5].filter(x=>gcd(x,p)===1)),m=pick([2,3].filter(x=>x!==n)),e=fr(p**m,q**m);
+  return{q:`Evaluate (${p**n}/${q**n})^(${m}/${n}).`,...e,u:'',ex:`Root of each part: (${p}/${q}), then raise to the ${m===2?'2nd':'3rd'} power: ${e.as}.`}}
+ if(k===2){const a=ri(1,3),b=ri(2,4),c=ri(1,3),d=pick([2,3,4,5,6].filter(x=>x!==b)),N=a*d+c*b,D=b*d,g=gcd(N,D),f=`x^(${N/g}/${D/g})`.replace(/\^\((\d+)\/1\)/,(m,x)=>sup(x));
+  return mcq(`Simplify: x^(${a}/${b}) · x^(${c}/${d})`,f,[`x^(${a*c}/${b*d})`.replace(/\^\((\d+)\/1\)/,(m,x)=>sup(x)),`x^(${a+c}/${b+d})`,`x^(${a+c}/${b*d})`],`Add the exponents: ${a}/${b} + ${c}/${d} = ${N}/${D}${g>1?' = '+N/g+'/'+D/g:''}.`,()=>`x^(${N/g+1}/${D/g})`)}
+ if(Math.random()<.5){const p=pick([2,3,5,7]);
+  return mcq(`Write √${p} · ∛${p} as a single radical.`,`⁶√${p**5}`,[`⁶√${p*p}`,`⁵√${p*p}`,`⁶√${p}`],`√${p} = ${p}^(1/2) and ∛${p} = ${p}^(1/3), so the product is ${p}^(5/6) = ⁶√(${p}⁵) = ⁶√${p**5}.`,()=>`⁶√${p**4}`,1)}
+ const a=pick([2,4]),b=pick([2,3]),n=6;
+ return mcq(`Simplify, with positive exponents only: (x^(${a}/3) · y^(−1/${b}))⁶`,`x${sup(a*2)}/y${sup(6/b)}`,[`x${sup(a*2)}y${sup(6/b)}`,`x^(${a}/18)/y^(1/${6*b})`,`x${sup(a*2)}/y${sup(b)}`],`Multiply each exponent by 6: x^(${a*6}/3) = x${sup(a*2)} and y^(−6/${b}) = y${sup(-6/b)} = 1/y${sup(6/b)}.`,()=>`x${sup(a)}/y${sup(6/b)}`)}
+
+/* RDY.COMPLEX (0.8): square roots of negatives, a + bi arithmetic, conjugate division, powers of i */
+function rCx(t){const k=ri(0,t<2?2:t<3?4:6),R=()=>ri(1,7)*pick([1,-1]);
+ if(k===0){const c=ri(2,6),r=pick([1,2,3,5,6]),n=c*c*r,right=r===1?`${c}i`:`${c}i√${r}`;
+  return mcq(`Write √(−${n}) in terms of i, in simplest form.`,right,[r===1?`−${c}`:`${c}√${r}`,r===1?`${n}i`:`${c*c}i√${r}`,`−${c}i${r===1?'':'√'+r}`],`√(−${n}) = i√${n} = ${right}.`,()=>`${c+1}i${r===1?'':'√'+r}`)}
+ if(k===1){const a=R(),b=R(),c=R(),d=R();
+  return mcq(`Simplify: (${cxS(a,b)}) − (${cxS(c,d)})`,cxS(a-c,b-d),[cxS(a+c,b+d),cxS(a-c,b+d),cxS(a+c,b-d)],`Subtract the real parts and the imaginary parts: (${nm(a)} − ${c<0?'('+nm(c)+')':c}) + (${nm(b)} − ${d<0?'('+nm(d)+')':d})i = ${cxS(a-c,b-d)}.`,()=>cxS(a-c+1,b-d))}
+ if(k===2){const a=R(),b=R(),c=R(),d=R(),re=a*c-b*d,im=a*d+b*c;
+  return mcq(`Multiply: (${cxS(a,b)})(${cxS(c,d)})`,cxS(re,im),[cxS(a*c+b*d,im),cxS(a*c,b*d),cxS(re,a*d-b*c)],`FOIL, then use i² = −1: ${nm(a*c)} ${a*d<0?'−':'+'} ${Math.abs(a*d)}i ${b*c<0?'−':'+'} ${Math.abs(b*c)}i ${b*d<0?'−':'+'} ${Math.abs(b*d)}i² = ${nm(a*c)} ${-b*d<0?'−':'+'} ${Math.abs(b*d)} ${im<0?'−':'+'} ${Math.abs(im)}i = ${cxS(re,im)}.`,()=>cxS(re+pick([2,-2]),im))}
+ if(k===3){/* division with a whole-number answer */const p=R(),q=R(),c=ri(1,4),d=R(),a=p*c-q*d,b=p*d+q*c;
+  return mcq(`Divide: (${cxS(a,b)}) / (${cxS(c,d)})`,cxS(p,q),[cxS(q,p),cxS(p,-q),cxS(Math.round(a/c)||1,Math.round(b/d)||1)],`Multiply the top and bottom by the conjugate ${cxS(c,-d)}. The bottom becomes ${c}² + ${d*d} = ${c*c+d*d}, and the top becomes ${cxS(p*(c*c+d*d),q*(c*c+d*d))}. Divide: ${cxS(p,q)}.`,()=>cxS(p+ri(-3,3),q+ri(-3,3)))}
+ if(k===4){const n=ri(5,99)+(t>3?2000:0),r=['1','i','−1','−i'][n%4];
+  return mcq(`Simplify: i${sup(n)}`,r,['1','i','−1','−i'].filter(x=>x!==r),`Powers of i repeat every 4: i, −1, −i, 1. ${n} ÷ 4 leaves remainder ${n%4}, so i${sup(n)} = i${sup(n%4)} = ${r}.`,()=>'0',n>2000)}
+ if(k===5){const a=pick([1,4,9,16,25]),b=pick([1,4,9,16,25,36].filter(x=>x!==a)),v=-Math.sqrt(a*b);
+  return{q:`Simplify: √(−${a}) · √(−${b})`,a:v,u:'',ex:`Write each in terms of i first: (${Math.sqrt(a)}i)(${Math.sqrt(b)}i) = ${Math.sqrt(a*b)}i² = ${nm(v)}. Not √${a*b}: the product rule for radicals fails for negative radicands.`}}
+ const a=R(),b=R();
+ return mcq(`Simplify: (${cxS(a,b)})²`,cxS(a*a-b*b,2*a*b),[cxS(a*a+b*b,2*a*b),cxS(a*a,b*b),cxS(a*a-b*b,a*b)],`(a + bi)² = a² + 2abi + b²i² = (${a*a} − ${b*b}) + ${2*a*b}i = ${cxS(a*a-b*b,2*a*b)}.`,()=>cxS(a*a-b*b+2,2*a*b))}
+
+const PCR_TOP=[
+ {id:'rdyeval',u:1,c:'0.1 · Q1',n:'Evaluating expressions',f:rEval,pk:'Monkeys now do exponents before multiplying. Mostly.'},
+ {id:'rdyexp',u:1,c:'0.2 · Q3',n:'Integer exponents',f:rExp,pk:'Negative exponents politely move downstairs.'},
+ {id:'rdypoly',u:2,c:'0.3 · Q2a, Q2c',n:'Polynomial operations',f:rPoly,pk:'Like terms finally sit together at lunch.'},
+ {id:'rdyspec',u:2,c:'0.3 · Q2b',n:'Special products',f:rSpec,pk:'Nobody writes (a + b)² = a² + b² ever again.'},
+ {id:'rdyfac',u:3,c:'0.4 · Q4',n:'Factoring completely',f:rFac,pk:'Every polynomial is now broken into its smallest pieces.'},
+ {id:'rdyrat',u:4,c:'0.5 · Q6a–b',n:'Rational expressions',f:rRat,pk:'Cancels factors, never terms.'},
+ {id:'rdycfr',u:4,c:'0.5 · bonus b',n:'Complex fractions',f:rCfr,pk:'Fractions inside fractions no longer cause panic.'},
+ {id:'rdyrad',u:5,c:'0.6 · Q2d–e, Q7b',n:'Radicals',f:rRad,pk:'Perfect squares are spotted from across the room.'},
+ {id:'rdyrtz',u:5,c:'0.6 · Q5',n:'Rationalizing',f:rRtz,pk:'Denominators are kept rational at all times.'},
+ {id:'rdyrxp',u:5,c:'0.7 · Q8',n:'Rational exponents',f:rRxp,pk:'Roots first, powers second.'},
+ {id:'rdycx',u:6,c:'0.8 · Q6c–d, Q7a',n:'Complex numbers',f:rCx,pk:'i² = −1, typed from memory.'}];
+
+/* ---------- Basic Math Facts pack: the four operations with integers, easy to hard ----------
+ ★ single-digit facts, ★★ facts to 20 and the times tables to 10, ★★★ two-digit numbers and tables to 12, ★★★★ bigger numbers.
+ Every answer is a whole number (division always comes out even). About a third are "missing number" questions. */
+const fq=(a,op,b,c,miss)=>miss===0?`? ${op} ${b} = ${c}`:miss===1?`${a} ${op} ? = ${c}`:`${a} ${op} ${b} = ?`;
+function fAdd(t){const H=[9,20,99,999][t-1],a=ri(t>2?10:0,H),b=ri(t>2?10:1,H),m=Math.random()<.3?ri(0,1):2,v=[a,b,a+b][m];
+ return{q:fq(a,'+',b,a+b,m),a:v,u:'',ex:m===2?`${a} + ${b} = ${a+b}.`:`Subtract: ${a+b} − ${m?a:b} = ${v}.`}}
+function fSub(t){const H=[9,20,99,999][t-1],x=ri(0,H),y=ri(0,H),a=Math.max(x,y),b=Math.min(x,y),m=Math.random()<.3?ri(0,1):2,v=[a,b,a-b][m];
+ return{q:fq(a,'−',b,a-b,m),a:v,u:'',ex:m===0?`Add back: ${a-b} + ${b} = ${a}.`:m===1?`${a} − ${a-b} = ${b}.`:`${a} − ${b} = ${a-b}.`}}
+function fMul(t){const [A,B]=[[[Math.random()<.1?0:1,5],[1,5]],[[Math.random()<.1?0:1,10],[2,10]],[[2,12],[2,12]],[[11,99],[2,9]]][t-1],a=ri(...A),b=ri(...B),m=Math.random()<.3&&a&&b?ri(0,1):2,v=[a,b,a*b][m];
+ return{q:fq(a,'×',b,a*b,m),a:v,u:'',ex:m===2?`${a} × ${b} = ${a*b}.`:`Divide: ${a*b} ÷ ${m?a:b} = ${v}.`}}
+function fDiv(t){const [A,B]=[[[1,5],[1,5]],[[1,10],[1,10]],[[2,12],[2,12]],[[2,9],[11,99]]][t-1],d=ri(...A),q=ri(...B),n=d*q,m=Math.random()<.3&&q?ri(0,1):2,v=[n,d,q][m];
+ return{q:fq(n,'÷',d,q,m),a:v,u:'',ex:m===2?`${d} × ${q} = ${n}, so ${n} ÷ ${d} = ${q}.`:m===1?`${n} ÷ ${q} = ${d}.`:`Multiply: ${q} × ${d} = ${n}.`}}
+function fIad(t){const H=[5,10,20,100][t-1];let a,b;do{a=ri(-H,H);b=ri(-H,H)||1}while(a>=0&&b>0);const sub=Math.random()<.5,v=sub?a-b:a+b;
+ return{q:`${nm(a)} ${sub?'−':'+'} ${ng(b)} = ?`,a:v,u:'',ex:sub?`Subtracting ${ng(b)} is adding its opposite: ${nm(a)} + ${ng(-b)} = ${nm(v)}.`:`${b<0?`Adding a negative moves left: `:''}${nm(a)} + ${ng(b)} = ${nm(v)}.`}}
+function fImd(t){const H=[5,10,12,15][t-1];let a,b;do{a=ri(-H,H)||-1;b=ri(1,H)*pick([1,-1])}while(a>0&&b>0);const div=Math.random()<.5;
+ if(div){const n=a*b;return{q:`${nm(n)} ÷ ${ng(b)} = ?`,a:a,u:'',ex:`${Math.abs(n)} ÷ ${Math.abs(b)} = ${Math.abs(a)}. ${n<0===b<0?'Same signs give a positive':'Different signs give a negative'}: ${nm(a)}.`}}
+ const v=a*b;return{q:`${nm(a)} × ${ng(b)} = ?`,a:v,u:'',ex:`${Math.abs(a)} × ${Math.abs(b)} = ${Math.abs(v)}. ${a<0===b<0?'Same signs give a positive':'Different signs give a negative'}: ${nm(v)}.`}}
+function fMix(t){/* order of operations: a op b op c, with whole answers */
+ if(t<3){const a=ri(1,9),b=ri(1,9),c=ri(1,t<2?5:9),f=pick([0,1,2]);
+  if(f===0)return{q:`${a} + ${b} × ${c} = ?`,a:a+b*c,u:'',ex:`Multiply first: ${b} × ${c} = ${b*c}, then ${a} + ${b*c} = ${a+b*c}.`};
+  if(f===1)return{q:`(${a} + ${b}) × ${c} = ?`,a:(a+b)*c,u:'',ex:`Parentheses first: ${a+b} × ${c} = ${(a+b)*c}.`};
+  const n=b*c;return{q:`${a+n} − ${n} ÷ ${c} = ?`,a:a+n-b,u:'',ex:`Divide first: ${n} ÷ ${c} = ${b}, then ${a+n} − ${b} = ${a+n-b}.`}}
+ const a=ri(-12,12),b=ri(-9,9)||2,c=ri(-9,9)||-3,d=ri(1,6)*pick([1,-1]),f=pick([0,1,2]);
+ if(f===0){const v=a-b*c;return{q:`${nm(a)} − ${ng(b)} × ${ng(c)} = ?`,a:v,u:'',ex:`Multiply first: ${ng(b)} × ${ng(c)} = ${nm(b*c)}. Then ${nm(a)} − ${ng(b*c)} = ${nm(v)}.`}}
+ if(f===1){const v=(a+b)*d;return{q:`(${nm(a)} + ${ng(b)}) × ${ng(d)} = ?`,a:v,u:'',ex:`Parentheses first: ${nm(a+b)}, then ${ng(a+b)} × ${ng(d)} = ${nm(v)}.`}}
+ const n=c*d,v=a+n/d*b;return{q:`${nm(a)} + ${ng(n)} ÷ ${ng(d)} × ${ng(b)} = ?`,a:v,u:'',ex:`Divide and multiply left to right: ${ng(n)} ÷ ${ng(d)} = ${nm(c)}, ${ng(c)} × ${ng(b)} = ${nm(c*b)}. Then ${nm(a)} + ${ng(c*b)} = ${nm(v)}.`}}
+const FACT_TOP=[
+ {id:'fadd',u:1,c:'+',n:'Addition',f:fAdd,pk:'Monkeys stop counting on their fingers. And toes.'},
+ {id:'fsub',u:1,c:'−',n:'Subtraction',f:fSub,pk:'Borrowing bananas is now fully understood.'},
+ {id:'fmul',u:2,c:'×',n:'Multiplication',f:fMul,pk:'The times tables, typed from memory.'},
+ {id:'fdiv',u:2,c:'÷',n:'Division',f:fDiv,pk:'Bananas shared fairly, every time.'},
+ {id:'fiad',u:3,c:'±',n:'Adding and subtracting integers',f:fIad,pk:'Minus a minus is a plus. Every monkey agrees.'},
+ {id:'fimd',u:3,c:'×÷',n:'Multiplying and dividing integers',f:fImd,pk:'Same signs positive, different signs negative.'},
+ {id:'fmix',u:4,c:'( )',n:'Order of operations',f:fMix,pk:'Parentheses first. No exceptions. No arguments.'}];
+/* ---------- end of extra packs ---------- */
+const GEO_TOP=[
  {id:'ang',u:1,c:'1B–1D',n:'Angles and transformations',f:t=>mixG(t,gAng,t=>Math.random()<.45?yAng(t)||xAng(t):xAng(t),.55),pk:'Monkeys stop typing angles bigger than 360°.'},
  {id:'cong',u:2,c:'2A–2B',n:'Congruence',f:t=>mixG(t,gCong,t=>Math.random()<.45?yCong(t)||xCong(t):xCong(t),.55),pk:'No monkey ever writes “SSA” again.'},
  {id:'quad',u:2,c:'2C–2D',n:'Quadrilaterals',f:t=>mixG(t,gQuad,t=>Math.random()<.45?yQuad(t)||xQuad(t):xQuad(t),.55),pk:'Trapezoids stay exclusive. Kites stay inclusive.'},
@@ -913,13 +1156,24 @@ const TOP=[
  {id:'vol',u:5,c:'5A–5E',n:'Solids and scaling',f:gVol,pk:'Banana crates packed with zero wasted space.'},
  {id:'coord',u:6,c:'6A–6C',n:'Coordinate geometry',f:gCoord,pk:'Monkeys can find their own desks.'},
  {id:'circ',u:7,c:'7A–7E',n:'Circles',f:gCirc,pk:'π is no longer typed as 3.'}];
+/* ---------- topic packs ----------
+ A pack is a course: its units, its topics and their problem generators. A save belongs to one pack (S.pack): switching packs
+ in solo play starts a new game, so nobody masters an easy pack and keeps the bonuses in a hard one. In a class game the teacher
+ picks the pack when starting the game. TOP and UNITS hold the current pack; topic ids are unique across packs, and ALLTOP lets
+ the teacher screen's problem generator find any of them. ul: optional unit labels for the unit chips (default "Unit n").
+ host.html and server.js keep a copy of each pack's ids, names and units; test/packs.test.js checks the three agree. */
+const PACKS={
+ geo:{n:'Honors Geometry',units:{1:'Constructions and rigid transformations',2:'Congruence',3:'Similarity',4:'Right triangle trigonometry',5:'Solid geometry',6:'Coordinate geometry',7:'Circles'},def:[1,2,3],top:GEO_TOP},
+ pcr:{n:'Pre-Calculus Readiness',units:{1:'Review: real numbers and exponents (0.1–0.2)',2:'PR.1 Polynomials (0.3)',3:'PR.2 Factoring completely (0.4)',4:'PR.3 Rational expressions (0.5)',5:'PR.4 Radicals and rational exponents (0.6–0.7)',6:'PR.5 Complex numbers (0.8)'},ul:{1:'0.1–0.2',2:'PR.1',3:'PR.2',4:'PR.3',5:'PR.4',6:'PR.5'},def:[1,2,3,4,5,6],top:PCR_TOP},
+ facts:{n:'Basic Math Facts',units:{1:'Adding and subtracting',2:'Multiplying and dividing',3:'Integers (negative numbers)',4:'Order of operations'},def:[1,2],top:FACT_TOP}};
+const ALLTOP=Object.values(PACKS).flatMap(p=>p.top),topOf=id=>ALLTOP.find(t=>t.id===id);
+let TOP=PACKS.geo.top,UNITS=PACKS.geo.units;
 const seeded=(seed,f)=>{const r0=Math.random;let a=seed>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=r0}};
 const ansOf=p=>p.ch?p.ch[p.a]:(p.round?nm(r1(p.a)):p.as||nm(+p.a.toFixed(4)))+(p.u==='π'?'π':p.u==='rad'?' rad':p.u||'');
 if(/[?&]gen\b/.test(location.search)){/* teacher screen builds lockstep problems through this hidden copy */
- addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.gen)return;const[id,t,seed]=e.data.gen,tp=TOP.find(x=>x.id===id)||TOP[0],p=seeded(seed,()=>tp.f(t));
+ addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.gen)return;const[id,t,seed]=e.data.gen,tp=topOf(id)||TOP[0],p=seeded(seed,()=>tp.f(t));
   parent.postMessage({rid:e.data.rid,p:{q:p.q,f:p.f||'',ch:p.ch||null,a:p.a,ans:ansOf(p),ex:String(p.ex||''),u:p.u||'',round:!!p.round,tp:{id:tp.id,n:tp.n,c:tp.c},t}},'*')});
  parent.postMessage({genReady:1},'*');break main}
-const UNITS={1:'Constructions and rigid transformations',2:'Congruence',3:'Similarity',4:'Right triangle trigonometry',5:'Solid geometry',6:'Coordinate geometry',7:'Circles'};
 /* ---------- economy ---------- */
 const GENS=[
  {id:'mk',n:'Typing monkey',d:'Bangs the keys. Mostly "jjjjjk". Still cheaper than a GPU.',c:10,r:1,s:0,col:'#a0632f',sh:'#e85d75'},
@@ -1016,12 +1270,14 @@ const CLS=(()=>{try{const s=JSON.parse(localStorage.getItem('monkeys-class')||'n
 const AV_M=['🐵','🐒','🙈','🙉','🙊','🦍','🦧'],AV_C=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#b79cff','#ff8f6b'];
 const avHTML=(av,k='')=>Number.isInteger(av)&&av>=0&&av<42?`<span class="avt ${k}" style="background:${AV_C[av%6]}" aria-hidden="true">${AV_M[av/6|0]}</span>`:'';
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
-const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,room:0,revRun:0,inbox:0,cap:0,capF:0,lg:{},fr:{},carried:0,topples:0,v2:1});
+const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,room:0,revRun:0,inbox:0,pack:'geo',cap:0,capF:0,lg:{},fr:{},carried:0,topples:0,v2:1});
 let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(def(),d)}catch(e){}
 /* saves from before the ivory tower: the old pile becomes the outbox, and an empty faculty gets its first grad student */
 if(S.adm&&!S.prob&&!S.v3){S.adm=0;S.cit=(S.cit||0)+3000;S.admRefund=1}S.v3=1;
 if(S.admRefund){delete S.admRefund;setTimeout(()=>toast('The department administrator now joins after you prove the Riemann Hypothesis. Your 3,000 citations were refunded.',1),1500)}
 if(S.revRun===undefined)S.revRun=S.proof||0;
+/* the saved pack, if this copy of the game still has it */
+if(!PACKS[S.pack])S.pack='geo';TOP=PACKS[S.pack].top;UNITS=PACKS[S.pack].units;if(!S.units.some(u=>UNITS[u]))S.units=PACKS[S.pack].def.slice();
 if(S.room===undefined)S.room=0;{const n=Object.values(S.g||{}).reduce((a,b)=>a+(+b||0),0);while(20*2**S.room<n)S.room++}
 if(!S.v2){S.v2=1;if(!S.ac||!Object.values(S.ac).some(v=>v>0))S.ac=Object.assign({},S.ac,{gs:1})}
 const save=()=>{if(typeof wiping!=='undefined'&&wiping)return;S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -1226,6 +1482,8 @@ const ACH=[
 function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach[id]=1;sfx('award');toast(`Award: ${n}${/[!.]$/.test(n)?'':'!'} All output +4%.`,1)}}
 /* pages actually reviewed per second (smoothed); the HUD shows this, not the academics' capacity */
 var revAct=0,ferAct=0;
+/* solo pause: time spent paused (even with the page closed) never happened. Class games have the teacher's pause instead. */
+if(CLS)S.pausedAt=0;else if(S.pausedAt){const ms=Math.max(0,Date.now()-S.pausedAt);S.lastOk=(S.lastOk||Date.now())+ms;S.buffs.forEach(b=>b.e+=ms);S.last=S.pausedAt=Date.now()}
 /* offline progress */
 {const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/(4*TS)))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);staffAcc(g,r);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
@@ -1339,6 +1597,7 @@ function showInp(){$('inp').innerHTML=inp?inp.replace('-','−'):'<span class="p
  and typing a digit after a wrong answer moves straight on to the next problem */
 let kq=[];function flushQ(){const q=kq.splice(0);if(P&&!P.ch&&mode==='ask')q.forEach(key)}
 function key(k){
+ if(S.pausedAt)return;
  if(busy){if(k!=='go'&&!LS&&kq.length<12)kq.push(k);return}
  if(mode==='locked'||mode==='lswait')return;
  if(mode==='fb'){if(k==='go')newProb();else if(!LS&&k!=='b'){newProb();if(P&&!P.ch&&mode==='ask')key(k)}return}
@@ -1509,11 +1768,16 @@ function railSync(){const v=tab==='shop'?S.stab:tab;document.querySelectorAll('#
 $('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');const v=b.dataset.v;if(v==='mastery'||v==='proof')setTab(v);else{S.stab=v;setTab('shop')}railSync()});
 $('rail').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...document.querySelectorAll('#rail button')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=bs[(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length];n.click();n.focus()});
 /* ---------- mastery ---------- */
+/* class games only: a class save starts fresh and takes the teacher's pack (solo switching goes through the reset dialog) */
+function usePack(id){if(!PACKS[id]||id===S.pack)return false;S.pack=id;TOP=PACKS[id].top;UNITS=PACKS[id].units;S.units=PACKS[id].def.slice();
+ if(S.cor&&!TOP.some(t=>t.id===S.cor.id))S.cor=null;if(S.focus!=='mix'&&!TOP.some(t=>t.id===S.focus))S.focus='mix';S.recent=[];save();return true}
 function renderMast(){
- $('units').innerHTML=Object.entries(UNITS).map(([u,n])=>`<button class="uchip${S.units.includes(+u)?' on':''}" data-u="${u}" aria-pressed="${S.units.includes(+u)}" title="${n}">Unit ${u}</button>`).join('');
+ {const ks=Object.keys(PACKS);$('packBox').hidden=ks.length<2;if(ks.length>1)$('packs').innerHTML=ks.map(k=>`<button class="uchip${S.pack===k?' on':''}" data-p="${k}" aria-pressed="${S.pack===k}">${PACKS[k].n}</button>`).join('')}
+ $('units').innerHTML=Object.entries(UNITS).map(([u,n])=>`<button class="uchip${S.units.includes(+u)?' on':''}" data-u="${u}" aria-pressed="${S.units.includes(+u)}" title="${n}">${(PACKS[S.pack].ul||{})[u]||'Unit '+u}</button>`).join('');
  $('mast').innerHTML=`<button class="mrow${S.focus==='mix'?' on':''}" data-f="mix"><span>Mixed practice (active units)</span><span class="lv">${enL()} / ${5*enT().length}</span><span class="pk">Weighted toward your weakest active topics${S.prob>0?' and any due for review':''}.${era2()?' Full Insight credit; a single topic earns half.':''}</span></button>`+TOP.map(t=>{const l=lvl(t.id),x=S.xp[t.id]||0,lo=l?LV[l-1]:0,hi=LV[Math.min(l,4)],pc=l>=5?100:Math.round((x-lo)/(hi-lo)*100);
  return`<button class="mrow${S.focus===t.id?' on':''}${enT().includes(t)?'':' off'}" data-f="${t.id}"><span>${t.n} <span class="cd">${t.c}</span>${due(t.id)&&enT().includes(t)?' <span class="due">⏰ review due</span>':''}</span><span class="lv">${LVN[l]}</span><div class="bar m"><i style="width:${pc}%"></i></div><span class="pk">${l>=5?'Perk: '+t.pk:`${x} xp · next level at ${hi}. Harder stars give more xp.`}</span></button>`}).join('');
 }
+$('packs').addEventListener('click',e=>{const b=e.target.closest('.uchip');if(!b)return;if(CLS){toast('Your teacher picked the course for this class game.');return}if(b.dataset.p===S.pack||!PACKS[b.dataset.p])return;openReset(b.dataset.p)});
 $('units').addEventListener('click',e=>{const b=e.target.closest('.uchip');if(!b)return;if(cRoom&&(cRoom.units||cRoom.topics)){toast('Your teacher picked the topics for this class game.');return}const u=+b.dataset.u,i=S.units.indexOf(u);if(i>=0){if(S.units.length>1)S.units.splice(i,1)}else S.units.push(u);S.units.sort();save();renderMast();if(mode==='ask'&&!busy&&!inp)newProb()});
 $('pad').addEventListener('mousedown',e=>e.preventDefault());
 /* a mouse click on any button hands the keyboard straight back to the problem, so Enter means Check, not "buy again" */
@@ -1560,8 +1824,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&$('intro').classList.contain
 try{if(!localStorage.getItem(INTRO))setTimeout(openIntro,250)}catch(e){}
 /* reset: an "are you sure?" dialog, then wipe this device's save and the story flag and reload, so nothing from the old game survives */
 var wiping=false;
-function openReset(){$('rsOv').classList.add('on');setTimeout(()=>$('rsNo').focus(),30)}
-function closeReset(){$('rsOv').classList.remove('on');$('reset').focus()}
+/* the reset dialog doubles as the course switch: a new course is a new game (rsPack = the course to start) */
+let rsPack=null;const rsTxt=['rsH','rsP','rsYes','rsNo'].map(id=>$(id).innerHTML);
+function openReset(pk){rsPack=PACKS[pk]?pk:null;['rsH','rsP','rsYes','rsNo'].forEach((id,i)=>$(id).innerHTML=rsTxt[i]);
+ if(rsPack){$('rsH').textContent=`Switch to ${PACKS[pk].n}?`;$('rsP').innerHTML=`A new course is a new game. This erases all of your ${PACKS[S.pack].n} progress on this device: bananas, citations, monkeys, academics, upgrades, lemmas, Millennium Problems, Fields Medals, mastery, awards and stats. You start ${PACKS[pk].n} from the very beginning. <b>This can't be undone.</b>`;$('rsYes').textContent=`Erase and switch to ${PACKS[pk].n}`;$('rsNo').textContent=`Cancel, keep ${PACKS[S.pack].n}`}
+ $('rsOv').classList.add('on');setTimeout(()=>$('rsNo').focus(),30)}
+function closeReset(){$('rsOv').classList.remove('on');(rsPack?document.querySelector('#packs .on')||$('reset'):$('reset')).focus();rsPack=null}
 $('reset').onclick=openReset;$('rsNo').onclick=closeReset;
 $('rsOv').addEventListener('click',e=>{if(e.target.id==='rsOv')closeReset()});
 /* ---------- the decorator ----------
@@ -1699,9 +1967,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('.pfbtn');if(b)pf
 staffInit();
 
 addEventListener('keydown',e=>{if(!$('rsOv').classList.contains('on'))return;if(e.key==='Escape'){e.preventDefault();closeReset()}else if(e.key==='Tab'){const a=$('rsNo'),b=$('rsYes');if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}});
-$('rsYes').onclick=()=>{wiping=true;try{localStorage.removeItem(KEY);localStorage.removeItem(INTRO)}catch(e){}location.reload()};
+$('rsYes').onclick=()=>{wiping=true;try{const pk=rsPack||S.pack;if(pk==='geo')localStorage.removeItem(KEY);else localStorage.setItem(KEY,JSON.stringify({pack:pk,units:PACKS[pk].def}));if(!rsPack)localStorage.removeItem(INTRO)}catch(e){}location.reload()};
 /* ---------- golden bananas and tapping ---------- */
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
+/* solo pause: the frame loop stops, and on resume every wall-clock deadline moves on by the time spent paused */
+function pauseGame(){if(CLS||S.pausedAt)return;S.pausedAt=Date.now();save();sfx('tab');$('soloPause').classList.add('on');setTimeout(()=>$('spGo').focus(),30)}
+function resumeGame(){if(!S.pausedAt)return;const ms=Math.max(0,Date.now()-S.pausedAt);S.lastOk=(S.lastOk||Date.now())+ms;S.buffs.forEach(b=>b.e+=ms);goldAt+=ms;if(goldEnd)goldEnd+=ms;S.pausedAt=0;save();sfx('tab');$('soloPause').classList.remove('on');$('pauseB').focus()}
+$('pauseB').hidden=!!CLS;$('pauseB').onclick=pauseGame;$('spGo').onclick=resumeGame;
+$('soloPause').addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();if(e.key==='Escape')resumeGame()}});
+if(S.pausedAt){$('soloPause').classList.add('on');setTimeout(()=>$('spGo').focus(),30)}
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
 /* ---------- cozy corner: pet the monkeys, pet the cat, and arrange the workshop's furniture ----------
  Purely for fun: nothing here changes the economy. Furniture positions are stored as fractions of the floor (0–1),
@@ -2458,7 +2732,7 @@ function tickText(dt){
 let cRoom=null,cRank=0,cN=0,cFail=0,cEndSeen=0,LS=null,srvOff=0;
 /* lockstep: the teacher sends one seeded problem; every phone builds the same one, answers lock in, results show on reveal */
 const srvNow=()=>Date.now()+srvOff,lsLeft=()=>LS&&LS.dur?LS.start+LS.dur*1000-srvNow():Infinity;
-function lsProb(){const tp=TOP.find(x=>x.id===LS.topic)||TOP[0];P=seeded(LS.seed,()=>tp.f(LS.tier));P.tp=tp;P.t=LS.tier;P.cor=false;P.ls=LS.n;showProb();
+function lsProb(){const tp=topOf(LS.topic)||TOP[0];P=seeded(LS.seed,()=>tp.f(LS.tier));P.tp=tp;P.t=LS.tier;P.cor=false;P.ls=LS.n;showProb();
  const A=S.lsA&&S.lsA.n===LS.n?S.lsA:null;
  if(S.lsR===LS.n)mode='lswait';else if(A){mode='locked';if(P.ch){const bs=$('choices').querySelectorAll('button');bs.forEach(b=>b.disabled=true);if(bs[+A.a])bs[+A.a].classList.add('pick')}else{inp=A.a;showInp()}}
  else{sfx('tier');big('CLASS PROBLEM','#5cc8ff',tp.n)}
@@ -2485,6 +2759,7 @@ function clsChip(){const b=$('cls');if(CLS){b.hidden=false;b.classList.add('in')
 function applyRoom(r){cRoom=r;cN=r.n;if(r.now)srvOff=r.now-Date.now();
  if(!r.ls){if(LS){LS=null;$('lsb').hidden=true;$('p-solve').classList.remove('lock');if(P&&P.ls&&!busy)newProb()}}
  else{const fresh=!LS||LS.n!==r.ls.n;LS=r.ls;if(fresh){if(tab!=='solve')setTab('solve');busy=0;newProb()}if(LS.reveal&&S.lsR!==LS.n&&P&&P.ls===LS.n)lsReveal();lsUI()}$('clsPause').classList.toggle('on',!!r.paused&&!r.ended);
+ if(r.pack&&r.pack!==S.pack){if(!PACKS[r.pack])toast('This class game uses a course this copy of the game does not have. Reload the page.',1);else{usePack(r.pack);cTop=null;if(tab==='mastery')renderMast();if(mode==='ask'&&!busy&&!inp&&!LS)newProb();toast(`This class game practises ${PACKS[r.pack].n}.`)}}
  {const nt=r.topics||null;if((nt||[]).join()!==(cTop||[]).join()){cTop=nt;if(nt)S.units=[...new Set(nt.map(id=>(TOP.find(t=>t.id===id)||TOP[0]).u))].sort();
   if(S.cor&&!enT().some(t=>t.id===S.cor.id))S.cor=null;if(S.focus!=='mix'&&!enT().some(t=>t.id===S.focus))S.focus='mix';save();if(tab==='mastery')renderMast();if(mode==='ask'&&!busy&&!inp)newProb();
   toast(nt?`Your teacher picked the topics: ${enT().map(t=>t.n).join(', ')}.`:'You can choose your own units again.')}}
@@ -2718,6 +2993,7 @@ function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCoo
  if(S.topples===1||S.topples%10===0)toast('The outbox toppled! A tenth of the pages scattered. Carry pages, hire capuchins, or buy paperweights.')}
 function planeTick(dt){return;if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=0;const n=ferry(rate()*30);if(n<1)return;planeFx=performance.now();sfx('plane');const b=room.getBoundingClientRect();flo(b.width*.5,b.height*.25,`✈ +${fmt(n)} pages by air`,'#f4efe2')}
 function frame(now){
+ if(S.pausedAt){lt=now;requestAnimationFrame(frame);return}
  const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5);staffAcc(tr*dt,rv)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
  hudT+=dt;if(hudT>.12){wordTick(hudT,tr);decoCheck();if((stfT+=hudT)>1){stfT=0;staffSync()}hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
