@@ -60,6 +60,20 @@ Each topic in units 1–3 mixes its original problems with new problem types (ab
 
 The tower has one floor per 90 academics. Each kind of academic is spread across the floors in proportion to how many you have, so the floors add up to exactly your faculty. The Room view shows one floor at a time, with a ▼/▲ floor picker bottom-left. Hover it to see who sits on that floor. The Wing view's caption gives the total floor count. On campus the tower's height still grows by one storey per order of magnitude of academics.
 
+## Interruption events
+
+Small nuisances that drain one stage of the pipeline while you ignore them. Click them in the room, or press the yellow alert button under the escape button (it takes you to the room first, then acts). Only one is on screen at a time, at least 90 seconds apart.
+
+| Event | Unlocks | If ignored | Click it | Automation (from the second problem) |
+|---|---|---|---|---|
+| The janitor | lemma 2 | Hoovers 0.2% of the slush pile a second for up to 60 s; sifting ×0.8 from the noise | Shoo him: he hands back a usable sentence (1% of the lemma). One visit in eight he writes on the chalkboard instead: click within 20 s for Eureka! | DO NOT CLEAN signs (skips half his visits), then Promote the janitor (never hoovers; sometimes sparks a Eureka on his own) |
+| Broken coffee machine | lemma 3 | Breaks after 4–8 min of sifting: sifting ×0.7, ×0.5 after 2 min | Whack it three times: a fresh pot, sifting ×2 for 15 s | Espresso machine (breaks half as often), Capuchin barista (fixes it in 3 s), Coffee subscription (never breaks, takes 10% of citations) |
+| Reviewer 2 | lemma 4 | Once per lemma, at 50–90% of the proof bar, sifted pages pile up on his desk instead of the proof. After 90 s he leaves and rejects 10% of them | Click him, then solve the problem on the board: the pile joins the proof with 10% extra. A wrong answer and he asks again | Suggested reviewers (half the lemmas), An editor on the board (never) |
+| Golden pages | lemma 3 | | Every 2–3 min of sifting, a usable sentence is traced back to a named monkey: 2% of the lemma, counted in its personnel file | |
+| Photo-ops | lemma 5 | The golden page's monkey poses for the press for 20 s, then wanders the room in sunglasses; typing ×0.85 while the room gawks. Left 2 min, it quits for Hollywood | Re-seat the star: reputation +2% | Press officer (back in 5 s), Publicist (no downtime) |
+
+Class games have no events unless the teacher ticks **Interruption events** on the teacher screen before starting the game.
+
 ## The carrier ladder
 
 Ferrying works like typing: a ladder of carriers, one unlocked per lemma, each priced on the same steepening curve.
