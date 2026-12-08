@@ -391,6 +391,11 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  #p-solve .figbox{height:180px}
 }
 @media(prefers-reduced-motion:reduce){#p-solve::before,.bar i,.cur .bn,.buy::after,.gold::before,.room.frenzy #cv,.tick span,.pub:not(:disabled),.enter,.figbox.draw svg *,.choices button,.panel.on{animation:none!important}.news.spin{animation:none}.pop,.flo{animation:none;opacity:0}.gold{animation:none}.toast{transition:none}}
+/* short problems (math facts, pre-algebra, one-line pre-calc) are big enough to read from the back of the room */
+.q.qbig{font:600 72px/1.15 Rubik,system-ui,sans-serif;white-space:nowrap;text-align:center;margin:18px 0 14px;letter-spacing:.01em}
+.q.qmid{font-size:clamp(24px,3.2vw,34px);line-height:1.3}
+#p-solve.bigq .choices button{font-size:clamp(20px,2.4vw,30px);min-height:64px}
+#p-solve.bigq .inp{font-size:clamp(30px,3.4vw,40px);min-height:64px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="ban" viewBox="0 0 24 24"><path d="M4 15c6 4 14 1 16-8l.6-3-2 .8C17 10 12 13 5 12.5c-1.6-.1-2.4 1.6-1 2.5z" fill="#ffd23f" stroke="#7a5a00" stroke-width="1.4"/><path d="M19 4.5l1.6-2.2" stroke="#5a4200" stroke-width="2"/></symbol>
 <symbol id="cit" viewBox="0 0 24 24"><path d="M5 2h10l4 4v16H5z" fill="#fff1ea" stroke="#ff8f6b" stroke-width="1.6"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="#ff8f6b" stroke-width="1.6"/></symbol>
@@ -1572,7 +1577,7 @@ if(CLS)S.pausedAt=0;else if(S.pausedAt){const ms=Math.max(0,Date.now()-S.pausedA
 {const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/(4*TS)))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);staffAcc(g,r);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
-function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
+function setTab(t){tab=t;setTimeout(()=>typeof fitQ==='function'&&fitQ(),0);const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){sfx('tab');setTab(b.dataset.t)}});
 addEventListener('resize',()=>{if(innerWidth>=900&&tab==='solve')setTab('shop')});
 /* ---------- sound (all synthesized with Web Audio) ---------- */
@@ -1669,8 +1674,11 @@ function newProb(){
  else{const E=enT(),w=E.map(x=>6-lvl(x.id)+(due(x.id)?6:0));let r=Math.random()*w.reduce((a,b)=>a+b,0);tp=E[E.length-1];for(let i=0;i<E.length;i++){r-=w[i];if(r<0){tp=E[i];break}}}
  const rec=S.recent||(S.recent=[]);for(let i=0;i<80;i++){P=tp.f(t);if(!rec.includes(P.q))break}
  rec.push(P.q);if(rec.length>20)rec.shift();P.tp=tp;P.t=t;P.cor=!!cor;showProb()}
+/* a big problem stays on one line: shrink it to fit its column (down to 32px), then let it wrap */
+function fitQ(){const q=$('q');q.style.fontSize='';q.style.whiteSpace='';if(!q.classList.contains('qbig')||!q.clientWidth)return;let f=72;while(f>32&&q.scrollWidth>q.clientWidth){f-=4;q.style.fontSize=f+'px'}if(q.scrollWidth>q.clientWidth)q.style.whiteSpace='normal'}
+addEventListener('resize',()=>fitQ());
 function showProb(){const cor=P.cor,tp=P.tp;inp='';mode='ask';$('corb').hidden=!cor;$('lsb').hidden=!P.ls;$('p-solve').classList.remove('lock');
- $('topic').textContent=`${tp.c} · ${tp.n}`;$('hon').hidden=!P.h;$('insp').hidden=!S.insp;$('insp').textContent=`Inspired ×3 (${S.insp} left)`;$('q').textContent=P.q;$('fig').innerHTML=P.f||'';$('fig').hidden=!P.f;$('unit').textContent=P.u==='π'?'π':P.u||'';$('fb').className='fb';$('fb').innerHTML='';$('go').textContent='Check';goW='';P.el=0;goLbl();momTLbl();$('inp').className='inp';
+ $('topic').textContent=`${tp.c} · ${tp.n}`;$('hon').hidden=!P.h;$('insp').hidden=!S.insp;$('insp').textContent=`Inspired ×3 (${S.insp} left)`;$('q').textContent=P.q;{const L=P.f?99:P.q.length,big=L<=24,mid=!big&&L<=56;$('q').classList.toggle('qbig',big);$('q').classList.toggle('qmid',mid);$('p-solve').classList.toggle('bigq',big||mid);fitQ()};$('fig').innerHTML=P.f||'';$('fig').hidden=!P.f;$('unit').textContent=P.u==='π'?'π':P.u||'';$('fb').className='fb';$('fb').innerHTML='';$('go').textContent='Check';goW='';P.el=0;goLbl();momTLbl();$('inp').className='inp';
  const C=!!P.ch;$('ansrow').hidden=C;$('pad').hidden=C;$('choices').hidden=!C;$('choices').innerHTML=C?P.ch.map((c,i)=>`<button data-c="${i}"><span class="n">${i+1}</span>${c}</button>`).join(''):'';
  renderStars();showInp();enterFx();
 }

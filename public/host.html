@@ -46,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #lsP{display:flex;flex-direction:column;gap:10px;padding:14px 18px;background:var(--deep);border-right:3px solid #000;overflow:auto;min-height:0}
 .lsh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:700 13px Silkscreen,monospace;color:var(--rev)}
 .lsh .st{color:var(--ban);font-size:16px}
-.lsq{font:500 clamp(20px,2.1vw,34px)/1.3 Rubik;margin:0}
+.lsq{font:500 clamp(20px,2.1vw,34px)/1.3 Rubik;margin:0}.lsq.big{font:600 clamp(48px,6vw,110px)/1.1 Rubik;text-align:center;margin:10px 0}.lsq.mid{font-size:clamp(30px,3.2vw,54px)}
 .lsfig{height:clamp(100px,26vh,320px);transition:height .4s;display:flex;justify-content:center}.lsfig svg{height:100%;width:auto;max-width:100%}
 .fg line,.fg polygon,.fg circle,.fg path,.fg ellipse{stroke:var(--chalk);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .fg .dash{stroke-dasharray:4 4;opacity:.75}.fg .gr{stroke-width:.6;opacity:.18}.fg .ax{stroke-width:1.2;opacity:.6}
@@ -461,7 +461,7 @@ async function lsSync(){const L=R.ls;$('board').classList.toggle('ls',!!L);$('bL
 function renderLsQ(){const p=LSP,L=R.ls;if(!p||!L)return;const P=$('lsP');
  P.innerHTML=`<div class="lsh"><span>Class problem ${L.n}</span><span class="tp"></span><span class="st">${'★'.repeat(L.tier)}</span></div><p class="lsq"></p>${p.f?`<div class="lsfig">${p.f}</div>`:''}${p.ch?`<div class="lsch">${p.ch.map((c,i)=>`<div data-i="${i}"><i style="width:0"></i><span class="ct"></span><b>${i+1}</b>${c}</div>`).join('')}</div>`:''}
   <div class="lsclock"><span class="t" id="lsT"></span><div class="ab"><span id="lsA"></span><div class="bar"><i id="lsAB" style="width:0"></i></div></div></div><div class="lsbtn" id="lsB"></div><div id="lsR"></div>`;
- P.querySelector('.tp').textContent=p.tp.c+' · '+p.tp.n;P.querySelector('.lsq').textContent=p.q;revealSent=0;lsStatus()}
+ P.querySelector('.tp').textContent=p.tp.c+' · '+p.tp.n;{const q=P.querySelector('.lsq'),L=p.f?99:p.q.length;q.textContent=p.q;q.classList.toggle('big',L<=24);q.classList.toggle('mid',L>24&&L<=56)}revealSent=0;lsStatus()}
 function lsStatus(){const L=R.ls,p=LSP;if(!L||!p||p.n!==L.n||!$('lsT'))return;
  const on=players.filter(q=>q.online),ans=players.filter(q=>q.st.ls&&q.st.ls.n===L.n),left=L.dur?L.start+L.dur*1000-srvNow():Infinity,sec=Math.max(0,Math.ceil(left/1000));
  $('lsP').classList.toggle('lsP-rev',!!L.reveal);const T=$('lsT');T.textContent=L.reveal?'✓':L.dur?`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`:'∞';T.classList.toggle('low',!L.reveal&&L.dur>0&&sec<=5);
