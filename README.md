@@ -140,15 +140,16 @@ A Fields Medal comes with prize money. The **🎨 Decorate** button on the probl
 
 | Category | Choices (cost in medals) |
 |---|---|
-| Boards | Chalkboard (free), Whiteboard 2, Blueprint 2, Notebook paper 3, Parchment 3, Night sky 4, Retro terminal 4, Cherry blossom 4, Banana split 5 |
+| Boards | Chalkboard (free), Whiteboard 2, Blueprint 2, Notebook paper 3, Parchment 3, Night sky 4, Retro terminal 4, Cherry blossom 4, Nightwave 5 |
 | Ink | Board default (free), Pastel 1, Ocean 1, Sunset 2, Neon 2, Gold leaf 3, Rainbow 4 |
 | Fonts | Rubik (free), Typewriter 1, Pixel 1, Handwritten 2 |
 | Cheers | Confetti (free), Chalk dust 1, Hearts 2, Banana shower 2, Flying symbols 3, Fireworks 3 |
 | Stickers | None (free), Banana, Monkey, Gold star, Wise owl, Pi (1 each), Medal, Workshop cat (2 each) |
+| Gorillas | Bare head (free), Cowboy hat 2, Outlaw hat 2, Ten-gallon hat 3: every gorilla bodyguard wears it, in the room and on the campus |
 
-The full catalogue costs 64 medals, a long-term goal across several problems.
+Prize money is one 🏅 per medal earned, plus 6 more for each problem proved after the first (`PRIZE`). Medals alone grow with a cube root: about 10 from the first problem, then only 1–2 a problem, so the full catalogue (71 medals) would have taken some 350 problems. With the bonus it takes about 9.
 
-- **Preview first:** click anything to try it on the live board. Cheers burst right there. Buy it, or close the decorator to put things back as they were.
+- **Preview first:** the decorator opens beside the board on wide screens and as a bottom sheet on phones (the room view folds away while it's open), so the board stays in sight. Click anything to try it on the live board. Cheers burst right there. Buy it, or close the decorator to put things back as they were.
 - **Spending never lowers the medals' bonus:** that counts every medal you've earned (`S.medals`). Spending only uses up the prize money (`S.mSpent`).
 - **Purely cosmetic,** and it carries over to every problem.
 - **How it works:** boards, ink and fonts are CSS variables and data attributes on `#p-solve`, and stickers sit in a corner of the figure. Ink has a darker variant for light boards.
