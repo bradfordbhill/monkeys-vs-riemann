@@ -139,9 +139,9 @@ A Fields Medal comes with prize money. The **🎨 Decorate** button on the probl
 | Cheers | Confetti (free), Chalk dust 1, Hearts 2, Banana shower 2, Flying symbols 3, Fireworks 3 |
 | Stickers | None (free), Banana, Monkey, Gold star, Wise owl, Pi (1 each), Medal, Workshop cat (2 each) |
 
-The full catalogue costs 64 medals, a long-term goal across several problems.
+Prize money is one 🏅 per medal earned, plus 6 more for each problem proved after the first (`PRIZE`). Medals alone grow with a cube root: about 10 from the first problem, then only 1–2 a problem, so the full 64-medal catalogue would have taken some 250 problems. With the bonus it takes about 8.
 
-- **Preview first:** click anything to try it on the live board. Cheers burst right there. Buy it, or close the decorator to put things back as they were.
+- **Preview first:** the decorator opens beside the board on wide screens and as a bottom sheet on phones (the room view folds away while it's open), so the board stays in sight. Click anything to try it on the live board. Cheers burst right there. Buy it, or close the decorator to put things back as they were.
 - **Spending never lowers the medals' bonus:** that counts every medal you've earned (`S.medals`). Spending only uses up the prize money (`S.mSpent`).
 - **Purely cosmetic,** and it carries over to every problem.
 - **How it works:** boards, ink and fonts are CSS variables and data attributes on `#p-solve`, and stickers sit in a corner of the figure. Ink has a darker variant for light boards.
