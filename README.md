@@ -143,6 +143,21 @@ A headless port of the economy with a payback-optimising bot (12 runs per player
 
 Fast (12 s, 95%) and slow (35 s, 75%) players finish in about 12 and 40 minutes, unchanged. Finish time is set by mastery: about 55 right answers unlock lemma 8 at every skill level.
 
+## Big numbers
+
+The late game will pass 1.8 × 10³⁰⁸, the largest number a JavaScript double can hold. The game inlines [break_eternity.js](https://github.com/Patashu/break_eternity.js) (MIT, 48 KB) as `Decimal` for those values. The economy itself stays in ordinary numbers; only scales, lifetime totals and the display need `Decimal`.
+
+`fmt()` takes a number or a `Decimal` and picks the notation by size:
+
+| Size | Looks like |
+|---|---|
+| below 10³⁰⁸ | the usual suffixes (12.4Qa), or scientific with the number-format option |
+| up to 10^(10⁶) | mantissa and exponent: 3.16e4,521 |
+| up to about 10↑↑5 | stacked exponents: e1.20e45 is 10^(1.2 × 10⁴⁵), ee1.00e12 is 10^10^10¹² |
+| beyond | a power tower of tens: 10↑↑7.38 |
+
+`saveD()` and `loadD()` store a `Decimal` in a save as a string and read it back, falling back to a default for anything unreadable. `npm run test:fmt` checks every notation without a browser.
+
 ## Words typed
 
 The top bar counts the real words your monkeys have typed by accident, across every problem: about 4 per page of gibberish (`WPP`). Next to it, the latest find flashes by. Once in a while it's a rare one in pink, like BANANA! or SONNET!
