@@ -91,7 +91,7 @@ Ferrying works like typing: a ladder of carriers, one unlocked per lemma, each p
 
 Each own upgrade is ×3 for that carrier. The base rates step up like the primate ladder's: pigeons and balloons sit halfway, on a log scale, between the tiers around them. Bigger armfuls, Running shoes, Wheelbarrows, Rope bridge and Zip line help every carrier.
 
-**Mail rocket (the ferry sink).** It appears with the other sinks after the first lemma. Each rocket carries like 100 of your best unlocked carrier and costs 150× that carrier's base price, doubling with each one. Rockets reset with each new problem, like golden monkeys. The rocket lifts off from its pad, leaves the screen, and its payload parachutes into the tower in a crate.
+**Mail rocket (the ferry sink).** It appears with the other sinks after the first lemma. Each rocket carries like 100 of your best unlocked carrier and costs what the next 100 of that carrier would, walking 100 places further up its price ladder for each rocket of that kind you already own. A rocket keeps the carrier tier it was bought at. Rockets reset with each new problem, like golden monkeys. The rocket lifts off from its pad, leaves the screen, and its payload parachutes into the tower in a crate.
 
 The old flat ferrying ×5, ×10 and ×25 (Pneumatic tubes, Conveyor belt, Quantum courier) and the Paper-airplane express were retired. Saves that owned them are refunded at today's prices.
 
@@ -124,8 +124,24 @@ What changed:
 - Problems pay for **pipeline** throughput, the slowest of typing, carrying and sifting (`PIPEK`). A pile of monkeys the carriers can't keep up with no longer pays.
 - Staff prices never rise when a lemma is published. They grow 15% per hire, then about 20% from the 10th of a kind, 25% from the 25th, and 20% after the 60th (`RMPE`).
 - Each published lemma multiplies all output by `STAGEM` (1.6).
-- The tenured professor is paid in **bananas**, so late bananas have something to buy that speeds up sifting. Banana sinks cost ×`SINKG` (3) more each time; the tenured professor starts at `TNK` (3000) × the best primate's price.
+- The tenured professor is paid in **bananas**, so late bananas have something to buy that speeds up sifting. Tenured professors cost ×`SINKG` (3) more each time; the tenured professor starts at `TNK` (600) × the best primate's price.
 - The longest lemma is L8, at about 7 minutes.
+
+### Sink pass (economy simulation)
+
+A headless port of the economy with a payback-optimising bot (12 runs per player) showed golden monkeys, mail rockets and tenured professors doing almost all the work from lemma 3 on: they were priced off a tier's base price and re-rated to your newest tier each lemma, so hiring primates or carriers past the first few stopped paying. Golden monkeys and rockets now cost what the next 100 hires of that kind would and keep their tier; `TNK` dropped from 3000 to 600.
+
+| Typical player (20 s, 85%) | Before | After |
+|---|---|---|
+| Time to prove Riemann | 21 ± 1.5 min | 22 ± 1.4 min |
+| Typing done by golden monkeys after lemma 5 | 100% | 7% |
+| Carrying done by mail rockets after lemma 5 | 100% | 0% |
+| Primates owned at Q.E.D. | ~10 | ~350 |
+| Carrier tiers bought | pigeons, planes | up to pneumatic tubes |
+| Bottleneck (typing / carrying / sifting) | 25 / 4 / 72 % | 50 / 4 / 46 % |
+| Outbox topples | ~85 | ~7 |
+
+Fast (12 s, 95%) and slow (35 s, 75%) players finish in about 12 and 40 minutes, unchanged. Finish time is set by mastery: about 55 right answers unlock lemma 8 at every skill level.
 
 ## Words typed
 
@@ -233,9 +249,9 @@ The economy follows the formulas that make idle games like Cookie Clicker work:
 - **Runaways across campus:** once there's a campus, every building has its own runaways. A monkey that gets out of its building runs across the quad toward the main gate (flailing, with a pulsing red ring and a flashing "!"); click it on the campus to send it back, or it quits at the gate and you lose that seat's crew. Buildings with runaways inside get an alarm light and a red count. The escape button counts them all and takes you to the worst building ("Library: 3 escaping. Go there"), or says how many are heading for the gate.
 - **Gorillas, one per building:** a gorilla guards one building (gorilla 1 the main workshop, gorilla 2 the next, and so on). It chases that building's runaways, inside (1.1 s) and across the campus to the gate (2.4 s), the most urgent first; buildings without a gorilla are unguarded. Buy them one at a time (1,500 · K · r × 1.6^owned, up to one per building), or sign up for **Gorilla Bodyguard Services**: a gorilla in every building, including ones you add later, for 20% of every banana you earn (problem rewards and lucky bunches). Cancel any time; your own gorillas wait in the break room while you subscribe. Feeding makes every gorilla miss less.
 - **Capuchin armfuls** show what is really being carried: the bundle is as full as actual ferrying ÷ capacity, so idle capuchins with an empty outbox walk with a sheet or two, not a full stack.
-- **Sinks:** two very expensive hires, each 2× the price of the last, appear after the first lemma.
-  - *Golden monkey* (bananas, 150× the price of your best monkey): types like 100 of your best monkey, sits at its own golden desk (no seat needed), and is never distracted and never runs away. Golden monkeys leave with everything else when you start a new problem.
-  - *Tenured professor* (citations, 150× the price of your best academic): reviews like 100 of your best academic, is never bored, dozes in a leather armchair, and never leaves: tenure stays through every new problem.
+- **Sinks:** very expensive hires that appear after the first lemma.
+  - *Golden monkey* (bananas, priced like the next 100 hires of your best primate, 100 places further up the ladder for each golden monkey of that kind): types like 100 of your best monkey at the time you buy it, and keeps that rating after you publish. It sits at its own golden desk (no seat needed), and is never distracted and never runs away. Golden monkeys leave with everything else when you start a new problem.
+  - *Tenured professor* (bananas, `TNK` (600) × your best primate's base price, ×3 for each one): sifts like 100 of your best academic, is never bored, dozes in a leather armchair, and never leaves: tenure stays through every new problem. It is the banana valve for sifting, so it still re-rates to your newest academic tier.
 - **Opening story** on first launch (reopen it from the Proof tab).
 - **Millennium Problems:** after the Riemann Hypothesis come P vs NP, Navier–Stokes, Yang–Mills, Hodge, Birch and Swinnerton-Dyer, the Poincaré conjecture (again), then open problems. Starting a new problem resets the lab and pays out Fields Medals.
 - **Department administrator (late game):** a research upgrade that unlocks once the Riemann Hypothesis is proved. Whenever your balance is above the reserve you set (a share of your bananas and citations to keep), it buys the best-value hire it can afford: monkeys, academics, and capuchins while ferrying is behind typing. Per-row toggles; it stays through every new problem. Saves that bought it earlier get the 3,000 citations back.
