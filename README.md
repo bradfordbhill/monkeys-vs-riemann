@@ -18,6 +18,10 @@ A geometry incremental game for UHS Honors Geometry: solve problems, hire typewr
 - Rooms live in the server's memory, so a restart or redeploy ends every running game. On Render's free plan the service sleeps after 15 minutes without visits and takes up to a minute to wake. Keep the teacher screen open during class (it polls every second, which keeps the server awake), open `/host` a couple of minutes before students join, and don't push to `main` during a class if Render auto-deploys it.
 - `npm run test:class` starts the server, starts a game from the teacher screen and joins four students through the short link in separate browsers, each with their own monkey, then ends the session and checks the podium, report and CSV. It needs Playwright (`npm i -D playwright && npx playwright install chromium`). Set `BASE_URL=https://monkeys-vs-riemann.onrender.com` to run it against the live site instead.
 
+## Pausing
+
+In solo play the ⏸ button in the top bar pauses the game: typing, ferrying, sifting, events, golden bananas, buffs, momentum and the distraction and escape clocks all stop, even if the page is closed while paused. Class games have no solo pause; the teacher's Pause button on the host screen pauses everyone.
+
 ## Courses (topic packs)
 
 The game has three courses. Each is its own set of units, topics and problem generators:

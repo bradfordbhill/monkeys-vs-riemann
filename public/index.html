@@ -230,7 +230,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .jn{display:grid;gap:4px}.jn .sm{font-size:13px;color:var(--dim)}.jnr{display:flex;gap:8px;align-items:center}#jName{flex:1;min-height:48px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:700 20px Rubik;display:flex;align-items:center;padding:0 12px}#jRoll{min-height:48px;white-space:nowrap;padding:0 12px}
 .cf2{display:grid;gap:10px;text-align:left;margin:14px 0 4px}.cf2 label{font-size:13px;color:var(--dim);display:grid;gap:4px}.cf2 input{min-height:48px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:700 22px Silkscreen,monospace;padding:0 12px;width:100%}.cf2 input#jCode{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:28px}
 .cerr{color:var(--bad);font-size:14px;min-height:18px;margin:4px 0}.card .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}.card .ghost{margin-top:0}.card p{line-height:1.45}
-#clsOv .pub,.ov .pub{animation:none}#clsPause .card h3{font-size:34px}#clsPause .eyes{font-size:64px;line-height:1;animation:bump 1.2s infinite}
+#clsOv .pub,.ov .pub{animation:none}#clsPause .card h3,#soloPause .card h3{font-size:34px}#clsPause .eyes,#soloPause .eyes{font-size:64px;line-height:1;animation:bump 1.2s infinite}
 .lsb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--rev);color:#06202d;font:700 12px Silkscreen,monospace;border-radius:8px;padding:7px 10px;margin-bottom:10px;box-shadow:0 3px 0 #1d6b91}.lsb .tm{margin-left:auto;font-size:16px}.lsb.low{background:var(--bad);color:#300;box-shadow:0 3px 0 #8a2a20;animation:pulse .5s infinite}.lsb.rev{background:var(--ban);color:#2a1d00;box-shadow:0 3px 0 #8a6d0f}
 #p-solve.lock .pad,#p-solve.lock .choices{opacity:.45;pointer-events:none}.choices button.pick{outline:3px solid var(--rev);outline-offset:2px}
 .fb.wait{color:var(--rev)}
@@ -402,6 +402,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="wds" id="wds" title="Real words your monkeys have typed by accident, across every problem (about 4 per page of gibberish)"><span class="wl">words</span><b id="wdN">0</b><i id="wdW" aria-hidden="true"></i></div>
   <div class="stg"><b id="stgName">Lemma 1</b><div class="bar"><i id="stgBar"></i></div></div>
   <button class="clsb" id="cls" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span class="vh">Class game: </span><span id="clsT">Join class</span></button>
+  <button class="mute" id="pauseB" aria-label="Pause the game" title="Pause the game" hidden><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </header>
  <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Click the paper stack, or press Enter, to carry pages to the academics' slush pile."></canvas>
@@ -458,6 +459,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <div class="ov" id="decOv" role="dialog" aria-modal="true" aria-labelledby="dH"><div class="card dcard"><h3 id="dH">Decorate your board</h3><div class="purse" id="dPurse"></div><div class="seg" id="dSeg" role="tablist" aria-label="What to decorate"></div><div class="dgrid" id="dGrid"></div><div class="dbar"><span class="msg" id="dMsg" aria-live="polite"></span><button class="pub" id="dBuy" hidden></button><button class="ghost" id="dClose">Done</button></div></div></div>
 <div class="ov" id="pfOv" role="dialog" aria-modal="true" aria-labelledby="pfH"><div class="card dcard pfcard"><div class="pftop"><h3 id="pfH">Personnel files</h3><button class="ghost" id="pfClose">Close</button></div><div class="seg" id="pfSeg" role="tablist" aria-label="Whose files"></div><div id="pfBody"></div></div></div>
 <div class="ov" id="clsOv" role="dialog" aria-modal="true" aria-labelledby="cH"><div class="card"><h3 id="cH">Join class</h3><div id="cBody"></div></div></div>
+<div class="ov" id="soloPause" role="dialog" aria-modal="true" aria-labelledby="spH"><div class="card"><div class="eyes" aria-hidden="true">🍌</div><h3 id="spH">Paused</h3><p>Your monkeys are on a banana break. Nothing moves until you come back: no typing, no events, no clocks.</p><button class="pub" id="spGo" style="padding:0 28px">Resume</button></div></div>
 <div class="ov" id="clsPause" role="alertdialog" aria-modal="true" aria-labelledby="pH"><div class="card"><div class="eyes" aria-hidden="true">👀</div><h3 id="pH">Eyes up front</h3><p>Your teacher paused the game. Your monkeys will wait.</p></div></div>
 <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
 <p>In a world where A.I. has made human writers obsolete, you decide to take matters into your own hands. That is, a monkey's hands.</p>
@@ -1480,6 +1482,8 @@ const ACH=[
 function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach[id]=1;sfx('award');toast(`Award: ${n}${/[!.]$/.test(n)?'':'!'} All output +4%.`,1)}}
 /* pages actually reviewed per second (smoothed); the HUD shows this, not the academics' capacity */
 var revAct=0,ferAct=0;
+/* solo pause: time spent paused (even with the page closed) never happened. Class games have the teacher's pause instead. */
+if(CLS)S.pausedAt=0;else if(S.pausedAt){const ms=Math.max(0,Date.now()-S.pausedAt);S.lastOk=(S.lastOk||Date.now())+ms;S.buffs.forEach(b=>b.e+=ms);S.last=S.pausedAt=Date.now()}
 /* offline progress */
 {const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/(4*TS)))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);staffAcc(g,r);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
@@ -1593,6 +1597,7 @@ function showInp(){$('inp').innerHTML=inp?inp.replace('-','−'):'<span class="p
  and typing a digit after a wrong answer moves straight on to the next problem */
 let kq=[];function flushQ(){const q=kq.splice(0);if(P&&!P.ch&&mode==='ask')q.forEach(key)}
 function key(k){
+ if(S.pausedAt)return;
  if(busy){if(k!=='go'&&!LS&&kq.length<12)kq.push(k);return}
  if(mode==='locked'||mode==='lswait')return;
  if(mode==='fb'){if(k==='go')newProb();else if(!LS&&k!=='b'){newProb();if(P&&!P.ch&&mode==='ask')key(k)}return}
@@ -1965,6 +1970,12 @@ addEventListener('keydown',e=>{if(!$('rsOv').classList.contains('on'))return;if(
 $('rsYes').onclick=()=>{wiping=true;try{const pk=rsPack||S.pack;if(pk==='geo')localStorage.removeItem(KEY);else localStorage.setItem(KEY,JSON.stringify({pack:pk,units:PACKS[pk].def}));if(!rsPack)localStorage.removeItem(INTRO)}catch(e){}location.reload()};
 /* ---------- golden bananas and tapping ---------- */
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
+/* solo pause: the frame loop stops, and on resume every wall-clock deadline moves on by the time spent paused */
+function pauseGame(){if(CLS||S.pausedAt)return;S.pausedAt=Date.now();save();sfx('tab');$('soloPause').classList.add('on');setTimeout(()=>$('spGo').focus(),30)}
+function resumeGame(){if(!S.pausedAt)return;const ms=Math.max(0,Date.now()-S.pausedAt);S.lastOk=(S.lastOk||Date.now())+ms;S.buffs.forEach(b=>b.e+=ms);goldAt+=ms;if(goldEnd)goldEnd+=ms;S.pausedAt=0;save();sfx('tab');$('soloPause').classList.remove('on');$('pauseB').focus()}
+$('pauseB').hidden=!!CLS;$('pauseB').onclick=pauseGame;$('spGo').onclick=resumeGame;
+$('soloPause').addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();if(e.key==='Escape')resumeGame()}});
+if(S.pausedAt){$('soloPause').classList.add('on');setTimeout(()=>$('spGo').focus(),30)}
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
 /* ---------- cozy corner: pet the monkeys, pet the cat, and arrange the workshop's furniture ----------
  Purely for fun: nothing here changes the economy. Furniture positions are stored as fractions of the floor (0–1),
@@ -2982,6 +2993,7 @@ function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCoo
  if(S.topples===1||S.topples%10===0)toast('The outbox toppled! A tenth of the pages scattered. Carry pages, hire capuchins, or buy paperweights.')}
 function planeTick(dt){return;if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=0;const n=ferry(rate()*30);if(n<1)return;planeFx=performance.now();sfx('plane');const b=room.getBoundingClientRect();flo(b.width*.5,b.height*.25,`✈ +${fmt(n)} pages by air`,'#f4efe2')}
 function frame(now){
+ if(S.pausedAt){lt=now;requestAnimationFrame(frame);return}
  const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5);staffAcc(tr*dt,rv)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
  hudT+=dt;if(hudT>.12){wordTick(hudT,tr);decoCheck();if((stfT+=hudT)>1){stfT=0;staffSync()}hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
