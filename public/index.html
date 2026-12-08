@@ -1147,6 +1147,84 @@ const FACT_TOP=[
  {id:'fiad',u:3,c:'±',n:'Adding and subtracting integers',f:fIad,pk:'Minus a minus is a plus. Every monkey agrees.'},
  {id:'fimd',u:3,c:'×÷',n:'Multiplying and dividing integers',f:fImd,pk:'Same signs positive, different signs negative.'},
  {id:'fmix',u:4,c:'( )',n:'Order of operations',f:fMix,pk:'Parentheses first. No exceptions. No arguments.'}];
+/* ---------- Pre-Algebra pack: quick on-sight math with fractions, decimals, percents and radicals ----------
+ Every problem is meant to be done in your head: no pen, paper or calculator. Answers are typed as whole numbers, decimals,
+ fractions or radicals (the checker asks for lowest terms and simplest radical form); zero-in-a-fraction questions are
+ multiple choice, with "Undefined" as a choice. Decimals are built from whole numbers, so 0.05 × 0.07 is exactly 0.0035. */
+const decS=(n,k)=>{/* n / 10^k as exact decimal text */const ng=n<0;n=Math.abs(n);let s=String(n).padStart(k+1,'0');if(k)s=s.slice(0,-k)+'.'+s.slice(-k);s=s.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');return(ng?'−':'')+s},
+ decV=(n,k)=>({a:+(n/10**k).toFixed(k),as:decS(n,k)}),fS=(n,d)=>ex(n,1,d).as,pf=(n,d)=>`(${n}/${d})`;
+const UND='Undefined';
+/* fractions: + and − (like, then related, then unlike denominators), ×, ÷ and reciprocals */
+function paFr(t){const k=ri(0,t<2?0:t<3?2:5);
+ if(k===0){const d=ri(3,12),a=ri(1,d-1),b=ri(1,d-1),sub=Math.random()<.5&&a>b,e=ex(sub?a-b:a+b,1,d);
+  return{q:`${a}/${d} ${sub?'−':'+'} ${b}/${d} = ?`,...e,u:'',ex:`Same denominator: ${sub?`${a} − ${b}`:`${a} + ${b}`} = ${sub?a-b:a+b} over ${d}, which is ${e.as}.`}}
+ if(k===1){const d=pick([2,3,4,5]),m=d*pick([2,3]),a=ri(1,d-1),b=ri(1,m-1),sub=Math.random()<.5&&a*m/d>b,n=sub?a*m/d-b:a*m/d+b,e=ex(n,1,m);
+  return{q:`${a}/${d} ${sub?'−':'+'} ${b}/${m} = ?`,...e,u:'',ex:`${a}/${d} = ${a*m/d}/${m}, so this is ${a*m/d}/${m} ${sub?'−':'+'} ${b}/${m} = ${n}/${m}${gcd(n,m)>1||n%m===0?' = '+e.as:''}.`}}
+ if(k===2){/* multiply, usually with something to cancel */const b=ri(2,9),c=b*ri(1,2),a=ri(1,b-1),d=ri(2,12),e=ex(a*c,1,b*d);
+  return{q:`${a}/${b} × ${c}/${d} = ?`,...e,u:'',ex:`Cancel ${c}/${b} first, or multiply across: ${a*c}/${b*d} = ${e.as}.`}}
+ if(k===3){/* reciprocals: (4/5) × (5/4) */const d=ri(2,12),n=pick([...Array(d+5).keys()].filter(x=>x>0&&gcd(x,d)===1&&x!==d));
+  return{q:`${pf(n,d)} × ${pf(d,n)} = ?`,a:1,u:'',ex:`${d}/${n} is the reciprocal of ${n}/${d}, and a number times its reciprocal is always 1.`}}
+ if(k===4){/* (a/b)/(c/d): divide by multiplying by the reciprocal */const b=ri(2,9),d=ri(2,9),a=ri(1,b+2),c=ri(1,d+2),e=ex(a*d,1,b*c);
+  return{q:`${pf(a,b)}/${pf(c,d)} = ?`,...e,u:'',ex:`Dividing by ${c}/${d} is multiplying by its reciprocal ${d}/${c}: ${a}/${b} × ${d}/${c} = ${a*d}/${b*c}${gcd(a*d,b*c)>1?' = '+e.as:''}.`}}
+ let b,d;do{b=ri(2,6);d=ri(2,7)}while(b===d||gcd(b,d)>1);const a=ri(1,b-1),c=ri(1,d-1),sub=Math.random()<.5&&a*d>c*b,n=sub?a*d-c*b:a*d+c*b,e=ex(n,1,b*d);
+ return{q:`${a}/${b} ${sub?'−':'+'} ${c}/${d} = ?`,...e,u:'',ex:`Common denominator ${b*d}: ${a*d}/${b*d} ${sub?'−':'+'} ${c*b}/${b*d} = ${e.as}.`}}
+
+/* zero in a fraction: 0/n is 0, n/0 is undefined */
+function paZero(t){const n=ri(2,t<3?9:25),k=ri(0,t<2?1:3);let q,right,ex_,ch;
+ if(k===0){q=`${n}/0 = ?`;right=UND;ex_=`Division by zero is undefined: no number times 0 gives ${n}.`}
+ else if(k===1){q=`0/${n} = ?`;right='0';ex_=`0 split into ${n} parts is 0 in each part: 0 ÷ ${n} = 0, because ${n} × 0 = 0.`}
+ else if(k===2){const a=ri(1,9),z=pick([0,0,1]);q=z?`${n}/(${a+1} − ${a}) = ?`:`${n}/(${a} − ${a}) = ?`;right=z?String(n):UND;ex_=z?`The bottom is ${a+1} − ${a} = 1, and ${n}/1 = ${n}.`:`The bottom is ${a} − ${a} = 0, and division by zero is undefined.`}
+ else{const a=ri(2,9),b=ri(2,9);q=`(0/${a}) × (${b}/${n}) = ?`;right='0';ex_=`0/${a} is 0, and 0 times anything is 0.`}
+ ch=[right,...['0',UND,String(n),'1'].filter(x=>x!==right)].slice(0,4);
+ const o=chq(q,right,ch.slice(1),ex_);return o}
+
+/* of a number, and percents: 3/4 of 20, 15% of 60 */
+function paOf(t){const k=ri(0,t<2?0:t<3?1:3);
+ if(k===0){const d=pick([2,3,4,5,6,8,10]),a=ri(1,d-1),m=d*ri(2,t<2?6:12);return{q:`${a}/${d} of ${m} = ?`,a:a*m/d,u:'',ex:`${m} ÷ ${d} = ${m/d}, and ${a} × ${m/d} = ${a*m/d}.`}}
+ if(k===1){const p=pick([10,20,25,50,75,5]),m=(100/gcd(p,100))*ri(1,8),v=p*m/100;return{q:`${p}% of ${m} = ?`,a:v,u:'',ex:`${p}% is ${fS(p,100)}, and ${fS(p,100)} of ${m} = ${v}.`}}
+ if(k===2){const p=pick([15,30,40,60,35,45]),m=20*ri(1,6),v=p*m/100;return{q:`${p}% of ${m} = ?`,a:v,u:'',ex:`10% of ${m} is ${m/10}; ${p}% is ${p/10} of those: ${p/10} × ${m/10} = ${v}.`}}
+ const p=pick([12.5,37.5,2.5,150,200]),m=8*ri(1,10),v=p*m/100;return{q:`${p}% of ${m} = ?`,...(Number.isInteger(v)?{a:v}:decV(Math.round(v*10),1)),u:'',ex:`${p}% = ${p/100} = ${fS(p*10,1000)}, so ${p}% of ${m} = ${v}.`}}
+
+/* converting between fractions, decimals and percents */
+const FDP=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[1,8],[3,8],[5,8],[7,8],[1,20],[3,20],[7,25],[1,3],[2,3]];
+function paConv(t){const k=ri(0,t<2?1:2),pool=FDP.filter(([n,d])=>d!==3||t>2).slice(0,t<2?11:t<3?17:19),[n,d]=pick(pool),pc=Math.round(n/d*1e5)/1e3;
+ if(k===0){if(d===3)return paConv(t);const D=[10,100,1000].find(x=>x%d===0),z=String(D).length-1,num=n*D/d;return{q:`${decS(num,z)} = ?/${d}`,a:n,u:'',ex:`${decS(num,z)} = ${num}/${D} = ${n}/${d}.`}}
+ if(k===1){if(d===3)return paConv(t);return{q:`${n}/${d} = ?%`,...(Number.isInteger(pc)?{a:pc}:decV(Math.round(pc*10),1)),u:'',ex:`${n}/${d} = ${+(n/d).toFixed(4)}, which is ${pc}%.`}}
+ if(d===3)return{q:`${n}/3 = ?%`,a:n*100/3,as:ex(n*100,1,3).as,exact:1,u:'',ex:`1/3 = 33⅓% (100/3 percent), so ${n}/3 = ${ex(n*100,1,3).as}%.`};
+ return{q:`${pc}% = ?/${d}`,a:n,u:'',ex:`${pc}% = ${pc}/100 = ${n}/${d}.`}}
+
+/* multiplying decimals: 1.2 × 3, 0.3 × 0.4, 0.05 × 0.07 */
+function paDm(t){const r=(a,b)=>{let x;do x=ri(a,b);while(x%10===0);return x};/* no trailing zeros, so 4.0 never shows up as 4 */const shapes=[[[r(11,49),1],[ri(2,9),0]],[[ri(1,9),1],[ri(1,9),1]],[[ri(1,9),2],[ri(1,9),pick([1,2])]],[[r(11,25),2],[ri(2,9),pick([1,2])]]],[[A,p],[B,q]]=shapes[t-1],sw=Math.random()<.5,x=decS(A,p),y=decS(B,q),v=decV(A*B,p+q);
+ return{q:`${sw?y:x} × ${sw?x:y} = ?`,...v,u:'',ex:`${A} × ${B} = ${A*B}, and there ${p+q===1?'is':'are'} ${p+q} decimal place${p+q===1?'':'s'} in the question, so the answer is ${v.as}.`}}
+/* dividing decimals: 1.2 ÷ 3, 6 ÷ 0.2, 0.12 ÷ 0.4 */
+function paDd(t){let Q,qk,D,dk;[[Q,qk],[D,dk]]=[[[ri(1,9),1],[ri(2,9),0]],[[ri(2,9)*pick([1,10]),0],[ri(1,5),1]],[[ri(1,9),1],[ri(1,9),pick([1,2])]],[[ri(2,9),2],[ri(2,9),pick([1,2])]]][t-1];
+ const N=Q*D,nk=qk+dk,n=decS(N,nk),d=decS(D,dk),v=decV(Q,qk);
+ return{q:`${n} ÷ ${d} = ?`,...v,u:'',ex:dk?`Move both decimal points ${dk} place${dk>1?'s':''} right: ${decS(N,nk-dk)} ÷ ${D} = ${v.as}.`:`${N} ÷ ${D} = ${Q}, then put back ${nk} decimal place${nk>1?'s':''}: ${v.as}.`}}
+
+/* square roots of perfect squares, fractions and decimals: √0.25, √(4/9) */
+function paSq(t){const k=ri(0,t-1),r=ri(1,t<3?12:15);
+ if(k===0)return{q:`√${r*r} = ?`,a:r,u:'',ex:`${r} × ${r} = ${r*r}, so √${r*r} = ${r}.`};
+ if(k===1){let s;do s=ri(2,12);while(s===r||gcd(r,s)>1);const e=ex(r,1,s);return{q:`√(${r*r}/${s*s}) = ?`,...e,u:'',ex:`Take the root of the top and the bottom: √${r*r}/√${s*s} = ${e.as}.`}}
+ if(k===2){const a=ri(1,12),v=decV(a,1);return{q:`√${decS(a*a,2)} = ?`,...v,u:'',ex:`${v.as} × ${v.as} = ${decS(a*a,2)}, so √${decS(a*a,2)} = ${v.as}.`}}
+ const a=ri(1,9),v=decV(a,2);return{q:`√${decS(a*a,4)} = ?`,...v,u:'',ex:`${a}² = ${a*a}, and the root has half as many decimal places (4 → 2): √${decS(a*a,4)} = ${v.as}.`}}
+
+/* simplest radical form: √24, √2 · √8, 3√2 · 5√6, √50 ÷ √2 */
+function paRad(t){const k=ri(0,t-1),SF=[2,3,5,6,7];
+ if(k===0){const c=ri(2,t<2?5:7),r=pick(SF),e=ex(1,c*c*r);return{q:`√${c*c*r} = ?`,...e,u:'',ex:`${c*c*r} = ${c*c} × ${r}, and √${c*c} = ${c}: √${c*c*r} = ${e.as}.`}}
+ if(k===1){const p=pick([2,3,5,6]),q=pick([2,3,6,8,12,18].filter(x=>x!==p)),e=ex(1,p*q);return{q:`√${p} · √${q} = ?`,...e,u:'',ex:`√${p} · √${q} = √${p*q} = ${e.as}.`}}
+ if(k===2){const a=ri(2,6),b=ri(2,6),p=pick([2,3,5]),q=pick([2,3,6,10].filter(x=>x!==p)),e=ex(a*b,p*q);return{q:`${a}√${p} · ${b}√${q} = ?`,...e,u:'',ex:`Outside × outside, inside × inside: ${a*b}√${p*q} = ${e.as}.`}}
+ if(Math.random()<.5){const r=pick([2,3,5]),c=ri(2,6),e=ex(c);return{q:`√${c*c*r} ÷ √${r} = ?`,...e,u:'',ex:`√${c*c*r} ÷ √${r} = √${c*c} = ${c}.`}}
+ const r=pick([2,3]),m=ri(1,3),n=ri(2,4),e=ex(m+n,r);return{q:`√${m*m*r} + √${n*n*r} = ?`,...e,u:'',ex:`√${m*m*r} = ${ex(m,r).as} and √${n*n*r} = ${ex(n,r).as}: like radicals add to ${e.as}.`}}
+
+const PALG_TOP=[
+ {id:'pafr',u:1,c:'a/b',n:'Fraction arithmetic',f:paFr,pk:'Monkeys share bananas in thirds without a fight.'},
+ {id:'pazero',u:1,c:'0',n:'Zero in fractions',f:paZero,pk:'No monkey ever divides by zero again.'},
+ {id:'paof',u:1,c:'%',n:'Fractions and percents of a number',f:paOf,pk:'Tips calculated before the bill arrives.'},
+ {id:'paconv',u:1,c:'↔',n:'Fractions, decimals and percents',f:paConv,pk:'3/8, 0.375 and 37.5% are recognized as the same banana.'},
+ {id:'padm',u:2,c:'×',n:'Multiplying decimals',f:paDm,pk:'Decimal points land in the right place.'},
+ {id:'padd',u:2,c:'÷',n:'Dividing decimals',f:paDd,pk:'Divisors are made whole before anything else.'},
+ {id:'pasq',u:3,c:'√',n:'Square roots',f:paSq,pk:'√0.25 is 0.5, not 0.05. Every time.'},
+ {id:'parad',u:3,c:'a√b',n:'Simplifying radicals',f:paRad,pk:'Perfect squares are pulled out on sight.'}];
 /* ---------- end of extra packs ---------- */
 const GEO_TOP=[
  {id:'ang',u:1,c:'1B–1D',n:'Angles and transformations',f:t=>mixG(t,gAng,t=>Math.random()<.45?yAng(t)||xAng(t):xAng(t),.55),pk:'Monkeys stop typing angles bigger than 360°.'},
@@ -1170,7 +1248,8 @@ const GEO_TOP=[
 const PACKS={
  geo:{n:'Honors Geometry',units:{1:'Constructions and rigid transformations',2:'Congruence',3:'Similarity',4:'Right triangle trigonometry',5:'Solid geometry',6:'Coordinate geometry',7:'Circles'},def:[1,2,3],top:GEO_TOP},
  pcr:{n:'Pre-Calculus Readiness',units:{1:'Review: real numbers and exponents (0.1–0.2)',2:'PR.1 Polynomials (0.3)',3:'PR.2 Factoring completely (0.4)',4:'PR.3 Rational expressions (0.5)',5:'PR.4 Radicals and rational exponents (0.6–0.7)',6:'PR.5 Complex numbers (0.8)'},ul:{1:'0.1–0.2',2:'PR.1',3:'PR.2',4:'PR.3',5:'PR.4',6:'PR.5'},def:[1,2,3,4,5,6],top:PCR_TOP},
- facts:{n:'Basic Math Facts',units:{1:'Adding and subtracting',2:'Multiplying and dividing',3:'Integers (negative numbers)',4:'Order of operations'},def:[1,2],top:FACT_TOP}};
+ facts:{n:'Basic Math Facts',units:{1:'Adding and subtracting',2:'Multiplying and dividing',3:'Integers (negative numbers)',4:'Order of operations'},def:[1,2],top:FACT_TOP},
+ palg:{n:'Pre-Algebra',units:{1:'Fractions and percents',2:'Decimals',3:'Square roots and radicals'},ul:{1:'Fractions',2:'Decimals',3:'Radicals'},def:[1,2,3],top:PALG_TOP}};
 const ALLTOP=Object.values(PACKS).flatMap(p=>p.top),topOf=id=>ALLTOP.find(t=>t.id===id);
 let TOP=PACKS.geo.top,UNITS=PACKS.geo.units;
 const seeded=(seed,f)=>{const r0=Math.random;let a=seed>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=r0}};

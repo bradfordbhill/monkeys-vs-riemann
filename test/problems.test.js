@@ -8,7 +8,7 @@ const h = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
 const grab = re => { const m = h.match(re); assert.ok(m, 'missing ' + re); return m[0]; };
 const code = [/const ri=\(a,b\)=>[^\n]*/, /const nm=n=>[^\n]*/, /const gcd=[^\n]*/, /function sqf[^\n]*/, /function ex\(c[^\n]*/, /const r1=[^\n]*/,
   /const chq=[^\n]*/, /function parse\(s\)[^\n]*/, /\/\* -{10} Pre-Calculus Readiness pack[\s\S]*?\/\* -{10} end of extra packs -{10} \*\//].map(grab).join('\n');
-const G = new Function(code + ';return {PCR_TOP,FACT_TOP,parse,sqf,gcd}')();
+const G = new Function(code + ';return {PCR_TOP,FACT_TOP,PALG_TOP,parse,sqf,gcd}')();
 
 /* ---- a tiny evaluator over complex numbers for the game's plain-text math ---- */
 const C = (re, im = 0) => ({ re, im });
@@ -59,6 +59,7 @@ function exprOf(q) {
 }
 const vEval = q => { const m = q.match(/^Evaluate (.*?) when x = (\S+) and y = (\S+?)\.$/); if (!m) return null; const n = t => +t.replace('−', '-'); return evaluate(m[1].replace(/·/g, '·'), { x: n(m[2]), y: n(m[3]), h: 0 }); };
 
+const words = q => q.replace(/ of /g, ' × ').replace(/%/g, '/100');
 function checkTyped(p, tag) {
   assert.ok(Number.isFinite(p.a), tag + ' answer is not a number');
   const typed = (p.as || nm(p.a)).replace('−', '-'), u = G.parse(typed); /* players type an ASCII minus */
@@ -67,8 +68,8 @@ function checkTyped(p, tag) {
   assert.ok(!(u.rad && G.sqf(u.r)[0] > 1), `${tag}: answer ${typed} is not in simplest radical form`);
   assert.ok(!(u.d > 1 && Number.isInteger(u.c) && G.gcd(u.c, u.d) > 1), `${tag}: answer ${typed} is not reduced`);
   let want = null;
-  if (/ = \?$/.test(p.q)) want = evaluate(p.q.replace(/ = \?$/, ''), {});
-  else if (/^\? |\?/.test(p.q) && / = /.test(p.q)) { const [l, r] = p.q.replace('?', '(' + p.a + ')').split(' = '); assert.ok(close(evaluate(l, {}), evaluate(r, {})), `${tag}: ${p.q} with ${p.a}`); return; }
+  if (/ = \?$/.test(p.q)) want = evaluate(words(p.q.replace(/ = \?$/, '')), {});
+  else if (/^\? |\?/.test(p.q) && / = /.test(p.q)) { const [l, r] = words(p.q.replace('?', '(' + p.a + ')')).split(' = '); assert.ok(close(evaluate(l, {}), evaluate(r, {})), `${tag}: ${p.q} with ${p.a}`); return true; }
   else want = vEval(p.q) || (exprOf(p.q) ? evaluate(exprOf(p.q), {}) : null);
   if (want) assert.ok(close(C(p.a), want), `${tag}: "${p.q}" is ${want.re}${want.im ? '+' + want.im + 'i' : ''}, answer says ${p.a}`);
   return !!want;
@@ -77,16 +78,17 @@ const nm = n => n < 0 ? '−' + (-n) : '' + n;
 function checkChoice(p, tag) {
   assert.equal(p.ch.length, 4, tag + ' needs 4 choices'); assert.equal(new Set(p.ch).size, 4, `${tag}: repeated choice in ${p.ch.join(' | ')}`);
   assert.ok(p.a >= 0 && p.a < 4);
-  const e = exprOf(p.q), right = p.ch[p.a];
+  const e = / = \?$/.test(p.q) ? p.q.replace(/ = \?$/, '') : exprOf(p.q), right = p.ch[p.a];
+  if (right === 'Undefined') { assert.throws(() => evaluate(e, points[0]), /÷0/, `${tag}: says undefined but has a value`); return true; }
   if (!e || /[ᵃᵇ]/.test(e + right) || /Prime/.test(right)) return false;
   assert.ok(same(e, right), `${tag}: "${p.q}" ≠ right choice ${right}`);
   /* "factor completely" may offer an equal but less factored choice; anything else equal to the question is a second right answer */
   const fs = x => (x.match(/\([^()]*\)[²³]?|^[^(]+/g) || []).sort().join('·');
-  for (const w of p.ch) if (w !== right && !/Prime/.test(w)) { let eq = false; try { eq = same(e, w) } catch (_) { } assert.ok(!eq || /^Factor completely/.test(p.q) && fs(w) !== fs(right), `${tag}: wrong choice ${w} also equals "${e}"`); }
+  for (const w of p.ch) if (w !== right && !/Prime|Undefined/.test(w)) { let eq = false; try { eq = same(e, w) } catch (_) { } assert.ok(!eq || /^Factor completely/.test(p.q) && fs(w) !== fs(right), `${tag}: wrong choice ${w} also equals "${e}"`); }
   return true;
 }
 
-for (const [pack, TOP] of [['pcr', G.PCR_TOP], ['facts', G.FACT_TOP]])
+for (const [pack, TOP] of [['pcr', G.PCR_TOP], ['facts', G.FACT_TOP], ['palg', G.PALG_TOP]])
   for (const tp of TOP) test(`${pack} · ${tp.n}`, () => {
     let n = 0, checked = 0; const qs = new Set();
     for (let t = 1; t <= 4; t++) for (let k = 0; k < 1500; k++) {

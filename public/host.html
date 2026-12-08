@@ -239,7 +239,10 @@ const PACKS={
   quick:[['Taught in class (PR.1–PR.5)',u=>u>=2],['Independent review (0.1–0.2)',u=>u===1]]},
  facts:{n:'Basic Math Facts',units:{1:'Adding and subtracting',2:'Multiplying and dividing',3:'Integers (negative numbers)',4:'Order of operations'},
   top:[['fadd','Addition',1,'+'],['fsub','Subtraction',1,'−'],['fmul','Multiplication',2,'×'],['fdiv','Division',2,'÷'],['fiad','Adding and subtracting integers',3,'±'],['fimd','Multiplying and dividing integers',3,'×÷'],['fmix','Order of operations',4,'( )']],
-  quick:[['Whole numbers',u=>u<=2],['Integers',u=>u>=3]]}};
+  quick:[['Whole numbers',u=>u<=2],['Integers',u=>u>=3]]},
+ palg:{n:'Pre-Algebra',units:{1:'Fractions and percents',2:'Decimals',3:'Square roots and radicals'},ul:1,
+  top:[['pafr','Fraction arithmetic',1,'a/b'],['pazero','Zero in fractions',1,'0'],['paof','Fractions and percents of a number',1,'%'],['paconv','Fractions, decimals and percents',1,'↔'],['padm','Multiplying decimals',2,'×'],['padd','Dividing decimals',2,'÷'],['pasq','Square roots',3,'√'],['parad','Simplifying radicals',3,'a√b']],
+  quick:[]}};
 /* the pack this game uses: TOP is [name, unit] per topic, TIDS the ids, CODES the curriculum codes */
 let PK='',TOP,UNITS,TIDS,CODES,QUICK;
 function setPack(id){PK=PACKS[id]?id:'geo';const p=PACKS[PK];TOP=p.top.map(t=>[t[1],t[2]]);TIDS=p.top.map(t=>t[0]);CODES=p.top.map(t=>t[3]);UNITS=p.units;QUICK=p.quick||[];$('uPk').textContent=Object.keys(PACKS).length>1?': '+p.n:''}

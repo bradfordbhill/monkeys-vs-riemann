@@ -24,10 +24,11 @@ In solo play the ⏸ button in the top bar pauses the game: typing, ferrying, si
 
 ## Courses (topic packs)
 
-The game has three courses. Each is its own set of units, topics and problem generators:
+The game has four courses. Each is its own set of units, topics and problem generators:
 
 - **Honors Geometry** (the default): units 1–7, below.
 - **Pre-Calculus Readiness**: Chapter 0, packet sections 0.1–0.8, one topic per RDY problem type on Tests A/B (evaluating, integer exponents, polynomial operations, special products, factoring completely, rational expressions, complex fractions, radicals, rationalizing, rational exponents, complex numbers). Answers are simplified exact forms: numbers, fractions and square-root radicals are typed; anything with variables, cube roots or i is multiple choice, where each wrong choice is a classic slip (for factoring, a correct but incomplete factorization).
+- **Pre-Algebra**: quick on-sight math for high schoolers, no pen, paper or calculator: fraction arithmetic (including (3/4)/(5/6) and reciprocals), zero in fractions (multiple choice with Undefined), fractions and percents of a number, converting fractions, decimals and percents, multiplying and dividing decimals (0.05 × 0.07), square roots of fractions and decimals (√0.25, √(4/9)) and simplifying radicals (√24, 3√2 · 5√6).
 - **Basic Math Facts**: addition, subtraction, multiplication, division, integers and order of operations, all with whole-number answers. Addition and subtraction go from single digits (★) to two-digit numbers with carrying and borrowing (★★★★); multiplication and division go from facts to 5 (★) to the 12s–19s tables (★★★★).
 
 In solo play, the course is picked on the Mastery tab. **Switching course erases all progress** after a warning, so mastery earned in an easy course can't carry over to a hard one. In a class game the teacher picks the course on the host screen before starting the game, and every student plays it.
