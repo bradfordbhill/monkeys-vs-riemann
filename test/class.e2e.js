@@ -45,7 +45,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   const { key } = await teacher.evaluate(() => JSON.parse(localStorage.getItem('monkeys-host')));
 
   // Students open site/CODE on their own devices (separate contexts = separate localStorage).
-  const pages = await Promise.all(STUDENTS.map(async name => {
+  const pages = await Promise.all(STUDENTS.map(async (name, i) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(() => localStorage.setItem('monkeys-intro', '1'));
     const pg = await ctx.newPage();
@@ -54,6 +54,8 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     await pg.waitForSelector('#clsOv.on #jCode');
     assert.equal(await pg.inputValue('#jCode'), code, `${name}: code is pre-filled`);
     await pg.fill('#jName', name);
+    await pg.click(`#jForm .avm button[data-m="${i}"]`); // student i picks monkey i, colour 2
+    await pg.click('#jForm .avc button[data-c="2"]');
     await pg.click('#jGo');
     await pg.waitForURL(u => u.search === '?c=' + code);
     await pg.waitForFunction(() => /^#\d+\/\d+$/.test(document.getElementById('clsT').textContent), null, { timeout: 15e3 });
@@ -66,11 +68,28 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   const st = await post(srv.base, 'host/state', { code, key });
   assert.deepEqual(st.body.players.map(p => p.name).sort(), [...STUDENTS].sort());
   assert.ok(st.body.players.every(p => p.online), 'every student is syncing');
+  for (const [i, name] of STUDENTS.entries()) assert.equal(st.body.players.find(p => p.name === name).av, i * 6 + 2, `${name}'s avatar`);
+  assert.equal(await teacher.locator('#grid .tile .avt').count(), STUDENTS.length, 'avatars on the teacher board');
 
   // A duplicate name is refused, and the teacher's pause reaches students.
   assert.equal((await post(srv.base, 'join', { code, name: 'ada' })).status, 409);
   await post(srv.base, 'host/cmd', { code, key, cmd: 'pause', on: true });
   await pages[0].waitForSelector('#clsPause.on', { timeout: 10e3 });
+  await post(srv.base, 'host/cmd', { code, key, cmd: 'pause', on: false });
+
+  // End session: podium with the top 3 and a report row for every student; students see their final place.
+  teacher.once('dialog', d => d.accept());
+  await teacher.click('#bEnd');
+  await teacher.waitForSelector('#podium.on');
+  assert.equal(await teacher.locator('#pod .pn:not(:empty)').count(), 3, 'three students on the podium');
+  assert.equal(await teacher.locator('#pod .avt').count(), 3, 'podium avatars');
+  const rows = await teacher.locator('#rep tbody tr').allTextContents();
+  assert.equal(rows.length, STUDENTS.length, 'one report row per student');
+  for (const n of STUDENTS) assert.ok(rows.some(r => r.includes(n)), `${n} in the report`);
+  const [dl] = await Promise.all([teacher.waitForEvent('download'), teacher.click('#pCsv')]);
+  const csv = require('fs').readFileSync(await dl.path(), 'utf8').trim().split('\n');
+  assert.equal(csv.length, STUDENTS.length + 1, 'CSV has a header and a row per student');
+  await pages[1].waitForFunction(() => document.getElementById('cH').textContent === 'Time!', null, { timeout: 10e3 });
 
   // A wrong code gives a clear message instead of "Not found".
   const lost = await (await browser.newContext()).newPage();
