@@ -5,7 +5,7 @@ const h = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
 const lib = h.match(/<script>\/\*! break_eternity[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g, '');
 const grab = re => { const m = h.match(re); assert.ok(m, 'missing ' + re); return m[0]; };
 const F = new Function('window', 'S', lib + ';const Decimal=window.Decimal;' +
-  [/const SUF=\[[^\n]*/, /const dec=x=>[^\n]*/, /function expStr[^\n]*/, /function fmtD[^\n]*/, /const saveD=[^\n]*/, /const LIFT=[^\n]*/, /function fmt\(n\)[^\n]*/, /function fmtN\(n\)[^\n]*/].map(grab).join('\n') +
+  [/const SUF=\[[^\n]*/, /const dec=x=>[^\n]*/, /function expStr[^\n]*/, /function fmtD[^\n]*/, /const saveD=[^\n]*/, /let exC=[^\n]*/, /const LIFT=[^\n]*/, /function fmt\(n\)[^\n]*/, /function fmtN\(n\)[^\n]*/].map(grab).join('\n') +
   ';return {fmt,saveD,loadD,big:dec,Decimal}')({}, { numf: 'short' });
 const { fmt, big, saveD, loadD, Decimal } = F;
 
@@ -24,11 +24,18 @@ test('past 1e308: mantissa and exponent, then stacked exponents, then towers', (
 });
 test('in Era II amounts are shown raised to the Insight exponent', () => {
   const G = new Function('window', 'S', lib + ';const Decimal=window.Decimal;' +
-    [/const SUF=\[[^\n]*/, /const dec=x=>[^\n]*/, /function expStr[^\n]*/, /function fmtD[^\n]*/, /const LIFT=[^\n]*/, /function fmt\(n\)[^\n]*/, /function fmtN\(n\)[^\n]*/].map(grab).join('\n') +
+    [/const SUF=\[[^\n]*/, /const dec=x=>[^\n]*/, /function expStr[^\n]*/, /function fmtD[^\n]*/, /let exC=[^\n]*/, /const LIFT=[^\n]*/, /function fmt\(n\)[^\n]*/, /function fmtN\(n\)[^\n]*/].map(grab).join('\n') +
     ';return fmt')({}, { numf: 'short', ex: 2 });
   assert.equal(G(1e100), '1.00e200');
   assert.equal(G(1e200), '1.00e400');
   assert.equal(G(1234), '1.23K'); // counts stay as they are
+});
+test('in Era III the exponent is a tower, 10↑↑H', () => {
+  const G = new Function('window', 'S', lib + ';const Decimal=window.Decimal;' +
+    [/const SUF=\[[^\n]*/, /const dec=x=>[^\n]*/, /function expStr[^\n]*/, /function fmtD[^\n]*/, /let exC=[^\n]*/, /const LIFT=[^\n]*/, /function fmt\(n\)[^\n]*/, /function fmtN\(n\)[^\n]*/].map(grab).join('\n') +
+    ';return fmt')({}, { numf: 'short', ex: 420, tH: 4.53 });
+  assert.match(G(1e255), /^10↑↑5\.5\d$/);
+  assert.equal(G(250), '250');
 });
 test('saves round-trip, and bad values fall back', () => {
   assert.ok(loadD(saveD(big('ee45'))).eq(big('ee45')));

@@ -308,7 +308,7 @@ function mkTile(p){const el=document.createElement('div');el.className='tile';el
 
 function flash(T,c){T.el.classList.remove('okf','badf','pubf');void T.el.offsetWidth;T.el.classList.add(c)}
 function diff(T,p){const a=T.p.st,b=p.st;if(T.p===p)return;
- if((b.prob||0)>(a.prob||0)){flash(T,'pubf');SND.pub();feed(`<b></b> moved on to ${b.prob>=7?'Hilbert problem '+(b.prob-6):'Millennium Problem '+(b.prob+1)}`,p.name,SCOL[8]);confetti(80)}else if(b.stage>a.stage){flash(T,'pubf');SND.pub();feed(`<b></b> published Lemma ${b.stage}${b.stage>=8?': the Riemann Hypothesis!':': '+ST[b.stage-1][0]}`,p.name,SCOL[b.stage]);if(b.stage>=8)confetti(160)}
+ if((b.prob||0)>(a.prob||0)){flash(T,'pubf');SND.pub();feed(`<b></b> moved on to ${b.prob>=17?'large-number problem '+(b.prob-16):b.prob>=7?'Hilbert problem '+(b.prob-6):'Millennium Problem '+(b.prob+1)}`,p.name,SCOL[8]);confetti(80)}else if(b.stage>a.stage){flash(T,'pubf');SND.pub();feed(`<b></b> published Lemma ${b.stage}${b.stage>=8?': the Riemann Hypothesis!':': '+ST[b.stage-1][0]}`,p.name,SCOL[b.stage]);if(b.stage>=8)confetti(160)}
  else if(b.solved>a.solved)flash(T,'okf');else if(b.wrong>a.wrong)flash(T,'badf');
  if((b.mom||0)>=MOMFULL&&(a.mom||0)<MOMFULL)feed(`<b></b> hit full momentum`,p.name,'#ffd23f');
  if(b.dis&&!a.dis)feed(`<b></b>'s monkeys got distracted`,p.name,'#9fb8a8');
