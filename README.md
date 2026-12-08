@@ -143,6 +143,17 @@ A headless port of the economy with a payback-optimising bot (12 runs per player
 
 Fast (12 s, 95%) and slow (35 s, 75%) players finish in about 12 and 40 minutes, unchanged. Finish time is set by mastery: about 55 right answers unlock lemma 8 at every skill level.
 
+## Era II: Hilbert's program
+
+After the seven Millennium Problems come ten of Hilbert's 23 problems (the 1st, 3rd, 7th, 8th, 10th, 12th, 13th, 16th, 18th and 23rd), each a new paper with its own lemmas.
+
+- **The Insight exponent E** (`S.ex`, starting at 1). Everything the lab makes (bananas, pages, prices, goals) is shown raised to the power E, so the numbers on screen grow like 10^(10^x). Under the hood the economy is unchanged and only the display is lifted, so every comparison and price stays as it was.
+- **Only right answers raise E:** each one multiplies E by 1 + `EXG` × w, with `EXG` = 0.0175 and w = 1, 1.25, 1.5 or 2 for ★ to ★★★★. Bananas can't buy exponent.
+- **Each lemma needs a little more E.** Hilbert problem h needs E = 1.83^h (`EXR`), reached in eight even steps on a log scale, one per lemma. This takes the place of the seminar gate. The Proof tab shows an Insight bar.
+- **No banking ahead:** once E passes the current problem's target, further gains count a tenth. About 23 right answers a problem at ★★★, 17 at ★★★★, so Era II takes a typical student about 1½ hours.
+- **Review due:** a topic with no right answer for two proved problems shows ⏰ review due in the Mastery tab. Mixed practice serves it first, and a right answer on it counts double toward E. Mastery levels never drop.
+- **Mixed practice earns full credit;** a single-topic focus earns half. This rewards spaced, interleaved practice, which beats blocked practice on delayed tests in classroom trials ([Rohrer & Hartwig, 2023](https://www.unh.edu/teaching-learning-resource-hub/sites/default/files/media/2023-06/itow-spaced-and-interleaved-mathematics-practice-rohrer-hartwig.pdf)).
+
 ## Big numbers
 
 The late game will pass 1.8 × 10³⁰⁸, the largest number a JavaScript double can hold. The game inlines [break_eternity.js](https://github.com/Patashu/break_eternity.js) (MIT, 48 KB) as `Decimal` for those values. The economy itself stays in ordinary numbers; only scales, lifetime totals and the display need `Decimal`.
