@@ -14,6 +14,7 @@ const PACKS = {
   geo: { ids: ['ang', 'cong', 'quad', 'sim', 'pyt', 'spec', 'trig', 'uc', 'law', 'vol', 'coord', 'circ'], units: [1, 2, 3, 4, 5, 6, 7] },
   pcr: { ids: ['rdyeval', 'rdyexp', 'rdypoly', 'rdyspec', 'rdyfac', 'rdyrat', 'rdycfr', 'rdyrad', 'rdyrtz', 'rdyrxp', 'rdycx'], units: [1, 2, 3, 4, 5, 6] },
   facts: { ids: ['fadd', 'fsub', 'fmul', 'fdiv', 'fiad', 'fimd', 'fmix'], units: [1, 2, 3, 4] },
+  palg: { ids: ['pafr', 'pazero', 'paof', 'paconv', 'padm', 'padd', 'pasq', 'parad'], units: [1, 2, 3] },
 };
 const packOf = r => PACKS[r.pack] || PACKS.geo;
 
