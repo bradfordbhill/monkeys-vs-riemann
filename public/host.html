@@ -65,6 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lsclock .t.low{color:var(--bad);animation:blink .5s infinite}
 .lsclock .ab{flex:1;display:grid;gap:4px;font:700 15px Silkscreen;color:var(--dim)}
 .lsclock .bar{height:14px;background:#0007;border-radius:4px;overflow:hidden}.lsclock .bar i{display:block;height:100%;background:var(--rev);transition:width .4s}
+.evopt{display:flex;gap:10px;align-items:flex-start;max-width:560px;margin:4px auto 10px;text-align:left;color:var(--dim);font-size:15px;line-height:1.35;cursor:pointer}.evopt input{width:20px;height:20px;flex:none;margin-top:1px}
 .lsbtn{display:flex;gap:8px;flex-wrap:wrap}.lsbtn .big{margin:0;min-height:46px;font-size:15px}.lsbtn .ghost{min-height:46px}
 .lsres{background:var(--board);border:3px solid var(--ban);border-radius:10px;padding:12px 14px;animation:evin .5s cubic-bezier(.2,1.5,.4,1)}
 .lsres .ans{font:700 clamp(22px,2.4vw,38px) Rubik;color:var(--ok)}
@@ -186,6 +187,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <h1>Monkeys vs. Riemann</h1>
  <p class="px" style="color:var(--rev)">Teacher screen</p>
  <p id="sIntro">Start a class game, then put this screen on the projector. Students go to the link on the board (the site address followed by the code), or open the game, tap <b>Join class</b> and type the code. Up to 36 players.</p>
+ <label class="evopt" id="sEvL" hidden><input type="checkbox" id="sEv"> Interruption events: the janitor, the broken coffee machine, Reviewer 2 and photo-ops. Off keeps the class focused on problems.</label>
  <div id="sBtns"><button class="big" id="sLive" hidden>Start a class game</button><button class="big alt" id="sDemo">Preview with 36 demo students</button></div>
  <p class="err" id="sErr" role="alert"></p>
 </div></div>
@@ -473,11 +475,11 @@ requestAnimationFrame(frame);
 
 /* ---------- start ---------- */
 $('sDemo').onclick=()=>startBoard(Demo());
-$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const j=await api('host/create',{});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
+$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const j=await api('host/create',{ev:$('sEv').checked});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
 if(/[?&]demo\b/.test(location.search))startBoard(Demo());
-else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;
+else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sEvL').hidden=false;
   const s=JSON.parse(localStorage.getItem('monkeys-host')||'null');
-  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
+  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sEvL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
    const nb=document.createElement('button');nb.className='big alt';nb.textContent='New game';nb.onclick=async()=>{localStorage.removeItem('monkeys-host');location.reload()};$('sBtns').insertBefore(nb,$('sDemo'));$('sDemo').hidden=true}catch(e){localStorage.removeItem('monkeys-host')}})
  .catch(()=>{$('sIntro').innerHTML='Real class games need the game running on a class server (a hosted copy of this site). You can still preview the teacher screen with simulated students.'});
 }
