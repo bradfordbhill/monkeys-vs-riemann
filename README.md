@@ -107,6 +107,26 @@ What changed:
 
 The top bar counts the real words your monkeys have typed by accident, across every problem: about 4 per page of gibberish (`WPP`). Next to it, the latest find flashes by. Once in a while it's a rare one in pink, like BANANA! or SONNET!
 
+## Cozy corner
+
+The workshop is a place to hang out, not just a factory. None of this changes the economy.
+
+- **Pet a monkey:** click one at its desk. It hops, hearts float up, and the stats panel counts your pets.
+- **The workshop cat:** naps on the rug. Click it for a purr.
+- **Furniture:** drag it anywhere. Rugs lie under the desks; everything else is drawn in depth order with them. Click a piece for a little reaction; the radio toggles its music notes.
+
+| Unlocks at | Furniture |
+|---|---|
+| Start | Rug, workshop cat, potted fern, banana bowl |
+| Lemma 2 | Floor lamp (it glows at night) |
+| Lemma 3 | Beanbag |
+| Lemma 4 | Radio |
+| Lemma 5 | Fishbowl |
+| Lemma 6 | Welcome mat |
+| Lemma 7 | Ball of yarn |
+
+Everything is unlocked from your second problem on. Positions are saved as fractions of the floor, so they stay put as the workshop grows, and they carry over to new problems.
+
 ## Wishlist
 
 - A personnel file for every monkey: a name from a list of about 200 (Mr. Bubbles, Fuzzy, Silly Goober, Bart …), hire date, lines typed and escape attempts. Grad students and the other academics get the same, with their own stats.

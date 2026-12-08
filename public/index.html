@@ -28,7 +28,7 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .bar{height:8px;background:#26372f;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--rev)}
 .bar.m i{background:var(--ok)}
 .room{grid-column:1;position:relative;height:clamp(150px,29vh,290px);background:#101a2c;border-bottom:2px solid #000;overflow:hidden;touch-action:manipulation}
-#cv{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:pointer}
+#cv{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:pointer;touch-action:none}
 .tick{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;overflow:hidden;background:rgba(0,0,0,.6);padding:2px 10px;font:13px 'Courier Prime',monospace;color:#e9e4d0;pointer-events:none}
 .tick span{flex:none;white-space:pre}
 .tick.hot span{animation:tkj .12s steps(2) infinite;color:#fff3c4}.tick.mad span{animation-duration:.07s;color:#ffd9a8;text-shadow:0 0 4px rgba(255,140,60,.6)}
@@ -1077,6 +1077,9 @@ function tn(f,d,o={}){const a=au();if(!a)return;const t=a.currentTime+(o.at||0),
 function nz(d,o={}){const a=au();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}const t=a.currentTime+(o.at||0),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;s.loop=true;f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||2000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);f.Q.value=o.q||1;const v=o.v??.2;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random()*.5);s.stop(t+d+.03)}
 const NT=n=>440*2**((n-69)/12);
 const SND={
+ pet:()=>{tn(NT(84),.09,{type:'triangle',v:.12});tn(NT(88),.14,{type:'triangle',v:.1,at:.07})},
+ purr:()=>{tn(55,.7,{type:'sawtooth',v:.05,vib:22,atk:.1});nz(.6,{ft:'lowpass',f:300,v:.06})},
+ tuck:()=>{nz(.06,{f:900,v:.08});tn(NT(60),.06,{type:'sine',v:.08})},
  key:k=>{tn(520+(('0123456789'.indexOf(k)+1)||5)*45,.05,{v:.07});nz(.03,{f:4200,v:.05})},
  ok:s=>{const b=72+Math.min(12,s);[0,4,7,12].forEach((n,i)=>tn(NT(b+n),.16,{type:'triangle',v:.22,at:i*.065}));tn(NT(b+19),.45,{type:'sine',v:.12,at:.26});nz(.25,{ft:'highpass',f:7000,v:.05,at:.26})},
  bad:()=>{[67,66,65].forEach((n,i)=>tn(NT(n-12),.3,{type:'sawtooth',v:.13,at:i*.32}));tn(NT(52),1.1,{type:'sawtooth',v:.14,at:.96,vib:6})},
@@ -1351,7 +1354,7 @@ function renderProof(){
  updProof();
 }
 function updProof(){
- $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Real words typed by accident',fmt(Math.floor(wordsTyped()))],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages sifted',fmt(S.revRun||0)],['Usable sentences found',fmt(finds(S.revRun||0))],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Real words typed by accident',fmt(Math.floor(wordsTyped()))],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages sifted',fmt(S.revRun||0)],['Usable sentences found',fmt(finds(S.revRun||0))],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Monkeys petted',S.pets||0],['Cat pets',S.catPets||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;if($('pfind')){const nf=finds(S.proof);$('pfind').textContent=`Manuscript: ${fmt(nf)} usable sentence${nf===1?'':'s'} found so far (about 1 in every ${fmt(Math.round(120/coher()))} pages).`}$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
 $('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.proof=Math.max(0,S.proof-goal(S.stage));S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();if(!S.prob&&S.stage<=6)setTimeout(()=>toast(`Harder lemmas, pricier upgrades: upgrades now cost ×${priceRamp().toFixed(1)} what they did at the start. Hiring prices don’t change when you publish.`),2500);
  if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.revRun||0)} pages sifted (${fmt(finds(S.revRun||0))} usable sentences) and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
@@ -1385,12 +1388,77 @@ $('rsYes').onclick=()=>{wiping=true;try{localStorage.removeItem(KEY);localStorag
 /* ---------- golden bananas and tapping ---------- */
 const room=$('room');let goldAt=performance.now()+ri(25,45)*1000,goldEnd=0;
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
+/* ---------- cozy corner: pet the monkeys, pet the cat, and arrange the workshop's furniture ----------
+ Purely for fun: nothing here changes the economy. Furniture positions are stored as fractions of the floor (0–1),
+ so they stay put as the workshop grows, and they survive a new problem. Rugs lie under the desks; everything else stands on top. */
+var MPK=[],RISO=null,DHIT=[],DQ=[],HRT=[],PETT={},DRAG=null,RADIO=1;
+const petY=(k,t)=>{const p=t-(PETT[k]??-9);return p<0||p>.5?0:-Math.round(Math.abs(Math.sin(p/.5*Math.PI*2))*3)};
+const DECO=[
+ {id:'rug',n:'Rug',s:0,u:[.5,.55],flat:1},
+ {id:'cat',n:'Workshop cat',s:0,u:[.42,.6]},
+ {id:'plant',n:'Potted fern',s:0,u:[.08,.9]},
+ {id:'bowl',n:'Banana bowl',s:0,u:[.92,.1]},
+ {id:'lamp',n:'Floor lamp',s:1,u:[.1,.1]},
+ {id:'bean',n:'Beanbag',s:2,u:[.88,.55]},
+ {id:'radio',n:'Radio',s:3,u:[.1,.5]},
+ {id:'fish',n:'Fishbowl',s:4,u:[.6,.92]},
+ {id:'mat',n:'Welcome mat',s:5,u:[.85,.88],flat:1},
+ {id:'yarn',n:'Ball of yarn',s:6,u:[.3,.75]}];
+const decoOn=d=>S.prob>0||(S.medals||0)>0||S.stage>=d.s;
+const decoU=d=>{const v=S.deco&&S.deco[d.id];return Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)?v:d.u};
+function decoCheck(){if(!S.deco||typeof S.deco!=='object')S.deco={};const n=DECO.filter(decoOn).length;if(S.decoN===undefined){S.decoN=n;return}if(n>S.decoN){const d=DECO.filter(decoOn)[n-1];S.decoN=n;toast(`New for the workshop: ${d.n.toLowerCase()}. Drag it anywhere you like.`,1)}}
+function heart(x,y,col){rect(x-2,y-1,2,1,col);rect(x+1,y-1,2,1,col);rect(x-2,y,5,1,col);rect(x-1,y+1,3,1,col);rect(x,y+2,1,1,col)}
+function heartsDraw(t){HRT=HRT.filter(h=>t-h.t<1.3);for(const h of HRT){const k=(t-h.t)/1.3;c2.globalAlpha=1-k*k;heart(h.x+Math.round(Math.sin(k*9+h.s)*2),h.y-k*16,h.c||'#ff7bb0');c2.globalAlpha=1}}
+function decoDraw(iso,N,t,flat){if(flat)DHIT=[];const L=DECO.filter(d=>decoOn(d)&&!!d.flat===!!flat).map(d=>{const u=decoU(d),x=.3+u[0]*(N-.6),y=.3+u[1]*(N-.6);return[d,x,y]}).sort((a,b)=>a[1]+a[2]-b[1]-b[2]);
+ if(!flat){DQ=L.map(q=>[...q,iso,t]);return}for(const[d,x,y]of L)decoOne(d,x,y,iso,t,1)}
+/* standing furniture is drawn in depth order with the desks, so a lamp at the back hides behind the monkeys in front of it */
+function decoUpto(dep){while(DQ.length&&DQ[0][1]+DQ[0][2]<dep){const q=DQ.shift();decoOne(q[0],q[1],q[2],q[3],q[4],0)}}
+function decoOne(d,x,y,iso,t,flat){{const p=iso(x,y).map(Math.round),X=p[0],Y=p[1],lift=DRAG&&DRAG.id===d.id?-3:0,Yl=Y+lift;let bb;
+  if(d.id==='rug'){const a=iso(x-1.1,y-.8),b=iso(x+1.1,y-.8),c=iso(x+1.1,y+.8),e=iso(x-1.1,y+.8);poly([a,b,c,e],'#8a3b46');const a2=iso(x-.9,y-.6),b2=iso(x+.9,y-.6),c2_=iso(x+.9,y+.6),e2=iso(x-.9,y+.6);poly([a2,b2,c2_,e2],'#c7616b');poly([iso(x-.5,y),iso(x,y-.35),iso(x+.5,y),iso(x,y+.35)],'#f2c26b');bb=[e[0],a[1],b[0],c[1]]}
+  else if(d.id==='mat'){const a=iso(x-.6,y-.35),b=iso(x+.6,y-.35),c=iso(x+.6,y+.35),e=iso(x-.6,y+.35);poly([a,b,c,e],'#a8763e');poly([iso(x-.45,y-.2),iso(x+.45,y-.2),iso(x+.45,y+.2),iso(x-.45,y+.2)],'#c9955a');heart(X,Y,'#ff7bb0');bb=[e[0],a[1],b[0],c[1]]}
+  else if(d.id==='plant'){rect(X-3,Yl-6,6,6,'#b5562f');rect(X-3,Yl-6,6,1,'#d0703f');const sw=Math.round(Math.sin(t*1.3)*1);for(const[dx,dy,h]of[[-3,-8,5],[0,-11,8],[3,-9,6],[-1,-13,4],[2,-14,3]]){rect(X+dx+sw*(h>5?1:0),Yl+dy-h+6,1,h,'#3f9b4f');rect(X+dx-1+sw,Yl+dy-h+6,1,2,'#5bbf6b')}bb=[X-5,Yl-20,X+5,Yl+1]}
+  else if(d.id==='bowl'){rect(X-1,Yl-5,2,5,'#6b4426');rect(X-3,Yl-1,6,1,'#4a2c18');rect(X-5,Yl-8,10,3,'#e7d8b5');rect(X-4,Yl-5,8,1,'#c9b88f');rect(X-4,Yl-10,3,2,'#ffd23f');rect(X-1,Yl-11,3,2,'#ffe066');rect(X+2,Yl-10,2,2,'#ffd23f');rect(X,Yl-12,1,1,'#7a5a00');bb=[X-6,Yl-13,X+6,Yl+1]}
+  else if(d.id==='lamp'){rect(X-3,Yl-1,6,1,'#333');rect(X,Yl-20,1,19,'#555');poly([[X-5,Yl-20],[X+5,Yl-20],[X+3,Yl-26],[X-3,Yl-26]],'#f2d49b');rect(X-4,Yl-21,9,1,'#d9b878');DHIT.lamp=[X,Yl-20];bb=[X-6,Yl-27,X+6,Yl+1]}
+  else if(d.id==='bean'){c2.fillStyle='#6a5acd';c2.beginPath();c2.ellipse(X,Yl-4,8,5,0,0,7);c2.fill();c2.fillStyle='#8577e0';c2.beginPath();c2.ellipse(X-1,Yl-6,5,3,0,0,7);c2.fill();bb=[X-9,Yl-10,X+9,Yl+1]}
+  else if(d.id==='radio'){rect(X-5,Yl-7,10,7,'#7a4a2a');rect(X-4,Yl-6,5,5,'#d9c49a');for(let i=0;i<3;i++)rect(X-4,Yl-5+i*2,5,1,'#a8925e');rect(X+2,Yl-5,2,2,'#ffd23f');rect(X+3,Yl-12,1,5,'#999');
+   if(RADIO){for(let i=0;i<2;i++){const q=(t*.6+i*.5)%1;c2.globalAlpha=1-q;c2.font='bold 6px monospace';c2.fillStyle=i?'#86e3a6':'#ffd23f';c2.fillText('♪',X+4+q*6+i*2,Yl-10-q*14);c2.globalAlpha=1}}bb=[X-6,Yl-13,X+6,Yl+1]}
+  else if(d.id==='fish'){rect(X-1,Yl-4,2,4,'#6b4426');c2.fillStyle='rgba(150,210,255,.55)';c2.beginPath();c2.arc(X,Yl-9,5,0,7);c2.fill();rect(X-4,Yl-10,8,1,'rgba(255,255,255,.5)');const fx=Math.round(Math.sin(t*1.5)*2);rect(X+fx-1,Yl-8,3,2,'#ff8c2a');rect(X+fx+(Math.cos(t*1.5)>0?-2:2),Yl-8,1,2,'#ff8c2a');bb=[X-6,Yl-15,X+6,Yl+1]}
+  else if(d.id==='yarn'){c2.fillStyle='#e05a8a';c2.beginPath();c2.arc(X,Yl-3,3,0,7);c2.fill();rect(X-2,Yl-4,4,1,'#f28ab0');rect(X+3,Yl-1,4,1,'#e05a8a');bb=[X-4,Yl-7,X+7,Yl+1]}
+  else if(d.id==='cat'){const pet=t-(PETT.cat??-9)<1.4,nap=!pet&&Math.sin(t*.13)>-.6,tail=Math.round(Math.sin(t*(pet?6:1.5))*2);
+   rect(X-5,Yl-5,9,4,'#f0a050');rect(X-4,Yl-5,7,1,'#f7c27e');rect(X-2,Yl-4,1,3,'#d07a30');rect(X+1,Yl-4,1,3,'#d07a30');
+   if(nap){rect(X+3,Yl-7,4,4,'#f0a050');rect(X+3,Yl-8,1,1,'#f0a050');rect(X+6,Yl-8,1,1,'#f0a050');rect(X+4,Yl-5,2,1,'#3a2a1a');rect(X-7,Yl-3+tail*0,3,1,'#f0a050');c2.font='bold 4px monospace';c2.fillStyle='#cfe8ff';c2.fillText('z',X+7,Yl-9-(t*2%3))}
+   else{rect(X+3,Yl-9,5,5,'#f0a050');rect(X+3,Yl-10,1,1,'#f0a050');rect(X+7,Yl-10,1,1,'#f0a050');rect(X+4,Yl-7,1,1,pet?'#3a2a1a':'#2a7a2a');rect(X+6,Yl-7,1,1,pet?'#3a2a1a':'#2a7a2a');rect(X+5,Yl-6,1,1,'#e07a8a');rect(X-7,Yl-6+tail,1,3,'#f0a050');rect(X-6,Yl-4,1,1,'#f0a050')}
+   bb=[X-8,Yl-11,X+9,Yl+1]}
+  if(bb)DHIT.push([d.id,...bb,x+y])}}
+function decoGlow(night,t){const L=DHIT.lamp;if(!L||!night)return;const g=c2.createRadialGradient(L[0],L[1]+6,1,L[0],L[1]+6,26);g.addColorStop(0,'rgba(255,214,140,.35)');g.addColorStop(1,'rgba(255,214,140,0)');c2.fillStyle=g;c2.fillRect(L[0]-26,L[1]-20,52,52)}
+const cvXY=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+const FLAT=new Set(DECO.filter(d=>d.flat).map(d=>d.id));
+const decoHit=(bx,by,fl)=>{let best=null;for(const h of DHIT){if(FLAT.has(h[0])!==!!fl)continue;if(bx>=h[1]-1&&bx<=h[3]+1&&by>=h[2]-1&&by<=h[4]+1&&(!best||h[5]>=best[5]))best=h}return best},decoAt=(bx,by,fl)=>{const h=decoHit(bx,by,fl);return h&&h[0]};
+/* what a click lands on: the front-most of a standing piece of furniture and a seated monkey; rugs only if neither */
+const cozyAt=(bx,by)=>{const h=decoHit(bx,by,0),m=monkAt(bx,by);if(h&&(!m||h[5]>=m[4]))return['d',h[0]];if(m)return['m',m];const f=decoHit(bx,by,1);return f?['d',f[0]]:null};
+const monkAt=(bx,by)=>{let best=null,bd=1e9;for(const m of MPK){const dx=Math.abs(m[0]-bx),dy=by-m[1];if(dx<=5&&dy>=-22&&dy<=-6){const d=dx+Math.abs(dy+14);if(d<bd){bd=d;best=m}}}return best};
+const PETMSG=['♥','♥','♥','happy monkey','ook ook ♥','*contented typing*','best monkey','♥ ♥'];
+function petMonkey(m,cx,cy){const t=performance.now()/1000,b=room.getBoundingClientRect();PETT[m[2]]=t;S.pets=(S.pets||0)+1;sfx('pet');for(let i=0;i<3;i++)HRT.push({x:m[0]-3+i*3,y:m[1]-22-i*2,t:t+i*.08,s:i*2});
+ const n=S.pets;flo(cx-b.left,cy-b.top-8,n===1?'You petted a monkey. It looks surprised, then pleased.':n%100===0?`${fmt(n)} pets! The workshop is a happy place.`:PETMSG[n%PETMSG.length],'#ff9ec7')}
+function petCat(cx,cy){const t=performance.now()/1000,b=room.getBoundingClientRect(),h=DHIT.find(q=>q[0]==='cat');PETT.cat=t;S.catPets=(S.catPets||0)+1;sfx('purr');if(h)for(let i=0;i<4;i++)HRT.push({x:(h[1]+h[3])/2-4+i*3,y:h[2]-2-i*2,t:t+i*.12,s:i,c:'#ffb36b'});flo(cx-b.left,cy-b.top-8,S.catPets===1?'prrrrr. The cat has decided you may stay.':['prrr','prrrrr ♥','*slow blink*','prrrt?'][S.catPets%4],'#ffcf8a')}
+function decoTap(id,cx,cy){if(id==='cat')return petCat(cx,cy);const b=room.getBoundingClientRect(),x=cx-b.left,y=cy-b.top;
+ if(id==='radio'){RADIO=!RADIO;sfx('tuck');flo(x,y-8,RADIO?'♪ lo-fi beats to type gibberish to':'radio off','#86e3a6');return}
+ if(id==='bowl'){sfx('pet');flo(x,y-8,'a monkey helps itself to a banana','#ffd23f');return}
+ if(id==='fish'){flo(x,y-8,'blub','#9fd8ff');return}
+ if(id==='lamp'){flo(x,y-8,'cozy','#ffd28c');return}
+ sfx('tuck');flo(x,y-8,'drag to move','#fff')}
 $('cv').addEventListener('pointerdown',e=>{const b=room.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
  if(YPOS.length&&Zv>=.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const q of YPOS){const d=Math.hypot(q[0]-bx,q[1]-by);if(d<bd){bd=d;best=q}}if(best&&bd<=Math.max(9,cv.width/45)){sendBack(best[3],best[2]);YHIT=performance.now();sfx('bonk');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
  if(escPos.length&&Zv<.5){const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;let best=null,bd=1e9;for(const[px,py,k]of escPos){const dx=Math.abs(px-bx),dy=by-py;if(dx<=10&&dy>=-17&&dy<=14){const d=dx+Math.abs(dy);if(d<bd){bd=d;best=k}}}if(best!==null){sendBack(best,curBld());sfx('bonk');flo(x,y,'back to work!','#86e3a6');burst(e.clientX,e.clientY,8,['#86e3a6','#fff'],40);return}}
  if(Zv>=.5)return;const r=cv.getBoundingClientRect(),bx=(e.clientX-r.left)*cv.width/r.width,by=(e.clientY-r.top)*cv.height/r.height;PTR=[bx,by];
  if(carry>0){if(overIn(bx,by))dropCarry(e.clientX,e.clientY);else{flo(x,y,'drop it on the slush pile','#fff')}return}
- if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY)}});
+ if(overPile(bx,by)||e.pointerType===''){pickUp(e.clientX,e.clientY);return}
+ const grab=id=>{DRAG={id,sx:e.clientX,sy:e.clientY,moved:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+ const c=cozyAt(bx,by);if(!c)return;if(c[0]==='m')return petMonkey(c[1],e.clientX,e.clientY);if(RISO)grab(c[1])});
+$('cv').addEventListener('pointermove',e=>{if(DRAG){if(Math.hypot(e.clientX-DRAG.sx,e.clientY-DRAG.sy)>4)DRAG.moved=1;if(!DRAG.moved||!RISO)return;const[bx,by]=cvXY(e),{ox,oy,N}=RISO,a=(bx-ox)/8,c=(by+4-oy)/4,x=(a+c)/2,y=(c-a)/2,cl=v=>Math.max(0,Math.min(1,v));S.deco=S.deco||{};S.deco[DRAG.id]=[cl((x-.3)/(N-.6)),cl((y-.3)/(N-.6))];cv.style.cursor='grabbing';return}
+ if(Zv>=.5||carry>0||cv.style.cursor)return;const[bx,by]=cvXY(e);{const c=cozyAt(bx,by);if(c)cv.style.cursor=c[0]==='m'?'pointer':'grab'}});
+const dragEnd=e=>{if(!DRAG)return;const d=DRAG;DRAG=null;if(d.moved){sfx('tuck');save()}else decoTap(d.id,e.clientX,e.clientY)};
+$('cv').addEventListener('pointerup',dragEnd);$('cv').addEventListener('pointercancel',()=>{if(DRAG){DRAG=null;save()}});
 /* carrying pages by hand: click the outbox to pick up an armful, then move over the ivory tower's inbox to drop it */
 var PFpg=0,PFbl=0,PFblS=0,PFblT=0,PFcn=0,PFcnS=0,PFcnT=0,PFwh=0,PFrk=0,PFrkS=0,PFrkT=0,PFp=0,PFk=0,PFkS=0,PFq=0,PFfire=0,PFL=0,PFLi=0,PFs=0,PFc=0,LITM=220,HEAPS=6,HEAPH=34,HEAPMX=239,PFg=0,PFX=[],PFt=null,PFw=0,PFa=0,PFb=0,PFU=1,MBX=null,carry=0,PTR=null,PHIT=null,IHIT=null,topFx=[],planeFx=0;
 var PHITS=[],IHITS=[];
@@ -1541,7 +1609,7 @@ function drawRoom(t){
  const ph=(t/150)%1,sky=skyAt(ph),night=ph>.4&&ph<.8;
  const bg=c2.createLinearGradient(0,0,0,h);bg.addColorStop(0,lerpC(sky,'#000000',.55));bg.addColorStop(1,'#0b0f1c');c2.fillStyle=bg;c2.fillRect(0,0,w,h);bgStreams(w,h,t,sc);
  const A=iso(0,0),B=iso(N,0),C=iso(0,N);
- const TH=roomTheme(),bld=curBld();
+ const TH=roomTheme(),bld=curBld();MPK=[];RISO={ox,oy,N,t};
  poly([A,C,up(C,WH),up(A,WH)],TH.wl);poly([A,B,up(B,WH),up(A,WH)],TH.wr);
  poly([A,C,up(C,4),up(A,4)],TH.bl);poly([A,B,up(B,4),up(A,4)],TH.br);
  poly([up(A,WH),up(C,WH),up(C,WH+3),up(A,WH+3)],TH.tl);poly([up(A,WH),up(B,WH),up(B,WH+3),up(A,WH+3)],TH.tr);
@@ -1605,13 +1673,14 @@ function drawRoom(t){
  const pIdx=tiles.findIndex(q=>q[0]===N-2&&q[1]===1),pt=tiles[pIdx];
  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=pt[0]+dx,y=pt[1]+dy;if(x<0||y<0||x>=N||y>=N)continue;poly([iso(x,y),iso(x+1,y),iso(x+1,y+1),iso(x,y+1)],(dx||dy)?'#c8433a':'#a93530')}
  const occ=new Map();occ.set(pIdx,['p']);for(let j=1;j<LN;j++){const oi=tiles.findIndex(q=>q[0]===N-1&&q[1]===1+j);if(oi>=0)occ.set(oi,['o',j])}{const gn=bld?0:Math.min(8,S.gm||0),slots=[];for(let i=0;i<tiles.length&&slots.length<gn+V;i++)if(!occ.has(i))slots.push(i);const ord=seatOrder(slots.map(i=>tiles[i]),bld*13+1);ord.forEach((si,r)=>occ.set(slots[si],r<gn?['g',r]:r<gn+m?['m',mk[r-gn],r-gn]:['e']))}
+ decoDraw(iso,N,t,1);decoDraw(iso,N,t,0);
  const runs=[];const PP=iso(pt[0]+.5,pt[1]+.5).map(Math.round),pf=Math.min(1,S.pile/topAt()),pileH=S.pile<1?0:Math.round(2+32*Math.sqrt(pf)),mPos=[],rPos=[];let IP=null;PHIT=[PP[0],PP[1],PP[1]-4-pileH];const OBs=[PP],IBs=[];PHITS=[PHIT];IHITS=[];
  const tc=TW[S.tw][1];
  /* the tower: the inbox in the front-left corner, where the path comes in; academics fill the room from the back */
  const tilesT=[];for(let s=0;s<2*M-1;s++)for(let x=0;x<M;x++){const y=s-x;if(y>=0&&y<M)tilesT.push([x,y])}
  const occT=new Map();{const mi=tilesT.findIndex(q=>q[0]===M-1&&q[1]===0);if(mi>=0)occT.set(mi,['x'])}for(let j=0;j<LN;j++){const ii=tilesT.findIndex(q=>q[0]===j&&q[1]===M-1);if(ii>=0)occT.set(ii,['i',j])}{let i=0;for(let j=0;j<Math.min(8,S.tn||0);j++){while(occT.has(i))i++;if(i>=tilesT.length)break;occT.set(i++,['t',j])}for(let j=0;j<a;j++){while(occT.has(i))i++;if(i>=tilesT.length)break;occT.set(i++,['r',ac[j],j])}}
- const place=(TL,OC,IS)=>TL.forEach((tl,i)=>{const o=OC.get(i);if(!o)return;const c=IS(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
-  if(o[0]==='m'){const e=(ESCB[bld]||[])[o[2]];if(e&&e.st==='yard'){}else if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t),o[1],o[2],t);desk(X,Y,...TH.dk);rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');if(TH.onDesk)TH.onDesk(X,Y,t,o[2]);mPos.push([X,Y])}
+ const place=(TL,OC,IS)=>TL.forEach((tl,i)=>{if(IS===iso)decoUpto(tl[0]+tl[1]+1);const o=OC.get(i);if(!o)return;const c=IS(tl[0]+.5,tl[1]+.5).map(Math.round),X=c[0],Y=c[1];
+  if(o[0]==='m'){const e=(ESCB[bld]||[])[o[2]];if(e&&e.st==='yard'){}else if(e&&e.st!=='desk')runs.push([X,Y,o[1],o[2],e]);else{monkey(X+sadX(o[2],t),Y+jumpY(o[2],t)+dropY('m',o[2],t)+petY(o[2],t),o[1],o[2],t);MPK.push([X,Y,o[2],o[1],tl[0]+tl[1]+1])}desk(X,Y,...TH.dk);rect(X-3,Y-8,6,3,tc);rect(X-2,Y-8,4,1,'rgba(255,255,255,.35)');rect(X-2,Y-11,4,3,'#f4f1e6');if(TH.onDesk)TH.onDesk(X,Y,t,o[2]);mPos.push([X,Y])}
   else if(o[0]==='g'){/* a golden monkey at its gilded desk, glinting */const k=o[1],bob=Math.sin(t*12+k*1.7)>0?1:0;
    rect(X-3,Y-14,6,7,'#e0a800');rect(X-3,Y-11,6,3,'#fff1a8');rect(X-3,Y-19,6,5,'#f2c230');rect(X-2,Y-17,4,3,'#ffe9a8');rect(X-2,Y-17,1,1,'#3a2a00');rect(X+1,Y-17,1,1,'#3a2a00');rect(X-4,Y-21,8,1,'#ffd23f');rect(X-3,Y-22,1,1,'#ffd23f');rect(X,Y-23,1,2,'#ffd23f');rect(X+2,Y-22,1,1,'#ffd23f');
    rect(X-5,Y-11+bob,2,4,'#e0a800');rect(X+3,Y-10-bob,2,4,'#e0a800');desk(X,Y,'#ffd23f','#c99a10','#a87f08');rect(X-3,Y-8,6,3,'#fff1a8');rect(X-2,Y-11,4,3,'#f4f1e6');
@@ -1787,7 +1856,8 @@ function drawRoom(t){
  if(focusM()<1){c2.font='6px monospace';c2.fillStyle='#e8f4ff';mPos.forEach((p,k)=>{if(k%2)return;const q=(t*.6+k*.37)%1;c2.globalAlpha=1-q;c2.fillText('z',p[0]+3+q*4,p[1]-20-q*8);c2.globalAlpha=1});rPos.forEach((p,j)=>{if(j%2)return;const n=1+Math.floor((t*2+j)%3);c2.fillText('.'.repeat(n),p[0]-3,p[1]-21)})}
  // lamp glow
  for(const p of [iso(N*.3,N*.3),iso(N*.7,N*.7),isoT(M*.5,M*.5)]){gr=c2.createRadialGradient(p[0],p[1]-6,1,p[0],p[1]-6,N*6);gr.addColorStop(0,`rgba(255,220,140,${night?.28:.12})`);gr.addColorStop(1,'rgba(255,220,140,0)');c2.fillStyle=gr;c2.fillRect(0,0,w,h)}
- if(night){c2.fillStyle='rgba(20,24,70,.22)';c2.fillRect(0,0,w,h)}
+ decoUpto(1e9);heartsDraw(t);
+ if(night){c2.fillStyle='rgba(20,24,70,.22)';c2.fillRect(0,0,w,h)}decoGlow(night,t);
  if(carry>0&&PTR){const x=Math.round(PTR[0])+4,y=Math.round(PTR[1])+4,nh=Math.min(36,5+4*lgl('cur'));for(let i=0;i<nh;i++)rect(x-1+(i%2)+Math.round(Math.sin(t*4+i*.2)*i*.03),y-i,9,1,i%2?'#ffffff':'#e6e0cc');rect(x+3,y-Math.min(nh,6),1,Math.min(nh,6)+1,'#c8433a');c2.font='bold 5px monospace';c2.fillStyle='#000';c2.fillText(fmt(carry),x+1,y+7);c2.fillStyle='#fff';c2.fillText(fmt(carry),x,y+6)}
  // reporters gather outside when reputation is low
  const nRep=S.rep<.95?Math.min(7,Math.ceil((1-S.rep)*9)):0;for(let i=0;i<nRep;i++){const p=iso(Math.max(.3,N-1.6-i*.9),N+.6+(i%2)*.5).map(Math.round),X=p[0],Y=p[1];rect(X-3,Y-12,6,7,['#3b3f4a','#6b2d2d','#2d4a6b','#4a4a2d'][i%4]);rect(X-2,Y-17,5,5,SKIN[i%5]);rect(X-2,Y-18,5,2,HAIR[(i+2)%6]);rect(X-6,Y-14,4,3,'#222');if(Math.sin(t*3+i*2.3)>.93){c2.globalAlpha=.9;rect(X-9,Y-17,6,6,'#fff');c2.globalAlpha=.35;rect(X-13,Y-21,14,14,'#fff');c2.globalAlpha=1}if(i===0){rect(X+3,Y-24,10,7,'#f4f4f0');rect(X+4,Y-22,8,1,'#c8433a');rect(X+4,Y-20,6,1,'#151515');rect(X+7,Y-17,1,6,'#6b4426')}}
@@ -2232,7 +2302,7 @@ function planeTick(dt){return;if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=
 function frame(now){
  const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
- hudT+=dt;if(hudT>.12){wordTick(hudT,tr);hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
+ hudT+=dt;if(hudT>.12){wordTick(hudT,tr);decoCheck();hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
   $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);{const idle=ferAct<fr*.9;$('pF').textContent=`ferry ${fmt(ferAct)}/s${idle?` · can do ${fmt(fr)}`:''}`;$('pF').title=idle?'The capuchins can only carry what the monkeys have typed into the outbox.':''}$('pI').textContent=`slush ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);/* what the academics actually review: limited by what reaches their inbox; their spare capacity shows only when they're waiting */
   {const starved=revAct<rr*.9;$('pR').textContent=`sifting ${fmt(revAct)}/s${starved?` · can do ${fmt(rr)}`:''}`;$('pR').title=starved?'The academics can only sift pages that reach their slush pile, so ferrying is the limit right now.':''}
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();
