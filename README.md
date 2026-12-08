@@ -133,7 +133,7 @@ A Fields Medal comes with prize money. The **🎨 Decorate** button on the probl
 
 | Category | Choices (cost in medals) |
 |---|---|
-| Boards | Chalkboard (free), Whiteboard 2, Blueprint 2, Notebook paper 3, Parchment 3, Night sky 4, Retro terminal 4, Cherry blossom 4, Banana split 5 |
+| Boards | Chalkboard (free), Whiteboard 2, Blueprint 2, Notebook paper 3, Parchment 3, Night sky 4, Retro terminal 4, Cherry blossom 4, Nightwave 5 |
 | Ink | Board default (free), Pastel 1, Ocean 1, Sunset 2, Neon 2, Gold leaf 3, Rainbow 4 |
 | Fonts | Rubik (free), Typewriter 1, Pixel 1, Handwritten 2 |
 | Cheers | Confetti (free), Chalk dust 1, Hearts 2, Banana shower 2, Flying symbols 3, Fireworks 3 |

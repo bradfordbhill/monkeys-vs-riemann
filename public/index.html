@@ -245,9 +245,10 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 #p-solve[data-bt=term]::before{background-image:repeating-linear-gradient(rgba(0,0,0,.28) 0 1px,transparent 1px 3px);background-size:auto;animation:none}
 #p-solve[data-bt=parch]{--board:#efe0bd;--board2:#e0cc9f;--chalk:#3b2a16;--dim:#7a6444;--deep:#f7ecd2;--edge:#b39a6a;--shd:#b8a074;--k2:#d4bd8a;--acc:#8a2b1a;--ok:#3d7a2a;--bad:#a8321f}
 #p-solve[data-bt=parch]::before{background-image:radial-gradient(ellipse at center,transparent 50%,rgba(120,80,30,.28));background-size:auto;animation:none}
-#p-solve[data-bt=banana]{--board:#ffe680;--board2:#ffd23f;--chalk:#3a2a00;--dim:#7a5f10;--deep:#fff6c8;--edge:#c9a21a;--shd:#b8900a;--k2:#f2c230;--acc:#a8460f;--ok:#2f7a1f;--bad:#b3261e}
-#p-solve[data-bt=banana]::before{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.2) 0 14px,transparent 14px 28px);background-size:auto;animation:none}
-#p-solve[data-bt=banana] .pad .go,#p-solve[data-bt=banana] .choices .nx{background:#6b3b12;color:#ffe680}
+#p-solve[data-bt=wave]{--board:#1a0b2e;--board2:#2d1450;--chalk:#f6ecff;--dim:#c3a6ec;--deep:#12061f;--edge:#8a4fd0;--shd:#0a0314;--k2:#3b1a68;--acc:#ff5fd2;--ok:#5ff7e0;--bad:#ff6b8b}
+#p-solve[data-bt=wave] .pad .go,#p-solve[data-bt=wave] .choices .nx{background:linear-gradient(90deg,#ff5fd2,#ff9a5c);color:#1a0b2e}
+#p-solve[data-bt=wave] .q,#p-solve[data-bt=wave] .tp{text-shadow:0 0 10px rgba(255,95,210,.35)}
+#p-solve[data-bt=wave]::before{background-image:linear-gradient(transparent calc(66% - 2px),rgba(255,95,210,.7) calc(66% - 2px) 66%,rgba(255,95,210,.12) 66%,transparent 74%),radial-gradient(ellipse 55% 30% at 50% 100%,rgba(255,95,210,.28),transparent 70%),repeating-linear-gradient(90deg,rgba(0,229,255,.13) 0 1px,transparent 1px 56px),repeating-linear-gradient(rgba(0,229,255,.13) 0 1px,transparent 1px 22px);background-size:100% 100%,100% 100%,100% 34%,100% 34%;background-position:bottom;background-repeat:no-repeat;animation:none}
 #p-solve[data-bt=sakura]{--board:#3a1f2e;--board2:#5a3046;--chalk:#ffeef6;--dim:#d9a7bf;--deep:#25121d;--edge:#8a5470;--shd:#1a0b13;--k2:#6e3a55;--acc:#ffb3d1}
 #p-solve[data-bt=sakura]::before{background-image:radial-gradient(ellipse 4px 3px,rgba(255,183,214,.75) 60%,transparent 70%),radial-gradient(ellipse 3px 2px,rgba(255,220,235,.6) 60%,transparent 70%);background-size:83px 71px,53px 47px;animation:petals 26s linear infinite}
 @keyframes petals{to{background-position:166px 710px,-106px 470px}}
@@ -1439,12 +1440,12 @@ $('rsOv').addEventListener('click',e=>{if(e.target.id==='rsOv')closeReset()});
  Spending never lowers the medals' bonus (that counts every medal you've earned); it only uses the prize money.
  Purely cosmetic, and it carries over to every problem. */
 const COS={
- bt:{n:'Boards',it:[['chalk','Chalkboard',0,['#1f3a2e','#eef3e8','#ffd23f']],['white','Whiteboard',2,['#eef2f0','#1c2830','#b35c00'],1],['blue','Blueprint',2,['#14417a','#e8f3ff','#ffe28a']],['note','Notebook paper',3,['#fbf8ee','#23304a','#2e5db8'],1],['parch','Parchment',3,['#efe0bd','#3b2a16','#8a2b1a'],1],['night','Night sky',4,['#0f1430','#eef0ff','#ffd76b']],['term','Retro terminal',4,['#071208','#7dff8a','#b8ff6b']],['sakura','Cherry blossom',4,['#3a1f2e','#ffeef6','#ffb3d1']],['banana','Banana split',5,['#ffe680','#3a2a00','#a8460f'],1]]},
+ bt:{n:'Boards',it:[['chalk','Chalkboard',0,['#1f3a2e','#eef3e8','#ffd23f']],['white','Whiteboard',2,['#eef2f0','#1c2830','#b35c00'],1],['blue','Blueprint',2,['#14417a','#e8f3ff','#ffe28a']],['note','Notebook paper',3,['#fbf8ee','#23304a','#2e5db8'],1],['parch','Parchment',3,['#efe0bd','#3b2a16','#8a2b1a'],1],['night','Night sky',4,['#0f1430','#eef0ff','#ffd76b']],['term','Retro terminal',4,['#071208','#7dff8a','#b8ff6b']],['sakura','Cherry blossom',4,['#3a1f2e','#ffeef6','#ffb3d1']],['wave','Nightwave',5,['#1a0b2e','#f6ecff','#ff5fd2']]]},
  ink:{n:'Ink',it:[['chalk','Board default',0,['#eef3e8','#ffd23f']],['pastel','Pastel',1,['#ffd1e8','#b8e6ff']],['ocean','Ocean',1,['#7fe3ff','#6fb0ff']],['sunset','Sunset',2,['#ffb36b','#ff5f8f']],['neon','Neon',2,['#39ff88','#ff4fd8']],['gold','Gold leaf',3,['#ffd76b','#fff3c4']],['rainbow','Rainbow',4,['#ff6b6b','#6bd0ff']]]},
  fnt:{n:'Fonts',it:[['rubik','Rubik',0,'Rubik'],['type','Typewriter',1,"'Courier Prime'"],['pixel','Pixel',1,'Silkscreen'],['hand','Handwritten',2,"'Patrick Hand'"]]},
  fx:{n:'Cheers',it:[['confetti','Confetti',0],['chalk','Chalk dust',1],['hearts','Hearts',2],['bananas','Banana shower',2],['math','Flying symbols',3],['fireworks','Fireworks',3]]},
  stk:{n:'Stickers',it:[['none','No sticker',0,''],['ban','Banana',1,'🍌'],['monk','Monkey',1,'🐒'],['star','Gold star',1,'⭐'],['owl','Wise owl',1,'🦉'],['pi','Pi',1,'π'],['medal','Medal',2,'🏅'],['cat','Workshop cat',2,'🐈']]}};
-const cosInit=()=>{if(!S.cos||typeof S.cos!=='object')S.cos={};if(!S.cos.own||typeof S.cos.own!=='object')S.cos.own={};if(!S.cos.eq||typeof S.cos.eq!=='object')S.cos.eq={};for(const c in COS)if(!COS[c].it.some(i=>i[0]===S.cos.eq[c]))S.cos.eq[c]=COS[c].it[0][0]};
+const cosInit=()=>{if(!S.cos||typeof S.cos!=='object')S.cos={};if(!S.cos.own||typeof S.cos.own!=='object')S.cos.own={};if(!S.cos.eq||typeof S.cos.eq!=='object')S.cos.eq={};if(S.cos.own['bt:banana']){delete S.cos.own['bt:banana'];S.cos.own['bt:wave']=1}if(S.cos.eq.bt==='banana')S.cos.eq.bt='wave';/* Banana split became Nightwave */for(const c in COS)if(!COS[c].it.some(i=>i[0]===S.cos.eq[c]))S.cos.eq[c]=COS[c].it[0][0]};
 /* Prize money: every medal earned, plus PRIZE more for each problem proved after the first (medals alone slow to a trickle of 1–2 a problem). */
 const PRIZE=6,prize=()=>(S.medals||0)+PRIZE*Math.max(0,(S.probsDone||0)-1);
 const purse=()=>Math.max(0,prize()-(S.mSpent||0));
