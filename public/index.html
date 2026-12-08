@@ -234,6 +234,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .panel:focus{outline:none}
 .hud{padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));gap:10px}
 .cur{flex:none}
+.wds{display:flex;align-items:baseline;gap:6px;font:700 16px Silkscreen,monospace;color:#c9f;white-space:nowrap;min-width:0}.wds .wl{font-size:10px;color:var(--dim);text-transform:uppercase}.wds i{font:italic 600 13px system-ui,sans-serif;color:#ffd23f;opacity:0;transition:opacity .25s;overflow:hidden;text-overflow:ellipsis;max-width:9em}.wds i.on{opacity:1}.wds i.rare{color:#ff7bb0}
 .stg{min-width:56px}.stg b{font-size:13px}
 .sm,.lede{font-size:14px;line-height:1.5}
 .lede{margin:0 0 8px}
@@ -268,7 +269,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .card{line-height:1.5}
 .clsb{min-height:40px}
 @media(max-width:520px){.seg{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:420px){.cur{font-size:17px;gap:4px}.hud{gap:8px}.clsb.join #clsT{display:none}.clsb{padding:0 10px}}
+@media(max-width:560px){.wds i{display:none}}@media(max-width:420px){.wds{font-size:13px;gap:3px}.wds .wl{font-size:0}.wds .wl::after{content:'Aa';font-size:10px}.cur{font-size:17px;gap:4px}.hud{gap:8px}.clsb.join #clsT{display:none}.clsb{padding:0 10px}}
 @media(max-width:899px) and (max-height:760px){.room{height:clamp(120px,24vh,200px)}.figbox{height:clamp(84px,16vh,150px)}}
 @media(max-height:520px){.room{height:110px}}
 @media(min-width:900px){
@@ -323,6 +324,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  <header class="hud"><h1 class="vh">Monkeys vs. Riemann</h1>
   <div class="cur b" title="Bananas: earned by solving problems"><svg class="bn"><use href="#ban"/></svg><span id="coins">0</span></div>
   <div class="cur c" title="Citations: earned for every page your academics sift"><svg class="bn"><use href="#cit"/></svg><span id="cits">0</span></div>
+  <div class="wds" id="wds" title="Real words your monkeys have typed by accident, across every problem (about 4 per page of gibberish)"><span class="wl">words</span><b id="wdN">0</b><i id="wdW" aria-hidden="true"></i></div>
   <div class="stg"><b id="stgName">Lemma 1</b><div class="bar"><i id="stgBar"></i></div></div>
   <button class="clsb" id="cls" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span class="vh">Class game: </span><span id="clsT">Join class</span></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
@@ -1034,6 +1036,11 @@ const coher=()=>Math.min(.97,.06+.11*S.stage+.006*totL());
 const finds=n=>Math.floor(n*coher()/120);
 function review(n){n=Math.max(0,Math.min(n,S.inbox));S.inbox-=n;S.proof+=n;S.revRun=(S.revRun||0)+n;const c=n*citM();S.cit+=c;S.citTot+=c;return n}
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No'];{const U=['','U','D','T','Qa','Qi','Sx','Sp','O','N'],T=['','Dc','Vg','Tg','Qag','Qig','Sxg','Stg','Og','Ng','Ce'];for(let k=11;k<=101;k++){const n=k-1;SUF.push(U[n%10]+T[Math.floor(n/10)])}}
+var WPP=4;/* real words per page of monkey gibberish: with ~27 keys, about one position in 500 starts a short dictionary word */
+const wordsTyped=()=>(S.typedAll||0)*WPP;
+const WORDS='a I an at be by do go he hi if in is it me my no of oh on ok or so to up us we ox ape ant arm art bad bag bee big box boy bus cat cow cup dog ear egg elf fan fig fun gum hat hen hop hug ink jam jar joy key kid lab log map mud nap net nut owl pan pen pet pie pig pop pun rat red sad sea sun tea toe top toy van wet yes yak zoo zip ink axe nap boo yay wow pi sum odd',
+ WORDS2='banana typing monkey paper proof lemma prime zeta sonnet hamlet theorem riemann'.split(' '),WL=WORDS.split(' ');let wdT=0;
+function wordTick(dt,tr){const el=$('wdN');if(!el)return;el.textContent=fmt(Math.floor(wordsTyped()));wdT-=dt;if(wdT>0||!(tr>0))return;const pw=tr*WPP;wdT=Math.max(.8,Math.min(4,6/Math.sqrt(pw+1)));const w=$('wdW');const rare=Math.random()<Math.min(.08,1e-4*Math.log10(pw+10)**2*10);w.textContent=(rare?WORDS2[Math.floor(Math.random()*WORDS2.length)].toUpperCase()+'!':WL[Math.floor(Math.random()*WL.length)]);w.classList.toggle('rare',rare);w.classList.remove('on');void w.offsetWidth;w.classList.add('on');setTimeout(()=>w.classList.remove('on'),Math.min(1400,wdT*700))}
 function fmt(n){if(!Number.isFinite(n))return n>0?'∞':'0';if(n<0)return'−'+fmt(-n);if(n<1000)return n<10&&n%1?n.toFixed(1):''+Math.floor(n);const i=Math.floor(Math.log10(n)/3);if(i>=SUF.length||S.numf==='sci')return n.toExponential(2).replace('+','');const v=n/10**(3*i);return(v<10?v.toFixed(2):v<100?v.toFixed(1):Math.floor(v))+SUF[i]}
 const banI='<svg class="bn"><use href="#ban"/></svg>',citI='<svg class="bn"><use href="#cit"/></svg>';
 $('room').append($('toast'));
@@ -1344,7 +1351,7 @@ function renderProof(){
  updProof();
 }
 function updProof(){
- $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages sifted',fmt(S.revRun||0)],['Usable sentences found',fmt(finds(S.revRun||0))],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+ $('stats').innerHTML=[['Pages typed',fmt(S.typed)],['Pages typed, all problems',fmt(S.typedAll)],['Real words typed by accident',fmt(Math.floor(wordsTyped()))],['Fields Medals',`${S.medals} (×${medM().toFixed(2)})`],['Pages sifted',fmt(S.revRun||0)],['Usable sentences found',fmt(finds(S.revRun||0))],['Capuchin interns',fmt(capN())],['Pages you carried',fmt(S.carried||0)],['Topples',S.topples||0],['Citations earned',fmt(S.citTot)],['Problems solved',S.solved],['Momentum',`${Math.min(S.mom,momCap())} (×${fmt(momM())})`],['Monkeys who quit',S.quits||0],['Gorilla smacks',S.smacks||0],['Best streak',S.best],['Golden bananas',S.golds],['Armfuls you carried',S.taps],['Reputation',Math.round(S.rep*100)+'%'],['Bad headlines',S.news],['Corrections',S.corDone]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
  if($('mGain'))$('mGain').textContent=fmt(medalGain());if(!$('pub')||S.stage>=ST.length)return;const s=ST[S.stage],G=goal(S.stage);$('pb1').style.width=Math.min(100,S.proof/G*100)+'%';$('pt1').textContent=`${fmt(Math.min(S.proof,G))} / ${fmt(G)}`;if($('pfind')){const nf=finds(S.proof);$('pfind').textContent=`Manuscript: ${fmt(nf)} usable sentence${nf===1?'':'s'} found so far (about 1 in every ${fmt(Math.round(120/coher()))} pages).`}$('pb2').style.width=Math.min(100,enL()/req(s.m)*100)+'%';$('pt2').textContent=`${enL()} / ${req(s.m)}`;$('pb3').style.width=Math.min(100,S.rep/.5*100)+'%';$('pb3').style.backgroundColor=repCol();$('pt3').textContent=`${Math.round(S.rep*100)}% / 50%`;$('pub').disabled=!canPub()}
 $('lems').addEventListener('click',e=>{if(e.target.id!=='pub'||!canPub())return;const j=JOURNALS[S.stage];S.proof=Math.max(0,S.proof-goal(S.stage));S.stage++;const bonus=goal(S.stage-1)*.02*citM();/* the bigger the paper, the more unpaid interns come looking for a position: 5 · 1.8^(lemma − 1) capuchins */const fc=Math.round(5*1.8**(S.stage-1));S.capF=(S.capF||0)+fc;S.cit+=bonus;S.citTot+=bonus;confetti();pubFx();checkAch();save();if(!S.prob&&S.stage<=6)setTimeout(()=>toast(`Harder lemmas, pricier upgrades: upgrades now cost ×${priceRamp().toFixed(1)} what they did at the start. Hiring prices don’t change when you publish.`),2500);
  if(S.stage>=ST.length){S.won=1;const P_=PROB();$('winTxt').textContent=(S.prob===0?`Accepted by ${j}! Your monkeys have proved the Riemann Hypothesis after ${fmt(S.typed)} pages typed, ${fmt(S.revRun||0)} pages sifted (${fmt(finds(S.revRun||0))} usable sentences) and ${S.solved} geometry problems. Best streak: ${S.best}. Somewhere, a data center quietly powers down. The Clay Institute would like a word, and the monkeys would like the million dollars in bananas.`:S.prob===6?`Accepted by ${j}… who point out, politely, that Grigori Perelman proved this in 2003 and turned down the million dollars. The monkeys accept the money anyway.`:`Accepted by ${j}! ${P_.n}: proved, in ${fmt(S.typed)} pages. The data centers have stopped returning your calls.`)+` Start the next problem to collect ${fmt(medalGain())} Fields Medal${medalGain()===1?'':'s'} (+25% to everything, each) or keep typing to earn more.`;$('win').classList.add('on')}
@@ -2225,7 +2232,7 @@ function planeTick(dt){return;if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=
 function frame(now){
  const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
- hudT+=dt;if(hudT>.12){hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
+ hudT+=dt;if(hudT>.12){wordTick(hudT,tr);hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
   $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);{const idle=ferAct<fr*.9;$('pF').textContent=`ferry ${fmt(ferAct)}/s${idle?` · can do ${fmt(fr)}`:''}`;$('pF').title=idle?'The capuchins can only carry what the monkeys have typed into the outbox.':''}$('pI').textContent=`slush ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);/* what the academics actually review: limited by what reaches their inbox; their spare capacity shows only when they're waiting */
   {const starved=revAct<rr*.9;$('pR').textContent=`sifting ${fmt(revAct)}/s${starved?` · can do ${fmt(rr)}`:''}`;$('pR').title=starved?'The academics can only sift pages that reach their slush pile, so ferrying is the limit right now.':''}
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();

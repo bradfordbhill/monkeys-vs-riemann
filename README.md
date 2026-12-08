@@ -103,6 +103,10 @@ What changed:
 - The tenured professor is paid in **bananas**, so late bananas have something to buy that speeds up sifting. Banana sinks cost ×`SINKG` (3) more each time; the tenured professor starts at `TNK` (3000) × the best primate's price.
 - The longest lemma is L8, at about 7 minutes.
 
+## Words typed
+
+The top bar counts the real words your monkeys have typed by accident, across every problem: about 4 per page of gibberish (`WPP`). Next to it, the latest find flashes by. Once in a while it's a rare one in pink, like BANANA! or SONNET!
+
 ## Wishlist
 
 - A personnel file for every monkey: a name from a list of about 200 (Mr. Bubbles, Fuzzy, Silly Goober, Bart …), hire date, lines typed and escape attempts. Grad students and the other academics get the same, with their own stats.
