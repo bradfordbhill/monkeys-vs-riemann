@@ -129,6 +129,9 @@ function serveStatic(req, res) {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p === '/' ) p = '/index.html';
   if (p === '/host' || p === '/teacher') p = '/host.html';
+  // Students type the code as a path (site.com/GXNF): send them to the game with the join dialog filled in.
+  const m = /^\/([A-Za-z]{4})\/?$/.exec(p);
+  if (m) { res.writeHead(302, { Location: '/?c=' + m[1].toUpperCase(), 'Cache-Control': 'no-store' }); return res.end(); }
   const f = path.normalize(path.join(PUB, p));
   if (!f.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(f, (err, data) => {

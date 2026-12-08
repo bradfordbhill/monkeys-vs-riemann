@@ -8,6 +8,13 @@ A geometry incremental game for UHS Honors Geometry: solve problems, hire typewr
 - `public/host.html` is the teacher screen for class games. Open `/host` on the projector.
 - `server.js` is a small class server with no dependencies. It serves both pages and runs class games: join codes, up to 36 players each, plus pause, units, lock, remove and end controls.
 
+## Class games
+
+- The teacher opens `/host` on the projector and starts a game. The board shows a join link such as `monkeys-vs-riemann.onrender.com/GXNF`.
+- Students open that link (any 4-letter path redirects to the game with the code filled in, in any case), type a name and tap Join. They can also open the site, tap **Join class** and type the code.
+- Rooms live in the server's memory, so a restart or redeploy ends every running game. On Render's free plan the service sleeps after 15 minutes without visits and takes up to a minute to wake. Keep the teacher screen open during class (it polls every second, which keeps the server awake), open `/host` a couple of minutes before students join, and don't push to `main` during a class if Render auto-deploys it.
+- `npm run test:class` starts the server, starts a game from the teacher screen and joins four students through the short link in separate browsers. It needs Playwright (`npm i -D playwright && npx playwright install chromium`). Set `BASE_URL=https://monkeys-vs-riemann.onrender.com` to run it against the live site instead.
+
 ## Problem bank, units 1–3
 
 Each topic in units 1–3 mixes its original problems with new problem types (about half the time), modelled on the Semester 1 practice final and the 1B, 1C–1D, 2A–2B and 2A–2D unit exams. They are spread across the difficulty tiers.
