@@ -273,6 +273,22 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .dbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;min-height:48px}.dbar .msg{flex:1;font-size:13px;color:var(--dim)}.dbar .pub{margin:0}
 .spark.emo{background:none!important;box-shadow:none;width:auto;height:auto;font-size:18px;line-height:1;clip-path:none}.spark.glyph{font:700 20px Rubik,serif}
 .spark.heart{width:12px;height:11px;border-radius:0;clip-path:path('M6 11 L0.6 5.4 A3 3 0 0 1 6 1.8 A3 3 0 0 1 11.4 5.4 Z')}
+
+/* ---------- personnel files ---------- */
+.pfbtn{margin:0 0 10px;min-height:36px;padding:0 12px;font-size:13px}
+.pfcard{max-width:640px}.pftop{display:flex;align-items:center;justify-content:space-between;gap:10px}.pftop h3{margin:0;font-size:24px}.pftop .ghost{margin:0}
+.pfcard .seg{grid-template-columns:repeat(3,1fr);margin-top:10px}.pfcard .seg button.on{background:var(--ban);color:#2a1d00}
+.pfctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.pfctl input,.pfctl select{min-height:40px;border-radius:8px;border:2px solid #3b5247;background:var(--deep);color:var(--chalk);font:inherit;font-size:14px;padding:0 10px}.pfctl input{flex:1 1 160px}
+.pfl{display:grid;gap:4px;margin-top:6px}
+.pfr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:8px;background:#16241e;padding:5px 10px 5px 5px;color:var(--chalk)}.pfr:hover{background:#1e3329}.pfr.ex{background:#141d19;padding:7px 10px;margin-top:4px}
+.pfn{flex:1;display:grid;line-height:1.25}.pfn b{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfn small,.pfs{font-size:12px;color:var(--dim)}.pfs{text-align:right;white-space:nowrap}
+.pfp{width:30px;height:39px;image-rendering:pixelated;border-radius:4px;flex:none}.pfp.pfbig{width:80px;height:104px;border-radius:8px;border:3px solid #6b4426}
+.pfeom{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--ban);border-radius:10px;background:#2a2410;padding:8px 12px;text-align:left;color:var(--chalk);margin-bottom:8px}.pfeom span{display:grid}.pfeom small{font-size:12px;color:var(--dim)}.pfeom small:first-child{font:700 11px Silkscreen,monospace;color:var(--ban)}.pfeom b{font-size:17px}
+.pfmore{margin-top:8px;width:100%}.pfback{margin:0 0 10px}
+.pff{background:#efe3c2;color:#2b2112;border-radius:4px 14px 8px 8px;padding:16px;box-shadow:0 4px 0 #b39a6a;position:relative}.pff::before{content:'';position:absolute;left:0;top:-12px;width:120px;height:14px;background:#efe3c2;border-radius:8px 8px 0 0}
+.pfhd{display:flex;gap:14px;align-items:center;margin-bottom:10px}.pfhd small{font:700 11px Silkscreen,monospace;color:#8a2b1a;letter-spacing:.05em}.pfhd h4{margin:2px 0;font:700 22px Rubik;color:#2b2112}.pfhd .sm{color:#6b5a3a}
+.pff dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;font-size:14px}.pff dt{color:#6b5a3a;font-weight:500}.pff dd{margin:0;font-family:'Courier Prime',monospace;font-size:15px}
+#pfBody>h4{font:700 13px Silkscreen,monospace;color:var(--ban);margin:12px 0 2px}
 /* ---------- QoL: legibility, spacing, accessibility ---------- */
 .vh{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 :focus-visible{outline:3px solid var(--ban);outline-offset:2px}
@@ -280,7 +296,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .panel:focus{outline:none}
 .hud{padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));gap:10px}
 .cur{flex:none}
-.wds{display:flex;align-items:baseline;gap:6px;font:700 16px Silkscreen,monospace;color:#c9f;white-space:nowrap;min-width:0}.wds .wl{font-size:10px;color:var(--dim);text-transform:uppercase}.wds i{font:italic 600 13px system-ui,sans-serif;color:#ffd23f;opacity:0;transition:opacity .25s;overflow:hidden;text-overflow:ellipsis;max-width:9em}.wds i.on{opacity:1}.wds i.rare{color:#ff7bb0}
+.wds{display:flex;align-items:baseline;gap:6px;font:700 16px Silkscreen,monospace;color:#c9f;white-space:nowrap;min-width:0}.wds .wl{font-size:10px;color:var(--dim);text-transform:uppercase}.wds i{font:italic 600 13px system-ui,sans-serif;color:#ffd23f;visibility:hidden;overflow:hidden;text-overflow:ellipsis;max-width:9em;display:inline-block}.wds i.on{visibility:visible;animation:wpop .25s ease-out}@keyframes wpop{from{transform:translateY(4px) scale(.8)}to{transform:none}}.wds i.rare{color:#ff7bb0}
 .stg{min-width:56px}.stg b{font-size:13px}
 .sm,.lede{font-size:14px;line-height:1.5}
 .lede{margin:0 0 8px}
@@ -427,6 +443,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <div id="fx" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="ov" id="decOv" role="dialog" aria-modal="true" aria-labelledby="dH"><div class="card dcard"><h3 id="dH">Decorate your board</h3><div class="purse" id="dPurse"></div><div class="seg" id="dSeg" role="tablist" aria-label="What to decorate"></div><div class="dgrid" id="dGrid"></div><div class="dbar"><span class="msg" id="dMsg" aria-live="polite"></span><button class="pub" id="dBuy" hidden></button><button class="ghost" id="dClose">Done</button></div></div></div>
+<div class="ov" id="pfOv" role="dialog" aria-modal="true" aria-labelledby="pfH"><div class="card dcard pfcard"><div class="pftop"><h3 id="pfH">Personnel files</h3><button class="ghost" id="pfClose">Close</button></div><div class="seg" id="pfSeg" role="tablist" aria-label="Whose files"></div><div id="pfBody"></div></div></div>
 <div class="ov" id="clsOv" role="dialog" aria-modal="true" aria-labelledby="cH"><div class="card"><h3 id="cH">Join class</h3><div id="cBody"></div></div></div>
 <div class="ov" id="clsPause" role="alertdialog" aria-modal="true" aria-labelledby="pH"><div class="card"><div class="eyes" aria-hidden="true">👀</div><h3 id="pH">Eyes up front</h3><p>Your teacher paused the game. Your monkeys will wait.</p></div></div>
 <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
@@ -1111,7 +1128,7 @@ function checkAch(){for(const[id,n]of ACH.filter(a=>!S.ach[a[0]]&&a[3]())){S.ach
 /* pages actually reviewed per second (smoothed); the HUD shows this, not the academics' capacity */
 var revAct=0,ferAct=0;
 /* offline progress */
-{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`),400)}}
+{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/4))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);staffAcc(g,r);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
 function setTab(t){tab=t;const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
@@ -1277,7 +1294,7 @@ const admBar=()=>has('adm')?`<div class="adm"><button class="aut${S.auto.on?' on
 function renderShop(){
  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.stab));
  let h='';
- if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs more than the last: 15% at first, about 20% from the 10th of a kind, 25% from the 25th, 20% again after the 60th${S.prob>0?' (on later problems: 15%, then 20% from the 25th)':''}. A price only goes up when you hire.</p><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
+ if(S.stab==='mk'){const full=!roomLeft();h=`<p class="lede">Primates type pages. Paid in bananas. Each one costs more than the last: 15% at first, about 20% from the 10th of a kind, 25% from the 25th, 20% again after the 60th${S.prob>0?' (on later problems: 15%, then 20% from the 25th)':''}. A price only goes up when you hire.</p><button type="button" class="ghost pfbtn" data-pf="mk">📁 Personnel files</button><p class="sm lgst">Workshop seats: <b>${fmt(nGen())} of ${fmt(roomCap())}</b>${full?' · <b class="bad">full: expand the workshop to hire more</b>':''}</p>`+bulkBar()+admBar();const nl=GENS.find(g=>g.s>S.stage);
   for(const g of GENS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.g[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} ${fmt(g.r*gMul())} pg/s each.`,'g:'+g.id,'',lock,!lock&&has('adm'))}
   if(sinkOn())h+=row('#ffd23f','Golden monkey',S.gm||'',`Types like ${SINK} ${bestG().n.toLowerCase()}s: ${fmt(SINK*bestG().r*gMul()/focusM())} pg/s each. Brings its own golden desk, never gets distracted, never runs off. Each costs 2× the last.`,'gm','');
   h+=row('#7d5cff','Expand the workshop',S.room||'',roomCap()*2>ROOMV?`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}: ${fmt(roomCap()*2/ROOMV)} rooms in the wing. Paid in citations.`:`Room for ${fmt(roomCap()*2)} primates instead of ${fmt(roomCap())}. A bigger room. Paid in citations.`,'room','ac');
@@ -1287,7 +1304,7 @@ function renderShop(){
   if(!S.gsvc)h+=row('#3a3d42',S.gor?'Hire another gorilla':'Gorilla bodyguard',S.gor||'',g_>=nb_?`Every building has its gorilla (${fmt(g_)} of ${fmt(nb_)}). A new building will need one too.`:S.gor?`${fmt(g_)} of ${fmt(nb_)} buildings guarded. Each gorilla guards one building: it chases that building's runaways, inside and across the campus. Each costs 1.6× the last.`:`Guards one building${nb_>1?` (you have ${fmt(nb_)})`:''}: smacks its runaway monkeys back to their desks. Misses 50% of the time until you feed it.`,'gor','');
   h+=`<div class="row"><span class="sw" style="background:#1d2b2b"></span><div class="nm">Gorilla Bodyguard Services${S.gsvc?'<span class="own">on</span>':''}</div><div class="ds">A gorilla in every building, now and in every building you add. In return they take ${GSVC*100}% of every banana you earn.${S.gsvc?` Taken so far: ${fmt(S.gsvcTot||0)} bananas.`:S.gor?' Your own gorillas wait in the break room while you subscribe.':''}</div><button class="aut gsvcB${S.gsvc?' on':''}" aria-pressed="${!!S.gsvc}">${S.gsvc?'Cancel':'Sign up'}</button></div>`}
   if(S.gor||S.gsvc)h+=row('#3a3d42',S.gor>1?'Feed the gorillas':'Feed the gorilla',S.gfeed,`Your ${gorN()>1?'gorillas miss':'bodyguard misses'} ${Math.round(gFail()*100)}% of the time. One more bunch: ${Math.round(gFail()*82)}%. ${S.smacks?fmt(S.smacks)+' smacks so far.':''}`,'gfeed','')}
- else if(S.stab==='ac'){h=`<p class="lede">Monkey pages are almost all junk. Academics sift the slush pile in the ivory tower, binning the gibberish and keeping the rare usable sentence for the manuscript. Every page sifted earns citations and counts toward the lemma. Paid in citations.</p>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
+ else if(S.stab==='ac'){h=`<p class="lede">Monkey pages are almost all junk. Academics sift the slush pile in the ivory tower, binning the gibberish and keeping the rare usable sentence for the manuscript. Every page sifted earns citations and counts toward the lemma. Paid in citations.</p><button type="button" class="ghost pfbtn" data-pf="ac">📁 Personnel files</button>`+bulkBar()+admBar();const nl=ACS.find(g=>g.s>S.stage);
   for(const g of ACS){if(g.s>S.stage&&g!==nl)continue;const lock=g.s>S.stage;h+=row(lock?'#3a4a42':g.col,lock?'???':g.n,lock?'':S.ac[g.id]||0,lock?`Publish lemma ${g.s} to find out.`:`${g.d} Sifts ${fmt(acR(g)*aMul())} pg/s.`,'a:'+g.id,'ac',lock,!lock&&has('adm'))}
   if(sinkOn())h+=row('#9b7b5a','Tenured professor',S.tn||'',`Sifts like ${SINK} ${bestA().n.toLowerCase()}s: ${fmt(tnU()*aMul()/focusM())} pg/s each. An endowed chair, paid for in bananas by a banana baron. Never bored, and stays through every new problem: tenure is forever. Each costs 2× the last.`,'tn','')}
  else if(S.stab==='lg'){const F=ferryRate(),T=rate(),bott=F<T*.95;
@@ -1474,6 +1491,84 @@ $('dGrid').addEventListener('click',e=>{const b=e.target.closest('.dit');if(!b)r
  const nb=$('dGrid').querySelector(`[data-i="${id}"]`);if(nb)nb.focus()});
 $('dBuy').addEventListener('click',()=>{if(!cosPv)return;const[c,id]=cosPv,i=cosItem(c,id);if(purse()<i[2])return;S.mSpent=(S.mSpent||0)+i[2];S.cos.own[c+':'+id]=1;S.cos.eq[c]=id;cosPv=null;sfx('buy');{const r=$('dBuy').getBoundingClientRect();celeb(r.left+r.width/2,r.top,c==='fx'?id:undefined)}$('dMsg').textContent=`${i[1]}: yours.`;$('dMsg').dataset.keep=1;save();cosApply();decRender()});
 cosApply();
+/* ---------- personnel files: every monkey and academic has a name, a hire date and a record ----------
+ Records live in S.staff[type] as [id, hired (ms), U at hire, escape attempts, pets] for primates and
+ S.staff[type] = [id, hired, V at hire, 0, pets] for academics, up to STAFFCAP per kind (the rest are "in the pool", unnamed).
+ Two shared accumulators split the real work fairly: S.stU grows by (pages typed) / Σ(count × speed) over primates, so a primate of
+ speed r hired when S.stU was U0 has typed r·(S.stU − U0) pages; S.stV does the same for pages sifted by academics.
+ Names come from the employee number, so a monkey keeps its name for life. Quitters leave by the exit, newest hires leave first
+ when the numbers drop for any other reason, and the best careers are kept in the hall of fame across problems. */
+var STAFFCAP=1000,LPP=25;
+const MNAMES='Mr. Bubbles,Fuzzy,Silly Goober,Bart,Coconut,Mango,Pickles,Noodle,Biscuit,Peanut,Waffles,Muffin,Pudding,Sprout,Doodle,Banjo,Bingo,Bongo,Bonbon,Button,Cheddar,Chewie,Chip,Cocoa,Cookie,Cupcake,Dumpling,Fig,Fizz,Flapjack,Fudge,Gizmo,Gumdrop,Hazel,Honey,Jellybean,Jinx,Kiwi,Kumquat,Lemon Drop,Lulu,Marshmallow,Meatball,Milo,Mochi,Momo,Nacho,Nugget,Oatmeal,Olive,Paddington,Pancake,Papaya,Peaches,Pebbles,Pepper,Pistachio,Pip,Pippin,Pom-Pom,Popcorn,Poppy,Pretzel,Pumpkin,Quokka,Radish,Rascal,Rolo,Scooter,Skittles,Smudge,Snickers,Sock,Sparky,Sprinkles,Squeak,Sugar,Taco,Tater Tot,Toffee,Tofu,Truffle,Twinkie,Wiggles,Ziggy,Zucchini,Sir Fluffington,Lady Marmalade,Captain Banana,Professor Peel,Dr. Ookie,Mrs. Whiskers,Count Chompula,Baron von Bananas,Duke Nibbles,Princess Plum,King Kong Jr.,Little Steve,Big Gary,Kevin,Dave,Linda,Barbara,Gerald,Doug,Brenda,Nigel,Trevor,Susan,Gordon,Phyllis,Clive,Mildred,Herbert,Doris,Reginald,Agnes,Bob,Bobby Two-Hands,Typo,Keystroke,Carriage Return,Ctrl,Shift,Tab,Caps Lock,Space Bar,Inkblot,Smudgeworth,Ribbon,Clatter,Clackers,Ding,Tappy,Tippy-Tap,Hammer,Quill,Scribbles,Margin,Footnote,Comma,Ampersand,Asterisk,Tilde,Hashtag,Semicolon,Squiggle,Zigzag,Wobble,Jiggles,Bumble,Fumble,Mumble,Grumble,Nibbles,Chomper,Gobbles,Snuggles,Cuddles,Huggy,Smooch,Kissy,Snorkel,Bubblegum,Rubber Duck,Teacup,Sardine,Anchovy,Clementine,Tangerine,Apricot,Plantain,Cavendish,Gros Michel,Lady Finger,Bananarama,Split,Smoothie,Sundae,Fritter,Bread,Peel,Bunch,Stalk,Frond,Twig,Leafy,Vine,Swing,Tarzan,Jungle Jim,Coco Chanel,Bananas Foster,Mister Ook,Ookla,Eek,Hoot,Holler,Whoop,Yelp,Tiny,Chonk,Beans,Sausage,Tumble,Bounce,Zoom'.split(',');
+const AFIRST='Ada,Alan,Ali,Amalie,Anya,Bernhard,Bertrand,Carl,Clara,Dmitri,Edith,Emmy,Euler,Felix,Freya,Georg,Grace,Hedy,Henri,Hilda,Ines,Ivo,Jada,Kurt,Leonie,Lise,Luca,Maryam,Mei,Milo,Nia,Niels,Olga,Omar,Pia,Priya,Rafael,Ravi,Rosa,Sofia,Srini,Tao,Tess,Ugo,Vera,Wen,Yara,Yusuf,Zelda,Zora'.split(','),
+ ALAST='Abacus,Axiom,Bramblewick,Butterworth,Cobblestone,Corollary,Crumpet,Divisor,Dottle,Epsilon,Fiddlesworth,Fumbleton,Gherkin,Goodfellow,Hypotenuse,Inkwell,Jitterbug,Kettleby,Lemmasworth,Limerick,Marmalade,Muddlecombe,Nettlebed,Noodleman,Oddsock,Parabola,Pemberton,Pickering,Puddleby,Quibble,Quillfeather,Radius,Rhombus,Scribblesby,Snodgrass,Snickerdoodle,Tangent,Teacake,Thistlewood,Topsy,Underwood,Vector,Waffleby,Wobbleton,Woolsey,Wrigglesworth,Yarrow,Zeta,Ziggurat,Zucchini'.split(',');
+const ATITLE={gs:'',pd:'Dr. ',pf:'Prof. ',ed:'Editor ',cl:'Panelist ',ai:''};
+const ROMAN=['','II','III','IV','V','VI','VII','VIII','IX','X'];
+const sKinds=()=>[...GENS.map(g=>[g.id,0,g]),...ACS.map(g=>[g.id,1,g])];
+const sKind=id=>{const g=GENS.find(x=>x.id===id);return g?[id,0,g]:[id,1,ACS.find(x=>x.id===id)]};
+function staffName(t,id){const ak=!!ACS.find(g=>g.id===t),ti=sKinds().findIndex(k=>k[0]===t);
+ if(t==='ai')return`VERI-${(id*37+101)%900+100}`;
+ if(ak){const n=id-1+ti*13,f=AFIRST[n%AFIRST.length],l=ALAST[Math.floor(n/AFIRST.length*7.3+n*3)%ALAST.length];return ATITLE[t]+f+' '+l}
+ const L=MNAMES.length,n=(id-1)+ti*61,gen=Math.floor(n/L),nm=MNAMES[(n*73)%L];return nm+(gen?' '+(ROMAN[gen]||'#'+(gen+1)):'')}
+const sTyped=(t,r)=>{const g=GENS.find(x=>x.id===t);return g?g.r*Math.max(0,(S.stU||0)-r[2])*sSpd(t,r[0]):0};
+const sSifted=(t,r)=>{const g=ACS.find(x=>x.id===t);return g?acR(g)*Math.max(0,(S.stV||0)-r[2])*sSpd(t,r[0]):0};
+const sSpd=(t,id)=>.65+hsh(id*1.37+t.charCodeAt(0)*.71+t.charCodeAt(1)*.13)*.7;
+function staffAcc(typed,sifted){if(!S.staff)return;const wg=GENS.reduce((a,g)=>a+(S.g[g.id]||0)*g.r,0),wa=ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0);
+ if(wg>0&&typed>0)S.stU=(S.stU||0)+typed/wg;if(wa>0&&sifted>0)S.stV=(S.stV||0)+sifted/wa}
+function staffInit(){if(!S.staff||typeof S.staff!=='object')S.staff={};if(!S.sid||typeof S.sid!=='object')S.sid={};if(!Array.isArray(S.formers))S.formers=[];if(!Array.isArray(S.hall))S.hall=[];
+ for(const[t]of sKinds())if(!Array.isArray(S.staff[t]))S.staff[t]=[]}
+function staffLeave(t,r,why){const ak=sKind(t)[1],v=ak?sSifted(t,r):sTyped(t,r),e={t,id:r[0],h:r[1],l:Date.now(),v,e:r[3]||0,p:r[4]||0,why,pr:S.prob||0};
+ if(why==='walked out'){S.formers.unshift(e);if(S.formers.length>30)S.formers.length=30}
+ if(v>0){S.hall.push(e);S.hall.sort((a,b)=>(b.v*(sKind(b.t)[1]?1:LPP))-(a.v*(sKind(a.t)[1]?1:LPP)));if(S.hall.length>12)S.hall.length=12}}
+/* match the files to the head count: new hires get the next employee numbers; when numbers drop, the newest leave first */
+function staffSync(){staffInit();for(const[t,ak]of sKinds()){const A=S.staff[t],n=Math.min(STAFFCAP,(ak?S.ac[t]:S.g[t])||0);
+ while(A.length<n){S.sid[t]=(S.sid[t]||0)+1;A.push([S.sid[t],Date.now(),ak?(S.stV||0):(S.stU||0),0,0])}
+ while(A.length>n)staffLeave(t,A.pop(),S.stage===0&&!S.proof?'moved on':'reassigned')}}
+/* the file behind the monkey at seat k of building b: stable while the head count holds */
+function seatRec(b,k){const gi=seatMix()[k];if(gi==null)return null;const t=GENS[gi].id;staffInit();const A=S.staff[t];if(!A.length)return null;return[t,A[Math.floor(hsh(k*3.17+b*11.3+1)*A.length)]]}
+function staffEscape(b,k){const q=seatRec(b,k);if(q)q[1][3]=(q[1][3]||0)+1}
+function staffQuit(b,k,n){const q=seatRec(b,k);if(!q)return;const A=S.staff[q[0]],i=A.indexOf(q[1]);if(i>=0){A.splice(i,1);staffLeave(q[0],q[1],'walked out')}for(let j=1;j<n&&A.length;j++)staffLeave(q[0],A.pop(),'crew')}
+function staffPet(b,k){const q=seatRec(b,k);if(!q)return null;q[1][4]=(q[1][4]||0)+1;return staffName(q[0],q[1][0])}
+/* ---------- the personnel office (UI) ---------- */
+const FKEYS=['J','K','the space bar','the semicolon','Q','backspace (never pressed)','the bell lever','shift lock','the comma','Z','the carriage return','all of them at once'];
+const MNOTES=['Once typed "banana" unaided. Still talks about it.','Suspected of eating the typewriter ribbon.','Hums while typing. Off-key.','Keeps a photo of a banana on the desk.','Has asked for a raise in bananas four times.','Insists the Q key is lucky.','Naps under the desk at lunch. Types faster after.','Once typed a palindrome by accident.','Gets along well with the workshop cat.','Refuses to type on Mondays (types anyway).','Organized the office banana pool.','Wrote a sonnet. It was 14 lines of "k".','Afraid of the stapler.','Best friends with the capuchin interns.','Has never once used the space bar.','Sticks gum under the desk. Shameless.','Employee of the month, twice (self-nominated).','Trying to learn cursive.','Claims to have met Shakespeare.','Very good at peeling. Mediocre at typing.'];
+const ANOTES=['Reads every page twice "just to be sure".','Has a mug that says "QED".','Thesis is 4 years late. Optimistic about it.','Can spot a lemma from across the room.','Writes "see me" on pages from monkeys.','Afraid the monkeys will be smarter than them one day.','Keeps a spreadsheet of the funniest typos.','Brought a cat to the ivory tower once. Never again.','Always in the slush pile, never on time for seminars.','Owns 14 identical tweed jackets.','Has opinions about the Oxford comma.','Wants to name a lemma after their dog.','Once found a sentence so good they cried.','Drinks tea, aggressively.','Gives the monkeys gold stars.'];
+const THMS=['the Pythagorean theorem','Fermat’s Last Theorem','the Prime Number Theorem','Euler’s identity','the Pigeonhole Principle','the Hairy Ball Theorem','the Ham Sandwich Theorem','the Four Color Theorem','Pick’s theorem','Ptolemy’s theorem','the Banach–Tarski paradox','the Infinite Monkey Theorem'];
+const pickH=(L,id,t,salt)=>L[Math.floor(hsh(id*2.71+t.charCodeAt(0)+salt)*L.length)];
+const ago=ms=>{const s=Math.max(0,(Date.now()-ms)/1000);return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<129600?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
+const when=ms=>{try{return new Date(ms).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}catch(e){return''}};
+let pfTab='mk',pfKind='',pfSort='best',pfQ='',pfShow=40,pfOpen=null;
+function portrait(t,id,big){return`<canvas class="pfp${big?' pfbig':''}" width="20" height="26" data-pt="${t}" data-pid="${id}" aria-hidden="true"></canvas>`}
+function paintPortraits(root){for(const c of root.querySelectorAll('canvas.pfp')){const t=c.dataset.pt,id=+c.dataset.pid,[,ak,g]=sKind(t),old=c2;c2=c.getContext('2d');try{c2.fillStyle=ak?'#e9e2d0':'#c4935a';c2.fillRect(0,0,20,26);c2.fillStyle=ak?'#d4cab0':'#a87a45';c2.fillRect(0,20,20,6);if(ak)person(10,25,ACS.indexOf(g),id,0);else monkey(10,25,GENS.indexOf(g),id,0)}catch(e){}c2=old}}
+function pfRows(){const ak=pfTab==='ac',K_=ak?ACS:GENS;let L=[];for(const g of K_){if(pfKind&&pfKind!==g.id)continue;for(const r of S.staff[g.id]||[])L.push([g.id,r,ak?sSifted(g.id,r):sTyped(g.id,r)*LPP])}
+ if(pfQ){const q=pfQ.toLowerCase();L=L.filter(x=>staffName(x[0],x[1][0]).toLowerCase().includes(q))}
+ const so={best:(a,b)=>b[2]-a[2],new:(a,b)=>b[1][1]-a[1][1]||b[1][0]-a[1][0],old:(a,b)=>a[1][1]-b[1][1]||a[1][0]-b[1][0],esc:(a,b)=>(b[1][3]||0)-(a[1][3]||0)||b[2]-a[2],pet:(a,b)=>(b[1][4]||0)-(a[1][4]||0)||b[2]-a[2]}[pfSort]||((a,b)=>b[2]-a[2]);return L.sort(so)}
+function pfRender(){staffSync();const el=$('pfBody');if(pfOpen)return pfFile();const ak=pfTab==='ac';
+ $('pfSeg').innerHTML=[['mk','Monkeys'],['ac','Academics'],['ex','Former staff']].map(([k,n])=>`<button type="button" class="${k===pfTab?'on':''}" aria-selected="${k===pfTab}" role="tab" data-t="${k}">${n}</button>`).join('');
+ if(pfTab==='ex'){const row=(e,i)=>`<div class="pfr ex"><span class="pfn"><b>${staffName(e.t,e.id)}</b><small>${sKind(e.t)[2].n} · ${e.now?'still on staff':(e.why==='walked out'?'walked out ':'moved on ')+ago(e.l)}</small></span><span class="pfs">${sKind(e.t)[1]?fmt(e.v)+' pages sifted':fmt(e.v*LPP)+' lines'}${e.e?` · ${e.e} escape${e.e>1?'s':''}`:''}</span></div>`;
+  const hv=e=>e.v*(sKind(e.t)[1]?1:LPP),cur=[];for(const[t,ak]of sKinds())for(const r of S.staff[t]||[])cur.push({t,id:r[0],v:ak?sSifted(t,r):sTyped(t,r),e:r[3]||0,now:1});cur.sort((a,b)=>hv(b)-hv(a));const hall=[...S.hall,...cur.slice(0,12)].sort((a,b)=>hv(b)-hv(a)).slice(0,12);
+  el.innerHTML=`<h4>Hall of fame</h4><p class="sm">The biggest careers on record, across every problem: lines typed for primates, pages sifted for academics.</p>${hall.length?hall.map(row).join(''):'<p class="sm">Nobody yet. Give it time.</p>'}<h4>Exit interviews</h4><p class="sm">Monkeys who walked out the door. Solve problems to keep them at their desks.</p>${S.formers.length?S.formers.map(row).join(''):'<p class="sm">Nobody has quit. Well done.</p>'}`;return}
+ const K_=ak?ACS:GENS,tot=K_.reduce((a,g)=>a+((ak?S.ac:S.g)[g.id]||0),0),onf=K_.reduce((a,g)=>a+(S.staff[g.id]||[]).length,0),L=pfRows(),top=L.slice().sort((a,b)=>b[2]-a[2])[0];
+ const kinds=K_.filter(g=>(S.staff[g.id]||[]).length);
+ let h=`<div class="pfctl"><input id="pfQ" type="search" placeholder="Search by name" value="${pfQ.replace(/"/g,'&quot;')}" aria-label="Search by name"><select id="pfKind" aria-label="Kind"><option value="">All kinds</option>${kinds.map(g=>`<option value="${g.id}"${g.id===pfKind?' selected':''}>${g.n} (${fmt((S.staff[g.id]||[]).length)})</option>`).join('')}</select><select id="pfSort" aria-label="Sort">${[['best',ak?'Most pages sifted':'Most lines typed'],['new','Newest hires'],['old','Longest serving'],...(ak?[]:[['esc','Most escape attempts'],['pet','Most petted']])].map(([v,n])=>`<option value="${v}"${v===pfSort?' selected':''}>${n}</option>`).join('')}</select></div>`;
+ if(!tot)h+=`<p class="sm">No ${ak?'academics':'monkeys'} on staff yet. Hire some in the shop and their files appear here.</p>`;
+ else{if(top&&!pfQ)h+=`<button type="button" class="pfeom" data-t="${top[0]}" data-i="${top[1][0]}">${portrait(top[0],top[1][0])}<span><small>${ak?'Scholar':'Employee'} of the month</small><b>${staffName(top[0],top[1][0])}</b><small>${sKind(top[0])[2].n} · ${ak?fmt(top[2])+' pages sifted':fmt(top[2])+' lines typed'}</small></span></button>`;
+  h+=`<p class="sm">${fmt(onf)} file${onf===1?'':'s'}${onf<tot?` · the other ${fmt(tot-onf)} are in the ${ak?'faculty':'typing'} pool and have no files yet`:''}.</p><div class="pfl">`+L.slice(0,pfShow).map(([t,r,v])=>`<button type="button" class="pfr" data-t="${t}" data-i="${r[0]}">${portrait(t,r[0])}<span class="pfn"><b>${staffName(t,r[0])}</b><small>${sKind(t)[2].n} · hired ${ago(r[1])}</small></span><span class="pfs">${ak?fmt(v)+' pages':fmt(v)+' lines'}${!ak&&r[3]?` · 🏃${r[3]}`:''}${!ak&&r[4]?` · ♥${r[4]}`:''}</span></button>`).join('')+`</div>`+(L.length>pfShow?`<button type="button" class="ghost pfmore" id="pfMore">Show ${fmt(Math.min(40,L.length-pfShow))} more of ${fmt(L.length-pfShow)}</button>`:'')}
+ el.innerHTML=h;paintPortraits(el)}
+function pfFile(){const[t,id]=pfOpen,[,ak,g]=sKind(t),r=(S.staff[t]||[]).find(x=>x[0]===id),el=$('pfBody');if(!r){pfOpen=null;return pfRender()}
+ const spd=sSpd(t,id),f=[];if(ak){const v=sSifted(t,r),fn=Math.floor(v*coher()/120),mins=(Date.now()-r[1])/60000;
+  f.push(['Position',g.n],['Employee no.',`${t.toUpperCase()}-${String(id).padStart(4,'0')}`],['Hired',`${when(r[1])} (${ago(r[1])})`],['Pages sifted',fmt(v)],['Pages binned',fmt(Math.max(0,v-fn))],['Usable sentences found',fmt(fn)],['Citations earned',fmt(v*citM())],['Sifting speed',`${Math.round(spd*100)}% of a typical ${g.n.toLowerCase()}`],['Cups of coffee',t==='ai'?'0 (runs on electricity)':fmt(Math.floor(mins/7*spd))],['Favorite theorem',pickH(THMS,id,t,3)],['Notes',pickH(ANOTES,id,t,5)])}
+ else{const v=sTyped(t,r);f.push(['Position',g.n],['Employee no.',`${t.toUpperCase()}-${String(id).padStart(4,'0')}`],['Hired',`${when(r[1])} (${ago(r[1])})`],['Lines typed',fmt(v*LPP)],['Pages typed',fmt(v)],['Real words typed',fmt(Math.floor(v*WPP))],['Typing speed',`${Math.round(spd*100)}% of a typical ${g.n.toLowerCase()}`],['Escape attempts',(r[3]||0)+(r[3]>=5?' (a repeat offender)':r[3]?'':' (a model employee)')],['Times petted',r[4]||0],['Favorite key',pickH(FKEYS,id,t,1)],['Best word so far',pickH(WL.filter(w=>w.length>2),id,t,2)],['Notes',pickH(MNOTES,id,t,4)])}
+ el.innerHTML=`<button type="button" class="ghost pfback" id="pfBack">← All files</button><div class="pff"><div class="pfhd">${portrait(t,id,1)}<div><small>Personnel file</small><h4>${staffName(t,id)}</h4><span class="sm">${g.n}</span></div></div><dl>${f.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div>`;paintPortraits(el);setTimeout(()=>$('pfBack').focus(),0)}
+function pfOpenOv(tab,t,id){pfTab=tab||pfTab;pfOpen=t?[t,id]:null;pfShow=40;$('pfOv').classList.add('on');pfRender();if(!pfOpen)setTimeout(()=>{const b=$('pfSeg').querySelector('.on');if(b)b.focus()},30)}
+function pfClose(){$('pfOv').classList.remove('on');pfOpen=null}
+$('pfClose').addEventListener('click',pfClose);$('pfOv').addEventListener('click',e=>{if(e.target.id==='pfOv')pfClose()});$('pfOv').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(pfOpen){pfOpen=null;pfRender()}else pfClose()}});
+$('pfSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pfTab=b.dataset.t;pfKind='';pfOpen=null;pfShow=40;pfRender()});
+$('pfBody').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&b.dataset.t){pfOpen=[b.dataset.t,+b.dataset.i];pfRender();$('pfBody').scrollTop=0;return}if(e.target.id==='pfBack'){pfOpen=null;pfRender()}else if(e.target.id==='pfMore'){pfShow+=40;pfRender()}});
+$('pfBody').addEventListener('change',e=>{if(e.target.id==='pfKind'){pfKind=e.target.value;pfShow=40;pfRender()}else if(e.target.id==='pfSort'){pfSort=e.target.value;pfShow=40;pfRender()}});
+$('pfBody').addEventListener('input',e=>{if(e.target.id==='pfQ'){pfQ=e.target.value;pfShow=40;const pos=e.target.selectionStart;pfRender();const q=$('pfQ');q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}});
+document.addEventListener('click',e=>{const b=e.target.closest('.pfbtn');if(b)pfOpenOv(b.dataset.pf)});
+staffInit();
 
 addEventListener('keydown',e=>{if(!$('rsOv').classList.contains('on'))return;if(e.key==='Escape'){e.preventDefault();closeReset()}else if(e.key==='Tab'){const a=$('rsNo'),b=$('rsYes');if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}});
 $('rsYes').onclick=()=>{wiping=true;try{localStorage.removeItem(KEY);localStorage.removeItem(INTRO)}catch(e){}location.reload()};
@@ -1483,7 +1578,7 @@ function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';
 /* ---------- cozy corner: pet the monkeys, pet the cat, and arrange the workshop's furniture ----------
  Purely for fun: nothing here changes the economy. Furniture positions are stored as fractions of the floor (0–1),
  so they stay put as the workshop grows, and they survive a new problem. Rugs lie under the desks; everything else stands on top. */
-var MPK=[],RISO=null,DHIT=[],DQ=[],HRT=[],PETT={},DRAG=null,RADIO=1;
+var stfT=0,MPK=[],RISO=null,DHIT=[],DQ=[],HRT=[],PETT={},DRAG=null,RADIO=1;
 const petY=(k,t)=>{const p=t-(PETT[k]??-9);return p<0||p>.5?0:-Math.round(Math.abs(Math.sin(p/.5*Math.PI*2))*3)};
 const DECO=[
  {id:'rug',n:'Rug',s:0,u:[.5,.55],flat:1},
@@ -1530,8 +1625,8 @@ const decoHit=(bx,by,fl)=>{let best=null;for(const h of DHIT){if(FLAT.has(h[0])!
 const cozyAt=(bx,by)=>{const h=decoHit(bx,by,0),m=monkAt(bx,by);if(h&&(!m||h[5]>=m[4]))return['d',h[0]];if(m)return['m',m];const f=decoHit(bx,by,1);return f?['d',f[0]]:null};
 const monkAt=(bx,by)=>{let best=null,bd=1e9;for(const m of MPK){const dx=Math.abs(m[0]-bx),dy=by-m[1];if(dx<=5&&dy>=-22&&dy<=-6){const d=dx+Math.abs(dy+14);if(d<bd){bd=d;best=m}}}return best};
 const PETMSG=['♥','♥','♥','happy monkey','ook ook ♥','*contented typing*','best monkey','♥ ♥'];
-function petMonkey(m,cx,cy){const t=performance.now()/1000,b=room.getBoundingClientRect();PETT[m[2]]=t;S.pets=(S.pets||0)+1;sfx('pet');for(let i=0;i<3;i++)HRT.push({x:m[0]-3+i*3,y:m[1]-22-i*2,t:t+i*.08,s:i*2});
- const n=S.pets;flo(cx-b.left,cy-b.top-8,n===1?'You petted a monkey. It looks surprised, then pleased.':n%100===0?`${fmt(n)} pets! The workshop is a happy place.`:PETMSG[n%PETMSG.length],'#ff9ec7')}
+function petMonkey(m,cx,cy){const t=performance.now()/1000,b=room.getBoundingClientRect();PETT[m[2]]=t;S.pets=(S.pets||0)+1;const nm=staffPet(curBld(),m[2]);sfx('pet');for(let i=0;i<3;i++)HRT.push({x:m[0]-3+i*3,y:m[1]-22-i*2,t:t+i*.08,s:i*2});
+ const n=S.pets;flo(cx-b.left,cy-b.top-8,n===1?`You petted ${nm||'a monkey'}. ${nm?'They look':'It looks'} surprised, then pleased.`:n%100===0?`${fmt(n)} pets! The workshop is a happy place.`:nm&&n%3?`${nm} ♥`:PETMSG[n%PETMSG.length],'#ff9ec7')}
 function petCat(cx,cy){const t=performance.now()/1000,b=room.getBoundingClientRect(),h=DHIT.find(q=>q[0]==='cat');PETT.cat=t;S.catPets=(S.catPets||0)+1;sfx('purr');if(h)for(let i=0;i<4;i++)HRT.push({x:(h[1]+h[3])/2-4+i*3,y:h[2]-2-i*2,t:t+i*.12,s:i,c:'#ffb36b'});flo(cx-b.left,cy-b.top-8,S.catPets===1?'prrrrr. The cat has decided you may stay.':['prrr','prrrrr ♥','*slow blink*','prrrt?'][S.catPets%4],'#ffcf8a')}
 function decoTap(id,cx,cy){if(id==='cat')return petCat(cx,cy);const b=room.getBoundingClientRect(),x=cx-b.left,y=cy-b.top;
  if(id==='radio'){RADIO=!RADIO;sfx('tuck');flo(x,y-8,RADIO?'♪ lo-fi beats to type gibberish to':'radio off','#86e3a6');return}
@@ -2310,14 +2405,14 @@ function nB(){return bCount(nGen()+nAc())}
 function crew(){return Math.max(1,Math.round(nGen()/Math.max(1,nB()*perRoom())))}
 function hasYard(){return nGen()+nAc()>=CAMPUS_AT}
 var quitAcc={n:0,t:0,kinds:{}};
-function quitOne(b,k){const gi=seatMix()[k]??0,g=GENS[gi],n=Math.min(S.g[g.id]||0,crew());if(n>0){S.g[g.id]-=n;S.quits=(S.quits||0)+n;quitAcc.n+=n;quitAcc.kinds[g.n]=(quitAcc.kinds[g.n]||0)+n;seatK=''}}
+function quitOne(b,k){const gi=seatMix()[k]??0,g=GENS[gi],n=Math.min(S.g[g.id]||0,crew());if(n>0){staffQuit(b,k,n);S.g[g.id]-=n;S.quits=(S.quits||0)+n;quitAcc.n+=n;quitAcc.kinds[g.n]=(quitAcc.kinds[g.n]||0)+n;seatK=''}}
 function escTick(dt){const nb=nB(),m=perRoom(),yard=hasYard();
  while(ESCB.length<nb)ESCB.push([]);if(ESCB.length>nb)ESCB.length=nb;ESC=ESCB[0];
  ESCB.forEach((A,b)=>{while(A.length<m)A.push({st:'desk',p:0,g:0,due:escDue(A.length,b)});if(A.length>m)A.length=m});
  if(solvedSeen!==S.solved){solvedSeen=S.solved;ESCB.forEach((A,b)=>A.forEach((e,k)=>{e.due=escDue(k,b);if(e.st==='yard'){e.p=1;e.g=0;e.st='back'}else if(e.st==='out')e.st='back'}))}
  if(escFrozen){escbSync();return}const idl=idleS(),dis=focusM()<1;escN=0;yardN=0;escByB=new Array(nb).fill(0);
  for(let b=0;b<nb;b++){const A=ESCB[b];for(let k=0;k<A.length;k++){const e=A[k];
-  if(e.st==='desk'){if(dis&&idl>=e.due){e.st='out';e.p=0;if(!escAlert){escAlert=1;sfx('bad');toast(nb>1?'Your monkeys are making a run for it all over campus! Click them to send them back, or solve a problem.':'Your monkeys are making a run for the exit! Click them to send them back, or solve a problem.')}}}
+  if(e.st==='desk'){if(dis&&idl>=e.due){e.st='out';e.p=0;staffEscape(b,k);if(!escAlert){escAlert=1;sfx('bad');toast(nb>1?'Your monkeys are making a run for it all over campus! Click them to send them back, or solve a problem.':'Your monkeys are making a run for the exit! Click them to send them back, or solve a problem.')}}}
   else if(e.st==='back'){if(e.hit&&performance.now()-e.hit<HITSTUN)continue;e.p-=dt*1.6;if(e.p<=0){e.p=0;e.st='desk'}}
   else if(e.st==='out'){e.p+=dt/ESC_WALK*(.8+hsh(k+b*31)*.4);escN++;escByB[b]++;if(e.p>=1){if(yard){e.st='yard';e.g=0}else{quitOne(b,k);A.splice(k,1);k--}}}
   else{e.g+=dt/YARD_WALK*(.8+hsh(k*3+b*17)*.4);escN++;yardN++;if(e.g>=1){quitOne(b,k);A.splice(k,1);k--}}}}
@@ -2392,9 +2487,9 @@ function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCoo
  if(S.topples===1||S.topples%10===0)toast('The outbox toppled! A tenth of the pages scattered. Carry pages, hire capuchins, or buy paperweights.')}
 function planeTick(dt){return;if(!lgo('pa'))return;paT+=dt;if(paT<30)return;paT=0;const n=ferry(rate()*30);if(n<1)return;planeFx=performance.now();sfx('plane');const b=room.getBoundingClientRect();flo(b.width*.5,b.height*.25,`✈ +${fmt(n)} pages by air`,'#f4efe2')}
 function frame(now){
- const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
+ const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5);staffAcc(tr*dt,rv)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
- hudT+=dt;if(hudT>.12){wordTick(hudT,tr);decoCheck();hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
+ hudT+=dt;if(hudT>.12){wordTick(hudT,tr);decoCheck();if((stfT+=hudT)>1){stfT=0;staffSync()}hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
   $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);{const idle=ferAct<fr*.9;$('pF').textContent=`ferry ${fmt(ferAct)}/s${idle?` · can do ${fmt(fr)}`:''}`;$('pF').title=idle?'The capuchins can only carry what the monkeys have typed into the outbox.':''}$('pI').textContent=`slush ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);/* what the academics actually review: limited by what reaches their inbox; their spare capacity shows only when they're waiting */
   {const starved=revAct<rr*.9;$('pR').textContent=`sifting ${fmt(revAct)}/s${starved?` · can do ${fmt(rr)}`:''}`;$('pR').title=starved?'The academics can only sift pages that reach their slush pile, so ferrying is the limit right now.':''}
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();

@@ -146,9 +146,29 @@ The full catalogue costs 64 medals, a long-term goal across several problems.
 - **Purely cosmetic,** and it carries over to every problem.
 - **How it works:** boards, ink and fonts are CSS variables and data attributes on `#p-solve`, and stickers sit in a corner of the figure. Ink has a darker variant for light boards.
 
-## Wishlist
+## Personnel files
 
-- A personnel file for every monkey: a name from a list of about 200 (Mr. Bubbles, Fuzzy, Silly Goober, Bart …), hire date, lines typed and escape attempts. Grad students and the other academics get the same, with their own stats.
+Every monkey and academic has a file: open **📁 Personnel files** at the top of the Monkeys or Academics shop.
+
+- **Names:**
+  - Primates draw from about 200 cute names (Mr. Bubbles, Fuzzy, Silly Goober, Bart, Tater Tot, Baron von Bananas…), with numerals when a name comes round again ("Fuzzy II").
+  - Academics get whimsical full names with a title by rank: Dr. Lise Quibble, Prof. Bernhard Quillfeather. Formal verifiers get serial numbers (VERI-482).
+  - A name comes from the employee number, so it lasts for life.
+- **Monkey files:** employee no., hire date, lines and pages typed, real words typed, personal typing speed, escape attempts, times petted, favourite key, best word so far, and a note from HR.
+- **Academic files:** hire date, pages sifted and binned, usable sentences found, citations earned, sifting speed, cups of coffee, favourite theorem, and a note.
+- **The list:** search, filter by kind, and sort by output, newest, longest serving, escape attempts or most petted. The top earner is employee (or scholar) of the month.
+- **Former staff:**
+  - A hall of fame of the biggest careers, kept across problems.
+  - Exit interviews for monkeys who walked out the door.
+- **Petting:** petting a monkey in the workshop shows its name, and its file counts the pet.
+
+How the numbers are kept honest:
+
+- **Fair shares:** two shared counters split the real work. `S.stU` grows by pages typed ÷ Σ(count × speed). A primate with speed `r` hired at `U0` has typed `r·(S.stU − U0)` pages, times a personal speed factor (65–135%). `S.stV` does the same for sifting.
+- **Who leaves:**
+  - Escape attempts go to the monkey at the desk that made the run, and a monkey who walks out is that one.
+  - When head counts drop for any other reason, such as a new problem, the newest hires leave first.
+- **Caps:** files are capped at 1,000 per kind. The rest are "in the pool" until there's room.
 
 ## The slush pile (flavour)
 
