@@ -173,6 +173,8 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 @keyframes up{to{translate:0 -34px;opacity:0}}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;z-index:10;padding:20px}
 .ov.on{display:grid}
+/* a dialog taller than the screen (the join box on a short phone or laptop) scrolls instead of hiding its buttons off the bottom */
+.ov{overflow-y:auto;overscroll-behavior:contain}.ov:not(#decOv)>.card{margin:auto}
 .pub.danger{background:var(--bad);color:#2a0600;box-shadow:0 3px 0 #7a1d12}
 .story{max-width:440px}.ov .story,.ov .story p,.ov .story ol{text-align:left}.ov .story h2{font-family:'Departure Mono',monospace;color:var(--ban);font-size:26px;line-height:1.15;margin:0 0 12px}.ov .story .kick{text-align:left}.story p{line-height:1.55;margin:0 0 10px}.story ol{margin:4px 0 16px;padding-left:22px;line-height:1.55}.story li{margin-bottom:4px}.story .kick{font:700 11px 'Departure Mono',monospace;color:var(--dim);letter-spacing:.06em;margin-bottom:4px;text-transform:uppercase}.story h3{margin-top:0}
 .card{background:var(--board);border:6px solid var(--wood);border-radius:10px;padding:24px;max-width:420px;text-align:center}
@@ -241,6 +243,9 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 .cf2{display:grid;gap:10px;text-align:left;margin:14px 0 4px}.cf2 label{font-size:13px;color:var(--dim);display:grid;gap:4px}.cf2 input{min-height:48px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:700 22px 'Departure Mono',monospace;padding:0 12px;width:100%}.cf2 input#jCode{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:28px}
 .cerr{color:var(--bad);font-size:14px;min-height:18px;margin:4px 0}.card .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}.card .ghost{margin-top:0}.card p{line-height:1.45}
 #clsOv .pub,.ov .pub{animation:none}#clsPause .card h3,#soloPause .card h3{font-size:34px}#clsPause .eyes,#soloPause .eyes{font-size:64px;line-height:1;animation:bump 1.2s infinite}
+.dub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:linear-gradient(90deg,#ff5e3a,#ffb238);color:#2a0b00;font:700 13px 'Departure Mono',monospace;border:2px solid #000;border-radius:8px;padding:7px 10px;margin-bottom:10px;box-shadow:0 3px 0 #000}.dub .tm{margin-left:auto;font-size:16px}.dub.low .tm{animation:pulse .5s infinite}.dub.out{background:#5a2a24;color:#ffd9cf}
+.dul{display:grid;gap:8px;margin:12px 0 6px;max-height:52vh;overflow:auto}.dul button{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;border:2px solid #000;border-radius:8px;background:#fffbea;color:#1b1200;font:700 16px system-ui,sans-serif;text-align:left;box-shadow:0 3px 0 #000}.dul button .avt{font-size:20px}.dul button small{margin-left:auto;font:700 12px 'Departure Mono',monospace;color:#6b5a2a;white-space:nowrap}.dul button:disabled{opacity:.45;box-shadow:none}
+.duv{text-align:center;font:700 22px/1.3 system-ui,sans-serif;margin:10px 0}.duv .vs{display:block;font:700 14px 'Departure Mono',monospace;color:var(--ban);margin:4px 0}.duw{display:inline-block;background:#ffd23f;color:#2a1d00;border:2px solid #000;border-radius:16px;padding:3px 12px;font:700 15px 'Departure Mono',monospace}.dutm{font:700 28px 'Departure Mono',monospace;text-align:center;color:var(--ban)}
 .lsb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--rev);color:#06202d;font:700 12px 'Departure Mono',monospace;border-radius:8px;padding:7px 10px;margin-bottom:10px;box-shadow:0 3px 0 #1d6b91}.lsb .tm{margin-left:auto;font-size:16px}.lsb.low{background:var(--bad);color:#300;box-shadow:0 3px 0 #8a2a20;animation:pulse .5s infinite}.lsb.rev{background:var(--ban);color:#2a1d00;box-shadow:0 3px 0 #8a6d0f}
 #p-solve.lock .pad,#p-solve.lock .choices{opacity:.45;pointer-events:none}.choices button.pick{outline:3px solid var(--rev);outline-offset:2px}
 .fb.wait{color:var(--rev)}
@@ -461,6 +466,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
   <div class="wds" id="wds" title="Real words your monkeys have typed by accident, across every problem (about 4 per page of gibberish)"><span class="wl">words</span><b id="wdN">0</b><i id="wdW" aria-hidden="true"></i></div>
   <div class="stg"><b id="stgName">Lemma 1</b><div class="bar"><i id="stgBar"></i></div></div>
   <button class="clsb" id="cls" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span class="vh">Class game: </span><span id="clsT">Join class</span></button>
+  <button class="mute dub-b" id="duelB" hidden aria-label="Challenge a classmate to a duel" title="Duel: wager bananas, race a classmate to the answer, steal a typing monkey">⚔️</button>
   <button class="mute tutb" id="tutB" aria-label="Ask Mr. Bananaford Peel how something works" title="Tutorial: ask Mr. Bananaford Peel how something works"><svg viewBox="0 0 100 120"><use href="#peel"/></svg></button>
   <button class="mute" id="optB" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.4.5v3.4l-2.4.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.4-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button>
   <button class="mute" id="pauseB" aria-label="Pause the game" title="Pause the game" hidden><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
@@ -500,6 +506,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
  </nav>
  <section class="panel on" id="p-solve" role="tabpanel" aria-labelledby="t-solve" tabindex="-1">
   <div class="lsb" id="lsb" hidden></div>
+  <div class="dub" id="dub" hidden role="status"></div>
   <div class="meta"><span class="tp" id="topic">Angles</span><span class="worth" id="worth" title="Bananas for a right answer"></span><span class="mt" id="momT" title="Answer within 50 seconds to build momentum"></span><span class="hon" id="hon" hidden>Honors</span><span class="r2tag" id="r2tag" hidden title="Get this one right and Reviewer 2 accepts the paper">Reviewer 2 asks</span><span class="insp" id="insp" hidden></span><span class="corb" id="corb" hidden>Correction</span><span class="stars" id="stars"></span><span id="streak"></span><button type="button" class="decb" id="decb" title="Decorate your problem board with Fields Medal prize money"><span aria-hidden="true">🎨</span><span class="dl">Decorate</span></button><button type="button" class="decb skipb" id="skipb" title="Skip this problem. It counts as a wrong answer: you lose your streak, half your momentum and some reputation.">⏭ Skip</button></div>
   <p class="q" id="q" aria-live="polite"></p>
   <div class="figbox" id="fig"></div>
@@ -1441,7 +1448,7 @@ const seeded=(seed,f)=>{const r0=Math.random;let a=seed>>>0;Math.random=()=>{a=a
 const ansOf=p=>p.ch?p.ch[p.a]:(p.round?nm(r1(p.a)):p.as||nm(+p.a.toFixed(4)))+(p.u==='π'?'π':p.u==='rad'?' rad':p.u||'');
 if(/[?&]gen\b/.test(location.search)){/* teacher screen builds lockstep problems through this hidden copy */
  addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.gen)return;const[id,t,seed]=e.data.gen,tp=topOf(id)||TOP[0],p=seeded(seed,()=>tp.f(t));
-  parent.postMessage({rid:e.data.rid,p:{q:p.q,f:p.f||'',ch:p.ch||null,a:p.a,ans:ansOf(p),ex:String(p.ex||''),u:p.u||'',round:!!p.round,tp:{id:tp.id,n:tp.n,c:tp.c},t}},'*')});
+  parent.postMessage({rid:e.data.rid,p:{q:p.q,f:p.f||'',ch:p.ch||null,a:p.a,ans:ansOf(p),ex:String(p.ex||''),u:p.u||'',round:!!p.round,exact:!!p.exact,tp:{id:tp.id,n:tp.n,c:tp.c,u:tp.u},t}},'*')});
  parent.postMessage({genReady:1},'*');break main}
 /* ---------- economy ---------- */
 const GENS=[
@@ -1926,11 +1933,12 @@ function headline(id,skip){sfx('news');shake($('room'));const lines=HEAD[id]||[`
  $('newsO').textContent=pick(OUTLETS);$('newsH').textContent=h;$('newsR').textContent=`Reputation ${Math.round(S.rep*100)}%. Publish a correction to win it back.`;const n=$('news');n.hidden=false;n.classList.remove('spin');void n.offsetWidth;n.classList.add('spin');clearTimeout(newsT);newsT=setTimeout(()=>n.hidden=true,4200);S.news++}
 $('news').addEventListener('click',()=>{$('news').hidden=true});
 /* Skip: the same as a wrong answer (streak, momentum, reputation, a correction next), with its own headlines */
-function skipProb(){if(mode!=='ask'||busy||!P)return;sfx('key','5');if(P.ls)return lsSubmit(false,'(skipped)');inp='';result(false,true)}
+function skipProb(){if(mode!=='ask'||busy||!P||P.duel)return;sfx('key','5');if(P.ls)return lsSubmit(false,'(skipped)');inp='';result(false,true)}
 $('skipb').addEventListener('click',skipProb);
 /* ---------- solving ---------- */
 let P=null,inp='',mode='ask',busy=0;
 function newProb(){
+ if(DU&&DU.st==='on'&&!LS)return duelProb();
  if(LS){if(P&&P.ls===LS.n){if(mode==='locked'||mode==='ask'&&S.lsR!==LS.n)return;mode='lswait';lsUI();return}return lsProb()}
  let t=tier(),tp;const cor=S.cor&&TOP.find(x=>x.id===S.cor.id);
  if(cor){tp=cor;t=Math.min(t,S.cor.t)}
@@ -2031,7 +2039,7 @@ return{html,split,conv,kind}})();
 /* a big problem stays on one line: shrink it to fit its column (down to 32px), then let it wrap */
 function fitQ(){const q=$('q');q.style.fontSize='';q.style.whiteSpace='';q.classList.remove('qwide');for(const k of q.querySelectorAll('.katex'))k.style.fontSize='';if(!q.clientWidth)return;if(!q.classList.contains('qbig')){/* math that can't wrap (a long fraction) shrinks to fit its column, then scrolls: it must never spill under the keypad */let f=1.21;while(f>.8&&q.scrollWidth>q.clientWidth+1){f-=.07;for(const k of q.querySelectorAll('.katex'))k.style.fontSize=f+'em'}q.classList.toggle('qwide',q.scrollWidth>q.clientWidth+1);return}let f=72;while(f>32&&q.scrollWidth>q.clientWidth){f-=4;q.style.fontSize=f+'px'}if(q.scrollWidth>q.clientWidth)q.style.whiteSpace='normal'}
 addEventListener('resize',()=>fitQ());
-function showProb(){const cor=P.cor,tp=P.tp;inp='';mode='ask';$('corb').hidden=!cor;$('lsb').hidden=!P.ls;$('p-solve').classList.remove('lock');
+function showProb(){const cor=P.cor,tp=P.tp;inp='';mode='ask';$('corb').hidden=!cor;$('lsb').hidden=!P.ls;$('dub').hidden=!P.duel;$('skipb').hidden=!!P.duel;$('p-solve').classList.remove('lock');
  $('topic').textContent=`${tp.c} · ${tp.n}`;$('hon').hidden=!P.h;$('insp').hidden=!S.insp;$('insp').textContent=`Inspired ×3 (${S.insp} left)`;$('q').innerHTML=TeX.html(P.q);{const L=P.f?99:P.q.length,big=L<=24,mid=!big&&L<=56;$('q').classList.toggle('qbig',big);$('q').classList.toggle('qmid',mid);$('p-solve').classList.toggle('bigq',big||mid);fitQ()};$('fig').innerHTML=P.f||'';$('fig').hidden=!P.f;$('unit').textContent=P.u==='π'?'π':P.u||'';$('fb').className='fb';$('fb').innerHTML='';$('go').textContent='Check';goW='';P.el=0;goLbl();momTLbl();$('inp').className='inp';
  const C=!!P.ch;$('ansrow').hidden=C;$('pad').hidden=C;$('choices').hidden=!C;$('choices').innerHTML=C?P.ch.map((c,i)=>`<button data-c="${i}"><span class="n">${i+1}</span>${TeX.html(c)}</button>`).join(''):'';
  renderStars();showInp();enterFx();
@@ -2061,9 +2069,10 @@ function key(k){
 function parse(s){const m=s.match(/^(-)?(\d*\.?\d*)(?:√(\d+))?(?:\/(\d+))?$/);if(!m)return null;const[,ng,cs,rs,ds]=m;if((!cs&&!rs)||cs==='.')return null;const c=cs===''?1:parseFloat(cs),r=rs?+rs:1,d=ds?+ds:1;if(!d||isNaN(c))return null;return{v:(ng?-1:1)*c*Math.sqrt(r)/d,c,r,d,rad:!!rs,dec:cs.includes('.')}}
 const ansStr=()=>ansOf(P);
 function nudge(m){sfx('nudge');shake($('inp'),'wob');$('fb').className='fb nd';$('fb').textContent=m;$('inp').className='inp nd'}
-function choose(i){if(mode!=='ask'||busy)return;sfx('key','5');const bs=$('choices').querySelectorAll('button');bs.forEach(b=>b.disabled=true);if(P.ls){bs[i].classList.add('pick');return lsSubmit(i===P.a,i)}bs[P.a].classList.add('right');if(i!==P.a)bs[i].classList.add('wrong');result(i===P.a)}
+function choose(i){if(mode!=='ask'||busy)return;sfx('key','5');const bs=$('choices').querySelectorAll('button');bs.forEach(b=>b.disabled=true);if(P.duel){bs[i].classList.add('pick');return duelSubmit(i)}if(P.ls){bs[i].classList.add('pick');return lsSubmit(i===P.a,i)}bs[P.a].classList.add('right');if(i!==P.a)bs[i].classList.add('wrong');result(i===P.a)}
 function check(){
  const u=parse(inp);if(!u)return nudge('That isn’t a number the checker can read. Try forms like 12, −3/4, 5√2 or 3√2/2.');
+ if(P.duel)return duelSubmit(inp);
  const v=u.v,ok=P.round?Math.abs(v-r1(P.a))<.051:Math.abs(v-P.a)<1e-6*Math.max(1,Math.abs(P.a));
  if(ok&&u.rad&&sqf(u.r)[0]>1)return nudge(`Right value, but simplify: √${u.r} has a perfect-square factor.`);
  if(ok&&u.d>1&&Number.isInteger(u.c)&&gcd(u.c,u.d)>1)return nudge('Right value, but reduce the fraction.');
@@ -2093,9 +2102,9 @@ function result(ok,skip){
  checkAch();save();renderStars();if(tab==='mastery')renderMast();if(tab==='proof')renderProof();
 }
 /* the Check button shows what a right answer pays right now (it grows with typing speed and streak) */
-let goW='';function goLbl(){if(mode!=='ask'||!P)return;const v=fmt(reward(P.t));if(v===goW)return;goW=v;$('worth').innerHTML=`${banI}<span class="vh">Worth </span>${v}<span class="vh"> bananas</span>`}
+let goW='';function goLbl(){if(mode!=='ask'||!P)return;if(P.duel){$('worth').textContent='';return}const v=fmt(reward(P.t));if(v===goW)return;goW=v;$('worth').innerHTML=`${banI}<span class="vh">Worth </span>${v}<span class="vh"> bananas</span>`}
 /* momentum only counts for a right answer within MOMT (50) seconds; the clock pauses while the game is frozen */
-var MOMT=20*TS;function momTLbl(){const e=$('momT');if(!P||P.ls||!optOn('mom')){e.hidden=true;return}e.hidden=false;const r=Math.ceil(MOMT-(P.el||0)),txt=r>0?`⚡ ${r}s`:'⚡ too slow';if(e.textContent!==txt){e.textContent=txt;e.classList.toggle('late',r<=0);e.classList.toggle('hurry',r>0&&r<=5)}}
+var MOMT=20*TS;function momTLbl(){const e=$('momT');if(!P||P.ls||P.duel||!optOn('mom')){e.hidden=true;return}e.hidden=false;const r=Math.ceil(MOMT-(P.el||0)),txt=r>0?`⚡ ${r}s`:'⚡ too slow';if(e.textContent!==txt){e.textContent=txt;e.classList.toggle('late',r<=0);e.classList.toggle('hurry',r>0&&r<=5)}}
 function pop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;document.querySelector('.hud').appendChild(e);setTimeout(()=>e.remove(),950)}
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
 $('choices').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)choose(+b.dataset.c)});
@@ -3332,7 +3341,7 @@ function tickText(dt){
  const r=rate();if(!nGen()){$('tick').textContent='No monkeys yet. Solve a problem to earn bananas.';return}
  /* frantic: faster as you hire (log of the headcount) and with every typing upgrade; the bar jitters once it races */
  const cps=Math.min(120,(3+Math.log10(nGen()+1)*2.5+Math.log10(r+1))*(1+.25*S.tw)*(1+.1*S.br));tk.acc+=dt*cps;{const e=$('tick').parentNode;e.classList.toggle('hot',cps>40);e.classList.toggle('mad',cps>70)}const tg=lemText(Math.min(S.stage,ST.length-1)),co=coher();let ch=0;
- while(tk.acc>=1){tk.acc--;ch=1;const want=tg[tk.i];tk.buf+=Math.random()<co||want===' '&&Math.random()<.5?want:'abcdefghijklmnopqrstuvwxyz,.;'[ri(0,28)];tk.i++;if(tk.i>=tg.length){tk.i=0;tk.buf+='  ¶  '}}
+ while(tk.acc>=1){tk.acc--;ch=1;if(tk.i>=tg.length)tk.i=0;const want=tg[tk.i];tk.buf+=Math.random()<co||want===' '&&Math.random()<.5?want:'abcdefghijklmnopqrstuvwxyz,.;'[ri(0,28)];tk.i++;if(tk.i>=tg.length){tk.i=0;tk.buf+='  ¶  '}}
  if(ch){tk.buf=tk.buf.slice(-160);$('tick').textContent=tk.buf}
 }
 /* ---------- class mode ---------- */
@@ -3361,14 +3370,49 @@ function lsUI(){const b=$('lsb');if(!LS||!P||P.ls!==LS.n){b.hidden=true;return}b
 setInterval(()=>{if(LS)lsUI()},250);
 async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error('No class server here.');if(!r.ok)throw Object.assign(new Error(j.error||'Network error'),{gone:j.gone,suggest:j.suggest});return j}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{prob:S.prob||0,stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof/K()+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),rv:S.revAll||0,co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,mom:Math.min(S.mom||0,momCap()),momx:momM(),dis:focusM()<1?1:0,esc:escN,stk:onStrike()?1:0,ovp:S.overp||0,monkeys:nGen(),ty:rate(),fe:ferryRate(),sf:revRate(),buys:S.buys||0,buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null}}
+function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{prob:S.prob||0,stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof/K()+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),rv:S.revAll||0,co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,mom:Math.min(S.mom||0,momCap()),momx:momM(),dis:focusM()<1?1:0,esc:escN,stk:onStrike()?1:0,ovp:S.overp||0,monkeys:nGen(),ty:rate(),fe:ferryRate(),sf:revRate(),buys:S.buys||0,buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null,ban:S.coins,mk:S.g.mk||0,wp:costOf('g:mk',1)[0]}}
 function meBadge(){const m=$('me');if(!CLS||cGone){m.hidden=true;return}m.hidden=false;$('meAv').innerHTML=avHTML(CLS.av);$('meN').textContent=CLS.name;m.style.borderColor=Number.isInteger(CLS.av)?AV_C[CLS.av%6]:'';$('meH').hidden=!emoOn()}
 const emoOn=()=>!cRoom||cRoom.emo!==false;
 let emoNext=0,emoT=0;
+/* duels: wager bananas, race a classmate to one problem, the winner steals a typing monkey. The server builds and checks the
+ problem and keeps the books: it sends ledger entries (bananas ±, typing monkeys ±) that this phone applies once and acknowledges. */
+var DU=null;let duShown='',duSend=0;
+const dlk=()=>{try{const o=JSON.parse(localStorage.getItem('monkeys-dlk')||'null');return o&&o.id===CLS.id?o.n:0}catch(e){return 0}};
+function ledger(L){if(!L||!L.length)return;let n=dlk(),any=0;for(const e of L){if(e.n<=n)continue;n=e.n;any=1;
+  if(e.ban)S.coins=Math.max(0,S.coins+e.ban);if(e.mk)S.g.mk=Math.max(0,(S.g.mk||0)+e.mk);toast((e.mk>0?'🐒 ':e.mk<0?'💸 ':'🍌 ')+e.why+'.',e.mk!==0)}
+ if(!any)return;save();localStorage.setItem('monkeys-dlk',JSON.stringify({id:CLS.id,n}));if(tab==='shop')renderShop()}
+function duelBtn(){const b=$('duelB');b.hidden=!CLS||cGone||!cRoom||!cRoom.du}
+const duOpp=d=>`${avHTML(d.opp.av)} <b>${esc(d.opp.name)}</b>`;
+function duelProb(){const d=DU;P={q:d.prob.q,f:d.prob.f,ch:d.prob.ch,u:d.prob.u,tp:d.prob.tp,t:d.prob.t,cor:false,duel:d.id,a:NaN};busy=0;showProb();if(d.out){mode='locked';$('fb').className='fb wait';$('fb').textContent='Wrong! Hoping they miss too…'}duelUI()}
+function duelUI(){const b=$('dub'),d=DU;if(!d||!P||P.duel!==d.id){b.hidden=true;return}b.hidden=false;
+ const sec=Math.max(0,Math.ceil((d.end-Date.now())/1000));b.className='dub'+(d.out?' out':sec<=10&&d.st==='on'?' low':'');
+ b.innerHTML=`<span>⚔️ DUEL vs ${esc(d.opp.name)}</span><span>🍌 ${fmt(d.w)} on the line</span>${d.oppOut&&d.st==='on'?'<span>they missed!</span>':''}<span class="tm">${d.st==='on'?`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`:'over'}</span>`}
+setInterval(()=>{if(DU&&DU.st!=='done'){duelUI();if(DU.st==='ask'&&$('clsOv').classList.contains('on')&&$('duT'))$('duT').textContent=Math.max(0,Math.ceil((DU.end-Date.now())/1000))+' s'}},250);
+function duelSync(d){const was=DU;if(d)d.end=Date.now()+d.left;
+ if(!d){if(was&&was.st!=='done'){DU=null;if(P&&P.duel){newProb()}if($('duT'))$('clsOv').classList.remove('on')}DU=null;return}
+ if(was&&was.id===d.id&&was.st===d.st&&d.st!=='done'){const ch=was.out!==d.out||was.oppOut!==d.oppOut;DU=d;if(ch&&d.oppOut&&!d.out&&P&&P.duel){toast(`${d.opp.name} got it wrong! Your shot.`);sfx('tab')}duelUI();return}
+ DU=d;const key=d.id+d.st;if(duShown===key)return;duShown=key;
+ if(d.st==='ask'){if(d.me==='b'){sfx('tier');openCls('duelAsk')}else openCls('duelWait')}
+ else if(d.st==='on'){$('clsOv').classList.remove('on');if(tab!=='solve')setTab('solve');sfx('tier');big('DUEL!','#ff7a3a','vs '+d.opp.name);duelProb()}
+ else duelDone(d,was)}
+function duelDone(d,was){duelUI();const inDuel=P&&P.duel===d.id;
+ if(!d.wasOn){if($('duT'))$('clsOv').classList.remove('on');if(was&&was.st==='ask'){const m={declined:`${d.opp.name} said no.`,expired:d.me==='a'?`${d.opp.name} didn't answer.`:'You let the challenge run out.',cancelled:d.me==='b'?`${d.opp.name} backed out.`:'Challenge withdrawn.',broke:`${d.opp.name} can't cover the wager any more.`,offline:`${d.opp.name} went offline.`,off:'Your teacher turned duels off.',paused:'The game was paused.',lockstep:'A class problem started.',ended:'The game ended.'}[d.why]||'The challenge is off.';toast('⚔️ '+m)}return}
+ if(!inDuel)return;mode='locked';const ans=d.ans?`The answer was <b>${TeX.html(d.ans)}</b>. `:'';
+ if(d.win==='me'){sfx('lvl');big('DUEL WON!','#86e3a6',d.stole?'+1 typing monkey':'');rain(40);$('fb').className='fb ok';$('fb').innerHTML=`You beat ${esc(d.opp.name)}! ${d.stole?'You stole one of their typing monkeys. ':`They had no typing monkey to steal. `}${d.me==='a'?'Your wager comes back to you.':`You win their ${fmt(d.w)}-banana wager.`}`}
+ else if(d.win==='opp'){badFx();big('DUEL LOST','#ff6b5e',d.stole?'−1 typing monkey':'');$('fb').className='fb bad';$('fb').innerHTML=`${esc(d.opp.name)} got there first. ${ans}${d.stole?'They stole one of your typing monkeys. ':''}${d.me==='a'?`Your ${fmt(d.w)}-banana wager goes to them.`:''}`}
+ else{sfx('nudge');$('fb').className='fb wait';$('fb').innerHTML=`Draw: ${{time:'time ran out',['both wrong']:'you both missed',offline:'someone dropped out',off:'your teacher turned duels off',paused:'the game was paused',lockstep:'a class problem started',ended:'the game ended',left:'someone left'}[d.why]||'the duel was called off'}. ${ans}${d.me==='a'?'Your wager comes back to you.':''}`}
+ if(P.ch){const bs=$('choices').querySelectorAll('button');bs.forEach(b=>b.disabled=true)}
+ busy=1;setTimeout(()=>{busy=0;if(P&&P.duel===d.id){$('dub').hidden=true;newProb()}},4000)}
+async function duelSubmit(a){if(!DU||DU.st!=='on'||duSend)return;duSend=1;try{const j=await api('duel',{code:CLS.code,id:CLS.id,token:CLS.token,act:'answer',ans:a});
+  if(j.nudge){nudge(j.nudge);if(P.ch)$('choices').querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.remove('pick')})}
+  else if(j.ok===false){mode='locked';shake($('inp'),'wob');$('inp').className='inp bad';$('fb').className='fb bad';$('fb').textContent=j.duel&&j.duel.st==='done'?'Wrong!':'Wrong! You\'re out. Hoping they miss too…';sfx('nudge')}
+  if(j.duel)duelSync(j.duel)}catch(e){toast(e.message);if(P.ch)$('choices').querySelectorAll('button').forEach(b=>b.disabled=false)}finally{duSend=0}}
+async function duelAct(act,x){try{const j=await api('duel',{code:CLS.code,id:CLS.id,token:CLS.token,act,...x});if('duel'in j)duelSync(j.duel);return j}catch(e){toast(e.message);sfx('nudge');return null}}
+$('duelB').onclick=()=>openCls(DU&&DU.st!=='done'?DU.me==='b'&&DU.st==='ask'?'duelAsk':'duelWait':'duel');
 function meSay(t){const m=$('me');let b=m.querySelector('.mesay');if(!b){b=document.createElement('span');b.className='mesay';b.setAttribute('aria-hidden','true');m.append(b)}b.textContent=t;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(emoT);emoT=setTimeout(()=>b.remove(),3500)}
 async function sendEmote(i){if(!CLS||cGone)return;try{const j=await api('emote',{code:CLS.code,id:CLS.id,token:CLS.token,i});emoNext=Date.now()+5000;$('clsOv').classList.remove('on');meSay(EMOTES[i]);sfx('tab')}catch(e){toast(e.message);sfx('nudge')}}
 function clsChip(){const b=$('cls');if(CLS){b.hidden=false;b.classList.add('in');b.classList.toggle('off',cFail>2);$('clsT').textContent=cFail>2?'offline':cRank?`#${cRank}/${cN}`:CLS.code}else{$('clsT').textContent='Join class';b.classList.add('join')}}
-function applyRoom(r){const ok=JSON.stringify(GO()),had=!!cRoom,eo=emoOn();cRoom=r;if(emoOn()!==eo){meBadge();if(had)toast(emoOn()?'Your teacher turned emotes on. Tap your name to send one.':'Your teacher turned emotes off.')}if(r.tut)tutClass(r.code);cN=r.n;if(JSON.stringify(GO())!==ok){applyOpts();if(had)toast('Your teacher changed the timer options.')}if(r.now)srvOff=r.now-Date.now();
+function applyRoom(r){const ok=JSON.stringify(GO()),had=!!cRoom,eo=emoOn(),du=!!(cRoom&&cRoom.du);cRoom=r;duelBtn();if(had&&du!==!!r.du)toast(r.du?'⚔️ Your teacher turned duels on. Tap ⚔️ to challenge a classmate.':'Your teacher turned duels off.');if(emoOn()!==eo){meBadge();if(had)toast(emoOn()?'Your teacher turned emotes on. Tap your name to send one.':'Your teacher turned emotes off.')}if(r.tut)tutClass(r.code);cN=r.n;if(JSON.stringify(GO())!==ok){applyOpts();if(had)toast('Your teacher changed the timer options.')}if(r.now)srvOff=r.now-Date.now();
  if(!r.ls){if(LS){LS=null;$('lsb').hidden=true;$('p-solve').classList.remove('lock');if(P&&P.ls&&!busy)newProb()}}
  else{const fresh=!LS||LS.n!==r.ls.n;LS=r.ls;if(fresh){if(tab!=='solve')setTab('solve');busy=0;newProb()}if(LS.reveal&&S.lsR!==LS.n&&P&&P.ls===LS.n)lsReveal();lsUI()}$('clsPause').classList.toggle('on',!!r.paused&&!r.ended);
  if(r.pack&&r.pack!==S.pack){if(!PACKS[r.pack])toast('This class game uses a course this copy of the game does not have. Reload the page.',1);else{usePack(r.pack);cTop=null;if(tab==='mastery')renderMast();if(mode==='ask'&&!busy&&!inp&&!LS)newProb();toast(`This class game practises ${PACKS[r.pack].n}.`)}}
@@ -3378,7 +3422,7 @@ function applyRoom(r){const ok=JSON.stringify(GO()),had=!!cRoom,eo=emoOn();cRoom
  if(!r.topics&&r.units&&r.units.join()!==S.units.join()){S.units=r.units.slice();if(S.cor&&!r.units.includes((TOP.find(t=>t.id===S.cor.id)||{}).u))S.cor=null;save();if(tab==='mastery')renderMast();if(mode==='ask'&&!busy&&!inp)newProb();toast(`Your teacher set the units: ${r.units.map(u=>'Unit '+u).join(', ')}.`)}
  if(r.ended&&!cEndSeen){cEndSeen=1;openCls('end')}}
 let cGone=0;
-async function sync(){if(!CLS||cGone)return;try{const j=await api('sync',{code:CLS.code,id:CLS.id,token:CLS.token,st:clsState()});cFail=0;cRank=j.rank;applyRoom(j.room)}catch(e){cFail++;if(e.gone&&!cGone){cGone=1;meBadge();$('clsPause').classList.remove('on');localStorage.removeItem('monkeys-class');openCls('gone',e.message==='kicked'?'The host removed you from this game.':e.message)}}clsChip()}
+async function sync(){if(!CLS||cGone)return;try{const j=await api('sync',{code:CLS.code,id:CLS.id,token:CLS.token,st:clsState(),dk:dlk()});cFail=0;cRank=j.rank;applyRoom(j.room);ledger(j.led);duelSync(j.duel||null)}catch(e){cFail++;if(e.gone&&!cGone){cGone=1;meBadge();$('clsPause').classList.remove('on');localStorage.removeItem('monkeys-class');openCls('gone',e.message==='kicked'?'The host removed you from this game.':e.message)}}clsChip()}
 function openCls(v,msg){const B=$('cBody');$('clsOv').classList.add('on');sfx('tab');
  if(v==='join'){$('cH').textContent='Join class';B.innerHTML=`<p class="sm">Enter the code on your teacher's screen. Class games start fresh: your solo game stays saved separately.</p><form class="cf2" id="jForm"><label>Game code<input id="jCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><div class="jn"><span class="sm">Your class name</span><output id="jName" aria-live="polite">…</output><div class="jnr jdice"><button type="button" class="ghost" id="jRollF" aria-label="Roll a new first name">🎲 First</button><button type="button" class="ghost" id="jRollL" aria-label="Roll a new last name">🎲 Last</button><button type="button" class="ghost" id="jRoll" aria-label="Roll a whole new name">🎲 Both</button></div></div><div class="avp" role="group" aria-label="Pick your icon"><span class="sm">Pick your icon</span><span id="jAv"></span><div class="avm">${AV_M.map((m,i)=>`<button type="button" data-m="${i}" aria-label="Icon ${i+1}">${m}</button>`).join('')}</div><div class="avc">${AV_C.map((c,i)=>`<button type="button" data-c="${i}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div></div></form><p class="cerr" id="jErr" role="alert"></p><div class="row2"><button class="pub" id="jGo" style="padding:0 22px">Join</button><button class="ghost" id="jX">Cancel</button></div>`;
   $('jCode').value=qCode;let name='',NL=null;
@@ -3395,12 +3439,19 @@ function openCls(v,msg){const B=$('cBody');$('clsOv').classList.add('on');sfx('t
  else if(v==='emo'){$('cH').textContent='Say something';B.innerHTML=`<p class="sm">Tap one and it pops up next to your monkey on your teacher's board.</p><div class="emg">${EMOTES.map((t,i)=>`<button type="button" data-i="${i}">${esc(t)}</button>`).join('')}</div><div class="row2"><button class="ghost" id="jInfo">Class info</button><button class="ghost" id="jX">Close</button></div>`;
   const wait=emoNext-Date.now();if(wait>0){B.querySelectorAll('.emg button').forEach(b=>b.disabled=true);setTimeout(()=>B.querySelectorAll('.emg button').forEach(b=>b.disabled=false),wait)}
   B.querySelectorAll('.emg button').forEach(b=>b.onclick=()=>sendEmote(+b.dataset.i));$('jX').onclick=()=>$('clsOv').classList.remove('on');$('jInfo').onclick=()=>openCls('info')}
+ else if(v==='duel'){$('cH').textContent='⚔️ Duel';B.innerHTML=`<p class="sm">Wager bananas and challenge a classmate. You both get the same problem: first right answer wins and steals one of the other's typing monkeys. Win and your wager comes back. Lose and it's theirs. One wrong answer and you're out.</p><p id="duI" class="sm">Loading…</p><div class="dul" id="duL"></div><div class="row2"><button class="ghost" id="jX">Close</button></div>`;$('jX').onclick=()=>$('clsOv').classList.remove('on');
+  duelAct('list').then(j=>{if(!j||!$('duL'))return;$('duI').innerHTML=j.why?`<b>${esc(j.why)}</b>`:`Your wager: <span class="duw">🍌 ${fmt(j.w)}</span>`;
+   $('duL').innerHTML=j.opp.length?j.opp.map(o=>`<button type="button" data-id="${esc(o.id)}" ${j.why||o.no?'disabled':''}>${avHTML(o.av)}<span>${esc(o.name)}</span><small>${o.no?esc(o.no):`🐒 ${fmt(o.mk)}`}</small></button>`).join(''):'<p class="sm">Nobody else is here yet.</p>';
+   $('duL').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('duL').querySelectorAll('button').forEach(x=>x.disabled=true);sfx('buy');duelAct('challenge',{to:b.dataset.id}).then(r=>{if(!r)openCls('duel')})})})}
+ else if(v==='duelWait'){const d=DU;$('cH').textContent='⚔️ Challenge sent';B.innerHTML=`<div class="duv">You <span class="vs">VS</span>${duOpp(d)}</div><p class="sm" style="text-align:center">Wager <span class="duw">🍌 ${fmt(d.w)}</span>. Waiting for them to accept…</p><div class="dutm" id="duT"></div><div class="row2"><button class="ghost" id="duC">Withdraw</button></div>`;$('duC').onclick=()=>duelAct('cancel')}
+ else if(v==='duelAsk'){const d=DU;$('cH').textContent='⚔️ You\'ve been challenged!';B.innerHTML=`<div class="duv">${duOpp(d)}<span class="vs">challenges you to a duel</span></div><p class="sm" style="text-align:center">They wagered <span class="duw">🍌 ${fmt(d.w)}</span>. Beat them to the answer and it's yours, plus one of their typing monkeys. Lose and they steal one of yours.</p><div class="dutm" id="duT"></div><div class="row2"><button class="pub" id="duY" style="padding:0 22px">Accept</button><button class="ghost" id="duN">Decline</button></div>`;
+  $('duY').onclick=()=>{$('duY').disabled=true;duelAct('accept')};$('duN').onclick=()=>{duelAct('decline');$('clsOv').classList.remove('on')}}
  else if(v==='info'){$('cH').textContent=CLS.code;B.innerHTML=`<p>You're playing as ${avHTML(CLS.av)} <b>${esc(CLS.name)}</b>${cRank?`, currently <b>#${cRank}</b> of ${cN}`:''}. Your progress shows on your teacher's screen.</p><div class="row2"><button class="pub" id="jOk" style="padding:0 22px">Back to it</button><button class="ghost" id="jLeave">Leave class game</button></div>`;
   $('jOk').onclick=()=>$('clsOv').classList.remove('on');$('jLeave').onclick=()=>{if(confirm('Leave this class game? Your class progress stays on this device but stops counting.')){localStorage.removeItem('monkeys-class');location.href=location.pathname}}}
  else if(v==='end'){$('cH').textContent='Time!';B.innerHTML=`<p>The class game is over. You finished <b>#${cRank||'?'}</b> of ${cN}, with ${S.solved} problems solved and a best streak of ${S.best}.</p><div class="row2"><button class="pub" id="jOk" style="padding:0 22px">Keep playing</button></div>`;rain(60);sfx('pub');$('jOk').onclick=()=>$('clsOv').classList.remove('on')}
  else{$('cH').textContent='Class game';B.innerHTML=`<p>${esc(msg||'That class game is no longer running.')}</p><div class="row2"><button class="pub" id="jNew" style="padding:0 22px">Join a new game</button><button class="ghost" id="jOk">Play solo</button></div>`;$('jOk').onclick=()=>{location.href=location.pathname};$('jNew').onclick=()=>{location.href=location.pathname+'?join'}}}
 $('cls').onclick=()=>openCls(CLS?'info':'join');$('me').onclick=()=>openCls(emoOn()?'emo':'info');
-(/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(j=>{if(j.app!=='monkeys-riemann')return;$('cls').hidden=false;clsChip();if(CLS){meBadge();sync();let k=0;setInterval(()=>{if(LS||++k%2===0)sync()},1000)}else if(qCode||/[?&]join\b/.test(location.search))openCls('join')}).catch(()=>{if(CLS){cFail=3;clsChip();meBadge()}});
+(/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(j=>{if(j.app!=='monkeys-riemann')return;$('cls').hidden=false;clsChip();if(CLS){meBadge();sync();let k=0;setInterval(()=>{if(LS||DU&&DU.st!=='done'||++k%2===0)sync()},1000)}else if(qCode||/[?&]join\b/.test(location.search))openCls('join')}).catch(()=>{if(CLS){cFail=3;clsChip();meBadge()}});
 /* ---------- loop ---------- */
 let thunderOn=0,lt=performance.now(),hudT=0,saveT=0,achT=0,lastAuto=autoTier();
 /* ---------- runaway monkeys ----------
