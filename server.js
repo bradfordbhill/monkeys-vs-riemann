@@ -60,6 +60,8 @@ function cleanState(s, TOPICS) {
     rate: num(s.rate, 0, 1e300), co: num(s.co, 0, 1), solved: Math.round(num(s.solved, 0, 1e7)), wrong: Math.round(num(s.wrong, 0, 1e7)),
     streak: Math.round(num(s.streak, 0, 1e7)), best: Math.round(num(s.best, 0, 1e7)), rep: num(s.rep, 0, 1),
     rv: num(s.rv, 0, 1e300), mom: Math.round(num(s.mom, 0, 200)), momx: num(s.momx, 1, 1e12), dis: s.dis ? 1 : 0,
+    // runaways: esc = monkeys heading for the exit right now, stk = on strike, ovp = stampedes so far (the teacher's card alarm)
+    esc: Math.round(num(s.esc, 0, 1e6)), stk: s.stk ? 1 : 0, ovp: Math.round(num(s.ovp, 0, 1e7)),
     monkeys: Math.round(num(s.monkeys, 0, 1e9)), buff: ['fr', 'eu', ''].includes(s.buff) ? s.buff : '',
     lv: arr(s.lv, TOPICS, v => Math.round(num(v, 0, 5))),
     tr: arr(s.tr, TOPICS, v => [Math.round(num(v && v[0], 0, 1e6)), Math.round(num(v && v[1], 0, 1e6))]),

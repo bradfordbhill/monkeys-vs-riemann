@@ -153,6 +153,22 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   await teacher.click('#bEmo'); await teacher.waitForFunction(() => document.getElementById('bEmo').textContent === 'Emotes on');
   assert.equal((await emo(1)).status, 200);
 
+  // Runaway alarm: when a student's monkeys head for the exit (or strike), their card on the teacher's board goes red with a banner.
+  // Student 3 leaves, and we send their syncs by hand so the game's own syncs can't race ours.
+  const who = STUDENTS[3], me = await pages[3].evaluate(() => JSON.parse(localStorage.getItem('monkeys-class'))); await pages[3].close();
+  const base3 = (await post(srv.base, 'host/state', { code, key })).body.players.find(p => p.name === who).st;
+  const sync3 = st => post(srv.base, 'sync', { code, id: me.id, token: me.token, st: { ...base3, ...st } });
+  const alarm = () => teacher.evaluate(n => { const t = [...document.querySelectorAll('#grid .tile')].find(t => t.textContent.includes(n)); return t.classList.contains('esc') ? t.querySelector('.alrt').textContent : '' }, who);
+  assert.equal(await alarm(), '', 'no alarm to start with');
+  await sync3({ esc: 4 });
+  await teacher.waitForFunction(n => [...document.querySelectorAll('#grid .tile.esc')].some(t => t.textContent.includes(n)), who, { timeout: 10e3 });
+  assert.match(await alarm(), /4 ESCAPING/);
+  assert.equal((await post(srv.base, 'host/state', { code, key })).body.players.find(p => p.name === who).st.esc, 4, 'server keeps the escape count');
+  await sync3({ stk: 1 });
+  await teacher.waitForFunction(n => [...document.querySelectorAll('#grid .tile.esc')].some(t => t.textContent.includes(n) && /ON STRIKE/.test(t.textContent)), who, { timeout: 10e3 });
+  await sync3({});
+  await teacher.waitForFunction(n => ![...document.querySelectorAll('#grid .tile.esc')].some(t => t.textContent.includes(n)), who, { timeout: 10e3 });
+
   // The teacher's pause reaches students.
   await post(srv.base, 'host/cmd', { code, key, cmd: 'pause', on: true });
   await pages[0].waitForSelector('#clsPause.on', { timeout: 10e3 });
