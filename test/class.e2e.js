@@ -70,7 +70,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     await pg.click('#jGo');
     await pg.waitForURL(u => u.search === '?c=' + code);
     await pg.waitForFunction(() => /^#\d+\/\d+$/.test(document.getElementById('clsT').textContent), null, { timeout: 15e3 });
-    // Tutorial Mode is on for this class (the teacher's default): Professor Peel starts the tour; skip it.
+    // Tutorial Mode is on for this class (the teacher's default): Mr. Bananaford Peel starts the tour; skip it.
     await pg.waitForSelector('#tutBub:not([hidden]) [data-a="end"]', { timeout: 15e3 });
     assert.ok(await pg.isVisible('#tutB'), `${name}: the tutorial banana is in the top bar`);
     await pg.click('#tutBub [data-a="end"]'); await pg.waitForSelector('#tutBub', { state: 'hidden' });
