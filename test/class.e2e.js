@@ -105,6 +105,19 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   await s0.click('#oClose');
   assert.equal((await post(srv.base, 'host/create', { opts: { pace: 99, nt: 'yes', dis: 0 } })).body.opts.pace, 2.5, 'bad pace falls back to normal');
 
+  // Graphs tab: the server keeps a history per student, and the teacher's graph has a legend row per student.
+  const hist = await post(srv.base, 'host/hist', { code, key });
+  assert.equal(hist.body.players.length, N_STUDENTS, 'a history per student');
+  assert.ok(hist.body.players.every(p => p.h.length >= 1 && p.h[0].length === 5), 'samples are [t, pages, solved, wrong, score]');
+  assert.equal((await post(srv.base, 'host/hist', { code, key: 'nope' })).status, 403, 'only the host reads history');
+  await teacher.click('#tabG');
+  await teacher.waitForFunction(n => document.querySelectorAll('#gleg button').length === n, N_STUDENTS);
+  assert.ok(await teacher.isHidden('#grid'), 'cards are hidden on the graphs tab');
+  for (const v of ['sol', 'acc', 'prog', 'll']) await teacher.click(`#gViews [data-v=${v}]`);
+  assert.equal(await teacher.textContent('#gT'), 'log(log(pages reviewed))');
+  await teacher.click('#tabC');
+  assert.ok(await teacher.isVisible('#grid'), 'back to the cards');
+
   // The teacher's pause reaches students.
   await post(srv.base, 'host/cmd', { code, key, cmd: 'pause', on: true });
   await pages[0].waitForSelector('#clsPause.on', { timeout: 10e3 });

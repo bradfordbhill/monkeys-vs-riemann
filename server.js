@@ -50,12 +50,21 @@ function cleanState(s, TOPICS) {
     prob: Math.round(num(s.prob, 0, 99)), stage: Math.round(num(s.stage, 0, STAGES)), prog: num(s.prog, 0, 1), proof: num(s.proof, 0, 1e300),
     rate: num(s.rate, 0, 1e300), co: num(s.co, 0, 1), solved: Math.round(num(s.solved, 0, 1e7)), wrong: Math.round(num(s.wrong, 0, 1e7)),
     streak: Math.round(num(s.streak, 0, 1e7)), best: Math.round(num(s.best, 0, 1e7)), rep: num(s.rep, 0, 1),
-    mom: Math.round(num(s.mom, 0, 200)), momx: num(s.momx, 1, 1e12), dis: s.dis ? 1 : 0,
+    rv: num(s.rv, 0, 1e300), mom: Math.round(num(s.mom, 0, 200)), momx: num(s.momx, 1, 1e12), dis: s.dis ? 1 : 0,
     monkeys: Math.round(num(s.monkeys, 0, 1e9)), buff: ['fr', 'eu', ''].includes(s.buff) ? s.buff : '',
     lv: arr(s.lv, TOPICS, v => Math.round(num(v, 0, 5))),
     tr: arr(s.tr, TOPICS, v => [Math.round(num(v && v[0], 0, 1e6)), Math.round(num(v && v[1], 0, 1e6))]),
     ls: s.ls && typeof s.ls === 'object' ? { n: Math.round(num(s.ls.n, 0, 1e6)), ok: !!s.ls.ok, a: String(s.ls.a ?? '').slice(0, 24), ms: Math.round(num(s.ls.ms, 0, 36e5)) } : null,
   };
+}
+// Progress history for the teacher's graphs: one sample per player at most every HIST_MS, [t, pages reviewed, solved, wrong, score].
+// Past HIST_MAX samples, every other one is dropped (oldest half first), so a long game keeps its whole shape in bounded memory.
+const HIST_MS = 5e3, HIST_MAX = 720;
+function record(p, force) {
+  const h = p.h || (p.h = []), t = now(), last = h[h.length - 1];
+  if (!force && last && t - last[0] < HIST_MS) return;
+  h.push([t, p.st.rv, p.st.solved, p.st.wrong, Math.round(score(p.st) * 1e3) / 1e3]);
+  if (h.length > HIST_MAX) { const half = h.length >> 1; p.h = h.slice(0, half).filter((_, i) => i % 2 === 0).concat(h.slice(half)); }
 }
 const score = st => (st.prob || 0) * (STAGES + 1) + st.stage + st.prog; // each proved Millennium Problem counts as a full board
 
@@ -84,6 +93,11 @@ const routes = {
   'POST /api/host/state': (b, r) => {
     r.touched = now(); const rk = ranks(r);
     return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), st: p.st })) };
+  },
+
+  'POST /api/host/hist': (b, r) => {
+    r.touched = now();
+    return { now: now(), start: r.created, players: [...r.players.values()].map(p => ({ id: p.id, h: p.h || [] })) };
   },
 
   'POST /api/host/cmd': (b, r) => {
@@ -122,14 +136,14 @@ const routes = {
     if (taken.has(name.toLowerCase())) return [409, { error: 'Someone just took that name. Here is a new one.', suggest: NAMES.freeName(taken) }];
     const av = Number.isInteger(b.av) && b.av >= 0 && b.av < AVATARS ? b.av : crypto.randomInt(AVATARS);
     const p = { id: rnd(6), token: rnd(16), name, av, joined: now(), seen: now(), st: cleanState({}, packOf(r).ids.length) };
-    r.players.set(p.id, p);
+    r.players.set(p.id, p); record(p, true);
     return { id: p.id, token: p.token, name: p.name, av: p.av, room: roomMeta(r) };
   },
 
   'POST /api/sync': (b, r) => {
     const p = r.players.get(String(b.id));
     if (!p || p.token !== b.token) return [403, { error: r.banned.has(b.token) ? 'kicked' : 'unknown player', gone: true }];
-    p.seen = r.touched = now(); p.st = cleanState(b.st, packOf(r).ids.length);
+    p.seen = r.touched = now(); p.st = cleanState(b.st, packOf(r).ids.length); record(p);
     return { room: roomMeta(r), rank: ranks(r).get(p.id) };
   },
 };

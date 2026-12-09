@@ -44,6 +44,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 #main{display:grid;grid-template-columns:1fr;min-height:0;min-width:0}
 #board.ls #main{grid-template-columns:minmax(400px,46%) 1fr}
 #grid{display:grid;gap:8px;padding:10px;overflow:hidden;align-content:center;position:relative;min-height:0;min-width:0}
+/* tabs: student cards or graphs */
+.tabs{display:flex;border:2px solid #4d6b5d;border-radius:10px;overflow:hidden}.tabs button{min-height:42px;border:0;background:var(--board);padding:0 16px;font:700 15px Silkscreen,monospace;color:var(--dim)}.tabs button+button{border-left:2px solid #4d6b5d}.tabs button.on{background:var(--ban);color:#2a1d00}
+#board.gr #grid,#board.gr~#feed,#lsP[hidden]{display:none}
+#gv{display:none;grid-template-columns:1fr minmax(220px,22%);grid-template-rows:auto 1fr;gap:8px 14px;padding:10px 14px;min-height:0;min-width:0}
+#board.gr #gv{display:grid}
+#gv .gh{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#gv .gh h2{font:700 clamp(18px,2vw,28px) Silkscreen,monospace;color:var(--ban);margin:0}
+#gv .gh p{margin:0;color:var(--dim);font-size:clamp(14px,1.2vw,18px);flex:1;min-width:240px}
+#gvw{position:relative;min-height:0;min-width:0;background:var(--board);border:4px solid var(--wood);border-radius:10px}
+#gc{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#gtip{position:absolute;pointer-events:none;background:#000d;border:2px solid var(--c,#fff);border-radius:8px;padding:6px 10px;font-size:18px;white-space:nowrap;display:none}
+#gleg{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:2px;padding-right:4px}
+#gleg button{display:flex;align-items:center;gap:8px;border:2px solid transparent;background:none;border-radius:8px;padding:2px 6px;text-align:left;font-size:clamp(14px,1.15vw,19px);color:var(--chalk)}
+#gleg button.on{border-color:var(--c);background:#ffffff14}#gleg button .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gleg button .v{font:700 .85em Silkscreen,monospace;color:var(--c)}
+#gleg .sw{width:24px;height:6px;border-radius:3px;flex:none}
+#gleg .avt{flex:none}
 /* lockstep panel */
 #lsP{display:flex;flex-direction:column;gap:10px;padding:14px 18px;background:var(--deep);border-right:3px solid #000;overflow:auto;min-height:0}
 .lsh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:700 13px Silkscreen,monospace;color:var(--rev)}
@@ -208,6 +224,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="join"><span>Join at <b id="jUrl"></b></span><span class="code" id="jCode">····</span></div>
   <span class="count" id="count">0/36</span>
   <span class="pill" id="conn" hidden>reconnecting…</span><span class="pill demo" id="demoPill" hidden>demo</span><span class="pill paused" id="pausePill" hidden>paused</span><span class="pill tm" id="tmPill" hidden title="Timer options for this game (set when it started)"></span>
+  <div class="tabs" role="tablist" aria-label="Board view"><button role="tab" id="tabC" class="on" aria-selected="true">Cards</button><button role="tab" id="tabG" aria-selected="false">Graphs</button></div>
   <span class="sp"></span>
   <div class="ctl">
    <span class="mleg" title="Card color shows each student's momentum: blackboard green at 0, banana gold at 25 or more">Momentum <i></i></span>
@@ -217,6 +234,8 @@ button{font:inherit;color:inherit;cursor:pointer}
  </div>
  <div id="main"><section id="lsP" hidden aria-live="polite"></section>
  <div id="grid"><div id="lobby"><div class="card" style="text-align:center"><p class="px" style="color:var(--rev);margin:0">Waiting for players<span class="dots"><span>.</span><span>.</span><span>.</span></span></p><div class="url">Go to <span id="lUrl"></span></div><div>or open the game, tap <b>Join class</b> and type</div><div class="code" id="lCode">····</div><p style="margin:0">Each student's monkeys type on this screen. Higher levels type faster, and the text slowly becomes an actual proof.</p></div></div></div>
+ <section id="gv" aria-label="Class graphs"><div class="gh"><h2 id="gT"></h2><div class="seg4" id="gViews"></div><p id="gD"></p></div>
+  <div id="gvw"><canvas id="gc" role="img"></canvas><div id="gtip"></div></div><div id="gleg"></div></section>
 </div></div>
 
 <div id="feed" aria-live="polite"></div>
@@ -276,14 +295,14 @@ const SND={join:()=>{tn(660,.08);tn(990,.12,{at:.07})},pub:()=>[523,659,784,1047
 
 /* ---------- backends ---------- */
 async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error('No class server here.');if(!r.ok)throw Object.assign(new Error(j.error||'Network error'),{status:r.status});return j}
-const Live=s=>({demo:false,code:s.code,state:()=>api('host/state',{code:s.code,key:s.key}),cmd:(cmd,x={})=>api('host/cmd',{code:s.code,key:s.key,cmd,...x})});
+const Live=s=>({demo:false,code:s.code,state:()=>api('host/state',{code:s.code,key:s.key}),hist:()=>api('host/hist',{code:s.code,key:s.key}),cmd:(cmd,x={})=>api('host/cmd',{code:s.code,key:s.key,cmd,...x})});
 
 const NAMES=['Banjo Agnesi','Cocoa Euclid','Maple Lagrange','Pickles Pythagoras','Toffee Bernoulli','Bongo Galois','Jelly Mirzakhani','Noodle Tao','Pretzel Conway','Zuzu Hypatia','Coco Noether','Mango Archimedes','Pepper Euler','Tango Laplace','Biscuit Ramanujan','Ginger Blackwell','Muffin Gauss','Pippin Napier','Ziggy Turing','Cashew Descartes','Kiki Johnson','Peanut Pascal','Taffy Aryabhata','Bingo Fermat','Fig Leibniz','Momo Riemann','Pip Cantor','Waffles Germain','Bubbles Nash','Jojo Vaughan','Nutmeg Erdos','Sprout Khayyam','Banjo Poincare','Cocoa Banneker','Maple Fibonacci','Pickles Lovelace'];
 function Demo(){
  const room={code:'DEMO',pack:PK,locked:false,paused:false,ended:false,units:null,n:0,ls:null},bots=[],t0=Date.now();let lsN=0;
  NAMES.forEach((name,i)=>{const sk=i<4?.8+Math.random()*.2:.25+Math.random()*.75,head=i<4?[6.6,5.4,4.5,3.7][i]:Math.random()<.7?Math.random()*Math.random()*4:0;
   bots.push({id:'b'+i,name,av:(i*17)%42,joinAt:t0+300+i*260+Math.random()*400,sk,acc:.5+.45*sk,sc:head,
-   st:{stage:Math.floor(head),prog:head%1,proof:0,rate:0,co:0,solved:Math.round(head*20*sk),wrong:Math.round(head*6*(1-sk)),streak:0,best:Math.round(head*3),rep:1,mom:Math.floor(Math.random()*head*9),momx:1,dis:0,monkeys:head?Math.round(3+head*6):0,buff:'',lv:TOP.map(()=>Math.min(5,Math.floor(Math.random()*head*1.4))),tr:TOP.map(()=>{const n=Math.round(Math.random()*head*6);return[Math.round(n*(.5+.45*sk)),Math.round(n*(.5-.45*sk+.1))]})}})});
+   st:{stage:Math.floor(head),prog:head%1,proof:0,rate:0,rv:head?10**(2+head*1.6)*(.5+sk):0,co:0,solved:Math.round(head*20*sk),wrong:Math.round(head*6*(1-sk)),streak:0,best:Math.round(head*3),rep:1,mom:Math.floor(Math.random()*head*9),momx:1,dis:0,monkeys:head?Math.round(3+head*6):0,buff:'',lv:TOP.map(()=>Math.min(5,Math.floor(Math.random()*head*1.4))),tr:TOP.map(()=>{const n=Math.round(Math.random()*head*6);return[Math.round(n*(.5+.45*sk)),Math.round(n*(.5-.45*sk+.1))]})}})});
  let last=Date.now();
  function demoAns(b){const L=room.ls,p=LSP;if(!L||L.reveal||!p||p.n!==L.n||b.st.ls&&b.st.ls.n===L.n)return;
   if(!b.lsAt||b.lsN!==L.n){b.lsN=L.n;b.lsAt=L.start+1500+Math.random()*(L.dur?L.dur*1000*.9:25000)*(1.25-b.sk*.7);if(Math.random()<.06)b.lsAt=Infinity}
@@ -299,11 +318,17 @@ function Demo(){
     if(Math.random()<b.acc){s.mom=Math.min(40,(s.mom||0)+1+(Math.random()<.4?1:0));s.momx=1.1**s.mom;s.dis=0;s.solved++;s.streak++;s.best=Math.max(s.best,s.streak);s.tr[ti][0]++;s.rep=Math.min(1,s.rep+.03);if(Math.random()<.18)s.lv[ti]=Math.min(5,s.lv[ti]+1);if(!s.monkeys)s.monkeys=1;else if(Math.random()<.5)s.monkeys++}
     else{s.mom=Math.floor((s.mom||0)/2);s.momx=1.1**s.mom;s.wrong++;s.streak=0;s.tr[ti][1]++;s.rep=Math.max(.2,s.rep-.1)}}
    if(s.monkeys){b.sc+=dt*.006*(.4+b.sk)*(1+s.monkeys*.02)*(.5+s.rep);s.stage=Math.min(8,Math.floor(b.sc));s.prog=s.stage>=8?1:b.sc%1}
-   s.rate=s.monkeys?s.monkeys*Math.pow(10,b.sc*1.3)*(.5+b.sk):0;
+   s.rate=s.monkeys?s.monkeys*Math.pow(10,b.sc*1.3)*(.5+b.sk):0;s.rv+=s.rate*Math.max(.06,s.co)*dt*(1+b.sc);
    s.co=Math.min(.97,.06+.11*s.stage+.006*s.lv.reduce((a,v)=>a+v,0));
    s.buff=s.buff&&Math.random()<dt*.15?'':!s.buff&&Math.random()<dt*.01?pick(['fr','eu']):s.buff}}
+ /* history: pretend the class started 12 minutes ago, so the graphs have a shape straight away */
+ const G0=t0-12*60e3,hrec=(b,t,st)=>b.h.push([t,st.rv,st.solved,st.wrong,score(st)]);
+ for(const b of bots){b.h=[];const s=b.st,lr=Math.log10(Math.max(1,s.rv));for(let t=G0;t<t0;t+=5e3){const u=(t-G0)/(t0-G0),w=u**1.15*(.9+.1*Math.random());
+  hrec(b,t,{rv:s.rv?10**(lr*Math.min(1,u*(1.05+.05*Math.random()))):0,solved:Math.round(s.solved*w),wrong:Math.round(s.wrong*u**(.8+.4*b.sk)),prob:0,stage:Math.floor(b.sc*u),prog:b.sc*u%1})}}
+ const hist=()=>{const now=Date.now();for(const b of bots){if(b.gone)continue;const l=b.h[b.h.length-1];if(now-l[0]>=2e3)hrec(b,now,b.st)}};
  return{demo:true,code:'DEMO',pack:PK,
-  state:async()=>{step();const ps=bots.filter(b=>Date.now()>=b.joinAt&&!b.gone);room.n=ps.length;const rk=[...ps].sort((a,b)=>score(b.st)-score(a.st)||b.st.solved-a.st.solved);
+  hist:async()=>({now:Date.now(),start:G0,players:bots.filter(b=>Date.now()>=b.joinAt&&!b.gone).map(b=>({id:b.id,h:b.h.map(x=>[...x])}))}),
+  state:async()=>{step();hist();const ps=bots.filter(b=>Date.now()>=b.joinAt&&!b.gone);room.n=ps.length;const rk=[...ps].sort((a,b)=>score(b.st)-score(a.st)||b.st.solved-a.st.solved);
    if(room.ls)room.ls.answered=ps.filter(b=>b.st.ls&&b.st.ls.n===room.ls.n).length;
    return{room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,av:b.av,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,st:JSON.parse(JSON.stringify(b.st))}))}},
   cmd:async(cmd,x={})=>{if(cmd==='lock')room.locked=x.on;if(cmd==='pause')room.paused=x.on;if(cmd==='end'){room.ended=x.on;room.paused=false}if(cmd==='units'){room.units=x.units&&x.units.length?x.units:null;room.topics=null}if(cmd==='topics'){room.topics=x.topics&&x.topics.length?x.topics:null;room.units=null}if(cmd==='ls')room.ls=x.on?{n:++lsN,seed:Math.floor(Math.random()*2**31),topic:x.topic,tier:x.tier,start:Date.now(),dur:x.dur,reveal:false,answered:0}:null;if(cmd==='reveal'&&room.ls)room.ls.reveal=true;if(cmd==='kick'){const b=bots.find(b=>b.id===x.id);if(b)b.gone=1}return{room:{...room}}}};
@@ -329,7 +354,7 @@ function update(j){if(j.room.pack&&j.room.pack!==PK)setPack(j.room.pack);R={...j
   if(!T){T=mkTile(p);tiles.set(p.id,T);$('grid').append(T.el);if(R.polled){T.el.classList.add('newj');SND.join()}}
   diff(T,p);T.p=p;paint(T)}
  for(const [id,T] of tiles)if(!seen.has(id)){T.el.remove();tiles.delete(id)}
- R.polled=1;polled=1;players=j.players;$('lobby').style.display=players.length?'none':'';reorder();layout();if(R.now)srvOff=R.now-Date.now();lsSync()}
+ R.polled=1;polled=1;players=j.players;$('lobby').style.display=players.length?'none':'';reorder();layout();if(R.now)srvOff=R.now-Date.now();lsSync();gDraw()}
 
 function mkTile(p){const el=document.createElement('div');el.className='tile';el.tabIndex=0;el.setAttribute('role','button');
  el.innerHTML='<div class="th"><span class="rk"></span><span class="nm"></span><span class="lsb"></span><span class="lm"></span></div><div class="pg"><i></i></div><div class="sr"><span></span></div><div class="tf"><span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span></div>';
@@ -497,6 +522,66 @@ setInterval(()=>{if(R.ls)lsStatus()},250);
 const cf=$('cf'),cx=cf.getContext('2d');let parts=[];
 function confetti(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;cf.width=innerWidth;cf.height=innerHeight;for(let i=0;i<n;i++)parts.push({x:Math.random()*cf.width,y:-20-Math.random()*cf.height*.5,vx:(Math.random()-.5)*120,vy:80+Math.random()*160,r:Math.random()*6,c:pick(['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#ff8f6b','#fff'])})}
 function drawCf(dt){if(!parts.length)return;cx.clearRect(0,0,cf.width,cf.height);parts=parts.filter(p=>p.y<cf.height+20);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*6;cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillRect(-4,-2,8,4);cx.restore()}if(!parts.length)cx.clearRect(0,0,cf.width,cf.height)}
+
+/* ---------- graphs tab: every student's progress over time, one line each in their avatar colour ----------
+ History comes from the server (a sample per student every 5 s, thinned in long games) plus each student's latest poll. */
+const GV={ll:{b:'log log pages',t:'log(log(pages reviewed))',d:'log₁₀ of log₁₀ of the pages each lab has sifted. Pages grow by powers of ten, so even this barely moves: 1 is 10 billion pages, 2 is a googol.',y:r=>r[1]>10?Math.log10(Math.log10(r[1])):null,f:v=>v.toFixed(2),ex:v=>fmt(Math.min(1e300,10**(10**v)))},
+ sol:{b:'Right answers',t:'Right answers',d:'Problems solved so far. Steep lines are on a roll; flat lines may be stuck or distracted.',y:r=>r[2],f:v=>String(Math.round(v)),i:1},
+ acc:{b:'Accuracy',t:'Accuracy',d:'Right answers out of everything answered so far (skips count as wrong). A line starts after 3 answers.',y:r=>r[2]+r[3]>=3?r[2]/(r[2]+r[3])*100:null,f:v=>Math.round(v)+'%',lo:0,hi:100},
+ prog:{b:'Lemmas',t:'Lemmas published',d:'Progress toward the proof: 8 lemmas prove the Riemann Hypothesis, and each later Millennium Problem adds 9 more.',y:r=>r[4],f:v=>v.toFixed(1)}};
+let gView=localStorage.getItem('monkeys-host-gview');if(!GV[gView])gView='ll';
+let GH=null,gHi=null,gT=0,gGeo=null;
+const avCol=av=>AV_C[(Number.isInteger(av)&&av>=0?av:0)%6];
+$('gViews').innerHTML=Object.entries(GV).map(([k,v])=>`<button data-v="${k}">${v.b}</button>`).join('');
+$('gViews').onclick=e=>{const b=e.target.closest('button');if(!b)return;gView=b.dataset.v;localStorage.setItem('monkeys-host-gview',gView);gDraw()};
+function setTab(g){$('board').classList.toggle('gr',g);$('tabC').classList.toggle('on',!g);$('tabG').classList.toggle('on',g);$('tabC').setAttribute('aria-selected',!g);$('tabG').setAttribute('aria-selected',g);
+ clearTimeout(gT);if(g)gFetch();else layout()}
+$('tabC').onclick=()=>setTab(false);$('tabG').onclick=()=>setTab(true);
+const gOn=()=>$('board').classList.contains('gr');
+async function gFetch(){clearTimeout(gT);if(!gOn()||!B||!B.hist)return;try{GH=await B.hist()}catch(e){}gDraw();gT=setTimeout(gFetch,5000)}
+/* each present student's samples, plus their live state as the newest point */
+function gSeries(){const by=new Map(((GH&&GH.players)||[]).map(p=>[p.id,p.h])),V=GV[gView],now=srvNow();
+ return players.map(p=>{const h=(by.get(p.id)||[]).slice(),s=p.st,last=h[h.length-1];if(!last||now-last[0]>500)h.push([now,s.rv||0,s.solved,s.wrong,score(s)]);
+  const pts=[];for(const r of h){const y=V.y(r);if(y!=null&&Number.isFinite(y))pts.push([r[0],y])}return{p,pts,cur:pts.length?pts[pts.length-1][1]:null}})}
+function niceStep(span,n){const raw=span/n,m=10**Math.floor(Math.log10(raw)),f=raw/m;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*m}
+function gDraw(){if(!gOn())return;const V=GV[gView],cv=$('gc'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+ document.querySelectorAll('#gViews button').forEach(b=>b.classList.toggle('on',b.dataset.v===gView));$('gT').textContent=V.t;$('gD').textContent=V.d;
+ const dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ const S=gSeries(),fs=Math.max(15,Math.min(22,W/50));let t0=GH&&GH.start||Infinity,t1=srvNow(),lo=Infinity,hi=-Infinity;
+ for(const s of S)for(const[t,y]of s.pts){if(t<t0)t0=t;if(y<lo)lo=y;if(y>hi)hi=y}
+ if(!Number.isFinite(t0))t0=t1-60e3;if(t1-t0<60e3)t1=t0+60e3;
+ if(V.lo!=null){lo=V.lo;hi=V.hi}else{if(!Number.isFinite(lo)){lo=0;hi=1}lo=Math.min(lo,0);if(hi-lo<(V.i?5:.5))hi=lo+(V.i?5:.5);hi+=(hi-lo)*.06}
+ const L=fs*4.2,R=fs*2.4,T=fs*1.2,Bm=fs*2.8,pw=W-L-R,ph=H-T-Bm,X=t=>L+(t-t0)/(t1-t0)*pw,Y=y=>T+ph-(y-lo)/(hi-lo)*ph;
+ c.font=`${fs}px Rubik,system-ui,sans-serif`;c.lineWidth=1;c.textBaseline='middle';
+ const ys=niceStep(hi-lo,6);c.textAlign='right';for(let y=Math.ceil(lo/ys)*ys;y<=hi+1e-9;y+=ys){if(V.i&&y%1)continue;c.strokeStyle='#ffffff1f';c.beginPath();c.moveTo(L,Y(y));c.lineTo(L+pw,Y(y));c.stroke();c.fillStyle='#9fb8a8';c.fillText(V.f(y),L-8,Y(y))}
+ const mins=(t1-t0)/60e3,xs=niceStep(mins,Math.max(3,Math.floor(pw/(fs*6))));c.textAlign='center';c.textBaseline='top';
+ for(let m=0;m<=mins+1e-9;m+=Math.max(1,xs)){const x=X(t0+m*60e3);c.strokeStyle='#ffffff14';c.beginPath();c.moveTo(x,T);c.lineTo(x,T+ph);c.stroke();c.fillStyle='#9fb8a8';c.fillText(Math.round(m)+' min',x,T+ph+8)}
+ c.strokeStyle='#ffffff55';c.lineWidth=2;c.beginPath();c.moveTo(L,T);c.lineTo(L,T+ph);c.lineTo(L+pw,T+ph);c.stroke();
+ if(!S.some(s=>s.pts.length)){c.textAlign='center';c.textBaseline='middle';c.fillStyle='#9fb8a8';c.font=`${fs*1.3}px Rubik,system-ui,sans-serif`;c.fillText(players.length?'No data yet: lines appear as students play.':'Waiting for players…',L+pw/2,T+ph/2)}
+ const hiOK=S.some(s=>s.p.id===gHi);if(!hiOK)gHi=null;
+ const order=[...S].sort((a,b)=>(a.p.id===gHi)-(b.p.id===gHi));
+ for(const s of order){if(!s.pts.length)continue;const on=s.p.id===gHi;c.globalAlpha=gHi&&!on?.22:.95;c.strokeStyle=avCol(s.p.av);c.lineWidth=on?6:3;c.lineJoin='round';c.beginPath();
+  s.pts.forEach(([t,y],i)=>i?c.lineTo(X(t),Y(y)):c.moveTo(X(t),Y(y)));c.stroke();
+  const[lt,ly]=s.pts[s.pts.length-1],r=on?fs*.85:fs*.6;c.beginPath();c.arc(X(lt),Y(ly),r,0,7);c.fillStyle=avCol(s.p.av);c.fill();c.font=`${r*1.3}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(AV_M[(s.p.av/6|0)%7],X(lt),Y(ly)+1);
+  if(on){c.font=`700 ${fs*1.1}px Rubik,system-ui,sans-serif`;c.textAlign='right';c.fillStyle='#000a';const tx=X(lt)-r-8,w=c.measureText(s.p.name).width;c.fillRect(tx-w-6,Y(ly)-fs*.8,w+12,fs*1.6);c.fillStyle=avCol(s.p.av);c.fillText(s.p.name,tx,Y(ly))}}
+ c.globalAlpha=1;gGeo={S,X,Y,V};
+ $('gc').setAttribute('aria-label',`${V.t} over time for ${S.length} students`);
+ /* legend, best first */
+ const leg=$('gleg'),rows=[...S].sort((a,b)=>(b.cur??-1e9)-(a.cur??-1e9)||a.p.name.localeCompare(b.p.name)),key=rows.map(s=>s.p.id).join()+'|'+gHi;
+ if(leg.dataset.k!==key){leg.dataset.k=key;leg.innerHTML='';for(const s of rows){const b=document.createElement('button');b.dataset.id=s.p.id;b.style.setProperty('--c',avCol(s.p.av));b.classList.toggle('on',s.p.id===gHi);
+  const sw=document.createElement('span');sw.className='sw';sw.style.background=avCol(s.p.av);const nm=document.createElement('span');nm.className='nm';nm.textContent=s.p.name;const v=document.createElement('span');v.className='v';
+  b.append(avEl(s.p.av),nm,v,sw);leg.append(b)}}
+ for(const b of leg.children){const s=S.find(q=>q.p.id===b.dataset.id);b.querySelector('.v').textContent=s&&s.cur!=null?V.f(s.cur):'–'}}
+$('gleg').onclick=e=>{const b=e.target.closest('button');if(!b)return;gHi=gHi===b.dataset.id?null:b.dataset.id;gDraw()};
+function gNear(e){if(!gGeo)return null;const r=$('gc').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=28**2;
+ for(const s of gGeo.S)for(let i=0;i<s.pts.length;i++){const x=gGeo.X(s.pts[i][0]),y=gGeo.Y(s.pts[i][1]),d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;best={s,i,x,y}}}return best}
+$('gc').onmousemove=e=>{const n=gNear(e),tip=$('gtip');if(!n){tip.style.display='none';return}const{s,i,x,y}=n,[t,v]=s.pts[i],V=gGeo.V,m=Math.round((t-(GH&&GH.start||s.pts[0][0]))/60e3);
+ tip.textContent=`${s.p.name}: ${V.f(v)}${V.ex?' ('+V.ex(v)+' pages)':''} · ${m<0?0:m} min`;tip.style.setProperty('--c',avCol(s.p.av));tip.style.display='block';
+ const w=tip.offsetWidth,W=$('gvw').clientWidth;tip.style.left=Math.min(W-w-6,Math.max(6,x+14))+'px';tip.style.top=Math.max(6,y-48)+'px'};
+$('gc').onmouseleave=()=>{$('gtip').style.display='none'};
+$('gc').onclick=e=>{const n=gNear(e);gHi=n&&gHi!==n.s.p.id?n.s.p.id:null;gDraw()};
+addEventListener('resize',()=>{$('gtip').style.display='none';gDraw()});
 
 /* ---------- loop ---------- */
 let lt=performance.now(),dr=0;
