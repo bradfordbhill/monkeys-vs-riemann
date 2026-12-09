@@ -7,7 +7,7 @@ const PORT = +process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
 const MAX_PLAYERS = 36, MAX_ROOMS = 300, ROOM_IDLE_MS = 6 * 3600e3, PLAYER_STALE_MS = 20e3;
 const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels: codes never spell words
-const STAGES = 8, AVATARS = 42; // avatar = monkey (0-6) * 6 + colour (0-5)
+const STAGES = 8, AVATARS = 17 * 6; // avatar = icon (0-16: 7 monkeys, then banana, palm tree, coconut, math emoji) * 6 + colour (0-5); keep in step with AV_M in public/*.html
 // Topic packs (courses): each one's topic ids in the game's order, and its unit numbers. Keep in step with PACKS in
 // public/index.html and public/host.html (test/packs.test.js checks). The teacher picks one when starting a game; 'geo' is the default.
 const PACKS = {
@@ -18,6 +18,14 @@ const PACKS = {
   vc: { ids: ['vcvoc', 'vcops', 'vcfield', 'vcderiv', 'vcint', 'vcthm'], units: [1, 2, 3] },
 };
 const packOf = r => PACKS[r.pack] || PACKS.geo;
+// Emotes: students tap their name badge to pop one of these up on the teacher's board. Only this fixed list can be sent
+// (no typed text), by its index. Keep in step with EMOTES in public/index.html and public/host.html (test/packs.test.js checks).
+const EMOTES = [
+  'Skill issue!', 'Need more banana!', "I'm locked in monkey style.", "It's giving primate.", 'Ape-solutely slaying.',
+  'This problem is bananas fr fr.', 'Main chimpacter energy.', 'Lowkey going ape.', "Orangutan't stop me now.",
+  'Gorilla grindset.', 'Return to monke.', 'Big brain ape moment.',
+];
+const EMOTE_GAP_MS = 5000; // one emote per student every 5 s, so the board doesn't turn into a wall of bubbles
 // Timer options (score-affecting, so the teacher sets them for everyone when starting the game; students can't change them).
 // pace: how much slower every idle clock runs than the original (1 brisk, 2.5 normal, 5 relaxed). nt: no time limits at all.
 // dis: distraction slump, esc: runaway monkeys, mom: the momentum answer clock. Interruption events stay the separate `ev` flag.
@@ -74,7 +82,7 @@ const score = st => (st.prob || 0) * (STAGES + 1) + st.stage + st.prog; // each 
 function roomMeta(r) {
   let ls = null;
   if (r.ls) { let answered = 0; for (const p of r.players.values()) if (p.st.ls && p.st.ls.n === r.ls.n) answered++; ls = { ...r.ls, answered }; }
-  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, tut: !!r.tut, opts: r.opts || cleanOpts(), n: r.players.size, ls, now: now() };
+  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, tut: !!r.tut, emo: r.emo !== false, opts: r.opts || cleanOpts(), n: r.players.size, ls, now: now() };
 }
 function ranks(r) {
   const ps = [...r.players.values()].sort((a, b) => score(b.st) - score(a.st) || b.st.solved - a.st.solved);
@@ -96,7 +104,7 @@ const routes = {
 
   'POST /api/host/state': (b, r) => {
     r.touched = now(); const rk = ranks(r);
-    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), st: p.st })) };
+    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), em: p.em || null, st: p.st })) };
   },
 
   'POST /api/host/hist': (b, r) => {
@@ -109,6 +117,7 @@ const routes = {
     switch (b.cmd) {
       case 'lock': r.locked = !!b.on; break;
       case 'pause': r.paused = !!b.on; break;
+      case 'emo': r.emo = !!b.on; break;
       case 'end': r.ended = !!b.on; r.paused = false; break;
       case 'units': r.units = Array.isArray(b.units) ? [...new Set(b.units.map(u => Math.round(num(u, 1, 99))))].filter(u => packOf(r).units.includes(u)).sort((x, y) => x - y) : null; if (r.units && !r.units.length) r.units = null; r.topics = null; break;
       case 'topics': r.topics = Array.isArray(b.topics) ? packOf(r).ids.filter(id => b.topics.includes(id)) : null; if (r.topics && !r.topics.length) r.topics = null; r.units = null; break;
@@ -151,6 +160,19 @@ const routes = {
     if (!p || p.token !== b.token) return [403, { error: r.banned.has(b.token) ? 'kicked' : 'unknown player', gone: true }];
     p.seen = r.touched = now(); p.st = cleanState(b.st, packOf(r).ids.length); record(p);
     return { room: roomMeta(r), rank: ranks(r).get(p.id) };
+  },
+
+  'POST /api/emote': (b, r) => {
+    const p = r.players.get(String(b.id));
+    if (!p || p.token !== b.token) return [403, { error: 'unknown player' }];
+    if (r.emo === false) return [403, { error: 'Your teacher turned emotes off.' }];
+    if (r.ended) return [403, { error: 'That game has ended.' }];
+    const i = b.i;
+    if (!Number.isInteger(i) || i < 0 || i >= EMOTES.length) return [400, { error: 'unknown emote' }];
+    const t = now(), wait = p.em ? p.em.t + EMOTE_GAP_MS - t : 0;
+    if (wait > 0) return [429, { error: 'Easy, monkey. One emote every 5 seconds.', wait }];
+    p.seen = r.touched = t; p.em = { n: (p.em ? p.em.n : 0) + 1, i, t };
+    return { ok: true, em: p.em };
   },
 };
 

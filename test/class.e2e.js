@@ -10,6 +10,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const NAMES = require('../names');
+const ICONS = [0, 1, 7, 10]; // monkey, monkey, banana, abacus
 const N_STUDENTS = 4, STUDENTS = []; // names are rolled in the join dialog and filled in below
 
 async function startServer() {
@@ -65,7 +66,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     await pg.click('#jRoll');
     const name = await pg.textContent('#jName');
     assert.notEqual(name, first, 'the dice roll a new name'); assert.ok(NAMES.isName(name), `"${name}" is from the lists`);
-    await pg.click(`#jForm .avm button[data-m="${i}"]`); // student i picks monkey i, colour 2
+    await pg.click(`#jForm .avm button[data-m="${ICONS[i]}"]`); // student i picks icon ICONS[i], colour 2
     await pg.click('#jForm .avc button[data-c="2"]');
     await pg.click('#jGo');
     await pg.waitForURL(u => u.search === '?c=' + code);
@@ -76,6 +77,13 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     await pg.click('#tutBub [data-a="end"]'); await pg.waitForSelector('#tutBub', { state: 'hidden' });
     assert.deepEqual(errors, [], `${name}: no page errors`);
     STUDENTS[i] = await pg.evaluate(() => JSON.parse(localStorage.getItem('monkeys-class')).name);
+    // The student sees their own class name and monkey in a badge at the top, clear of the problem area.
+    assert.ok(await pg.isVisible('#me'), `${name}: name badge is showing`);
+    assert.equal(await pg.textContent('#meN'), STUDENTS[i], `${name}: badge shows the class name`);
+    assert.equal(await pg.textContent('#me .avt'), ['🐵', '🐒', '🍌', '🧮'][i], `${name}: badge shows the picked monkey`);
+    const [hb, sb] = await Promise.all(['.hud', '#p-solve'].map(s => pg.locator(s).boundingBox()));
+    const mb = await pg.locator('#me').boundingBox();
+    assert.ok(mb.y + mb.height <= hb.y + hb.height && mb.x + mb.width <= 390 && mb.y + mb.height <= sb.y, `${name}: badge sits inside the top bar, above the problem`);
     return pg;
   }));
 
@@ -85,7 +93,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   const st = await post(srv.base, 'host/state', { code, key });
   assert.deepEqual(st.body.players.map(p => p.name).sort(), [...STUDENTS].sort());
   assert.ok(st.body.players.every(p => p.online), 'every student is syncing');
-  for (const [i, name] of STUDENTS.entries()) assert.equal(st.body.players.find(p => p.name === name).av, i * 6 + 2, `${name}'s avatar`);
+  for (const [i, name] of STUDENTS.entries()) assert.equal(st.body.players.find(p => p.name === name).av, ICONS[i] * 6 + 2, `${name}'s avatar`);
   assert.equal(await teacher.locator('#grid .tile .avt').count(), STUDENTS.length, 'avatars on the teacher board');
 
   // Typed or made-up names are refused; a taken name is refused with a fresh one suggested.
@@ -123,6 +131,27 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   assert.equal(await teacher.textContent('#gT'), 'log(log(pages reviewed))');
   await teacher.click('#tabC');
   assert.ok(await teacher.isVisible('#grid'), 'back to the cards');
+
+  // Emotes: a student taps their name badge, picks one, and it pops up on their card on the teacher's board.
+  await s0.click('#me'); await s0.waitForSelector('#clsOv.on .emg button');
+  assert.equal(await s0.locator('.emg button').count(), 12, 'every emote is offered');
+  await s0.click('.emg button[data-i="0"]');
+  await s0.waitForSelector('#me .mesay'); assert.equal(await s0.textContent('#me .mesay'), 'Skill issue!', 'the student sees what they sent');
+  assert.ok(!(await s0.isVisible('#clsOv.on')), 'the picker closes');
+  const t0 = teacher.locator('#grid .tile', { hasText: STUDENTS[0] });
+  await t0.locator('.say').waitFor({ timeout: 5e3 });
+  assert.equal(await t0.locator('.say').textContent(), 'Skill issue!', 'the emote shows on the student\'s card');
+  const me0 = await s0.evaluate(() => JSON.parse(localStorage.getItem('monkeys-class')));
+  const emo = i => post(srv.base, 'emote', { code, id: me0.id, token: me0.token, i });
+  assert.equal((await emo(1)).status, 429, 'one emote every few seconds');
+  assert.equal((await post(srv.base, 'emote', { code, id: me0.id, token: 'nope', i: 1 })).status, 403, 'only the student sends their emotes');
+  assert.equal((await post(srv.base, 'emote', { code, id: me0.id, token: me0.token, i: 99 })).status, 400, 'only listed emotes');
+  await teacher.click('#bEmo'); await teacher.waitForFunction(() => document.getElementById('bEmo').textContent === 'Emotes off');
+  await new Promise(r => setTimeout(r, 5100));
+  assert.equal((await emo(1)).status, 403, 'the teacher can turn emotes off');
+  await s0.waitForFunction(() => document.getElementById('meH').hidden, null, { timeout: 5e3 });
+  await teacher.click('#bEmo'); await teacher.waitForFunction(() => document.getElementById('bEmo').textContent === 'Emotes on');
+  assert.equal((await emo(1)).status, 200);
 
   // Runaway alarm: when a student's monkeys head for the exit (or strike), their card on the teacher's board goes red with a banner.
   // Student 3 leaves, and we send their syncs by hand so the game's own syncs can't race ours.
