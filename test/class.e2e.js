@@ -66,6 +66,12 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     await pg.click('#jRoll');
     const name = await pg.textContent('#jName');
     assert.notEqual(name, first, 'the dice roll a new name'); assert.ok(NAMES.isName(name), `"${name}" is from the lists`);
+    // First and last names re-roll separately: each die changes only its half.
+    await pg.click('#jRollF'); const n1 = await pg.textContent('#jName');
+    assert.notEqual(n1.split(' ')[0], name.split(' ')[0], 'new first name'); assert.equal(n1.split(' ')[1], name.split(' ')[1], 'same last name');
+    await pg.click('#jRollL'); const n2 = await pg.textContent('#jName');
+    assert.equal(n2.split(' ')[0], n1.split(' ')[0], 'same first name'); assert.notEqual(n2.split(' ')[1], n1.split(' ')[1], 'new last name');
+    assert.ok(NAMES.isName(n2), `"${n2}" is from the lists`);
     await pg.click(`#jForm .avm button[data-m="${ICONS[i]}"]`); // student i picks icon ICONS[i], colour 2
     await pg.click('#jForm .avc button[data-c="2"]');
     await pg.click('#jGo');
