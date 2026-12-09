@@ -76,6 +76,13 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     await pg.click('#tutBub [data-a="end"]'); await pg.waitForSelector('#tutBub', { state: 'hidden' });
     assert.deepEqual(errors, [], `${name}: no page errors`);
     STUDENTS[i] = await pg.evaluate(() => JSON.parse(localStorage.getItem('monkeys-class')).name);
+    // The student sees their own class name and monkey in a badge at the top, clear of the problem area.
+    assert.ok(await pg.isVisible('#me'), `${name}: name badge is showing`);
+    assert.equal(await pg.textContent('#meN'), STUDENTS[i], `${name}: badge shows the class name`);
+    assert.equal(await pg.textContent('#me .avt'), ['🐵','🐒','🙈','🙉','🙊','🦍','🦧'][i], `${name}: badge shows the picked monkey`);
+    const [hb, sb] = await Promise.all(['.hud', '#p-solve'].map(s => pg.locator(s).boundingBox()));
+    const mb = await pg.locator('#me').boundingBox();
+    assert.ok(mb.y + mb.height <= hb.y + hb.height && mb.x + mb.width <= 390 && mb.y + mb.height <= sb.y, `${name}: badge sits inside the top bar, above the problem`);
     return pg;
   }));
 
