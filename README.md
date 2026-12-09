@@ -6,6 +6,7 @@ A geometry incremental game for UHS Honors Geometry: solve problems, hire typewr
 
 - `public/index.html` is the game. It works on its own as a solo game, saved on each device.
 - `public/host.html` is the teacher screen for class games. Open `/host` on the projector.
+- Math in problems, choices, answers and explanations is typeset with [KaTeX](https://katex.org) 0.19.1 (MIT). Generators keep writing plain text (`√24`, `x²`, `(3/4) ÷ (5/6)`, `∂f/∂x`); the `TeX` block in both pages finds the math in each sentence and converts it to LaTeX when it is shown, so the answer checker and `npm test` still read plain text. KaTeX and its fonts are inlined in both pages (no CDN), so the claude.ai artifact and offline copies work. The `TeX` block and KaTeX must stay identical in `index.html` and `host.html`; `test/tex.test.js` checks that and typesets every generated problem.
 - `server.js` is a small class server with no dependencies. It serves both pages and runs class games: join codes, up to 36 players each, plus pause, units, lock, remove and end controls.
 
 ## Class games
