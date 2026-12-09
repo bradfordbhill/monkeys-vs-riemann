@@ -41,7 +41,7 @@ button:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
 .sparks{display:grid;gap:6px;margin:auto 10px 10px;background:#0f1a15;border:2px solid #000;border-radius:8px;padding:6px;font:700 11px 'Departure Mono',monospace}
 .sparks .tile{display:grid;grid-template-columns:16px minmax(0,1fr);grid-template-rows:auto 22px;row-gap:2px;align-items:center;background:#0b130f;border:1px solid #24362d;border-radius:6px;padding:3px 6px;min-width:0}
 .sparks .tile>:first-child{grid-row:1}.sparks b{grid-column:2;grid-row:1;text-align:right}.sparks canvas{grid-column:1/-1;grid-row:2;display:block;width:100%;height:22px;image-rendering:pixelated}
-.sparks .bn{width:14px;height:14px}.sparks .ick{color:#5cc8ff;text-align:center}
+.sparks .bn{width:14px;height:14px}.sparks .eff{grid-template-rows:auto;cursor:help}.sparks .eff b{font-size:12px}.eff.g b,.peff.g{color:var(--ok)}.eff.y b,.peff.y{color:var(--ban)}.eff.r b,.peff.r{color:#ff6b5e}.sparks .eff.r{border-color:#ff3b30}.sparks .ick{color:#5cc8ff;text-align:center}
 .sparks .tug{grid-template-rows:auto 36px}.sparks .tug canvas{height:36px}.sparks .tug b{white-space:nowrap;overflow:hidden;font-size:10px}.sparks .tug i{font-style:normal}
 .sparks .ics{display:inline-block;width:9px;height:11px;background:#f4efe2;box-shadow:2px 2px 0 #8a826e}
 .buyall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin:0 0 10px;border:2px solid #000;border-radius:8px;background:var(--ban);color:#2a1d00;font:700 13px 'Departure Mono',monospace;box-shadow:0 3px 0 #000;cursor:pointer}
@@ -123,8 +123,12 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 .choices button.right .n,.choices button.wrong .n{color:inherit}
 .choices .nx{grid-column:1/-1;justify-content:center;background:var(--ban);color:#2a1d00;font:700 17px 'Departure Mono',monospace}
 /* shop */
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--deep);padding:4px;border-radius:10px;margin-bottom:10px}
+.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:var(--deep);padding:4px;border-radius:10px;margin-bottom:10px}
 .seg button{min-height:44px;border:0;border-radius:7px;background:none;font:700 12px 'Departure Mono',monospace;color:var(--dim)}
+.seg button[data-s=mk],.seg button[data-s=lg],.seg button[data-s=ac]{grid-column:span 2}.seg button[data-s=rs],.seg button[data-s=st]{grid-column:span 3;margin-top:4px;min-height:36px}
+.seg button[data-s=mk]{color:var(--ban)}.seg button[data-s=lg]{color:#f0a35e}.seg button[data-s=ac]{color:var(--rev)}.seg button[data-s=rs]{color:var(--pink)}.seg button[data-s=st]{color:var(--ok)}.seg button.on[data-s=lg]{background:#f0a35e;color:#2a1200}
+.seg button.fix,.rail button.fix{box-shadow:inset 0 0 0 2px #ff3b30;background:#5a1414;animation:fixp 1.2s ease-in-out infinite}.seg button.fix::after,.rail button.fix b::after{content:' !';color:#ff6b5e}
+@keyframes fixp{50%{background:#8f1018}}@media(prefers-reduced-motion:reduce){.seg button.fix,.rail button.fix{animation:none}}
 .seg button.on[data-s=mk]{background:var(--ban);color:#2a1d00}.seg button.on[data-s=ac]{background:var(--rev);color:#00202e}.seg button.on[data-s=rs]{background:var(--pink);color:#2a0016}.seg button.on[data-s=st]{background:var(--ok);color:#06210f}
 .ptitle{margin:0 0 10px;font-size:15px}.mbox{margin-top:16px;padding:12px 14px;border-radius:10px;background:#1b2b24;border:1px solid #3b5247}.mbox h3{margin:0 0 6px;font:700 15px 'Departure Mono',monospace;color:var(--ban)}.mbox .pub{margin-top:8px}
 .lede{font-size:13px;color:var(--dim);margin:0 0 6px}
@@ -359,7 +363,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 .panel{padding:14px max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .card{line-height:1.5}
 .clsb{min-height:40px}
-@media(max-width:520px){.seg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.seg button{font-size:11px}}
 @media(max-width:560px){.wds i{display:none}}@media(max-width:420px){.wds{font-size:13px;gap:3px}.wds .wl{font-size:0}.wds .wl::after{content:'Aa';font-size:10px}.cur{font-size:17px;gap:4px}.hud{gap:8px}.clsb.join #clsT{display:none}.clsb{padding:0 10px}}
 @media(max-width:899px) and (max-height:760px){.room{height:clamp(120px,24vh,200px)}.figbox{height:clamp(84px,16vh,150px)}}
 @media(max-height:520px){.room{height:110px}}
@@ -407,8 +411,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 @media(max-width:899px){.app{grid-template-rows:auto auto auto auto minmax(0,1fr)}.panel{grid-row:5}}
 @media(min-width:900px){#alM{display:none!important}}
 @media(min-width:900px) and (max-height:940px){.rail{padding:4px 0}.rail button{min-height:44px}.rail button small{font-size:12px;margin-top:0}.rail hr{margin:4px 14px}}
-.rail button.need{background:#3a0f0c;color:var(--chalk);border-left-color:#ff5a4a;box-shadow:inset 0 0 0 2px #ff5a4a}
-.seg button.need,.tab.need{box-shadow:inset 0 0 0 2px #ff5a4a;color:#ff8a7a}
+.tab.fix{box-shadow:inset 0 0 0 2px #ff3b30;background:#5a1414}
 .rail{display:none}
 @media(min-width:900px){
  .app{grid-template-columns:168px minmax(320px,390px) minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important}
@@ -418,6 +421,11 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
  .rail button b{display:block;font:700 13px 'Departure Mono',monospace;letter-spacing:.03em}.rail button small{display:block;font:500 13px/1.3 Rubik,sans-serif;margin-top:2px}
  .rail button:hover{background:#15231d;color:var(--chalk)}.rail button[aria-current=true]{background:var(--board);color:var(--chalk);border-left-color:var(--ban)}.rail button[aria-current=true] small{color:var(--dim)}
  .rail hr{border:0;height:1px;background:#2c4037;margin:8px 14px}
+ .rail button[data-v=mk] b{color:var(--ban)}.rail button[data-v=lg] b{color:#f0a35e}.rail button[data-v=ac] b{color:var(--rev)}.rail button[data-v=rs] b{color:var(--pink)}.rail button[data-v=st] b{color:var(--ok)}
+ .rail button[data-v=mk]{border-left-color:#ffd23f55}.rail button[data-v=lg]{border-left-color:#f0a35e55}.rail button[data-v=ac]{border-left-color:#5cc8ff55}
+ .rail button[data-v=lg][aria-current=true]{border-left-color:#f0a35e}.rail button[data-v=ac][aria-current=true]{border-left-color:var(--rev)}.rail button[data-v=rs][aria-current=true]{border-left-color:var(--pink)}.rail button[data-v=st][aria-current=true]{border-left-color:var(--ok)}
+ .rail button.fix{background:#5a1414}
+ .peff{display:none}
  .panel{grid-column:2!important;grid-row:2/4!important;border-right:6px solid var(--wood)}
  #p-shop .seg{display:none}
  .room{grid-column:3!important;grid-row:2!important;height:clamp(220px,40vh,380px)!important}
@@ -523,11 +531,11 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
  </nav>
  <nav class="rail" id="rail" aria-label="Game sections">
   <button data-v="mk"><span><b>Monkeys</b><small>Type pages</small></span><span class="bd" hidden></span></button>
+  <button data-v="lg"><span><b>Ferrying</b><small>Carry pages</small></span><span class="bd" hidden></span></button>
   <button data-v="ac"><span><b>Academics</b><small>Sift pages</small></span><span class="bd" hidden></span></button>
-  <button data-v="rs"><span><b>Research</b><small>One-time boosts</small></span><span class="bd" hidden></span></button>
-  <button data-v="lg"><span><b>Logistics</b><small>Carry pages</small></span><span class="bd" hidden></span></button>
-  <button data-v="st"><span><b>Study</b><small>Stronger solving</small></span><span class="bd" hidden></span></button>
   <hr>
+  <button data-v="rs"><span><b>Research</b><small>One-time boosts</small></span><span class="bd" hidden></span></button>
+  <button data-v="st"><span><b>Study</b><small>Stronger solving</small></span><span class="bd" hidden></span></button>
   <button data-v="mastery"><span><b>Mastery</b><small id="railM">Topics and units</small></span><span class="bd" hidden></span></button>
   <button data-v="proof"><span><b>Proof</b><small id="railP">Lemma 1 of 8</small></span><span class="bd" hidden></span></button>
  <div class="aline" id="alR"></div>
@@ -548,7 +556,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
   </div>
   <div class="choices" id="choices" hidden></div>
  </section>
- <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys<span class="bd" hidden></span></button><button data-s="ac">Academics<span class="bd" hidden></span></button><button data-s="lg">Logistics<span class="bd" hidden></span></button><button data-s="rs">Research<span class="bd" hidden></span></button><button data-s="st">Study<span class="bd" hidden></span></button></div><div id="shop"></div></section>
+ <section class="panel" id="p-shop" role="tabpanel" aria-labelledby="t-shop" tabindex="-1"><div class="seg" id="seg"><button data-s="mk">Monkeys<span class="bd" hidden></span></button><button data-s="lg">Ferrying<span class="bd" hidden></span></button><button data-s="ac">Academics<span class="bd" hidden></span></button><button data-s="rs">Research<span class="bd" hidden></span></button><button data-s="st">Study<span class="bd" hidden></span></button></div><div id="shop"></div></section>
  <section class="panel" id="p-mastery" role="tabpanel" aria-labelledby="t-mastery" tabindex="-1"><h2>Mastery</h2><div id="packBox" hidden><p class="sm">Course. Switching to another course starts a new game.</p><div class="units packs" id="packs" role="group" aria-label="Course"></div></div><p class="sm">Active units (what's in mixed practice and counts toward lemmas):</p><div class="units" id="units"></div><p class="sm">Every mastery level teaches the monkeys something: +15% typing each. Master a topic (level 5) for a permanent ×1.25. Tap a topic to practise only that.</p><div id="mast"></div></section>
  <section class="panel" id="p-proof" role="tabpanel" aria-labelledby="t-proof" tabindex="-1"><h2>The proof</h2><div id="lems"></div><h2 style="margin-top:22px">How it works</h2><div id="proofIntro"></div><h2 style="margin-top:22px">Awards</h2><p class="sm" id="awIntro"></p><div class="aw" id="aw"></div><h2 style="margin-top:22px">Stats</h2><div class="stats" id="stats"></div><button class="ghost" id="story">Story</button> <button class="ghost" id="numf" aria-pressed="false">Numbers: 1.5M</button> <button class="ghost" id="reset">Reset game…</button> <a class="ghost" href="host.html" style="display:inline-flex;align-items:center;text-decoration:none">Teacher screen</a></section>
 </main>
@@ -2204,7 +2212,7 @@ function buyId(id){const q=qty(id),[c,cur]=costOf(id,q);S.buys=(S.buys||0)+(q||1
  else if(id.startsWith('c:')){const x=id.slice(2);if(x==='cap'){S.cap=(S.cap||0)+q;toast(q>1?`${fmt(q)} more capuchin interns. Unpaid, but enthusiastic.`:'Another capuchin intern signs up. Unpaid, but enthusiastic.')}
   else{S.fr=S.fr||{};S.fr[x]=(S.fr[x]||0)+q;toast({pg:q>1?`${fmt(q)} more pigeon coops. The quad is covered.`:'A pigeon coop goes up by the path. Coo.',bl:q>1?`${fmt(q)} more hot-air balloons.`:'A hot-air balloon is tethered on the quad.',cn:q>1?`${fmt(q)} more cannonball monkeys sign the waiver.`:'A monkey in a crash helmet climbs into the cannon.',wh:q>1?`${fmt(q)} more wormholes. Space is getting crowded.`:'A wormhole opens by the outbox. Nobody asks how.',pl:q>1?`${fmt(q)} more paper-airplane folders. Mind your eyes.`:'A paper-airplane folder sets up by the outbox. Mind your eyes.',ct:q>1?`${fmt(q)} more catapult crews. Stand clear of the quad.`:'A catapult crew rolls in. Stand clear of the quad.',tb:q>1?`${fmt(q)} more pneumatic tubes. Whoosh.`:'A pneumatic tube now runs to the slush pile. Whoosh.'}[x])}}
  else if(id.startsWith('l:')){const x=id.slice(2);S.lg[x+'L']=lgl(x)+1;toast(`${LGL.find(r=>r.id===x).n}, level ${lgl(x)}.`)}
- else if(id.startsWith('o:')){const x=id.slice(2);S.lg[x]=1;toast(`Logistics: ${LGO.find(r=>r.id===x).n}`,1)}
+ else if(id.startsWith('o:')){const x=id.slice(2);S.lg[x]=1;toast(`Ferrying: ${LGO.find(r=>r.id===x).n}`,1)}
  else{const[k,x]=id.split(':');if(k==='g')S.g[x]=(S.g[x]||0)+q;else if(k==='a')S.ac[x]=(S.ac[x]||0)+q;else if(x==='adm'){S.adm=1;{const f=1-(S.auto.res||0)/100;S.potB=S.coins*f;S.potC=S.cit*f;lastB=null}toast('Hired a department administrator! Turn on auto-buy for each row in the Hire tabs.',1)}else{S.rs[x]=1;toast(`Research: ${RES.find(r=>r.id===x).n}`,1)}}
 }
 /* Buy all: every row you can afford, once each, from the bottom of the tab up (so the newest, priciest things come first) */
@@ -2514,10 +2522,10 @@ const TUT=[
  {k:'stg',tour:1,h:'The lemma bar',sel:'.hud .stg',t:'The lemma bar',x:()=>`Progress toward your next lemma. Fill it, then publish it in the Proof tab. Publish 8 lemmas and you’ve proved the Riemann Hypothesis. No pressure.`},
  {k:'room',tour:1,h:'Your lab',sel:'#room',t:'Your lab',x:()=>`Monkeys type pages in the workshop. Pages pile up in the outbox, get carried across to the Ivory Tower, and academics sift the slush pile for the rare usable sentence. At first <b>you</b> are the carrier: click the paper stack, then the purple tray.`},
  {k:'pipe',tour:1,h:'The pipeline numbers',sel:'.aline',t:'The page pipeline',x:()=>`All your numbers live here. Up top: problems solved, how many you got right, your streak, momentum and reputation. Below: how many pages a second your monkeys type, your carriers ferry and your academics sift. ⚙ % efficient is the slowest stage divided by the fastest. Under 50%, the slow stage turns red, and so does the shop tab that fixes it.`},
- {k:'shop',tour:1,h:'The shop',sel:()=>tutWide()?['#rail button[data-v=mk]','#rail button[data-v=ac]','#rail button[data-v=rs]','#rail button[data-v=lg]','#rail button[data-v=st]']:'#t-shop',t:'The shop',x:()=>`<b>Monkeys</b> type, <b>Academics</b> sift, <b>Logistics</b> carry pages across, <b>Research</b> gives one-time boosts and <b>Study</b> makes every right answer worth more. A red number means you can afford something there.`},
+ {k:'shop',tour:1,h:'The shop',sel:()=>tutWide()?['#rail button[data-v=mk]','#rail button[data-v=ac]','#rail button[data-v=rs]','#rail button[data-v=lg]','#rail button[data-v=st]']:'#t-shop',t:'The shop',x:()=>`<b>Monkeys</b> type, <b>Ferrying</b> carries pages across, <b>Academics</b> sift, <b>Research</b> gives one-time boosts and <b>Study</b> makes every right answer worth more. A red number means you can afford something there.`},
  {k:'shop:mk',h:'Monkeys',go:'mk',sel:'#shop',t:'Monkeys',x:()=>`Every primate here types pages. Prices go up each time you hire, so ×10 and Max buy in bulk. Typewriters double typing, the banana break room keeps them fed, and a gorilla bodyguard drags runaways back to their desks.`},
  {k:'shop:ac',h:'Academics',go:'ac',sel:'#shop',t:'Academics',x:()=>`Academics sift the slush pile for usable sentences. Every sifted page earns citations and fills the lemma bar. If the purple slush pile keeps growing, hire more. If it’s empty, they’re waiting on your monkeys.`},
- {k:'shop:lg',h:'Logistics',go:'lg',sel:'#shop',t:'Logistics',x:()=>`Carriers move pages from the outbox to the Ivory Tower: capuchin interns first, then paper airplanes, catapults and pneumatic tubes. Keep ferrying at least as fast as typing, or the outbox stack grows tall and topples.`},
+ {k:'shop:lg',h:'Ferrying',go:'lg',sel:'#shop',t:'Ferrying',x:()=>`Carriers move pages from the outbox to the Ivory Tower: capuchin interns first, then paper airplanes, catapults and pneumatic tubes. Keep ferrying at least as fast as typing, or the outbox stack grows tall and topples.`},
  {k:'shop:rs',h:'Research',go:'rs',sel:'#shop',t:'Research',x:()=>`One-time boosts: buy it once and it keeps working for the rest of this problem. The best deals are usually here, so check back after every lemma.`},
  {k:'shop:st',h:'Study',go:'st',sel:'#shop',t:'Study',x:()=>`Study upgrades make solving stronger: more momentum, bigger multipliers, problems that pay double. This is the one shop where being good at math is the upgrade.`},
  {k:'mastery',tour:1,h:'Mastery',sel:()=>tutWide()?'#rail button[data-v=mastery]':'#t-mastery',t:'Mastery',x:()=>`Every topic has 5 mastery levels, and each level makes your monkeys type 15% faster. Master a topic for a permanent ×1.25. Tap a topic to practise just that one.`},
@@ -3731,7 +3739,7 @@ function sparkDraw(){const r=alRates(),e=alEff(r),lo=e==null?-1:r.indexOf(Math.m
   el.querySelectorAll('.ast').forEach((a,i)=>{a.classList.toggle('lo',bad&&i===lo);a.title=`${cap(AL_W[i])}: ${fmt(r[i])} pages a second, last 2 minutes`;
    const cv=a.querySelector('canvas'),w=Math.max(20,Math.round(cv.clientWidth)),h=Math.max(8,Math.round(cv.clientHeight));if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;skLine(cv,SK[AL_K[i]].concat([r[i]]),['#ffd23f','#f0a35e','#5cc8ff'][i],1)});
   const hn=el.querySelector('.ahint');hn.hidden=!bad;if(bad){hn.dataset.go=AL_SH[lo];const t=`<b>${cap(AL_W[lo])} is your bottleneck.</b> Fix it in <b>Shop › ${alShop(lo)}</b>`;if(hn.innerHTML!==t)hn.innerHTML=t}}
- const key=bad?AL_SH[lo]:'';if(key!==alLast){alLast=key;document.querySelectorAll('#rail>button[data-v],#seg button[data-s],.tab[data-t=shop]').forEach(b=>{const on=!!key&&(b.dataset.v===key||b.dataset.s===key||b.dataset.t==='shop');b.classList.toggle('need',on);if(on)b.title=`${cap(AL_W[lo])} is your bottleneck: fix it here`;else if(b.title.endsWith('fix it here'))b.removeAttribute('title')})}}
+ const key=bad?AL_SH[lo]:'';if(key!==alLast){alLast=key;document.querySelectorAll('#rail>button[data-v],#seg button[data-s],.tab[data-t=shop]').forEach(b=>{const on=!!key&&(b.dataset.v===key||b.dataset.s===key||b.dataset.t==='shop');b.classList.toggle('fix',on);if(on)b.title=`${cap(AL_W[lo])} is your bottleneck: fix it here`;else if(b.title.endsWith('fix it here'))b.removeAttribute('title')})}}
 /* the outbox topples when it reaches its limit: a tenth of it scatters (lost), at most once every 3 seconds; in between it can't grow past the limit */
 let topCool=0,paT=0;
 function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCool>0){S.pile=L;return}
