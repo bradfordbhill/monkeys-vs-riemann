@@ -2,9 +2,11 @@
 // Students can't type a name, only roll one, so every name in a class is from these lists. Shared by
 // server.js (which checks names and serves the lists at /api/names) and the join dialog.
 'use strict';
-const FIRST = ['Banjo', 'Bingo', 'Biscuit', 'Bongo', 'Bubbles', 'Cashew', 'Coco', 'Cocoa', 'Fig', 'Ginger', 'Jelly', 'Jojo',
-  'Kiki', 'Mango', 'Maple', 'Momo', 'Muffin', 'Noodle', 'Nutmeg', 'Peanut', 'Pepper', 'Pickles', 'Pip', 'Pippin', 'Pretzel',
-  'Sprout', 'Taffy', 'Tango', 'Toffee', 'Waffles', 'Ziggy', 'Zuzu'];
+const FIRST = ['Banjo', 'Bingo', 'Biscuit', 'Bo', 'Bongo', 'Bubbles', 'Cappucino', 'Cashew', 'Coco', 'Cocoa',
+  'Darshan', 'Door', 'Fettucini', 'Fig', 'Floor', 'Ginger', 'Glorbatron', 'Jelly', 'Jojo', 'Kidney', 'Kiki',
+  'Linguini', 'Mango', 'Maple', 'Mocha', 'Momo', 'Mongoose', 'Morbius', 'Muffin', 'Noodle', 'Nutmeg', 'Pappardelle',
+  'Peanut', 'Pepe', 'Pepper', 'Pickles', 'Pip', 'Pippin', 'Pretzel', 'Quigley', 'Slurpee', 'Sprout', 'Squidward',
+  'Taffy', 'Tango', 'Toffee', 'Tuberculosis', 'Waffles', 'Winston', 'Wrigley', 'Ziggy', 'Zuzu'];
 const LAST = ['Agnesi', 'Archimedes', 'Aryabhata', 'Banneker', 'Bernoulli', 'Blackwell', 'Cantor', 'Cauchy', 'Conway', 'Descartes',
   'Erdos', 'Euclid', 'Euler', 'Fermat', 'Fibonacci', 'Galois', 'Gauss', 'Germain', 'Hilbert', 'Hypatia', 'Johnson', 'Khayyam',
   'Lagrange', 'Laplace', 'Leibniz', 'Lovelace', 'Mirzakhani', 'Napier', 'Nash', 'Newton', 'Noether', 'Pascal', 'Poincare',
