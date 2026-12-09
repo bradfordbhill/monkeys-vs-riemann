@@ -4,6 +4,6 @@
   "private": true,
   "description": "Geometry incremental game with a classroom join mode",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "test:class": "node --test test/class.e2e.js", "test": "node --test test/names.test.js test/fmt.test.js test/packs.test.js test/problems.test.js test/tex.test.js", "test:fmt": "node --test test/fmt.test.js" },
+  "scripts": { "start": "node server.js", "test:class": "node --test test/class.e2e.js", "test": "node --test test/names.test.js test/fmt.test.js test/packs.test.js test/problems.test.js test/tex.test.js test/qset.test.js", "test:fmt": "node --test test/fmt.test.js" },
   "engines": { "node": ">=18" }
 }

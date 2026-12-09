@@ -1,6 +1,6 @@
 # Importing your own questions: specification
 
-Status: **draft for review** (2026-12-09). Nothing here is built yet. This document defines a file format that lets a
+Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Step 2 of the build order is in; the rest is not built yet. This document defines a file format that lets a
 teacher bring their own question set into Monkeys vs. Riemann, solo or in a class game, and the new question types
 that format can carry. It does not include any actual questions: the samples below only show the format.
 
@@ -185,8 +185,9 @@ write correctly and a bad one can freeze the page.
   } }
 ```
 
-`{{n}}` markers in the prompt (1–6 of them). Each blank is either a drop-down (`choices` + `answer`) or a typed box
-(`accept`, same rules as `text`), or a number (`num`: same fields as 4.4). Right only if every blank is right. A wrong
+`{{n}}` markers in the prompt (1–6 of them). Each blank is either a drop-down (`choices` + `answer`; the choices
+are plain words, since a drop-down can't show typeset math), a typed box (`accept`, same rules as `text`), or a
+number (`answer` plus the other fields of 4.4). Right only if every blank is right. A wrong
 answer shows each blank green or red with the right answer.
 
 ### 4.7 `order`: put in order (sorting)
@@ -329,6 +330,10 @@ After escaping, a small set of marks is allowed:
 
 There are no links, no HTML, no styles and no event attributes, so there is nothing to inject into. Control
 characters and bidirectional-override characters are removed at import.
+
+Names (the set title, author, unit and topic names, codes, perks, headlines and drop-down choices in blanks) are
+plain words with no math: `<` and `>` are removed, `&` becomes "and" and `"` becomes `'`, because the game puts
+them in buttons and attributes.
 
 ### 5.2 Math (KaTeX)
 
