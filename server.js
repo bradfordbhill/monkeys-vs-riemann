@@ -63,6 +63,8 @@ function cleanState(s, TOPICS) {
     // runaways: esc = monkeys heading for the exit right now, stk = on strike, ovp = stampedes so far (the teacher's card alarm)
     esc: Math.round(num(s.esc, 0, 1e6)), stk: s.stk ? 1 : 0, ovp: Math.round(num(s.ovp, 0, 1e7)),
     monkeys: Math.round(num(s.monkeys, 0, 1e9)),
+    // the teacher card's sparklines: bananas on hand, the outbox and the ivory tower's slush pile
+    ban: num(s.ban, 0, 1e300), ob: num(s.ob, 0, 1e300), sl: num(s.sl, 0, 1e300),
     // pipeline rates (pages/s) for the throughput balance on the teacher's cards, and items bought for the Minmaxxer award
     ty: num(s.ty, 0, 1e300), fe: num(s.fe, 0, 1e300), sf: num(s.sf, 0, 1e300), buys: Math.round(num(s.buys, 0, 1e12)), buff: ['fr', 'eu', ''].includes(s.buff) ? s.buff : '',
     lv: arr(s.lv, TOPICS, v => Math.round(num(v, 0, 5))),

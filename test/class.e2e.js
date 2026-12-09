@@ -103,9 +103,10 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   assert.ok(st.body.players.every(p => p.online), 'every student is syncing');
   for (const [i, name] of STUDENTS.entries()) assert.equal(st.body.players.find(p => p.name === name).av, ICONS[i] * 6 + 2, `${name}'s avatar`);
   assert.equal(await teacher.locator('#grid .tile .avt').count(), STUDENTS.length, 'avatars on the teacher board');
-  // Students report their pipeline rates and purchases; every card shows the throughput balance strip.
-  assert.ok(st.body.players.every(p => ['ty', 'fe', 'sf', 'buys'].every(k => typeof p.st[k] === 'number')), 'typing, ferrying, sifting and items bought are synced');
-  assert.equal(await teacher.locator('#grid .tile .tp .bars i').count(), STUDENTS.length * 3, 'a three-part throughput strip on every card');
+  // Students report their pipeline rates, purchases and sparkline numbers; every card shows a one-line stream and three sparklines.
+  assert.ok(st.body.players.every(p => ['ty', 'fe', 'sf', 'buys', 'ban', 'ob', 'sl'].every(k => typeof p.st[k] === 'number')), 'pipeline rates, items bought and sparkline values are synced');
+  assert.equal(await teacher.locator('#grid .tile .sk canvas').count(), STUDENTS.length * 3, 'three sparklines on every card');
+  assert.equal(await teacher.locator('#grid .tile .tp').count(), 0, 'no throughput strip');
 
   // Typed or made-up names are refused; a taken name is refused with a fresh one suggested.
   for (const bad of ['Ada', 'Mango', 'Mango Smith', 'Rude Word', ' Mango Euler', 'Mango  Euler']) {
@@ -254,7 +255,7 @@ test('the award show clicks through one award per slide and ends on the podium',
   await pg.goto(srv.base + '/host?demo');
   await pg.waitForFunction(() => document.querySelectorAll('#grid .tile').length >= 20, null, { timeout: 20e3 });
   await pg.waitForTimeout(2500); // demo students solve a few problems and the balance gets sampled
-  assert.ok(await pg.locator('#grid .tile .tp.flow, #grid .tile .tp.clog').count() > 0, 'some cards show a balanced or clogged pipeline');
+  assert.ok(await pg.evaluate(() => [...document.querySelectorAll('#grid .tile .sr span')].some(e => e.textContent.length > 3 && !e.textContent.includes('\n'))), 'card streams are one line');
   pg.once('dialog', d => d.accept());
   await pg.click('#bEnd');
   await pg.waitForSelector('#show.on');
