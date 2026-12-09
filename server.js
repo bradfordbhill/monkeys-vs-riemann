@@ -62,7 +62,9 @@ function cleanState(s, TOPICS) {
     rv: num(s.rv, 0, 1e300), mom: Math.round(num(s.mom, 0, 200)), momx: num(s.momx, 1, 1e12), dis: s.dis ? 1 : 0,
     // runaways: esc = monkeys heading for the exit right now, stk = on strike, ovp = stampedes so far (the teacher's card alarm)
     esc: Math.round(num(s.esc, 0, 1e6)), stk: s.stk ? 1 : 0, ovp: Math.round(num(s.ovp, 0, 1e7)),
-    monkeys: Math.round(num(s.monkeys, 0, 1e9)), buff: ['fr', 'eu', ''].includes(s.buff) ? s.buff : '',
+    monkeys: Math.round(num(s.monkeys, 0, 1e9)),
+    // pipeline rates (pages/s) for the throughput balance on the teacher's cards, and items bought for the Minmaxxer award
+    ty: num(s.ty, 0, 1e300), fe: num(s.fe, 0, 1e300), sf: num(s.sf, 0, 1e300), buys: Math.round(num(s.buys, 0, 1e12)), buff: ['fr', 'eu', ''].includes(s.buff) ? s.buff : '',
     lv: arr(s.lv, TOPICS, v => Math.round(num(v, 0, 5))),
     tr: arr(s.tr, TOPICS, v => [Math.round(num(v && v[0], 0, 1e6)), Math.round(num(v && v[1], 0, 1e6))]),
     ls: s.ls && typeof s.ls === 'object' ? { n: Math.round(num(s.ls.n, 0, 1e6)), ok: !!s.ls.ok, a: String(s.ls.a ?? '').slice(0, 24), ms: Math.round(num(s.ls.ms, 0, 36e5)) } : null,
@@ -75,8 +77,12 @@ function record(p, force) {
   const h = p.h || (p.h = []), t = now(), last = h[h.length - 1];
   if (!force && last && t - last[0] < HIST_MS) return;
   h.push([t, p.st.rv, p.st.solved, p.st.wrong, Math.round(score(p.st) * 1e3) / 1e3]);
+  const b = balance(p.st); if (b != null) { p.bs = (p.bs || 0) + b; p.bn = (p.bn || 0) + 1; }
   if (h.length > HIST_MAX) { const half = h.length >> 1; p.h = h.slice(0, half).filter((_, i) => i % 2 === 0).concat(h.slice(half)); }
 }
+// Throughput balance: slowest of typing, ferrying and sifting over the fastest (1 = all three keep pace). null until a monkey is typing.
+// The podium's Efficient / Inefficient awards use its average over the game (sampled with the history, every 5 s).
+function balance(st) { const m = Math.max(st.ty, st.fe, st.sf); return st.ty > 0 && m > 0 ? Math.min(st.ty, st.fe, st.sf) / m : null; }
 const score = st => (st.prob || 0) * (STAGES + 1) + st.stage + st.prog; // each proved Millennium Problem counts as a full board
 
 function roomMeta(r) {
@@ -104,7 +110,7 @@ const routes = {
 
   'POST /api/host/state': (b, r) => {
     r.touched = now(); const rk = ranks(r);
-    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), em: p.em || null, st: p.st })) };
+    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), bal: p.bn ? p.bs / p.bn : null, em: p.em || null, st: p.st })) };
   },
 
   'POST /api/host/hist': (b, r) => {

@@ -101,6 +101,9 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   assert.ok(st.body.players.every(p => p.online), 'every student is syncing');
   for (const [i, name] of STUDENTS.entries()) assert.equal(st.body.players.find(p => p.name === name).av, ICONS[i] * 6 + 2, `${name}'s avatar`);
   assert.equal(await teacher.locator('#grid .tile .avt').count(), STUDENTS.length, 'avatars on the teacher board');
+  // Students report their pipeline rates and purchases; every card shows the throughput balance strip.
+  assert.ok(st.body.players.every(p => ['ty', 'fe', 'sf', 'buys'].every(k => typeof p.st[k] === 'number')), 'typing, ferrying, sifting and items bought are synced');
+  assert.equal(await teacher.locator('#grid .tile .tp .bars i').count(), STUDENTS.length * 3, 'a three-part throughput strip on every card');
 
   // Typed or made-up names are refused; a taken name is refused with a fresh one suggested.
   for (const bad of ['Ada', 'Mango', 'Mango Smith', 'Rude Word', ' Mango Euler', 'Mango  Euler']) {
@@ -183,9 +186,14 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   // End session: podium with the top 3 and a report row for every student; students see their final place.
   teacher.once('dialog', d => d.accept());
   await teacher.click('#bEnd');
+  // The award show comes first when anyone won something; Escape skips to the podium.
+  await teacher.waitForSelector('#podium.on, #show.on');
+  if (await teacher.isVisible('#show.on')) await teacher.keyboard.press('Escape');
   await teacher.waitForSelector('#podium.on');
   assert.equal(await teacher.locator('#pod .pn:not(:empty)').count(), 3, 'three students on the podium');
   assert.equal(await teacher.locator('#pod .avt').count(), 3, 'podium avatars');
+  assert.equal(await teacher.locator('#awards .aw').count(), 5, 'five awards under the podium');
+  assert.deepEqual(await teacher.locator('#awards .an').allTextContents(), ['Smartypants', "Teacher's Pet Monkey", 'Minmaxxer', 'Efficient', 'Inefficient']);
   const rows = await teacher.locator('#rep tbody tr').allTextContents();
   assert.equal(rows.length, STUDENTS.length, 'one report row per student');
   for (const n of STUDENTS) assert.ok(rows.some(r => r.includes(n)), `${n} in the report`);
@@ -212,4 +220,48 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   await lost.goto(srv.base + '/ZZZZ');
   await lost.waitForFunction(() => / /.test(document.getElementById('jName').textContent)); await lost.click('#jGo');
   await lost.waitForFunction(() => /No game with that code/.test(document.getElementById('jErr').textContent));
+});
+
+test('throughput balance is averaged over the game for the podium awards', { timeout: 30e3 }, async t => {
+  const srv = await startServer(); t.after(() => srv.stop());
+  if (process.env.BASE_URL) return; // needs a fresh room it can fill with fake syncs
+  const { code, key } = (await post(srv.base, 'host/create', {})).body;
+  const j = (await post(srv.base, 'join', { code, name: NAMES.freeName(new Set()) })).body;
+  const sync = st => post(srv.base, 'sync', { code, id: j.id, token: j.token, st });
+  await sync({ ty: 0, fe: 5, sf: 5 });
+  let p = (await post(srv.base, 'host/state', { code, key })).body.players[0];
+  assert.equal(p.bal, null, 'no balance until a monkey types');
+  await new Promise(r => setTimeout(r, 5200)); // the server samples every 5 s
+  await sync({ ty: 100, fe: 50, sf: 25, buys: 7, solved: 3 });
+  p = (await post(srv.base, 'host/state', { code, key })).body.players[0];
+  assert.equal(p.bal, 0.25, 'slowest over fastest'); assert.equal(p.st.buys, 7);
+  assert.equal((await sync({ ty: 'x', fe: -1, sf: 1e301, buys: 1e99 })).status, 200);
+  p = (await post(srv.base, 'host/state', { code, key })).body.players[0];
+  assert.deepEqual([p.st.ty, p.st.fe, p.st.sf, p.st.buys], [0, 0, 1e300, 1e12], 'bad numbers are clamped');
+});
+
+test('the award show clicks through one award per slide and ends on the podium', { timeout: 60e3 }, async t => {
+  const srv = await startServer(); t.after(() => srv.stop());
+  const browser = await chromium.launch(); t.after(() => browser.close());
+  const pg = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const errors = []; pg.on('pageerror', e => errors.push(e.message));
+  await pg.goto(srv.base + '/host?demo');
+  await pg.waitForFunction(() => document.querySelectorAll('#grid .tile').length >= 20, null, { timeout: 20e3 });
+  await pg.waitForTimeout(2500); // demo students solve a few problems and the balance gets sampled
+  assert.ok(await pg.locator('#grid .tile .tp.flow, #grid .tile .tp.clog').count() > 0, 'some cards show a balanced or clogged pipeline');
+  pg.once('dialog', d => d.accept());
+  await pg.click('#bEnd');
+  await pg.waitForSelector('#show.on');
+  assert.match(await pg.textContent('#shSlide'), /awards go to/);
+  const seen = [];
+  for (let i = 0; i < 12 && !(await pg.isVisible('#podium.on')); i++) {
+    await pg.keyboard.press('Space'); // first press: next award (drumroll); second: reveal straight away
+    if (await pg.isVisible('#show.drum')) { seen.push(await pg.textContent('#shSlide .sh-n')); await pg.keyboard.press('Space'); await pg.waitForSelector('#show.won .sh-w .who'); }
+  }
+  assert.ok(await pg.isVisible('#podium.on'), 'the show ends on the podium');
+  assert.deepEqual(seen, ['Smartypants', "Teacher's Pet Monkey", 'Minmaxxer', 'Efficient', 'Inefficient'], 'one slide per award, in order');
+  assert.equal(await pg.locator('#awards .aw:not(.none)').count(), 5, 'the podium recaps every award');
+  await pg.click('#pShow'); await pg.waitForSelector('#show.on');
+  await pg.keyboard.press('Escape'); await pg.waitForSelector('#podium.on');
+  assert.deepEqual(errors, []);
 });
