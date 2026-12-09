@@ -16,7 +16,7 @@ const N_STUDENTS = 4, STUDENTS = []; // names are rolled in the join dialog and 
 async function startServer() {
   if (process.env.BASE_URL) return { base: process.env.BASE_URL.replace(/\/$/, ''), stop() {} };
   const port = 20000 + Math.floor(Math.random() * 20000);
-  const p = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT: port }, stdio: ['ignore', 'pipe', 'inherit'] });
+  const p = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT: port, DUEL_PEEK: '1' }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((ok, bad) => { p.stdout.on('data', d => /localhost/.test(d) && ok()); p.on('exit', c => bad(new Error('server exited ' + c))); });
   return { base: `http://localhost:${port}`, stop: () => p.kill() };
 }
@@ -38,6 +38,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
 
   // Teacher starts a game.
   const teacher = await (await browser.newContext()).newPage();
+  const tErrors = []; teacher.on('pageerror', e => tErrors.push(e.message));
   await teacher.goto(srv.base + '/host');
   // Timer options are the teacher's: this game has no time limits, so the other timer settings grey out.
   await teacher.waitForSelector('#sTmL:not([hidden])');
@@ -53,7 +54,8 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
 
   // Students open site/CODE on their own devices (separate contexts = separate localStorage).
   const pages = await Promise.all(Array.from({ length: N_STUDENTS }, async (_, i) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    // Student 1 has a short phone: the join box is taller than the screen, so it must scroll to reach Join.
+    const ctx = await browser.newContext({ viewport: i === 1 ? { width: 360, height: 640 } : { width: 390, height: 844 } });
     await ctx.addInitScript(() => localStorage.setItem('monkeys-intro', '1'));
     const pg = await ctx.newPage();
     const errors = []; pg.on('pageerror', e => errors.push(e.message));
@@ -74,7 +76,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     assert.ok(NAMES.isName(n2), `"${n2}" is from the lists`);
     await pg.click(`#jForm .avm button[data-m="${ICONS[i]}"]`); // student i picks icon ICONS[i], colour 2
     await pg.click('#jForm .avc button[data-c="2"]');
-    await pg.click('#jGo');
+    await pg.click('#jGo', { timeout: 5e3 }); // fails if the button is stuck below the bottom of the screen
     await pg.waitForURL(u => u.search === '?c=' + code);
     await pg.waitForFunction(() => /^#\d+\/\d+$/.test(document.getElementById('clsT').textContent), null, { timeout: 15e3 });
     // Tutorial Mode is on for this class (the teacher's default): Mr. Bananaford Peel starts the tour; skip it.
@@ -94,7 +96,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     assert.equal(await pg.textContent('#me .avt'), ['🐵', '🐒', '🍌', '🧮'][i], `${name}: badge shows the picked monkey`);
     const [hb, sb] = await Promise.all(['.hud', '#p-solve'].map(s => pg.locator(s).boundingBox()));
     const mb = await pg.locator('#me').boundingBox();
-    assert.ok(mb.y + mb.height <= hb.y + hb.height && mb.x + mb.width <= 390 && mb.y + mb.height <= sb.y, `${name}: badge sits inside the top bar, above the problem`);
+    assert.ok(mb.y + mb.height <= hb.y + hb.height && mb.x + mb.width <= (i === 1 ? 360 : 390) && mb.y + mb.height <= sb.y, `${name}: badge sits inside the top bar, above the problem`);
     return pg;
   }));
 
@@ -195,7 +197,10 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   await teacher.click('#bEnd');
   // The award show comes first when anyone won something; Escape skips to the podium.
   await teacher.waitForSelector('#podium.on, #show.on');
-  if (await teacher.isVisible('#show.on')) await teacher.keyboard.press('Escape');
+  if (await teacher.isVisible('#show.on')) {
+    assert.match(await teacher.textContent('#shSlide'), new RegExp(`Game ${code}[\\s\\S]*awards go to`), 'the opening slide names the game');
+    await teacher.keyboard.press('Escape');
+  }
   await teacher.waitForSelector('#podium.on');
   assert.equal(await teacher.locator('#pod .pn:not(:empty)').count(), 3, 'three students on the podium');
   assert.equal(await teacher.locator('#pod .avt').count(), 3, 'podium avatars');
@@ -227,6 +232,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   await lost.goto(srv.base + '/ZZZZ');
   await lost.waitForFunction(() => / /.test(document.getElementById('jName').textContent)); await lost.click('#jGo');
   await lost.waitForFunction(() => /No game with that code/.test(document.getElementById('jErr').textContent));
+  assert.deepEqual(tErrors, [], 'no errors on the teacher screen');
 });
 
 test('throughput balance is averaged over the game for the podium awards', { timeout: 30e3 }, async t => {
@@ -271,5 +277,143 @@ test('the award show clicks through one award per slide and ends on the podium',
   assert.equal(await pg.locator('#awards .aw:not(.none)').count(), 5, 'the podium recaps every award');
   await pg.click('#pShow'); await pg.waitForSelector('#show.on');
   await pg.keyboard.press('Escape'); await pg.waitForSelector('#podium.on');
+  assert.deepEqual(errors, []);
+});
+
+test('duels: wager, accept, race to the answer, steal a typing monkey', { timeout: 90e3 }, async t => {
+  if (process.env.BASE_URL) return; // needs DUEL_PEEK on a local server to see the answer key
+  const srv = await startServer(); t.after(() => srv.stop());
+  const browser = await chromium.launch(); t.after(() => browser.close());
+  const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const terr = []; teacher.on('pageerror', e => terr.push(e.message));
+  await teacher.goto(srv.base + '/host');
+  await teacher.waitForSelector('#sDuL:not([hidden])');
+  assert.ok(!(await teacher.isChecked('#sDu')), 'duels are off by default');
+  await teacher.uncheck('#sTut'); await teacher.selectOption('#sPack', 'facts');
+  await teacher.click('#sLive');
+  await teacher.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('jCode').textContent));
+  const { code, key } = await teacher.evaluate(() => JSON.parse(localStorage.getItem('monkeys-host')));
+  assert.equal(await teacher.textContent('#bDuel'), 'Duels off');
+
+  // Two students, each with 5,000 bananas and 3 typing monkeys.
+  const taken = new Set(), kids = [];
+  for (let i = 0; i < 2; i++) {
+    const name = NAMES.freeName(taken); taken.add(name);
+    const j = (await post(srv.base, 'join', { code, name, av: i * 6 })).body;
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(([c, j, name]) => {
+      if (localStorage.getItem('monkeys-class')) return;
+      localStorage.setItem('monkeys-intro', '1');
+      localStorage.setItem('monkeys-opts', JSON.stringify({ tut: 0 }));
+      localStorage.setItem('monkeys-class', JSON.stringify({ code: c, id: j.id, token: j.token, name, av: j.av }));
+      localStorage.setItem(`monkeys-class-${c}-${j.id}`, JSON.stringify({ coins: 5000, g: { mk: 3 }, pack: 'facts' }));
+    }, [code, j, name]);
+    const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
+    await pg.goto(`${srv.base}/?c=${code}`);
+    await pg.waitForFunction(() => /^#\d+\/\d+$/.test(document.getElementById('clsT').textContent), null, { timeout: 15e3 });
+    kids.push({ pg, j, name, errors });
+  }
+  const [A, B] = kids, save = k => k.pg.evaluate(id => JSON.parse(localStorage.getItem(id)), `monkeys-class-${code}-${k.j.id}`);
+  const duel = (k, b) => post(srv.base, 'duel', { code, id: k.j.id, token: k.j.token, ...b });
+  assert.ok(await A.pg.isHidden('#duelB'), 'no duel button while duels are off');
+  assert.equal((await duel(A, { act: 'challenge', to: B.j.id })).status, 409, 'the server refuses duels while they are off');
+
+  // The teacher turns duels on; the ⚔️ button appears for students.
+  await teacher.click('#bDuel'); await teacher.waitForFunction(() => document.getElementById('bDuel').textContent === 'Duels on');
+  await A.pg.waitForSelector('#duelB:not([hidden])', { timeout: 10e3 });
+
+  // A challenges B from the list; B gets the invitation and the board shows the challenge.
+  await A.pg.click('#duelB'); await A.pg.waitForSelector('#duL button');
+  const wager = +(await duel(A, { act: 'list' })).body.w;
+  assert.equal(wager, 1250, 'wager is a quarter of the challenger\'s bananas');
+  assert.match(await A.pg.textContent('#duL'), new RegExp(B.name));
+  await A.pg.click('#duL button');
+  await A.pg.waitForFunction(() => /Challenge sent/.test(document.getElementById('cH').textContent));
+  await B.pg.waitForFunction(() => /challenged/.test(document.getElementById('cH').textContent), null, { timeout: 10e3 });
+  assert.match(await B.pg.textContent('#cBody'), new RegExp(A.name));
+  await teacher.waitForSelector('#duels .dl.ask', { timeout: 10e3 });
+  assert.equal((await duel(A, { act: 'challenge', to: B.j.id })).status, 409, 'one duel at a time');
+
+  // B accepts: both get the same problem, without its answer.
+  await B.pg.click('#duY');
+  for (const k of kids) await k.pg.waitForSelector('#dub:not([hidden])', { timeout: 10e3 });
+  assert.equal(await A.pg.textContent('#q'), await B.pg.textContent('#q'), 'same problem for both');
+  const stA = (await post(srv.base, 'host/state', { code, key })).body.players.find(p => p.id === A.j.id).st;
+  const sync = (await post(srv.base, 'sync', { code, id: A.j.id, token: A.j.token, st: stA, dk: 0 })).body;
+  assert.ok(sync.duel.prob && !('a' in sync.duel.prob) && !('ans' in sync.duel), 'the answer never goes to the phones');
+  await teacher.waitForSelector('#duels .dl:not(.ask)'); assert.equal(await teacher.locator('#grid .tile.duel').count(), 2, 'both duelists glow on the board');
+  const live = (await post(srv.base, 'host/state', { code, key })).body.duels.live[0];
+  const ans = live.key.a, wrong = String(ans === 7 ? 8 : 7);
+  assert.equal((await duel(A, { act: 'answer', ans: '1/0' })).body.nudge !== undefined, true, 'unreadable answers get a nudge, not a loss');
+
+  // A misses (one shot only), then B types the right answer.
+  const type = async (pg, a) => { for (const c of a) await pg.click(`#pad button[data-k="${c === '-' ? '-' : c}"]`); await pg.click('#pad button[data-k="go"]'); };
+  await type(A.pg, wrong);
+  await A.pg.waitForFunction(() => /out/.test(document.getElementById('fb').textContent), null, { timeout: 5e3 });
+  await B.pg.waitForFunction(() => /missed/.test(document.getElementById('dub').textContent), null, { timeout: 5e3 });
+  await type(B.pg, String(ans).replace('−', '-'));
+  await B.pg.waitForFunction(() => /You beat/.test(document.getElementById('fb').textContent), null, { timeout: 5e3 });
+  await A.pg.waitForFunction(() => /got there first/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
+  await teacher.waitForSelector('#dsp.on', { timeout: 10e3 });
+  assert.match(await teacher.textContent('#dsp'), new RegExp(`${B.name} beats ${A.name}`));
+  assert.match(await teacher.textContent('#feed'), /stole a typing monkey/);
+
+  // The books: B gains A's wager and a monkey; A loses both.
+  await B.pg.waitForFunction(id => (JSON.parse(localStorage.getItem(id)).g.mk === 4), `monkeys-class-${code}-${B.j.id}`, { timeout: 10e3 });
+  await A.pg.waitForFunction(id => (JSON.parse(localStorage.getItem(id)).g.mk === 2), `monkeys-class-${code}-${A.j.id}`, { timeout: 10e3 });
+  const [sa, sb] = [await save(A), await save(B)];
+  assert.ok(sa.coins <= 5000 - wager + 1 && sb.coins >= 5000 + wager - 1, `wager moved (${sa.coins}, ${sb.coins})`);
+  // Ledger entries are applied once, even after a reload.
+  await B.pg.reload(); await B.pg.waitForTimeout(3000);
+  assert.equal((await save(B)).g.mk, 4, 'no double steal after a reload');
+
+  // Cooldown for the challenger; a declined challenge blocks that pair for a while.
+  assert.match((await duel(A, { act: 'challenge', to: B.j.id })).body.error, /Catch your breath/);
+  await new Promise(r => setTimeout(r, 4000)); // B's result screen clears
+  assert.equal((await duel(B, { act: 'challenge', to: A.j.id })).status, 200);
+  await A.pg.waitForSelector('#duN', { timeout: 10e3 }); await A.pg.click('#duN');
+  await teacher.waitForFunction(() => /turned down/.test(document.getElementById('feed').textContent), null, { timeout: 10e3 });
+
+  // Only the player can act for themselves.
+  assert.equal((await post(srv.base, 'duel', { code, id: A.j.id, token: 'nope', act: 'list' })).status, 403);
+  assert.equal((await duel(A, { act: 'challenge', to: A.j.id })).status, 409 /* cooldown first */);
+
+  // Duels off: the button disappears.
+  await teacher.click('#bDuel'); await A.pg.waitForSelector('#duelB[hidden]', { state: 'attached', timeout: 10e3 });
+  for (const k of kids) assert.deepEqual(k.errors, [], `${k.name}: no page errors`);
+  assert.deepEqual(terr, [], 'no errors on the teacher screen');
+});
+
+test('duel problems: every course builds them on the server and the checker accepts the answer', () => {
+  const D = require('../duels');
+  const srv = require('fs').readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  const packs = new Function('return {' + srv.match(/const PACKS = \{\n([\s\S]*?)\};\n/)[1] + '}')();
+  for (const [k, pk] of Object.entries(packs)) for (const id of pk.ids) for (let seed = 1; seed <= 20; seed++) {
+    const p = D.gen().make(id, 2, seed * 7919);
+    const key = { a: p.a, ch: p.ch ? p.ch.length : 0, round: !!p.round, exact: !!p.exact };
+    assert.equal(D.check(key, p.ch ? p.a : String(p.a)).ok, true, `${k}/${id} seed ${seed}: right answer accepted (${p.q})`);
+    if (p.ch) assert.equal(D.check(key, (p.a + 1) % p.ch.length).ok, false, `${k}/${id}: wrong choice refused`);
+    assert.ok(pk.units.includes(D.gen().unitOf(id)), `${id} unit`);
+  }
+});
+
+test('card text streams keep typing when a student publishes a lemma', { timeout: 60e3 }, async t => {
+  const srv = await startServer(); t.after(() => srv.stop());
+  if (process.env.BASE_URL) return; // fills a fresh room with fake syncs
+  const browser = await chromium.launch(); t.after(() => browser.close());
+  const { code, key } = (await post(srv.base, 'host/create', {})).body;
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(([code, key]) => { localStorage.setItem('monkeys-host', JSON.stringify({ code, key })); window.__frames = 0; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(n => { window.__frames++; f(n) }) }, [code, key]);
+  const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
+  await pg.goto(srv.base + '/host');
+  await pg.click('#sLive:has-text("Back to game")');
+  const j = (await post(srv.base, 'join', { code, name: NAMES.freeName(new Set()) })).body;
+  const sync = stage => post(srv.base, 'sync', { code, id: j.id, token: j.token, st: { monkeys: 50, rate: 1e9, co: 1, stage } });
+  await sync(4); await pg.waitForSelector('#grid .tile .sr .cur', { timeout: 10e3 });
+  // Lemma 5's line is longer than lemma 2's: switching mid-line used to read past the end, throw, and freeze every card.
+  for (let i = 0; i < 6; i++) { await sync(i % 2 ? 4 : 1); await pg.waitForTimeout(1300); }
+  const f0 = await pg.evaluate(() => window.__frames); await pg.waitForTimeout(1000);
+  assert.ok(await pg.evaluate(() => window.__frames) > f0 + 10, 'the teacher screen keeps animating');
+  assert.ok(!/undefined/.test(await pg.textContent('#grid .tile .sr')), 'no "undefined" in the stream');
   assert.deepEqual(errors, []);
 });
