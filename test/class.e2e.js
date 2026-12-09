@@ -85,6 +85,11 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     await pg.click('#tutBub [data-a="end"]'); await pg.waitForSelector('#tutBub', { state: 'hidden' });
     assert.deepEqual(errors, [], `${name}: no page errors`);
     STUDENTS[i] = await pg.evaluate(() => JSON.parse(localStorage.getItem('monkeys-class')).name);
+    // On a phone the assembly line sits under the lab: type › ferry › sift, the student's own numbers and % efficient, like their card.
+    assert.ok(await pg.isVisible('#alM'), `${name}: the pipeline row shows on a phone`);
+    assert.equal(await pg.locator('#alM .ast canvas').count(), 3, `${name}: three stage sparklines`);
+    assert.match(await pg.textContent('#alM [data-k=sv]'), /^✓\d+$/, `${name}: problems solved in the pipeline row`);
+    assert.ok(!(await pg.locator('#room .pipe').count()), `${name}: the old pipeline chips are gone from the lab picture`);
     // The student sees their own class name and monkey in a badge at the top, clear of the problem area.
     assert.ok(await pg.isVisible('#me'), `${name}: name badge is showing`);
     assert.equal(await pg.textContent('#meN'), STUDENTS[i], `${name}: badge shows the class name`);
@@ -103,9 +108,11 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   assert.ok(st.body.players.every(p => p.online), 'every student is syncing');
   for (const [i, name] of STUDENTS.entries()) assert.equal(st.body.players.find(p => p.name === name).av, ICONS[i] * 6 + 2, `${name}'s avatar`);
   assert.equal(await teacher.locator('#grid .tile .avt').count(), STUDENTS.length, 'avatars on the teacher board');
-  // Students report their pipeline rates and purchases; every card shows the throughput balance strip.
+  // Students report their pipeline rates and purchases; every card shows the type › ferry › sift line with a sparkline per stage.
   assert.ok(st.body.players.every(p => ['ty', 'fe', 'sf', 'buys'].every(k => typeof p.st[k] === 'number')), 'typing, ferrying, sifting and items bought are synced');
-  assert.equal(await teacher.locator('#grid .tile .tp .bars i').count(), STUDENTS.length * 3, 'a three-part throughput strip on every card');
+  assert.equal(await teacher.locator('#grid .tile .ln .sg canvas').count(), STUDENTS.length * 3, 'type, ferry and sift sparklines on every card');
+  assert.equal(await teacher.locator('#grid .tile .tp').count(), 0, 'the old throughput triple bar is gone');
+  assert.match(await teacher.locator('#grid .tile .tf .d').first().textContent(), /^⚙(\d+%|–)$/, '% efficient on the card');
 
   // Typed or made-up names are refused; a taken name is refused with a fresh one suggested.
   for (const bad of ['Ada', 'Mango', 'Mango Smith', 'Rude Word', ' Mango Euler', 'Mango  Euler']) {
@@ -254,7 +261,8 @@ test('the award show clicks through one award per slide and ends on the podium',
   await pg.goto(srv.base + '/host?demo');
   await pg.waitForFunction(() => document.querySelectorAll('#grid .tile').length >= 20, null, { timeout: 20e3 });
   await pg.waitForTimeout(2500); // demo students solve a few problems and the balance gets sampled
-  assert.ok(await pg.locator('#grid .tile .tp.flow, #grid .tile .tp.clog').count() > 0, 'some cards show a balanced or clogged pipeline');
+  assert.ok(await pg.locator('#grid .tile .sg.lo').count() > 0, 'some cards flag their bottleneck stage in red');
+  assert.ok(/bottleneck/.test(await pg.locator('#grid .tile .tf .d.lo').first().getAttribute('title')), 'the % efficient tooltip names the bottleneck');
   pg.once('dialog', d => d.accept());
   await pg.click('#bEnd');
   await pg.waitForSelector('#show.on');
