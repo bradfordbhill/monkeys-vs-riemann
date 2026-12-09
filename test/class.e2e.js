@@ -38,6 +38,10 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   // Teacher starts a game.
   const teacher = await (await browser.newContext()).newPage();
   await teacher.goto(srv.base + '/host');
+  // Timer options are the teacher's: this game has no time limits, so the other timer settings grey out.
+  await teacher.waitForSelector('#sTmL:not([hidden])');
+  await teacher.check('#sNt');
+  assert.ok(await teacher.isDisabled('#sPace') && await teacher.isDisabled('#sEv'), 'no time limits greys out the other timers');
   await teacher.click('#sLive');
   await teacher.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('jCode').textContent));
   const code = await teacher.textContent('#jCode');
@@ -87,6 +91,19 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   const dup = await post(srv.base, 'join', { code, name: STUDENTS[0] });
   assert.equal(dup.status, 409); assert.ok(NAMES.isName(dup.body.suggest) && !STUDENTS.includes(dup.body.suggest), 'suggests an unused name');
   assert.equal((await post(srv.base, 'join', { code, name: STUDENTS[0].toLowerCase() })).status, 400, 'case must match the lists');
+
+  // The teacher's timer options reach students, who can see them in Options but not change them.
+  assert.equal(st.body.room.opts.nt, true, 'room has no time limits');
+  await teacher.waitForSelector('#tmPill:not([hidden])'); assert.equal(await teacher.textContent('#tmPill'), 'no time limits');
+  const s0 = pages[0];
+  assert.deepEqual(await s0.evaluate(() => [GO().nt, optOn('dis'), optOn('esc'), optOn('mom'), optOn('ev')]), [true, false, false, false, false]);
+  await s0.click('#optB'); await s0.waitForSelector('#optOv.on');
+  assert.match(await s0.textContent('#oBody'), /set by your teacher/);
+  assert.ok(await s0.isDisabled('#oBody [data-o=nt]'), 'students cannot switch timer options');
+  assert.equal(await s0.getAttribute('#oBody [data-o=nt]', 'aria-checked'), 'true');
+  assert.ok(!(await s0.isDisabled('#oBody [data-o=mute]')), 'sound stays the student\'s own');
+  await s0.click('#oClose');
+  assert.equal((await post(srv.base, 'host/create', { opts: { pace: 99, nt: 'yes', dis: 0 } })).body.opts.pace, 2.5, 'bad pace falls back to normal');
 
   // The teacher's pause reaches students.
   await post(srv.base, 'host/cmd', { code, key, cmd: 'pause', on: true });

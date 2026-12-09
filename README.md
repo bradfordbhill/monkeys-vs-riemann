@@ -22,6 +22,16 @@ A geometry incremental game for UHS Honors Geometry: solve problems, hire typewr
 
 In solo play the ⏸ button in the top bar pauses the game: typing, ferrying, sifting, events, golden bananas, buffs, momentum and the distraction and escape clocks all stop, even if the page is closed while paused. Class games have no solo pause; the teacher's Pause button on the host screen pauses everyone.
 
+## Options
+
+The ⚙ button in the top bar opens Options.
+
+- **Sound**: on/off (the 🔊 button does the same), volume, and the monkeys' typing clatter on its own switch.
+- **Animations**: Full or Reduced (no confetti, flying bananas, screen shake or zoom swoops). A device set to reduce motion always gets the reduced effects.
+- **Timers**: **No time limits** (no distraction, no runaway monkeys, no momentum clock, no interruption events), a **Pace** for every idle clock (Brisk 1×, Normal 2.5×, Relaxed 5× the original: distracted after 1, 2½ or 5 minutes; momentum for answers within 20, 50 or 100 seconds), and separate switches for distraction, runaway monkeys, the momentum clock and events. Changing a timer restarts the idle clock and calls runaways back to their desks.
+
+Sound and animations are saved per device. Timers change how fast you score, so in solo play they are saved with the game, and in a class game the teacher picks them on `/host` before starting (with the course); students see them in Options, locked. The teacher board shows a pill with any non-default timers.
+
 ## Courses (topic packs)
 
 The game has four courses. Each is its own set of units, topics and problem generators:
