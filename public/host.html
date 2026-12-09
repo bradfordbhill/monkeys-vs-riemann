@@ -36,6 +36,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ctl button.warn{border-color:var(--bad);color:var(--bad)}
 .ctl select{color:var(--chalk)}
 .pill{font:700 12px Silkscreen,monospace;padding:4px 8px;border-radius:6px;background:var(--bad);color:#300}
+.pill.tm{background:var(--rev);color:#06202d}
+.tmr{max-width:560px;min-width:0;box-sizing:border-box;margin:4px auto 10px;border:1px solid #ffffff22;border-radius:10px;padding:8px 14px 2px;text-align:left}.tmr legend{font:700 13px Silkscreen,monospace;color:var(--ban);padding:0 6px}.tmr .evopt{margin:4px 0 10px}.tmr .evopt.dim{opacity:.45}.tmr select{font:inherit;margin-left:6px;max-width:100%;min-width:0}
 .pill.demo{background:var(--pink);color:#3a0020}
 .pill.paused{background:var(--ban);color:#2a1d00;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.5}}
@@ -188,7 +190,14 @@ button{font:inherit;color:inherit;cursor:pointer}
  <p class="px" style="color:var(--rev)">Teacher screen</p>
  <p id="sIntro">Start a class game, then put this screen on the projector. Students go to the link on the board (the site address followed by the code), or open the game, tap <b>Join class</b> and type the code. Up to 36 players.</p>
  <label class="evopt" id="sPackL" hidden>Course <select id="sPack"></select></label>
- <label class="evopt" id="sEvL" hidden><input type="checkbox" id="sEv"> Interruption events: the janitor, the broken coffee machine, Reviewer 2 and photo-ops. Off keeps the class focused on problems.</label>
+ <fieldset class="tmr" id="sTmL" hidden><legend>Timers · students can't change these</legend>
+  <label class="evopt"><input type="checkbox" id="sNt"> <span><b>No time limits.</b> Nothing happens just because time passed: no distraction, no runaway monkeys, no momentum clock, no events. Students take as long as they need.</span></label>
+  <label class="evopt" data-t>Pace <select id="sPace"><option value="1">Brisk: distracted after 1 min, momentum within 20 s</option><option value="2.5">Normal: 2½ minutes, 50 s</option><option value="5">Relaxed: 5 minutes, 100 s</option></select></label>
+  <label class="evopt" data-t><input type="checkbox" id="sDis" checked> <span>Distraction: with no right answer for a while, monkeys and academics slow down and momentum drains.</span></label>
+  <label class="evopt" data-t><input type="checkbox" id="sEsc" checked> <span>Runaway monkeys: idle a little longer and monkeys run for the exit (students click them back).</span></label>
+  <label class="evopt" data-t><input type="checkbox" id="sMom" checked> <span>Momentum clock: only quick right answers build momentum. Off: every right answer does.</span></label>
+  <label class="evopt" id="sEvL" data-t><input type="checkbox" id="sEv"> <span>Interruption events: the janitor, the broken coffee machine, Reviewer 2 and photo-ops. Off keeps the class focused on problems.</span></label>
+ </fieldset>
  <div id="sBtns"><button class="big" id="sLive" hidden>Start a class game</button><button class="big alt" id="sDemo">Preview with 36 demo students</button></div>
  <p class="err" id="sErr" role="alert"></p>
 </div></div>
@@ -198,7 +207,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="logo">Monkeys<br>vs. Riemann</div>
   <div class="join"><span>Join at <b id="jUrl"></b></span><span class="code" id="jCode">····</span></div>
   <span class="count" id="count">0/36</span>
-  <span class="pill" id="conn" hidden>reconnecting…</span><span class="pill demo" id="demoPill" hidden>demo</span><span class="pill paused" id="pausePill" hidden>paused</span>
+  <span class="pill" id="conn" hidden>reconnecting…</span><span class="pill demo" id="demoPill" hidden>demo</span><span class="pill paused" id="pausePill" hidden>paused</span><span class="pill tm" id="tmPill" hidden title="Timer options for this game (set when it started)"></span>
   <span class="sp"></span>
   <div class="ctl">
    <span class="mleg" title="Card color shows each student's momentum: blackboard green at 0, banana gold at 25 or more">Momentum <i></i></span>
@@ -311,7 +320,7 @@ async function poll(){clearTimeout(pollT);
 
 function update(j){if(j.room.pack&&j.room.pack!==PK)setPack(j.room.pack);R={...j.room,polled};
  $('count').textContent=`${j.players.length}/36`;$('bLock').classList.toggle('on',R.locked);$('bLock').textContent=R.locked?'Locked':'Lock';
- $('bPause').classList.toggle('on',R.paused);$('bPause').textContent=R.paused?'Resume':'Pause';$('pausePill').hidden=!R.paused;$('bUnits').classList.toggle('on',!!(R.units||R.topics));
+ $('bPause').classList.toggle('on',R.paused);$('bPause').textContent=R.paused?'Resume':'Pause';$('pausePill').hidden=!R.paused;tmPill(R);$('bUnits').classList.toggle('on',!!(R.units||R.topics));
  const seen=new Set();
  for(const p of j.players){seen.add(p.id);let T=tiles.get(p.id);
   if(!T){T=mkTile(p);tiles.set(p.id,T);$('grid').append(T.el);if(R.polled){T.el.classList.add('newj');SND.join()}}
@@ -491,14 +500,23 @@ let lt=performance.now(),dr=0;
 function frame(now){const dt=Math.min(.25,(now-lt)/1000);lt=now;typeStreams(dt);dr+=dt;if(dr>.08){dr=0;drawStreams()}drawCf(dt);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
+/* ---------- timer options: picked before the game starts, the same for every student ---------- */
+function tmPill(r){const o=r.opts,e=$('tmPill');if(!o){e.hidden=true;return}const off=[!o.dis&&'no distraction',!o.esc&&'no runaways',!o.mom&&'no momentum clock'].filter(Boolean);
+ const t=o.nt?'no time limits':[o.pace===1?'brisk':o.pace===5?'relaxed':'',...off].filter(Boolean).join(' · ');e.textContent=t;e.hidden=!t}
+function tmForm(){const nt=$('sNt').checked;document.querySelectorAll('#sTmL [data-t]').forEach(l=>{l.classList.toggle('dim',nt);l.querySelector('input,select').disabled=nt})}
+function tmOpts(){return{nt:$('sNt').checked,pace:+$('sPace').value,dis:$('sDis').checked,esc:$('sEsc').checked,mom:$('sMom').checked}}
+{let o={};try{o=JSON.parse(localStorage.getItem('monkeys-host-opts')||'{}')||{}}catch(e){}
+ $('sNt').checked=!!o.nt;$('sPace').value=String([1,2.5,5].includes(o.pace)?o.pace:2.5);for(const[k,id]of[['dis','sDis'],['esc','sEsc'],['mom','sMom']])$(id).checked=o[k]!==false;$('sEv').checked=!!o.ev;tmForm()}
+$('sNt').onchange=tmForm;
+
 /* ---------- start ---------- */
 $('sDemo').onclick=()=>{setPack($('sPack').value);startBoard(Demo())};
-$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const j=await api('host/create',{ev:$('sEv').checked,pack:$('sPack').value});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
+$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const o=tmOpts();try{localStorage.setItem('monkeys-host-opts',JSON.stringify({...o,ev:$('sEv').checked}))}catch(e){}const j=await api('host/create',{ev:$('sEv').checked&&!o.nt,pack:$('sPack').value,opts:o});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
 $('sPack').innerHTML=Object.entries(PACKS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');setPack('geo');$('sPackL').hidden=Object.keys(PACKS).length<2;
 if(/[?&]demo\b/.test(location.search))startBoard(Demo());
-else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sEvL').hidden=false;
+else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sTmL').hidden=false;
   const s=JSON.parse(localStorage.getItem('monkeys-host')||'null');
-  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sEvL').hidden=$('sPackL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
+  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sTmL').hidden=$('sPackL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
    const nb=document.createElement('button');nb.className='big alt';nb.textContent='New game';nb.onclick=async()=>{localStorage.removeItem('monkeys-host');location.reload()};$('sBtns').insertBefore(nb,$('sDemo'));$('sDemo').hidden=true}catch(e){localStorage.removeItem('monkeys-host')}})
  .catch(()=>{$('sIntro').innerHTML='Real class games need the game running on a class server (a hosted copy of this site). You can still preview the teacher screen with simulated students.'});
 }

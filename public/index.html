@@ -391,6 +391,19 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
  #p-solve .figbox{height:180px}
 }
 @media(prefers-reduced-motion:reduce){#p-solve::before,.bar i,.cur .bn,.buy::after,.gold::before,.room.frenzy #cv,.tick span,.pub:not(:disabled),.enter,.figbox.draw svg *,.choices button,.panel.on{animation:none!important}.news.spin{animation:none}.pop,.flo{animation:none;opacity:0}.gold{animation:none}.toast{transition:none}}
+/* Options › Animations › Reduced: the same as the device setting above */
+.rm #p-solve::before,.rm .bar i,.rm .cur .bn,.rm .buy::after,.rm .gold::before,.rm .room.frenzy #cv,.rm .tick span,.rm .pub:not(:disabled),.rm .enter,.rm .figbox.draw svg *,.rm .choices button,.rm .panel.on,.rm .buffs .dis,.rm .eyes{animation:none!important}.rm .news.spin,.rm .gold{animation:none}.rm .pop,.rm .flo{animation:none;opacity:0}.rm .toast{transition:none}
+/* Options dialog */
+.ocard{max-width:520px;width:100%;text-align:left;max-height:calc(100vh - 40px);overflow-y:auto}.ocard .pftop{margin-bottom:6px}
+.ocard h4{margin:16px 0 6px;font:700 14px Silkscreen,monospace;color:var(--ban);display:flex;align-items:center;gap:8px}.ocard h4 .lk{font:600 12px Rubik,system-ui,sans-serif;color:var(--rev);background:#0005;border-radius:10px;padding:2px 8px}
+.orow{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #ffffff14}.orow:first-of-type{border-top:0}.orow>span{flex:1;line-height:1.35}.orow small{display:block;color:var(--dim);font-size:13px}
+.orow.dim{opacity:.45}
+.tog{flex:none;position:relative;width:52px;height:30px;border-radius:15px;border:2px solid #4d6b5d;background:var(--deep);padding:0}.tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:left .15s}
+.tog[aria-checked=true]{background:var(--ok);border-color:var(--ok)}.tog[aria-checked=true]::after{left:25px;background:#06210f}.tog:disabled{cursor:not-allowed;opacity:.6}
+.oseg{display:flex;gap:4px;background:var(--deep);padding:4px;border-radius:10px;flex:none}.oseg button{min-height:40px;border:0;border-radius:7px;background:none;color:var(--dim);font:700 12px Silkscreen,monospace;padding:0 10px}.oseg button[aria-checked=true]{background:var(--ban);color:#2a1d00}.oseg button:disabled{cursor:not-allowed;opacity:.7}
+.orow input[type=range]{flex:none;width:150px;accent-color:var(--ban)}
+.onote{font-size:13px;color:var(--dim);margin:4px 0 0;line-height:1.4}
+@media(max-width:520px){.orow{flex-wrap:wrap}.orow .oseg{width:100%}.orow .oseg button{flex:1}}
 /* short problems (math facts, pre-algebra, one-line pre-calc) are big enough to read from the back of the room */
 .q.qbig{font:600 72px/1.15 Rubik,system-ui,sans-serif;white-space:nowrap;text-align:center;margin:18px 0 14px;letter-spacing:.01em}
 .q.qmid{font-size:clamp(24px,3.2vw,34px);line-height:1.3}
@@ -407,6 +420,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
   <div class="wds" id="wds" title="Real words your monkeys have typed by accident, across every problem (about 4 per page of gibberish)"><span class="wl">words</span><b id="wdN">0</b><i id="wdW" aria-hidden="true"></i></div>
   <div class="stg"><b id="stgName">Lemma 1</b><div class="bar"><i id="stgBar"></i></div></div>
   <button class="clsb" id="cls" hidden><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2 19c0-3.5 2.7-6 6-6s6 2.5 6 6zM13.5 19c.3-2.4-.5-4.3-1.6-5.4 3.7-1.4 9.6.3 10.1 5.4z"/></svg><span class="vh">Class game: </span><span id="clsT">Join class</span></button>
+  <button class="mute" id="optB" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6 1.6.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.6 2.4.5v3.4l-2.4.5-.7 1.6 1.5 2.2-2.4 2.4-2.2-1.5-1.6.7-.5 2.6h-3.4l-.5-2.6-1.6-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.6L2 13.7v-3.4l2.4-.5.7-1.6-1.5-2.2 2.4-2.4 2.2 1.5 1.6-.7zM12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z"/></svg></button>
   <button class="mute" id="pauseB" aria-label="Pause the game" title="Pause the game" hidden><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
  </header>
@@ -464,6 +478,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 <div class="ov" id="decOv" role="dialog" aria-modal="true" aria-labelledby="dH"><div class="card dcard"><h3 id="dH">Decorate your board</h3><div class="purse" id="dPurse"></div><div class="seg" id="dSeg" role="tablist" aria-label="What to decorate"></div><div class="dgrid" id="dGrid"></div><div class="dbar"><span class="msg" id="dMsg" aria-live="polite"></span><button class="pub" id="dBuy" hidden></button><button class="ghost" id="dClose">Done</button></div></div></div>
 <div class="ov" id="pfOv" role="dialog" aria-modal="true" aria-labelledby="pfH"><div class="card dcard pfcard"><div class="pftop"><h3 id="pfH">Personnel files</h3><button class="ghost" id="pfClose">Close</button></div><div class="seg" id="pfSeg" role="tablist" aria-label="Whose files"></div><div id="pfBody"></div></div></div>
 <div class="ov" id="clsOv" role="dialog" aria-modal="true" aria-labelledby="cH"><div class="card"><h3 id="cH">Join class</h3><div id="cBody"></div></div></div>
+<div class="ov" id="optOv" role="dialog" aria-modal="true" aria-labelledby="oH"><div class="card ocard"><div class="pftop"><h3 id="oH" style="font-size:28px;margin:0">Options</h3><button class="ghost" id="oClose">Done</button></div><div id="oBody"></div></div></div>
 <div class="ov" id="soloPause" role="dialog" aria-modal="true" aria-labelledby="spH"><div class="card"><div class="eyes" aria-hidden="true">🍌</div><h3 id="spH">Paused</h3><p>Your monkeys are on a banana break. Nothing moves until you come back: no typing, no events, no clocks.</p><button class="pub" id="spGo" style="padding:0 28px">Resume</button></div></div>
 <div class="ov" id="clsPause" role="alertdialog" aria-modal="true" aria-labelledby="pH"><div class="card"><div class="eyes" aria-hidden="true">👀</div><h3 id="pH">Eyes up front</h3><p>Your teacher paused the game. Your monkeys will wait.</p></div></div>
 <div class="ov" id="intro" role="dialog" aria-modal="true" aria-labelledby="iH"><div class="card story"><p class="kick">A story about bananas</p><h2 id="iH">Monkeys vs. Riemann</h2>
@@ -1369,6 +1384,15 @@ if(S.revRun===undefined)S.revRun=S.proof||0;
 if(!PACKS[S.pack])S.pack='geo';TOP=PACKS[S.pack].top;UNITS=PACKS[S.pack].units;if(!S.units.some(u=>UNITS[u]))S.units=PACKS[S.pack].def.slice();
 if(S.room===undefined)S.room=0;{const n=Object.values(S.g||{}).reduce((a,b)=>a+(+b||0),0);while(20*2**S.room<n)S.room++}
 if(!S.v2){S.v2=1;if(!S.ac||!Object.values(S.ac).some(v=>v>0))S.ac=Object.assign({},S.ac,{gs:1})}
+/* Options. Cosmetic ones (sound, animations) live per device in O. Timer options change scores, so they live in the save
+ (S.opt) for solo play, and in a class game the teacher sets them for everyone (cRoom.opts, cRoom.ev) and students can't change them. */
+const OPT=(()=>{let o=null;try{o=JSON.parse(localStorage.getItem('monkeys-opts')||'null')}catch(e){}o=Object.assign({mute:!!S.mute,vol:100,amb:1,anim:'auto'},o||{});o.vol=Math.max(0,Math.min(100,+o.vol||0));if(!['auto','reduced'].includes(o.anim))o.anim='auto';return o})();
+const saveO=()=>{try{localStorage.setItem('monkeys-opts',JSON.stringify(OPT))}catch(e){}};
+const PACES=[[1,'Brisk'],[2.5,'Normal'],[5,'Relaxed']],GDEF={pace:2.5,nt:0,dis:1,esc:1,mom:1,ev:1};
+if(!S.opt||typeof S.opt!=='object')S.opt={...GDEF};
+/* the timer options in force right now: the teacher's in a class game (events off until the room says otherwise), your own in solo */
+var goC=null,goR;function GO(){if(goC&&goR===cRoom)return goC;goR=cRoom;if(CLS){const o=cRoom&&cRoom.opts||{};return goC={...GDEF,...o,ev:!!(cRoom&&cRoom.ev)}}return goC={...GDEF,...S.opt}}
+function optOn(k){const g=GO();return!g.nt&&!!g[k]}
 const save=()=>{if(typeof wiping!=='undefined'&&wiping)return;S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lvl=id=>{const x=S.xp[id]||0;let l=0;while(l<5&&x>=LV[l])l++;return l};
 const totL=()=>TOP.reduce((a,t)=>a+lvl(t.id),0);
@@ -1384,9 +1408,10 @@ const achM=()=>1+.04*Object.keys(S.ach).length;
 const st=id=>!!(S.st&&S.st[id]);
 const momB=()=>st('mat')?1.15:st('mne')?1.12:1.10,momCap=()=>10+(st('fl')?10:0)+(st('sr')?15:0)+(st('pm')?25:0);
 const momM=()=>momB()**Math.min(S.mom||0,momCap());
-/* TS: every idle clock in the game (focus, momentum, escapes, events) runs 2.5× slower than it first did */
-const TS=2.5,grace=()=>(st('caf')?120:60)*TS,idleS=()=>Math.max(0,(Date.now()-(S.lastOk||Date.now()))/1000);
-const focusM=()=>{const x=idleS()-grace();return x<=0?1:Math.max(.2,1-.8*x/(60*TS))};
+/* TS: every idle clock in the game (focus, momentum, escapes, events) runs TS× slower than it first did: 2.5 by default,
+ 1 (Brisk) or 5 (Relaxed) in Options. applyOpts() resets it and everything derived from it. */
+var TS=GO().pace,grace=()=>(st('caf')?120:60)*TS,idleS=()=>Math.max(0,(Date.now()-(S.lastOk||Date.now()))/1000);
+const focusM=()=>{if(!optOn('dis'))return 1;const x=idleS()-grace();return x<=0?1:Math.max(.2,1-.8*x/(60*TS))};
 const studyM=()=>(st('fs')?2:1)*(st('qe')?3:1)*1.5**(S.pp||0);
 const ppCost=()=>100*8**(S.pp||0)*CK(),stCost=r=>r.c*CK();
 /* Fields Medals: L = floor(cbrt(W / 1e12)), W = lifetime pages reviewed, each problem's pages divided by its K. Each medal adds 25%. */
@@ -1574,7 +1599,7 @@ var revAct=0,ferAct=0;
 /* solo pause: time spent paused (even with the page closed) never happened. Class games have the teacher's pause instead. */
 if(CLS)S.pausedAt=0;else if(S.pausedAt){const ms=Math.max(0,Date.now()-S.pausedAt);S.lastOk=(S.lastOk||Date.now())+ms;S.buffs.forEach(b=>b.e+=ms);S.last=S.pausedAt=Date.now()}
 /* offline progress */
-{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());{const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/(4*TS)))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);staffAcc(g,r);setTimeout(()=>toast(`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`),400)}}
+{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());if(optOn('dis')){const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/(4*TS)))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);staffAcc(g,r);setTimeout(()=>toast(optOn('dis')?`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`:`While you were away: ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted.`),400)}}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
 function setTab(t){tab=t;setTimeout(()=>typeof fitQ==='function'&&fitQ(),0);const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
@@ -1582,7 +1607,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 addEventListener('resize',()=>{if(innerWidth>=900&&tab==='solve')setTab('shop')});
 /* ---------- sound (all synthesized with Web Audio) ---------- */
 let AC=null,MG=null,NB=null;
-function au(){if(S.mute)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C();MG=AC.createGain();MG.gain.value=.32;const cp=AC.createDynamicsCompressor();MG.connect(cp);cp.connect(AC.destination)}catch(e){AC=null;return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function au(){if(OPT.mute)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C();MG=AC.createGain();MG.gain.value=.32*OPT.vol/100;const cp=AC.createDynamicsCompressor();MG.connect(cp);cp.connect(AC.destination)}catch(e){AC=null;return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function tn(f,d,o={}){const a=au();if(!a)return;const t=a.currentTime+(o.at||0),os=a.createOscillator(),g=a.createGain();os.type=o.type||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.vib;lg.gain.value=f*.03;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+d+.02)}const v=o.v??.2;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.atk||.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g);g.connect(MG);os.start(t);os.stop(t+d+.03)}
 function nz(d,o={}){const a=au();if(!a)return;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}const t=a.currentTime+(o.at||0),s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;s.loop=true;f.type=o.ft||'bandpass';f.frequency.setValueAtTime(o.f||2000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);f.Q.value=o.q||1;const v=o.v??.2;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(MG);s.start(t,Math.random()*.5);s.stop(t+d+.03)}
 const NT=n=>440*2**((n-69)/12);
@@ -1620,10 +1645,12 @@ const SND={
  /* a fighting-game hit: a crunchy thwack, a pitch-dropping punch and a bright ping */
  bonk:()=>{nz(.09,{ft:'bandpass',f:2400,to:600,v:.45,q:1.5});tn(220,.14,{type:'square',to:55,v:.2});tn(NT(96),.12,{type:'triangle',v:.09,at:.06});tn(NT(103),.18,{type:'sine',v:.06,at:.1})},
  whiff:()=>{nz(.25,{f:400,to:3000,v:.1,q:4});tn(300,.25,{type:'sine',to:150,v:.06,at:.05})}};
-function sfx(k,...a){if(S.mute)return;try{SND[k](...a)}catch(e){}}
-let clk=0;function ambient(dt){if(!AC||S.mute||!nGen()||document.hidden)return;clk+=dt*Math.min(11,1.5+Math.log2(nGen()+1)*1.3)*(buffOn('fr')?2:1);while(clk>=1){clk--;SND.type();if(Math.random()<.025)SND.ding()}}
+function sfx(k,...a){if(OPT.mute||!OPT.vol)return;try{SND[k](...a)}catch(e){}}
+let clk=0;function ambient(dt){if(!AC||OPT.mute||!OPT.amb||!nGen()||document.hidden)return;clk+=dt*Math.min(11,1.5+Math.log2(nGen()+1)*1.3)*(buffOn('fr')?2:1);while(clk>=1){clk--;SND.type();if(Math.random()<.025)SND.ding()}}
 /* ---------- screen effects ---------- */
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,fxL=$('fx');
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)'),fxL=$('fx');var RM=false;
+function animSync(){RM=OPT.anim==='reduced'||RMQ.matches;document.documentElement.classList.toggle('rm',OPT.anim==='reduced')}
+animSync();RMQ.addEventListener&&RMQ.addEventListener('change',animSync);
 const ctr=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 function bump(el,k='bump'){if(!el)return;el.classList.remove(k);void el.offsetWidth;el.classList.add(k)}
 function fly(from,to,n,html){if(RM){bump(to);return}const[x0,y0]=Array.isArray(from)?from:ctr(from),[x1,y1]=ctr(to);for(let i=0;i<n;i++){const e=document.createElement('div');e.className='fly';e.innerHTML=html;e.style.left=x0+'px';e.style.top=y0+'px';fxL.appendChild(e);const dx=x1-x0,dy=y1-y0,mx=dx*.5+(Math.random()-.5)*180,my=dy*.5-60-Math.random()*100;e.animate([{transform:'translate(-50%,-50%) scale(.4)'},{transform:`translate(calc(-50% + ${mx}px),calc(-50% + ${my}px)) scale(1.5) rotate(${(Math.random()-.5)*500}deg)`,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.5) rotate(720deg)`,opacity:.7}],{duration:650+i*70,easing:'cubic-bezier(.5,0,.6,1)'}).onfinish=()=>{e.remove();bump(to)}}}
@@ -1650,7 +1677,8 @@ let feedT=-9;const feedFx=(X,Y,k,t)=>{const p=t-feedT-k*.012-hsh(k*7.31)*.3;if(p
 const jumpY=(k,t)=>{const p=t-jumpT-k*.012;return p<0||p>.45?0:-Math.round(Math.sin(p/.45*Math.PI)*5)};
 const sadX=(k,t)=>{const p=t-sadT;return p<0||p>.8?0:Math.round(Math.sin(p*40+k)*1.5)};
 const dropY=(kind,k,t)=>{const s=(kind==='m'?spM:spA)[k];if(s==null)return 0;const p=(t-s)/.5;return p<1?-Math.round((1-p)**2*60):p<1.25?Math.round(Math.sin((p-1)*4*Math.PI)*-2):0};
-$('mute').onclick=()=>{S.mute=!S.mute;$('mute').classList.toggle('off',S.mute);$('mute').setAttribute('aria-label',S.mute?'Unmute sound':'Mute sound');$('mute').setAttribute('aria-pressed',S.mute);save();sfx('ok',0)};$('mute').classList.toggle('off',!!S.mute);
+function muteSync(){$('mute').classList.toggle('off',OPT.mute);$('mute').setAttribute('aria-label',OPT.mute?'Unmute sound':'Mute sound');$('mute').setAttribute('aria-pressed',OPT.mute)}
+$('mute').onclick=()=>{OPT.mute=!OPT.mute;saveO();muteSync();sfx('ok',0);if($('optOv').classList.contains('on'))renderOpts()};muteSync();
 /* ---------- bad publicity ---------- */
 const OUTLETS=['The Daily Banana','Primate Post','Retraction Watch','The Jungle Gazette','Weekly Scandal','Monkey Business Insider','Data Center Digest','The Obsolete Writer'];
 const AIJAB=['DATA CENTERS LAUGH AS MONKEY LAB FLUBS GEOMETRY','CHATBOT: "I WOULD NEVER MAKE THAT MISTAKE" (IT WOULD)','GPU CLUSTER SPOTTED SMIRKING AT MONKEY LAB','AI LAB SPENDS BILLIONS ON CHIPS; MONKEY LAB SPENDS $40 ON BANANAS, GETS ANSWER WRONG','"JUST USE A LANGUAGE MODEL," SAYS EVERY COMMENTER'];
@@ -1722,7 +1750,7 @@ function check(){
 function result(ok,skip){
  const id=P.tp.id,before=lvl(id);evAnswer(ok);
  if(ok){
-  const wasDis=focusM()<1;S.lastOk=Date.now();const secs=P.ls&&S.lsA&&S.lsA.n===P.ls?S.lsA.ms/1000:(P.el||0),fast=secs<MOMT;if(fast)S.mom=Math.min(momCap(),(S.mom||0)+1+(st('grp')?1:0)+(P.t>=3?1:0));if(wasDis){distT=0;toast('Back to work! Your monkeys and academics are focused again.')}const r=gCut(reward(P.t));S.coins+=r;/* a right answer feeds every monkey a banana (golden ones too), from the bunch you just earned */const fed=Math.min(S.coins,(nGen()+(S.gm||0))*K());S.coins-=fed;if(fed>0)feedT=performance.now()/1000;if(S.insp>0)S.insp--;S.streak++;S.best=Math.max(S.best,S.streak);S.solved++;lastExG=exGain(id,P.t);(S.tLast||(S.tLast={}))[id]=S.probsDone||0;S.semOk=(S.semOk||0)+1;S.pOk=(S.pOk||0)+1;S.pBest=Math.max(S.pBest||0,S.streak);{const q=S.tr[id]||[0,0];S.tr[id]=[q[0]+1,q[1]]}if(P.h)S.honOK++;S.xp[id]=(S.xp[id]||0)+P.t;
+  const wasDis=focusM()<1;S.lastOk=Date.now();const secs=P.ls&&S.lsA&&S.lsA.n===P.ls?S.lsA.ms/1000:(P.el||0),fast=!optOn('mom')||secs<MOMT;if(fast)S.mom=Math.min(momCap(),(S.mom||0)+1+(st('grp')?1:0)+(P.t>=3?1:0));if(wasDis){distT=0;toast('Back to work! Your monkeys and academics are focused again.')}const r=gCut(reward(P.t));S.coins+=r;/* a right answer feeds every monkey a banana (golden ones too), from the bunch you just earned */const fed=Math.min(S.coins,(nGen()+(S.gm||0))*K());S.coins-=fed;if(fed>0)feedT=performance.now()/1000;if(S.insp>0)S.insp--;S.streak++;S.best=Math.max(S.best,S.streak);S.solved++;lastExG=exGain(id,P.t);(S.tLast||(S.tLast={}))[id]=S.probsDone||0;S.semOk=(S.semOk||0)+1;S.pOk=(S.pOk||0)+1;S.pBest=Math.max(S.pBest||0,S.streak);{const q=S.tr[id]||[0,0];S.tr[id]=[q[0]+1,q[1]]}if(P.h)S.honOK++;S.xp[id]=(S.xp[id]||0)+P.t;
   S.scand=0;let fix='';if(P.cor){const back=S.cor.amt+.03;S.rep=Math.min(1,S.rep+back);S.cor=null;S.corDone++;fix=` · correction published, reputation +${Math.round(back*100)}%`;toast(`Correction published in ${pick(OUTLETS)}. Reputation now ${Math.round(S.rep*100)}%.`)}else S.rep=Math.min(1,S.rep+.02);
   if(S.low&&S.rep>=1)S.comeback=1;
     $('inp').className='inp ok';$('fb').className='fb ok';$('fb').textContent=`Correct! +${fmt(r-fed)} bananas${fed>0?` (${fmt(fed)} fed to your monkeys)`:''}${S.gsvc?` (after the gorillas' ${GSVC*100}%)`:''}${fast?'':` · no momentum (took ${Math.round(secs)}s; answer within ${MOMT}s)`}${lastExG?era3()?` · Tower +${lastExG.toFixed(3)}, height ${twH().toFixed(2)}`:` · Insight ×${(1+lastExG).toFixed(3)}, E = ${fmtE(exOf())}`:''}${fix}`;pop('+'+fmt(r-fed));okFx(r,P.cor);
@@ -1741,7 +1769,7 @@ function result(ok,skip){
 /* the Check button shows what a right answer pays right now (it grows with typing speed and streak) */
 let goW='';function goLbl(){if(mode!=='ask'||!P)return;const v=fmt(reward(P.t));if(v===goW)return;goW=v;$('worth').innerHTML=`${banI}<span class="vh">Worth </span>${v}<span class="vh"> bananas</span>`}
 /* momentum only counts for a right answer within MOMT (50) seconds; the clock pauses while the game is frozen */
-const MOMT=20*TS;function momTLbl(){const e=$('momT');if(!P||P.ls){e.hidden=true;return}e.hidden=false;const r=Math.ceil(MOMT-(P.el||0)),txt=r>0?`⚡ ${r}s`:'⚡ too slow';if(e.textContent!==txt){e.textContent=txt;e.classList.toggle('late',r<=0);e.classList.toggle('hurry',r>0&&r<=5)}}
+var MOMT=20*TS;function momTLbl(){const e=$('momT');if(!P||P.ls||!optOn('mom')){e.hidden=true;return}e.hidden=false;const r=Math.ceil(MOMT-(P.el||0)),txt=r>0?`⚡ ${r}s`:'⚡ too slow';if(e.textContent!==txt){e.textContent=txt;e.classList.toggle('late',r<=0);e.classList.toggle('hurry',r>0&&r<=5)}}
 function pop(t){const e=document.createElement('div');e.className='pop';e.textContent=t;document.querySelector('.hud').appendChild(e);setTimeout(()=>e.remove(),950)}
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
 $('choices').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)choose(+b.dataset.c)});
@@ -2068,6 +2096,39 @@ function resumeGame(){if(!S.pausedAt)return;const ms=Math.max(0,Date.now()-S.pau
 $('pauseB').hidden=!!CLS;$('pauseB').onclick=pauseGame;$('spGo').onclick=resumeGame;
 $('soloPause').addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Tab'){e.preventDefault();e.stopPropagation();if(e.key==='Escape')resumeGame()}});
 if(S.pausedAt){$('soloPause').classList.add('on');setTimeout(()=>$('spGo').focus(),30)}
+/* ---------- options: sound and animations are yours; timers are yours in solo play and the teacher's in a class game ---------- */
+const oDur=x=>x<120?`${Math.round(x)} seconds`:`${Math.floor(x/60)}${x%60>=30?'½':''} minutes`;
+const oTog=(k,on,lbl,dis)=>`<button type="button" class="tog" role="switch" data-o="${k}" aria-checked="${!!on}" aria-label="${lbl}"${dis?' disabled':''}></button>`;
+const oSeg=(k,cur,list,lbl,dis)=>`<div class="oseg" role="radiogroup" aria-label="${lbl}">${list.map(([v,n])=>`<button type="button" role="radio" data-o="${k}" data-v="${v}" aria-checked="${String(v)===String(cur)}"${dis?' disabled':''}>${n}</button>`).join('')}</div>`;
+const oRow=(lbl,sub,ctl,dim)=>`<div class="orow${dim?' dim':''}"><span>${lbl}${sub?`<small>${sub}</small>`:''}</span>${ctl}</div>`;
+function renderOpts(){const g=GO(),lk=!!CLS,nt=!!g.nt,T=g.pace,gr=(st('caf')?120:60)*T;
+ let h=`<h4>Sound</h4>`+oRow('Sound',OPT.mute?'Muted':'Effects and music cues',oTog('mute',!OPT.mute,'Sound'))
+  +oRow('Volume','',`<input type="range" min="0" max="100" step="5" value="${OPT.vol}" data-o="vol" aria-label="Volume"${OPT.mute?' disabled':''}>`,OPT.mute)
+  +oRow('Typing sounds','The clatter of your monkeys at their keyboards',oTog('amb',OPT.amb,'Typing sounds',OPT.mute),OPT.mute)
+  +`<h4>Animations</h4>`+oRow('Effects','Confetti, flying bananas, screen shake, zooms',oSeg('anim',OPT.anim,[['auto','Full'],['reduced','Reduced']],'Animations'))
+  +(RMQ.matches&&OPT.anim!=='reduced'?`<p class="onote">Your device asks for reduced motion, so the big effects stay off either way.</p>`:'')
+  +`<h4>Timers${lk?' <span class="lk">🔒 set by your teacher</span>':''}</h4>`
+  +(lk?`<p class="onote">These change how fast you score, so your teacher picks them for the whole class.</p>`:'')
+  +oRow('No time limits','Take as long as you like. Nothing happens just because time passed: no distraction, no runaways, no momentum clock, no events.',oTog('nt',nt,'No time limits',lk))
+  +oRow('Pace',`How long every clock gives you. Now: distracted after ${oDur(gr)} without a right answer; momentum for answers within ${20*T} seconds.`,oSeg('pace',T,PACES,'Pace',lk||nt),nt)
+  +oRow('Distraction',`After ${oDur(gr)} without a right answer, typing and sifting slide to 20% and momentum drains.`,oTog('dis',g.dis&&!nt,'Distraction',lk||nt),nt)
+  +oRow('Runaway monkeys','Idle a few minutes longer and monkeys make a run for the exit. Click them back, or they quit.',oTog('esc',g.esc&&!nt,'Runaway monkeys',lk||nt),nt)
+  +oRow('Momentum clock',`Answer within ${20*T} seconds to build momentum. Off: every right answer builds it.`,oTog('mom',g.mom&&!nt,'Momentum clock',lk||nt),nt)
+  +oRow('Interruption events','The janitor, the broken coffee machine, Reviewer 2 and photo-ops.',oTog('ev',g.ev&&!nt,'Interruption events',lk||nt),nt);
+ const f=document.activeElement,fk=f&&f.dataset&&f.dataset.o,fv=f&&f.dataset&&f.dataset.v;$('oBody').innerHTML=h;
+ if(fk){const e=$('oBody').querySelector(`[data-o="${fk}"]${fv?`[data-v="${fv}"]`:''}`);if(e)e.focus()}}
+function openOpts(){renderOpts();$('optOv').classList.add('on');sfx('tab');setTimeout(()=>$('oClose').focus(),30)}
+function closeOpts(){$('optOv').classList.remove('on');$('optB').focus()}
+$('optB').onclick=openOpts;$('oClose').onclick=closeOpts;
+$('optOv').addEventListener('click',e=>{if(e.target.id==='optOv')return closeOpts();const b=e.target.closest('button[data-o]');if(!b||b.disabled)return;const k=b.dataset.o;
+ if(k==='mute'){OPT.mute=!OPT.mute;saveO();muteSync();sfx('ok',0)}
+ else if(k==='amb'){OPT.amb=OPT.amb?0:1;saveO();sfx('tab')}
+ else if(k==='anim'){OPT.anim=b.dataset.v;saveO();animSync();sfx('tab')}
+ else if(!CLS){if(k==='pace')S.opt.pace=+b.dataset.v;else S.opt[k]=S.opt[k]?0:1;applyOpts();sfx('tab')}
+ renderOpts()});
+$('optOv').addEventListener('input',e=>{if(e.target.dataset.o!=='vol')return;OPT.vol=+e.target.value;if(MG)MG.gain.value=.32*OPT.vol/100;saveO()});
+$('optOv').addEventListener('change',e=>{if(e.target.dataset.o==='vol')sfx('ok',0)});
+$('optOv').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeOpts()}});
 function flo(x,y,t,col){const e=document.createElement('div');e.className='flo';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';if(col)e.style.color=col;room.appendChild(e);setTimeout(()=>e.remove(),950)}
 /* ---------- cozy corner: pet the monkeys, pet the cat, and arrange the workshop's furniture ----------
  Purely for fun: nothing here changes the economy. Furniture positions are stored as fractions of the floor (0–1),
@@ -2821,7 +2882,7 @@ function tickText(dt){
  if(ch){tk.buf=tk.buf.slice(-160);$('tick').textContent=tk.buf}
 }
 /* ---------- class mode ---------- */
-let cRoom=null,cRank=0,cN=0,cFail=0,cEndSeen=0,LS=null,srvOff=0;
+var cRoom=null;let cRank=0,cN=0,cFail=0,cEndSeen=0,LS=null,srvOff=0;
 /* lockstep: the teacher sends one seeded problem; every phone builds the same one, answers lock in, results show on reveal */
 const srvNow=()=>Date.now()+srvOff,lsLeft=()=>LS&&LS.dur?LS.start+LS.dur*1000-srvNow():Infinity;
 function lsProb(){const tp=topOf(LS.topic)||TOP[0];P=seeded(LS.seed,()=>tp.f(LS.tier));P.tp=tp;P.t=LS.tier;P.cor=false;P.ls=LS.n;showProb();
@@ -2848,7 +2909,7 @@ async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',head
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{prob:S.prob||0,stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof/K()+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,mom:Math.min(S.mom||0,momCap()),momx:momM(),dis:focusM()<1?1:0,monkeys:nGen(),buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null}}
 function clsChip(){const b=$('cls');if(CLS){b.hidden=false;b.classList.add('in');b.classList.toggle('off',cFail>2);$('clsT').textContent=cFail>2?'offline':cRank?`#${cRank}/${cN}`:CLS.code}else{$('clsT').textContent='Join class';b.classList.add('join')}}
-function applyRoom(r){cRoom=r;cN=r.n;if(r.now)srvOff=r.now-Date.now();
+function applyRoom(r){const ok=JSON.stringify(GO()),had=!!cRoom;cRoom=r;cN=r.n;if(JSON.stringify(GO())!==ok){applyOpts();if(had)toast('Your teacher changed the timer options.')}if(r.now)srvOff=r.now-Date.now();
  if(!r.ls){if(LS){LS=null;$('lsb').hidden=true;$('p-solve').classList.remove('lock');if(P&&P.ls&&!busy)newProb()}}
  else{const fresh=!LS||LS.n!==r.ls.n;LS=r.ls;if(fresh){if(tab!=='solve')setTab('solve');busy=0;newProb()}if(LS.reveal&&S.lsR!==LS.n&&P&&P.ls===LS.n)lsReveal();lsUI()}$('clsPause').classList.toggle('on',!!r.paused&&!r.ended);
  if(r.pack&&r.pack!==S.pack){if(!PACKS[r.pack])toast('This class game uses a course this copy of the game does not have. Reload the page.',1);else{usePack(r.pack);cTop=null;if(tab==='mastery')renderMast();if(mode==='ask'&&!busy&&!inp&&!LS)newProb();toast(`This class game practises ${PACKS[r.pack].n}.`)}}
@@ -2898,7 +2959,7 @@ function seatMix(){const cnt=GENS.map(g=>S.g[g.id]||0),T=cnt.reduce((a,b)=>a+b,0
  Every campus building (building 0 is the original workshop) has its own room of perRoom() seats and its own escape clocks.
  Each seat stands for a crew of crew() monkeys, so a big lab still loses real monkeys. A runaway walks to its room's exit;
  once you have a campus it then crosses the campus to the main gate (YARD_WALK s), and only quits when it gets there. */
-var ESCB=[[]],ESC=ESCB[0],escN=0,escByB=[0],yardN=0;let solvedSeen=-1,escFrozen=false;const ESC_WALK=24*TS,YARD_WALK=30*TS;
+var ESCB=[[]],ESC=ESCB[0],escN=0,escByB=[0],yardN=0;var solvedSeen=-1,escFrozen=false,ESC_WALK=24*TS,YARD_WALK=30*TS;
 /* when each monkey makes its run, in seconds idle: 105 s plus a log-normal delay (mode 15 s, σ = 0.9) truncated at 300 s:
  nobody before 1:45, the bulk around 2:00 (median ≈ 2:18), and a long tail of stragglers out to 5:00. Coffee-grace study shifts it all later. */
 const iNorm=p=>{const q=p<.5?p:1-p,t=Math.sqrt(-2*Math.log(q)),z=t-(2.515517+.802853*t+.010328*t*t)/(1+1.432788*t+.189269*t*t+.001308*t*t*t);return p<.5?-z:z};
@@ -2914,7 +2975,7 @@ function escTick(dt){const nb=nB(),m=perRoom(),yard=hasYard();
  while(ESCB.length<nb)ESCB.push([]);if(ESCB.length>nb)ESCB.length=nb;ESC=ESCB[0];
  ESCB.forEach((A,b)=>{while(A.length<m)A.push({st:'desk',p:0,g:0,due:escDue(A.length,b)});if(A.length>m)A.length=m});
  if(solvedSeen!==S.solved){solvedSeen=S.solved;ESCB.forEach((A,b)=>A.forEach((e,k)=>{e.due=escDue(k,b);if(e.st==='yard'){e.p=1;e.g=0;e.st='back'}else if(e.st==='out')e.st='back'}))}
- if(escFrozen){escbSync();return}const idl=idleS(),dis=focusM()<1;escN=0;yardN=0;escByB=new Array(nb).fill(0);
+ if(escFrozen){escbSync();return}const idl=idleS(),dis=optOn('esc')&&idl>grace();escN=0;yardN=0;escByB=new Array(nb).fill(0);
  for(let b=0;b<nb;b++){const A=ESCB[b];for(let k=0;k<A.length;k++){const e=A[k];
   if(e.st==='desk'){if(dis&&idl>=e.due){e.st='out';e.p=0;staffEscape(b,k);if(!escAlert){escAlert=1;sfx('bad');toast(nb>1?'Your monkeys are making a run for it all over campus! Click them to send them back, or solve a problem.':'Your monkeys are making a run for the exit! Click them to send them back, or solve a problem.')}}}
   else if(e.st==='back'){if(e.hit&&performance.now()-e.hit<HITSTUN)continue;e.p-=dt*1.6;if(e.p<=0){e.p=0;e.st='desk'}}
@@ -2971,7 +3032,7 @@ function focusTick(dt){escFrozen=!!(document.querySelector('.ov.on')||mode==='lo
  while you ignore it, and clicking it (on the canvas, or the alert button under the escape button) pays a small bonus.
  Automation for each appears in the shop from the second Millennium problem on. Class games have them only if the teacher
  ticked the box on the teacher screen. */
-var EVCOOL=90;function evOn(){return!cRoom||!!cRoom.ev}function evAuto(){return S.prob>=1}
+var EVCOOL=90;function evOn(){return optOn('ev')}function evAuto(){return S.prob>=1}
 const evUnl={jan:()=>S.stage>=1||S.prob>0,cof:()=>S.stage>=2||S.prob>0,gp:()=>S.stage>=2||S.prob>0,r2:()=>S.stage>=3||S.prob>0,ph:()=>S.stage>=4||S.prob>0};
 var EV=null,evCd=30,EVHIT=[],evJ=ri(180,360),evC=ri(240,480),evG=ri(120,180),evBk='';
 /* a usable chunk of the current lemma: f of its goal */
@@ -2981,6 +3042,12 @@ function evRM(){let m=bm('cf');if(!EV)return m;if(EV.k==='jan'&&EV.mode==='hoov'
 /* typing: the whole room gawks at the cameras while a celebrity is off its desk */
 function evTM(){return EV&&EV.k==='ph'?.85:1}
 function evEnd(){EV=null;evCd=EVCOOL;evBk=''}
+/* the timer options changed (Options in solo, or the teacher's in a class game): rescale every clock, call runaways back to their
+ desks and restart the idle clock, so a change never springs a distraction or an escape on you. An event in progress ends,
+ if events are now off; Reviewer 2 hands back the pages he was holding. */
+function applyOpts(){goC=null;TS=GO().pace;MOMT=20*TS;ESC_WALK=24*TS;YARD_WALK=30*TS;solvedSeen=-1;S.lastOk=Date.now();distT=0;drainT=0;
+ if(EV&&!evOn()&&EV.k!=='ph'){if(EV.k==='r2'){S.proof+=S.r2p||0;S.r2p=0}evEnd();if(typeof r2tagSync==='function')r2tagSync();evbSync()}
+ if(typeof P!=='undefined'&&P)momTLbl();save()}
 function evNews(o,h,r){sfx('news');$('newsO').textContent=o;$('newsH').textContent=h;$('newsR').textContent=r;const n=$('news');n.hidden=false;n.classList.remove('spin');void n.offsetWidth;n.classList.add('spin');clearTimeout(newsT);newsT=setTimeout(()=>n.hidden=true,4200)}
 function evPop(t,col){const b=room.getBoundingClientRect();flo(b.width*.72,b.height*.3,t,col)}
 function evTick(dt){
