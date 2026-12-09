@@ -117,7 +117,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-top:10px}
 .choices button{min-height:52px;border:0;border-radius:8px;background:var(--board2);font:500 16px Rubik;text-align:left;padding:8px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 0 var(--shd,#0d1612)}
 .choices .n{font:700 12px Silkscreen,monospace;color:var(--dim)}
-.choices button:has(.mfrac){padding-top:12px;padding-bottom:12px}.q .katex,.choices .katex,.fb .katex{white-space:nowrap}
+.choices button:has(.mfrac){padding-top:12px;padding-bottom:12px}.choices .katex{white-space:nowrap}.q,.fb{min-width:0;max-width:100%;overflow-wrap:anywhere}.q.qwide{overflow-x:auto}
 .choices button.right{background:var(--ok);color:#06210f}.choices button.wrong{background:var(--bad);color:#2a0600}
 .choices button.right .n,.choices button.wrong .n{color:inherit}
 .choices .nx{grid-column:1/-1;justify-content:center;background:var(--ban);color:#2a1d00;font:700 17px Silkscreen,monospace}
@@ -1915,7 +1915,7 @@ function html(text){/* problem text → HTML with KaTeX math; plain text if KaTe
 return{html,split,conv,kind}})();
 /* ---------- end math typesetting ---------- */
 /* a big problem stays on one line: shrink it to fit its column (down to 32px), then let it wrap */
-function fitQ(){const q=$('q');q.style.fontSize='';q.style.whiteSpace='';if(!q.classList.contains('qbig')||!q.clientWidth)return;let f=72;while(f>32&&q.scrollWidth>q.clientWidth){f-=4;q.style.fontSize=f+'px'}if(q.scrollWidth>q.clientWidth)q.style.whiteSpace='normal'}
+function fitQ(){const q=$('q');q.style.fontSize='';q.style.whiteSpace='';q.classList.remove('qwide');for(const k of q.querySelectorAll('.katex'))k.style.fontSize='';if(!q.clientWidth)return;if(!q.classList.contains('qbig')){/* math that can't wrap (a long fraction) shrinks to fit its column, then scrolls: it must never spill under the keypad */let f=1.21;while(f>.8&&q.scrollWidth>q.clientWidth+1){f-=.07;for(const k of q.querySelectorAll('.katex'))k.style.fontSize=f+'em'}q.classList.toggle('qwide',q.scrollWidth>q.clientWidth+1);return}let f=72;while(f>32&&q.scrollWidth>q.clientWidth){f-=4;q.style.fontSize=f+'px'}if(q.scrollWidth>q.clientWidth)q.style.whiteSpace='normal'}
 addEventListener('resize',()=>fitQ());
 function showProb(){const cor=P.cor,tp=P.tp;inp='';mode='ask';$('corb').hidden=!cor;$('lsb').hidden=!P.ls;$('p-solve').classList.remove('lock');
  $('topic').textContent=`${tp.c} · ${tp.n}`;$('hon').hidden=!P.h;$('insp').hidden=!S.insp;$('insp').textContent=`Inspired ×3 (${S.insp} left)`;$('q').innerHTML=TeX.html(P.q);{const L=P.f?99:P.q.length,big=L<=24,mid=!big&&L<=56;$('q').classList.toggle('qbig',big);$('q').classList.toggle('qmid',mid);$('p-solve').classList.toggle('bigq',big||mid);fitQ()};$('fig').innerHTML=P.f||'';$('fig').hidden=!P.f;$('unit').textContent=P.u==='π'?'π':P.u||'';$('fb').className='fb';$('fb').innerHTML='';$('go').textContent='Check';goW='';P.el=0;goLbl();momTLbl();$('inp').className='inp';
