@@ -629,7 +629,7 @@ function srGrid(T){const sr=T.el.querySelector('.sr'),cs=getComputedStyle(sr),fs
 function drawStreams(){for(const T of tiles.values()){if(!T.dirty||T.wait)continue;T.dirty=0;const g=srGrid(T);
  // one line that scrolls: the newest characters, sliding left as more are typed
  if(T.buf.length>g.cols*4)T.buf.splice(0,T.buf.length-g.cols*2);const st=Math.max(0,T.buf.length-g.cols);let h='',bad=false;
- for(let i=st;i<T.buf.length;i++){const c=T.buf[i],b=c[0]==='\0',ch=b?c[1]:c;if(b!==bad){h+=b?'<i>':'</i>';bad=b}h+=ch==='<'?'&lt;':ch==='&'?'&amp;':ch}if(bad)h+='</i>';
+ for(let i=st;i<T.buf.length;i++){const c=T.buf[i]||' ',b=c[0]==='\0',ch=b?c[1]:c;if(b!==bad){h+=b?'<i>':'</i>';bad=b}h+=ch==='<'?'&lt;':ch==='&'?'&amp;':ch}if(bad)h+='</i>';
  const sp=T.el.querySelector('.sr span');sp.innerHTML=h;sp.className='cur'}}
 
 /* ---------- order and layout ---------- */
