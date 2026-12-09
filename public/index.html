@@ -373,6 +373,37 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 .bd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:5px;background:#e0262f;color:#fff;font:700 12px Rubik,sans-serif;letter-spacing:0;vertical-align:middle;box-shadow:0 2px 0 #7a0d12}.bd[hidden]{display:none}
 #pdot{display:none!important}
 .buy:not(:disabled){box-shadow:0 3px 0 #8a6d0f,0 0 0 2px #ffd23f66,0 0 12px #ffd23f44}
+/* assembly line: the student's live numbers in one place, the same layout as their card on the teacher's board.
+   Rail (desktop): stacked, math chips on top. Row (phones): type › ferry › sift side by side, chips under it. */
+.aline{display:grid;gap:4px;margin:auto 8px 8px;background:#0f1a15;border:2px solid #000;border-radius:8px;padding:6px;font:700 12px 'Departure Mono',monospace;color:var(--chalk);min-width:0}
+.aline .am{display:grid;grid-template-columns:1fr 1fr;gap:3px}.aline .am [data-k=rp]{grid-column:1/-1}
+.aline .am span{flex:1 1 auto;background:#0b130f;border:1px solid #24362d;border-radius:5px;padding:2px 4px;text-align:center;white-space:nowrap}
+.aline .ah{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px}
+.aline .ah span{color:var(--dim);font-size:11px;letter-spacing:.04em}
+.aline .eff{background:#000a;border-radius:5px;padding:2px 7px;font-size:15px;cursor:help;color:var(--ok);white-space:nowrap}
+.aline .eff.mid{color:var(--ban)}.aline .eff.lo{color:var(--bad);box-shadow:0 0 0 2px #ff5a4a}
+.aline .ast{background:#0b130f;border:1px solid #24362d;border-radius:6px;padding:2px 6px 3px;min-width:0}
+.aline .ast.lo{background:#3a0f0c;border-color:#ff5a4a;box-shadow:inset 0 0 0 1px #ff5a4a}
+.aline .al{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+.aline .al span{font:700 12px Rubik,sans-serif}.aline .al b{overflow:hidden;text-overflow:ellipsis}
+.aline [data-s="0"] .al span{color:#ffd23f}.aline [data-s="1"] .al span{color:#f0a35e}.aline [data-s="2"] .al span{color:#5cc8ff}
+.aline canvas{display:block;width:100%;height:18px;margin-top:1px}
+.aline .apl{color:var(--dim);font-size:10.5px;line-height:1.2;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aline .apl b{color:var(--chalk)}.aline .apl.grow b{color:var(--cit)}
+.aline .ahint{border:2px solid #ff5a4a;background:#3a0f0c;color:var(--chalk);border-radius:6px;padding:4px 6px;font:500 12px/1.3 Rubik,sans-serif;cursor:pointer}.aline .ahint:hover{background:#5a120c}
+.aline .ahint b{color:var(--bad)}.aline .ahint[hidden]{display:none}
+.aline.row{margin:0;border-radius:0;border-width:0 0 2px;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr);grid-template-areas:"s0 p0 s1 p1 s2" "am am am ah ah" "hn hn hn hn hn";gap:4px 2px;padding:5px 6px}
+.aline.row [data-s="0"]{grid-area:s0}.aline.row [data-s="1"]{grid-area:s1}.aline.row [data-s="2"]{grid-area:s2}
+.aline.row [data-k=p0]{grid-area:p0}.aline.row [data-k=p1]{grid-area:p1}.aline.row [data-k=p2]{display:none}
+.aline.row .apl{font-size:0;padding:0;align-self:center;text-align:center}.aline.row .apl::before{content:'›';font-size:18px;color:var(--dim)}.aline.row .apl.grow::before{color:var(--cit)}
+.aline.row .am{grid-area:am;display:flex;flex-wrap:wrap;gap:0 2px;align-items:center}.aline.row .am span{border:0;background:none;padding:0 3px;flex:none;font-size:13px}
+.aline.row .ah{grid-area:ah;justify-content:flex-end;margin:0}.aline.row .ah span{display:none}
+.aline.row .ahint{grid-area:hn}.aline.row canvas{height:16px}
+@media(max-width:899px){.app{grid-template-rows:auto auto auto auto minmax(0,1fr)}.panel{grid-row:5}}
+@media(min-width:900px){#alM{display:none!important}}
+@media(min-width:900px) and (max-height:940px){.rail{padding:4px 0}.rail button{min-height:44px}.rail button small{font-size:12px;margin-top:0}.rail hr{margin:4px 14px}}
+.rail button.need{background:#3a0f0c;color:var(--chalk);border-left-color:#ff5a4a;box-shadow:inset 0 0 0 2px #ff5a4a}
+.seg button.need,.tab.need{box-shadow:inset 0 0 0 2px #ff5a4a;color:#ff8a7a}
 .rail{display:none}
 @media(min-width:900px){
  .app{grid-template-columns:168px minmax(320px,390px) minmax(0,1fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important}
@@ -391,6 +422,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
  .app{grid-template-columns:140px minmax(290px,330px) minmax(0,1fr)!important}
  .rail button small{display:none}.rail button{min-height:46px;padding:6px 8px 6px 10px}.rail button b{font-size:11px;letter-spacing:0}.rail .bd{margin-left:2px}
  .room{height:clamp(180px,32vh,300px)!important}#p-solve .figbox{height:150px}
+ .aline{margin:auto 5px 6px;padding:4px}.aline .am span{font-size:11px;padding:2px 1px}.aline .ah span{display:none}.aline .ast{padding:2px 4px}.aline .al span{font-size:11px}.aline .al b{font-size:11px}.aline .apl{padding-left:2px}
  .sparks .tug .ics{display:none}.sparks .tug b{grid-column:1/-1}.sparks{margin:auto 6px 8px;padding:5px}.sparks .tile{padding:3px 4px}
 }
 @media(min-width:1000px){
@@ -469,7 +501,6 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
   <button type="button" class="me" id="me" hidden title="This is you in the class game. Tap to send an emote to your teacher's board."><span class="vh">You are </span><span id="meAv"></span><b id="meN"></b><span class="emh" id="meH" aria-hidden="true">💬</span></button>
  </header>
  <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Click the paper stack, or press Enter, to carry pages to the academics' slush pile."></canvas>
-  <div class="pipe"><span class="t" id="pT">typing 0/s</span><span class="p" id="pP">outbox 0</span><span class="f" id="pF">ferry 0/s</span><span class="p" id="pI">slush 0</span><span class="r" id="pR">sifting 0/s</span><span id="pRep">rep 100%</span></div>
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
   <div class="buffs" id="buffs"></div>
   <div class="vbar" id="vbar" role="group" aria-label="Zoom level" hidden></div><div class="tflr" id="tflr" role="group" aria-label="Ivory tower floor" hidden><button type="button" data-d="-1" aria-label="Floor down">▼</button><span id="tflrT"></span><button type="button" data-d="1" aria-label="Floor up">▲</button></div>
@@ -477,6 +508,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
   <div class="hint" id="hint">Click the paper stack, then the purple slush tray.</div>
   <button class="gold" id="gold" hidden aria-label="Golden banana! Tap it"><svg><use href="#gban"/></svg></button>
   <div class="tick"><span id="tick"></span></div></div>
+ <div class="aline row" id="alM"></div>
  <nav class="tabs" role="tablist" aria-label="Game sections">
   <button class="tab on" data-t="solve" role="tab" id="t-solve" aria-controls="p-solve" aria-selected="true">Solve</button>
   <button class="tab" data-t="shop" role="tab" id="t-shop" aria-controls="p-shop" aria-selected="false">Shop<span class="bd" hidden></span></button>
@@ -492,11 +524,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
   <hr>
   <button data-v="mastery"><span><b>Mastery</b><small id="railM">Topics and units</small></span><span class="bd" hidden></span></button>
   <button data-v="proof"><span><b>Proof</b><small id="railP">Lemma 1 of 8</small></span><span class="bd" hidden></span></button>
- <div class="sparks" id="spark" aria-hidden="true">
-  <div class="tile" title="Bananas, last 2 minutes (log scale)"><svg class="bn"><use href="#ban"/></svg><canvas id="skB" width="64" height="12"></canvas><b id="skvB" style="color:var(--ban)"></b></div>
-  <div class="tile tug" title="Tug-of-war, last 2 minutes: the workshop outbox grows up, the ivory tower's slush pile hangs down. Dotted line: where the stack topples."><span class="ics"></span><canvas id="skP" width="64" height="20"></canvas><b id="skvP"><span style="color:#f4efe2">▲<i id="skvO"></i></span> <span style="color:#9d86ff">▼<i id="skvI"></i></span></b></div>
-  <div class="tile" title="Sifted pages toward the next lemma, last 2 minutes (resets when you publish)"><span class="ick">✓</span><canvas id="skR" width="64" height="12"></canvas><b id="skvR" style="color:#5cc8ff"></b></div>
- </div>
+ <div class="aline" id="alR"></div>
  </nav>
  <section class="panel on" id="p-solve" role="tabpanel" aria-labelledby="t-solve" tabindex="-1">
   <div class="lsb" id="lsb" hidden></div>
@@ -2164,9 +2192,9 @@ function updTodo(){const c=todo(),sh=c.mk+c.ac+c.lg+c.rs+c.st;
  setBd(document.querySelector('#rail [data-v=proof]'),c.proof);setBd($('t-shop'),sh);setBd($('t-proof'),c.proof);
  const rp=S.stage>=ST.length?'Start the next problem':canPub()?`Lemma ${S.stage+1} ready to publish`:`Lemma ${S.stage+1} of 8`;if($('railP').textContent!==rp)$('railP').textContent=rp;
  const rm=`${enL()} mastery in play`;if($('railM').textContent!==rm)$('railM').textContent=rm}
-function railSync(){const v=tab==='shop'?S.stab:tab;document.querySelectorAll('#rail button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v))}
+function railSync(){const v=tab==='shop'?S.stab:tab;document.querySelectorAll('#rail>button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v))}
 $('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tab');const v=b.dataset.v;if(v==='mastery'||v==='proof')setTab(v);else{S.stab=v;setTab('shop')}railSync()});
-$('rail').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...document.querySelectorAll('#rail button')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=bs[(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length];n.click();n.focus()});
+$('rail').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const bs=[...document.querySelectorAll('#rail>button')],i=bs.indexOf(document.activeElement);if(i<0)return;e.preventDefault();const n=bs[(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length];n.click();n.focus()});
 /* ---------- mastery ---------- */
 /* class games only: a class save starts fresh and takes the teacher's pack (solo switching goes through the reset dialog) */
 function usePack(id){if(!PACKS[id]||id===S.pack)return false;S.pack=id;TOP=PACKS[id].top;UNITS=PACKS[id].units;S.units=PACKS[id].def.slice();
@@ -2208,7 +2236,7 @@ $('winBtn').onclick=()=>$('win').classList.remove('on');
 /* Fields Medals (prestige): L = floor(cbrt(W / 1e12)) where W = lifetime pages reviewed, each problem's pages counted in units of its K */
 function medalBox(){const done=S.stage>=ST.length,g=medalGain();if(!done&&!S.medals&&!S.prob)return`<p class="sm mbox">Prove all 8 lemmas to move on to the next Millennium Problem and earn Fields Medals.</p>`;
  return`<div class="mbox"><h3>Fields Medals: ${S.medals}</h3><p class="sm">Each medal adds 25% to typing, sifting and bananas (now ×${medM().toFixed(2)}). Medals come from every page ever sifted: <b>⌊∛(pages ÷ 10¹²)⌋</b>, with each new problem's pages counted at its own scale. Every problem after the first pays at least ${MEDF}, plus up to 3 for accuracy above 70% and 2 for a best streak of 10 or 25 on that problem.</p>${S.prob>0?(()=>{const m=medalSplit();return`<p class="sm">This problem so far: ${Math.round(pAcc()*100)}% right (+${m.acc}), best streak ${S.pBest||0} (+${m.stk}).</p>`})():''}${done?`<p class="sm">Start the next problem now for <b id="mGain">${fmt(g)}</b> new medal${g===1?'':'s'}. Your monkeys, academics, upgrades and bananas reset. Mastery, awards, medals and the administrator stay.</p><button class="pub" id="nextP">Start problem ${S.prob+2}: ${S.prob+1<PROBS.length?PROBS[S.prob+1].n:'Open problem #'+(S.prob+2-PROBS.length)}</button>`:''}</div>`}
-function nextProblem(){evReset();const got=medalGain();S.lifeW=(S.lifeW||0)+(S.revRun||0)/K();S.revRun=0;SK.b.length=SK.p.length=SK.i.length=SK.r.length=0;S.medals=(S.medals||0)+got;S.semOk=S.pOk=S.pBad=S.pBest=0;{const tl=S.tLast||(S.tLast={});for(const t of TOP)if(tl[t.id]===undefined)tl[t.id]=S.probsDone||0}S.probsDone=(S.probsDone||0)+1;S.prob++;
+function nextProblem(){evReset();const got=medalGain();S.lifeW=(S.lifeW||0)+(S.revRun||0)/K();S.revRun=0;SK.t.length=SK.f.length=SK.s.length=0;S.medals=(S.medals||0)+got;S.semOk=S.pOk=S.pBad=S.pBest=0;{const tl=S.tLast||(S.tLast={});for(const t of TOP)if(tl[t.id]===undefined)tl[t.id]=S.probsDone||0}S.probsDone=(S.probsDone||0)+1;S.prob++;
  Object.assign(S,{coins:0,cit:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{},rs:{},buffs:[],tw:0,br:0,rep:1,cor:null,scand:0,potB:0,potC:0,won:0,seenTier:1,st:{},pp:0,gor:0,gfeed:0,gm:0,rk:0,gmT:{},rkT:{},room:0,lastOk:Date.now(),inbox:0,cap:0,capF:0,lg:{},fr:{}});S.ac={gs:1};lastB=null;
  $('win').classList.remove('on');confetti();sfx('pub');big(`${got} medal${got===1?'':'s'}`,'#ffd23f',PROB().n);if(S.prob===ERA3){S.tH=S.tH0=dec(exOf()).slog(10).toNumber()}
  toast(S.prob===ERA3?`Large numbers: the exponent itself becomes a power tower, E = 10↑↑H, with H = ${twH().toFixed(2)}. Right answers raise the height. First stop: Skewes’s number, at H = ${twTarget().toFixed(2)}.`:era3()?`New problem: ${PROB().n}. It needs a tower ${twTarget().toFixed(2)} high.`:S.prob===ERA2?`Hilbert's program begins: ${PROB().n}. From now on everything your lab makes is raised to the power E, your Insight exponent, and only right answers raise it. This problem needs E = ${fmtE(exTarget())}.`:era2()?`New problem: ${PROB().n}. It needs E = ${fmtE(exTarget())}, and your medals give ×${medM().toFixed(2)}.`:`New problem: ${PROB().n}. Everything costs and earns 10¹⁵× more, and your medals give ×${medM().toFixed(2)}.`,1);checkAch();save();renderProof();renderShop();newProb()}
@@ -2430,7 +2458,7 @@ const TUT=[
  {k:'wds',tour:1,h:'The word counter',sel:'#wds',t:'Words',x:()=>`Real words your monkeys have typed by accident, about 4 per page of gibberish. Mostly for bragging rights. Shakespeare is not worried yet.`},
  {k:'stg',tour:1,h:'The lemma bar',sel:'.hud .stg',t:'The lemma bar',x:()=>`Progress toward your next lemma. Fill it, then publish it in the Proof tab. Publish 8 lemmas and you’ve proved the Riemann Hypothesis. No pressure.`},
  {k:'room',tour:1,h:'Your lab',sel:'#room',t:'Your lab',x:()=>`Monkeys type pages in the workshop. Pages pile up in the outbox, get carried across to the Ivory Tower, and academics sift the slush pile for the rare usable sentence. At first <b>you</b> are the carrier: click the paper stack, then the purple tray.`},
- {k:'pipe',tour:1,h:'The pipeline numbers',sel:'#room .pipe',t:'The pipeline',x:()=>`Typing, outbox, ferry, slush, sifting and reputation. If one number is way behind the others, that’s your bottleneck. Spend your bananas there.`},
+ {k:'pipe',tour:1,h:'The pipeline numbers',sel:'.aline',t:'The page pipeline',x:()=>`All your numbers live here. Up top: problems solved, how many you got right, your streak, momentum and reputation. Below: how many pages a second your monkeys type, your carriers ferry and your academics sift. ⚙ % efficient is the slowest stage divided by the fastest. Under 50%, the slow stage turns red, and so does the shop tab that fixes it.`},
  {k:'shop',tour:1,h:'The shop',sel:()=>tutWide()?['#rail button[data-v=mk]','#rail button[data-v=ac]','#rail button[data-v=rs]','#rail button[data-v=lg]','#rail button[data-v=st]']:'#t-shop',t:'The shop',x:()=>`<b>Monkeys</b> type, <b>Academics</b> sift, <b>Logistics</b> carry pages across, <b>Research</b> gives one-time boosts and <b>Study</b> makes every right answer worth more. A red number means you can afford something there.`},
  {k:'shop:mk',h:'Monkeys',go:'mk',sel:'#shop',t:'Monkeys',x:()=>`Every primate here types pages. Prices go up each time you hire, so ×10 and Max buy in bulk. Typewriters double typing, the banana break room keeps them fed, and a gorilla bodyguard drags runaways back to their desks.`},
  {k:'shop:ac',h:'Academics',go:'ac',sel:'#shop',t:'Academics',x:()=>`Academics sift the slush pile for usable sentences. Every sifted page earns citations and fills the lemma bar. If the purple slush pile keeps growing, hire more. If it’s empty, they’re waiting on your monkeys.`},
@@ -2441,7 +2469,7 @@ const TUT=[
  {k:'tab:mastery',h:'Mastery page',go:'mastery',sel:'#p-mastery',t:'Mastery',x:()=>`Pick which units go into mixed practice, and watch your stars fill in. Tap any topic to drill only that one. Mixed practice is better for your brain, though. Trust the banana.`},
  {k:'proof',tour:1,h:'Proof',sel:()=>tutWide()?'#rail button[data-v=proof]':'#t-proof',t:'Proof',x:()=>`When the lemma bar is full, publish here. You’ll also find your awards, stats, the story, and the reset button. (Careful with that one.)`},
  {k:'tab:proof',h:'Proof page',go:'proof',sel:'#p-proof',t:'The proof',x:()=>`Each lemma needs enough sifted pages. When the Publish button lights up, press it: every journal that accepts you multiplies your output and sends you a wave of capuchin interns.`},
- {k:'spark',tour:1,h:'The little graphs',sel:'#spark',t:'Sparklines',x:()=>`The last 2 minutes at a glance: bananas, the outbox-versus-slush tug-of-war, and pages sifted toward the next lemma.`},
+ {k:'spark',tour:1,h:'The little graphs',sel:'.aline .ast',t:'Sparklines',x:()=>`Each stage's speed over the last 2 minutes. When you buy something, its line jumps up.`},
  {k:'cls',tour:1,h:'Class games',sel:'#cls',t:'Class games',x:()=>CLS?`You’re in a class game as ${esc(CLS.name)}: your name and monkey are at the top of the screen, the same as on your teacher’s board. Tap here to see the class standings.`:`Joining your teacher’s game? Tap here and type the 4-letter code from the board.`},
  {k:'pause',tour:1,h:'Pause',sel:'#pauseB',t:'Pause',x:()=>`Banana break. Everything stops: no typing, no clocks, no events, until you come back.`},
  {k:'opts',tour:1,h:'Options',sel:'#optB',t:'Options',x:()=>`Sound, animations and timers. Tutorial Mode lives here too. While it’s on, I’ll pop up the first time you see something new.`},
@@ -3574,23 +3602,39 @@ function evHitAt(bx,by){let best=null,bd=1e9;for(const h of EVHIT){const d=Math.
 if(S.r2p){S.proof+=S.r2p;S.r2p=0}
 $('cv').addEventListener('pointermove',e=>{if(Zv<.5&&EVHIT.length){const[bx,by]=cvXY(e);if(evHitAt(bx,by))cv.style.cursor='pointer'}});
 /* sparklines: the last 2 minutes, one sample a second, plus the live value at the end */
-var SK={b:[],p:[],i:[],r:[]},skT=1;
-/* tug-of-war: one column a second, outbox up from the middle, inbox down, on a shared log scale; dotted line = topple limit */
-function skTug(id,top,bot,lim){const cv=$(id),W=cv.width,H=cv.height,x=cv.getContext('2d');x.clearRect(0,0,W,H);const n=top.length;if(!n)return;
- const mid=Math.floor(H/2),half=mid-1,M=Math.max(lim,...top,...bot,10),L=v=>Math.log10(1+Math.max(0,v))/Math.log10(1+M);
- for(let px=0;px<W;px++){const k=Math.min(n-1,Math.floor(px*n/W)),ht=Math.round(L(top[k])*half),hb=Math.round(L(bot[k])*half);
-  if(ht){x.fillStyle='#f4efe2';x.globalAlpha=px===W-1?1:.85;x.fillRect(px,mid-ht,1,ht)}if(hb){x.fillStyle='#9d86ff';x.globalAlpha=px===W-1?1:.85;x.fillRect(px,mid+1,1,hb)}}
- x.globalAlpha=1;x.fillStyle='#3a4a42';x.fillRect(0,mid,W,1);
- const ly=mid-Math.round(L(lim)*half);x.fillStyle='#ff8a7a';for(let px=0;px<W;px+=3)x.fillRect(px,Math.max(0,ly),1,1)}
-function skLine(id,ser,col,logy){const cv=$(id),W=cv.width,H=cv.height,x=cv.getContext('2d');x.clearRect(0,0,W,H);if(!ser.length)return;
+/* ---------- assembly line: every live number in one panel, laid out like the student's card on the teacher's board ----------
+   Typing, ferrying and sifting are what each stage CAN do per second (the same numbers the teacher's card shows).
+   % efficient = slowest ÷ fastest. Under 50% the slow stage turns red, and so does the shop tab that fixes it. */
+var SK={t:[],f:[],s:[]},skT=1;
+const AL_K=['t','f','s'],AL_W=['typing','ferrying','sifting'],AL_SH=['mk','lg','ac'],AL_SHN=['Monkeys','Logistics','Academics'],AL_LO=.5,AL_OK=.75;
+const alRates=()=>nGen()?[rate(),ferryRate(),revRate()]:[0,ferryRate(),revRate()];
+const alShop=i=>{const b=document.querySelector(`#seg button[data-s=${AL_SH[i]}]`);return b&&b.firstChild&&b.firstChild.textContent.trim()||AL_SHN[i]};/* the tab's own label, so a renamed tab stays right */
+function alEff(r){const m=Math.max(...r);return r[0]>0&&m>0?Math.min(...r)/m:null}
+function skLine(cv,ser,col,logy){W=cv.width,H=cv.height,x=cv.getContext('2d');x.clearRect(0,0,W,H);if(!ser.length)return;
  const f=logy?(v=>Math.log10(Math.max(1,v))):(v=>v),vals=ser.map(f);let lo=Math.min(...vals),hi=Math.max(...vals);if(!logy)lo=Math.min(lo,0);if(hi-lo<1e-9){hi=lo+1}
  const n=vals.length,ys=vals.map(v=>Math.round(H-2-(v-lo)/(hi-lo)*(H-4))),X=i=>n<2?W-1:Math.round(i*(W-1)/Math.max(n-1,119)+(W-1)*(1-(n-1)/Math.max(n-1,119)));
  x.fillStyle=col;for(let i=0;i<n;i++){const x0=X(i),x1=i<n-1?X(i+1):W,y=ys[i];x.globalAlpha=.2;x.fillRect(x0,y+1,Math.max(1,x1-x0),H-y);x.globalAlpha=1;x.fillRect(x0,y,Math.max(1,x1-x0),1);if(i<n-1){const y2=ys[i+1];x.fillRect(x1-1,Math.min(y,y2),1,Math.abs(y2-y)+1)}}
  x.fillStyle='#fff';x.fillRect(W-2,ys[n-1]-1,2,2)}
-function sparkTick(dt){if(!SK.b.length)for(let i=0;i<119;i++){SK.b.push(S.coins);SK.p.push(S.pile);SK.i.push(S.inbox);SK.r.push(S.proof)}skT+=dt;if(skT>=1){skT=0;for(const[k,v]of[['b',S.coins],['p',S.pile],['i',S.inbox],['r',S.proof]]){SK[k].push(v);if(SK[k].length>120)SK[k].shift()}}}
-function sparkDraw(){if(!$('spark').offsetParent)return;const L=(a,v)=>a.concat([v]);
- skLine('skB',L(SK.b,S.coins),'#ffd23f',1);skTug('skP',L(SK.p,S.pile),L(SK.i,S.inbox),topAt());skLine('skR',L(SK.r,S.proof),'#5cc8ff',0);
- $('skvB').textContent=fmt(S.coins);$('skvO').textContent=fmt(S.pile);$('skvI').textContent=fmt(S.inbox);$('skvR').textContent=fmt(S.proof)}
+function sparkTick(dt){const r=alRates();if(!SK.t.length)for(let i=0;i<119;i++)AL_K.forEach((k,j)=>SK[k].push(r[j]));skT+=dt;if(skT>=1){skT=0;AL_K.forEach((k,j)=>{SK[k].push(r[j]);if(SK[k].length>120)SK[k].shift()})}}
+function alBuild(el){if(!el||el.dataset.b)return;el.dataset.b=1;
+ const st=(i,ic,w)=>`<div class="ast" data-s="${i}"><div class="al"><span>${ic} ${w}</span><b data-k="r${i}"></b></div><canvas width="120" height="20"></canvas></div>`;
+ el.innerHTML=`<div class="am"><span data-k="sv" title="Problems solved"></span><span data-k="ac" title="Share of your answers that were right"></span><span data-k="sk" title="Right answers in a row"></span><span data-k="mo"></span><span data-k="rp"></span></div>
+<div class="ah"><span>PAGE PIPELINE</span><b class="eff" data-k="ef" tabindex="0"></b></div>${st(0,'⌨️','type')}<div class="apl" data-k="p0"></div>${st(1,'✈️','ferry')}<div class="apl" data-k="p1"></div>${st(2,'🔍','sift')}<div class="apl last" data-k="p2"></div><div class="ahint" data-k="hn" role="button" tabindex="0" hidden></div>`;
+ const go=e=>{const b=e.target.closest('.ahint');if(!b||e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();e.stopPropagation();sfx('tab');S.stab=b.dataset.go;setTab('shop');if(typeof renderShop==='function')renderShop();if(typeof railSync==='function')railSync()};el.addEventListener('click',go);el.addEventListener('keydown',go)}
+let alLast='';alBuild($('alR'));alBuild($('alM'));
+function sparkDraw(){const r=alRates(),e=alEff(r),lo=e==null?-1:r.indexOf(Math.min(...r)),bad=e!=null&&e<AL_LO,n=S.solved+S.wrong,mm=Math.min(S.mom||0,momCap());
+ const tip=e==null?'No monkeys typing yet.':`Typing ${fmt(r[0])}/s, ferrying ${fmt(r[1])}/s, sifting ${fmt(r[2])}/s. The slowest stage is ${Math.round(e*100)}% as fast as the fastest. `+(bad?`${cap(AL_W[lo])} is the bottleneck: pages pile up waiting for it. Fix it in Shop › ${alShop(lo)}.`:e>=AL_OK?'Nicely balanced.':`${cap(AL_W[lo])} is the slowest.`);
+ const V={sv:'✓'+S.solved,ac:n?Math.round(S.solved/n*100)+'% right':'–% right',sk:'🔥'+S.streak,mo:'⚡'+mm+(mm?' ×'+fmt(momM()):''),rp:'rep '+Math.round(S.rep*100)+'%',ef:'⚙ '+(e==null?'–':Math.round(e*100)+'%'),r0:fmt(r[0])+'/s',r1:fmt(r[1])+'/s',r2:fmt(r[2])+'/s',
+  p0:`⬇ outbox <b>${fmt(S.pile)}</b> waiting`,p1:`⬇ slush pile <b>${fmt(S.inbox)}</b> waiting`,p2:`⬇ usable sentences › lemma`};
+ for(const el of[$('alR'),$('alM')]){if(!el||!el.offsetParent)continue;alBuild(el);
+  for(const k in V){const x=el.querySelector(`[data-k=${k}]`);if(x&&x.innerHTML!==V[k])x.innerHTML=V[k]}
+  const ef=el.querySelector('.eff');ef.title=tip;ef.classList.toggle('lo',bad);ef.classList.toggle('mid',e!=null&&!bad&&e<AL_OK);
+  el.querySelector('[data-k=mo]').title=`Momentum ${mm}: right answers within the clock build it, and it multiplies your bananas by ×${fmt(momM())}`;el.querySelector('[data-k=rp]').title='Reputation: wrong answers make bad headlines and lower it; it recovers slowly';el.querySelector('[data-k=rp]').style.color=repCol();
+  el.querySelector('[data-k=p0]').classList.toggle('grow',r[0]>r[1]*1.05&&S.pile>=1);el.querySelector('[data-k=p1]').classList.toggle('grow',r[1]>r[2]*1.05&&S.inbox>=1);
+  el.querySelectorAll('.ast').forEach((a,i)=>{a.classList.toggle('lo',bad&&i===lo);a.title=`${cap(AL_W[i])}: ${fmt(r[i])} pages a second, last 2 minutes`;
+   const cv=a.querySelector('canvas'),w=Math.max(20,Math.round(cv.clientWidth)),h=Math.max(8,Math.round(cv.clientHeight));if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;skLine(cv,SK[AL_K[i]].concat([r[i]]),['#ffd23f','#f0a35e','#5cc8ff'][i],1)});
+  const hn=el.querySelector('.ahint');hn.hidden=!bad;if(bad){hn.dataset.go=AL_SH[lo];const t=`<b>${cap(AL_W[lo])} is your bottleneck.</b> Fix it in <b>Shop › ${alShop(lo)}</b>`;if(hn.innerHTML!==t)hn.innerHTML=t}}
+ const key=bad?AL_SH[lo]:'';if(key!==alLast){alLast=key;document.querySelectorAll('#rail>button[data-v],#seg button[data-s],.tab[data-t=shop]').forEach(b=>{const on=!!key&&(b.dataset.v===key||b.dataset.s===key||b.dataset.t==='shop');b.classList.toggle('need',on);if(on)b.title=`${cap(AL_W[lo])} is your bottleneck: fix it here`;else if(b.title.endsWith('fix it here'))b.removeAttribute('title')})}}
 /* the outbox topples when it reaches its limit: a tenth of it scatters (lost), at most once every 3 seconds; in between it can't grow past the limit */
 let topCool=0,paT=0;
 function toppleTick(dt){topCool-=dt;const L=topAt();if(S.pile<L)return;if(topCool>0){S.pile=L;return}
@@ -3603,17 +3647,15 @@ function frame(now){
  const dt=Math.min(.5,(now-lt)/1000);lt=now;const tr=rate(),rr=revRate(),fr=ferryRate();S.pile+=tr*dt;S.typed+=tr*dt;S.typedAll+=tr*dt;{const fv=ferry(fr*dt);ferAct+=(fv/Math.max(dt,1e-3)-ferAct)*Math.min(1,dt*1.5)}toppleTick(dt);planeTick(dt);{const rv=review(rr*dt);revAct+=(rv/Math.max(dt,1e-3)-revAct)*Math.min(1,dt*1.5);staffAcc(tr*dt,rv)}sparkTick(dt);admT+=dt;if(admT>.5){admTick(admT);admT=0}
  draw(now/1000);ambient(dt);tickText(dt);goldTick(now);
  hudT+=dt;if(hudT>.12){wordTick(hudT,tr);decoCheck();if((stfT+=hudT)>1){stfT=0;staffSync()}hudT=0;$('coins').textContent=fmt(S.coins);$('cits').textContent=fmt(S.cit);
-  $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);{const idle=ferAct<fr*.9;$('pF').textContent=`ferry ${fmt(ferAct)}/s${idle?` · can do ${fmt(fr)}`:''}`;$('pF').title=idle?'The capuchins can only carry what the monkeys have typed into the outbox.':''}$('pI').textContent=`slush ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);/* what the academics actually review: limited by what reaches their inbox; their spare capacity shows only when they're waiting */
-  {const starved=revAct<rr*.9;$('pR').textContent=`sifting ${fmt(revAct)}/s${starved?` · can do ${fmt(rr)}`:''}`;$('pR').title=starved?'The academics can only sift pages that reach their slush pile, so ferrying is the limit right now.':''}
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();
   let fc='';if(onStrike())fc=`<span class="dis" title="Solve a problem to meet their demands" style="background:#c8102e;color:#fff">✊ On strike · walkout in ${fmt(Math.max(0,Math.ceil(strikeAt()+60*TS*(1+(S.stkQ||0))-idl)))}s</span>`;else if(fm<1)fc=`<span class="dis" title="Solve a problem to refocus them">${SLUMPN[slumpK()]} · output ×${fm<.1?fm.toFixed(3):fm.toFixed(2)}</span>`;else if(idl>gr-15&&(nGen()||nAc()))fc=`<span class="rst">Restless · ${Math.ceil(gr-idl)}s</span>`;
-  $('buffs').innerHTML=fc+(S.mom>0?`<span class="mom">Momentum ${Math.min(S.mom,momCap())} · ×${fmt(momM())}</span>`:'')+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
+  $('buffs').innerHTML=fc+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
   if(S.stage<ST.length){$('stgName').title=PROB().n;$('stgName').textContent=`${S.prob?'P'+(S.prob+1)+' · ':''}Lemma ${S.stage+1}: ${lemName(S.stage)}`;$('stgBar').style.width=Math.min(100,S.proof/goal(S.stage)*100)+'%'}else{$('stgName').textContent=`${PROB().sh}: proved`;$('stgBar').style.width='100%'}
   $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=S.taps>2||S.typed>500?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
   if(tab==='shop')updShop();if(tab==='proof')updProof();goLbl();momTLbl();updTodo();sparkDraw();
   const a=autoTier();if(a!==lastAuto){if(a>lastAuto&&a>S.seenTier){S.seenTier=a;sfx('tier');big('★'.repeat(a),'#ffd23f','harder problems unlocked');rain(50);toast(`Your monkeys type so fast that ${'★'.repeat(a)} problems unlocked: ×${TM[a-1]} bananas.`)}lastAuto=a;if(mode==='ask'&&!busy&&!inp)newProb();else renderStars()}
  }
- S.rep=Math.min(1,S.rep+dt*.01/60);const rp=$('pRep');rp.textContent=`rep ${Math.round(S.rep*100)}%`;rp.style.color=repCol();
+ S.rep=Math.min(1,S.rep+dt*.01/60);
  focusTick(dt);if(mode==='ask'&&P&&!escFrozen)P.el=(P.el||0)+dt;escTick(dt);gorTick(dt);evTick(dt);achT+=dt;if(achT>1){achT=0;sanitize();S.buffs=S.buffs.filter(b=>b.e>Date.now());checkAch()}
  saveT+=dt;if(saveT>5){saveT=0;save()}
  requestAnimationFrame(frame);
