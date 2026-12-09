@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pg i{display:block;height:100%;background:var(--sc);transition:width .8s}
 .sr{margin:.3em .55em;padding:.25em .4em;background:#0c1511;border-radius:4px;font:min(5.6cqw,10.5cqh)/1.25 'Courier Prime',monospace;overflow:hidden;display:flex;align-items:flex-end;word-break:break-all;color:var(--chalk)}
 .sr span{display:block;width:100%;white-space:pre;overflow:hidden}
-.sr .w{white-space:normal}
+.sr .w{white-space:normal;word-break:normal;overflow-wrap:normal}
 .sr i{font-style:normal;color:#5d7768}
 .sr .w{color:#5d7768;font-style:italic}
 .sr .cur::after{content:'▌';color:var(--ban);animation:blink .6s steps(1) infinite}
@@ -439,6 +439,7 @@ function html(text){/* problem text → HTML with KaTeX math; plain text if KaTe
 return{html,split,conv,kind}})();
 /* ---------- end math typesetting ---------- */
 const $=id=>document.getElementById(id);
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));/* TeX's esc is private to TeX */
 /* Topic packs (courses): [id, name, unit, curriculum code] per topic, in the game's order. Keep in step with PACKS in index.html
  and server.js (test/packs.test.js checks). quick: shortcut buttons in the topic picker, as [label, unit test]. ul: the unit names already say
  which lesson they are, so the picker shows them without "Unit n". */
@@ -626,7 +627,7 @@ function typeStreams(dt){for(const T of tiles.values()){const s=T.p.st;
  if(!s.monkeys||!s.rate){if(!T.wait){T.wait=1;T.el.querySelector('.sr span').innerHTML='<span class="w">no monkeys yet… solving the first problem</span>'}continue}T.wait=0;
  if(R.paused)continue;
  T.acc+=dt*Math.min(28,3+Math.log10(s.rate+1)*4);const tg=ST[Math.min(s.stage,7)][1];
- while(T.acc>=1){T.acc--;T.dirty=1;const want=tg[T.i];const good=Math.random()<s.co||want===' '&&Math.random()<.5;T.buf.push(good?want:'\0'+JUNK[Math.floor(Math.random()*JUNK.length)]);T.i++;if(T.i>=tg.length){T.i=0;T.buf.push(' ',' ','¶',' ',' ')}}
+ while(T.acc>=1){T.acc--;T.dirty=1;if(T.i>=tg.length)T.i=0;/* the lemma text changes length when a student publishes */const want=tg[T.i];const good=Math.random()<s.co||want===' '&&Math.random()<.5;T.buf.push(good?want:'\0'+JUNK[Math.floor(Math.random()*JUNK.length)]);T.i++;if(T.i>=tg.length){T.i=0;T.buf.push(' ',' ','¶',' ',' ')}}
  if(T.buf.length>4000)T.buf.splice(0,T.buf.length-4000)}}
 // Like a typewriter: the text is cut into whole lines of a fixed width, and only moves up a line when the bottom line is full.
 const chW=new Map();
@@ -637,7 +638,7 @@ function drawStreams(){for(const T of tiles.values()){if(!T.dirty||T.wait)contin
  // keep whole lines only: drop finished lines from the top, never single characters
  const full=Math.floor(n/g.cols),start=Math.max(0,full-g.rows+1)*g.cols;if(start>g.cols*4){T.buf.splice(0,start-g.cols*2)}
  const st=Math.max(0,Math.floor(T.buf.length/g.cols)-g.rows+1)*g.cols;let h='',bad=false;
- for(let i=st;i<T.buf.length;i++){if(i>st&&(i-st)%g.cols===0){if(bad){h+='</i>';bad=false}h+='\n'}const c=T.buf[i],b=c[0]==='\0',ch=b?c[1]:c;if(b!==bad){h+=b?'<i>':'</i>';bad=b}h+=ch==='<'?'&lt;':ch==='&'?'&amp;':ch}if(bad)h+='</i>';
+ for(let i=st;i<T.buf.length;i++){if(i>st&&(i-st)%g.cols===0){if(bad){h+='</i>';bad=false}h+='\n'}const c=T.buf[i]||' ',b=c[0]==='\0',ch=b?c[1]:c;if(b!==bad){h+=b?'<i>':'</i>';bad=b}h+=ch==='<'?'&lt;':ch==='&'?'&amp;':ch}if(bad)h+='</i>';
  const sp=T.el.querySelector('.sr span');sp.innerHTML=h;sp.className='cur'}}
 
 /* ---------- order and layout ---------- */
@@ -731,7 +732,7 @@ function startShow(){const W=awardWinners().filter(w=>w.p);if(!W.length){showPod
  $('shDots').innerHTML='<i></i>'.repeat(W.length+1);$('show').classList.add('on');shOpen()}
 function shDots(){[...$('shDots').children].forEach((d,i)=>{d.className=i===SH.i+1?'on':i<SH.i+1?'done':''})}
 function shOpen(){const sl=$('shSlide'),sh=$('show');clearTimeout(SH.tm);sh.classList.remove('won','drum');shDots();
- if(SH.i<0){sh.style.setProperty('--ac','#ffd23f');sl.innerHTML=`<div class="sh-k">${B&&B.demo?'Demo class':'Game '+esc(B?B.code:'')}</div><div class="sh-big">And the awards go to…</div><div class="sh-d">${SH.W.length} award${SH.W.length>1?'s':''} tonight, then the podium.</div>`;SH.phase='open';SND.whoosh();return}
+ if(SH.i<0){sh.style.setProperty('--ac','#ffd23f');sl.innerHTML=`<div class="sh-k">${B&&B.demo?'Demo class':'Game '+escH(B?B.code:'')}</div><div class="sh-big">And the awards go to…</div><div class="sh-d">${SH.W.length} award${SH.W.length>1?'s':''} tonight, then the podium.</div>`;SH.phase='open';SND.whoosh();return}
  const {a}=SH.W[SH.i];sh.style.setProperty('--ac',a.c);
  sl.innerHTML=`<div class="sh-k">Award ${SH.i+1} of ${SH.W.length}</div><div class="sh-i"></div><div class="sh-n"></div><div class="sh-d"></div><div class="sh-w"><div class="q">?</div></div>`;
  sl.querySelector('.sh-i').textContent=a.i;sl.querySelector('.sh-n').textContent=a.n;sl.querySelector('.sh-d').textContent=a.d;
@@ -902,7 +903,8 @@ addEventListener('resize',()=>{$('gtip').style.display='none';gDraw()});
 
 /* ---------- loop ---------- */
 let lt=performance.now(),dr=0;
-function frame(now){const dt=Math.min(.25,(now-lt)/1000);lt=now;typeStreams(dt);dr+=dt;if(dr>.08){dr=0;drawStreams()}drawCf(dt);requestAnimationFrame(frame)}
+// One bad card must never stop the loop: schedule the next frame first, then draw.
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.25,(now-lt)/1000);lt=now;try{typeStreams(dt);dr+=dt;if(dr>.08){dr=0;drawStreams()}}catch(e){console.error(e)}try{drawCf(dt)}catch(e){console.error(e)}}
 requestAnimationFrame(frame);
 
 /* ---------- timer options: picked before the game starts, the same for every student ---------- */
