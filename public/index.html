@@ -1565,7 +1565,17 @@ const momM=()=>momB()**Math.min(S.mom||0,momCap());
 /* TS: every idle clock in the game (focus, momentum, escapes, events) runs TS× slower than it first did: 2.5 by default,
  1 (Brisk) or 5 (Relaxed) in Options. applyOpts() resets it and everything derived from it. */
 var TS=GO().pace,grace=()=>(st('caf')?120:60)*TS,idleS=()=>Math.max(0,(Date.now()-(S.lastOk||Date.now()))/1000);
-const focusM=()=>{if(!optOn('dis'))return 1;const x=idleS()-grace();return x<=0?1:Math.max(.2,1-.8*x/(60*TS))};
+/* Idle slump: once the slide has bottomed out at 20%, every further minute×TS without a right answer cuts output again, to 10%,
+ 5%, 2% and finally 1% of normal (Normal pace: 5, 7½, 10, 12½ and 15 minutes idle). The slump also reaches golden monkeys and tenured
+ professors ("never distracted" is not "never asleep"). One right answer restores everything. Off with Distraction or No time limits. */
+const SLUMP=[1,.5,.25,.1,.05],SLUMPN=['Distracted','Napping','Snoring','Hibernating','Fossilising'];
+const slumpK=()=>{if(!optOn('dis'))return 0;const x=idleS()-grace()-120*TS;return x<0?0:Math.min(SLUMP.length-1,1+Math.floor(x/(60*TS)))},slumpM=()=>SLUMP[slumpK()];
+const focusM=()=>{if(!optOn('dis'))return 1;const x=idleS()-grace();return x<=0?1:Math.max(.2,1-.8*x/(60*TS))*slumpM()};
+/* Strike: STRIKE minutes×TS idle past the grace (Normal: 10 minutes without a right answer) the typing monkeys down tools and picket
+ their desks: hired monkeys type nothing (golden monkeys are management and keep going). Every further minute×TS on strike, STRIKEQ of
+ each kind walk out for good. Gorillas won't break a strike. One right answer meets their demands. With Runaway monkeys, not with No time limits. */
+const STRIKE=3,STRIKEQ=.1,strikeAt=()=>grace()+60*STRIKE*TS,onStrike=()=>optOn('esc')&&nGen()>0&&idleS()>=strikeAt(),strikeM=()=>onStrike()?0:1;
+const SIGNS=['NO PROOF NO PEACE','MORE BANANAS','UNFAIR LEMMAS','SOLVE ONE!','ON STRIKE','WE WANT ANSWERS','SHORTER PROOFS','UNION OF TYPISTS'];
 const studyM=()=>(st('fs')?2:1)*(st('qe')?3:1)*1.5**(S.pp||0);
 const ppCost=()=>100*8**(S.pp||0)*CK(),stCost=r=>r.c*CK();
 /* Fields Medals: L = floor(cbrt(W / 1e12)), W = lifetime pages reviewed, each problem's pages divided by its K. Each medal adds 25%. */
@@ -1577,7 +1587,9 @@ const MEDF=5,pAcc=()=>{const n=(S.pOk||0)+(S.pBad||0);return n?(S.pOk||0)/n:0};
 const medalSplit=()=>{const pg=Math.max(0,medalsAt((S.lifeW||0)+(S.revRun||0)/K())-medalsAt(S.lifeW||0));if(!S.prob)return{pg,acc:0,stk:0,bonus:0};
  const acc=Math.max(0,Math.min(3,Math.floor((pAcc()-.7)*10+1e-9)+1)),stk=(S.pBest||0)>=25?2:(S.pBest||0)>=10?1:0;return{pg,acc,stk,bonus:Math.max(0,MEDF+acc+stk-pg)}};
 const medalGain=()=>{const m=medalSplit();return m.pg+m.bonus};
-/* seminar gate: after the Riemann Hypothesis, each lemma also needs SEM right answers since the last one, so later problems still ask for practice */
+/* approval gate: the journal won't take a lemma from a lab that hasn't proved its worth, so lemma n needs n right answers since the
+ last one (1 for lemma 1 … 8 for lemma 8), in every problem and era. After the Riemann Hypothesis the seminar asks for at least SEM
+ (in Era I), so the first lemmas there need 3. */
 /* Era II, Hilbert's program: from problem ERA2 on, everything the lab makes is shown raised to the Insight exponent E (S.ex).
  E grows only from right answers, ×(1 + EXG·w) each, with w = 1, 1.25, 1.5, 2 for ★ to ★★★★, doubled on a topic that is due for review
  and halved outside Mixed practice; once E passes this problem's target, further gains are cut to a tenth (no banking ahead).
@@ -1596,7 +1608,7 @@ let lastExG=0;
 function exGain(id,t){if(!era2())return 0;const w=EXW[Math.max(0,Math.min(3,t-1))]*(due(id)?2:1)*(S.focus==='mix'||S.cor?1:.5);
  if(era3()){let g=TWG*w;if(twH()>=twTarget())g*=.1;S.tH=twH()+g;return g}
  let g=EXG*w;if(exOf()>=exTarget())g*=.1;S.ex=exOf()*(1+g);return g}
-const SEM=3,semNeed=()=>S.prob>0&&!era2()?SEM:0,semOk=()=>(S.semOk||0)>=semNeed();
+const SEM=3,semFor=i=>Math.max(i+1,S.prob>0&&!era2()?SEM:0),semNeed=()=>semFor(Math.min(S.stage,ST.length-1)),semOk=()=>(S.semOk||0)>=semNeed();
 /* production: sum over hires, then multiply (R = M · Σ n_i r_i u_i) */
 /* sinks soak up spare bananas.
  A golden monkey types like 100 of your best monkey, needs no seat, and is never distracted and never runs off. It costs what the next 100 hires of that
@@ -1612,9 +1624,9 @@ const raw=()=>GENS.reduce((a,g)=>a+(S.g[g.id]||0)*g.r,0)*2**S.tw*(1+.5*S.br)*K()
 const insight=()=>(1+.15*totL())*1.25**mastered();
 const gMul=()=>2**S.tw*(1+.5*S.br)*K()*insight()*STAGEM**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*focusM();
 const aMul=()=>K()*STAGEM**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*evRM()*(.5+.5*S.rep)*momM()*focusM();
-const rate=nf=>((1-escFrac())*raw()*(nf?1:focusM())+gmP())*insight()*STAGEM**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*evTM();
+const rate=nf=>((1-escFrac())*raw()*(nf?1:focusM()*strikeM())+gmP()*(nf?1:slumpM()))*insight()*STAGEM**S.stage*(has('tex')?1.5:1)*(has('zet')?2:1)*achM()*medM()*bm('fr')*momM()*evTM();
 const acR=g=>g.r*(has('cof')?2:1)*((g.id==='gs'||g.id==='pd')&&has('grn')?3:1)*(g.id==='gs'&&has('pen')?2:1)*(g.id==='pf'&&has('ten')?3:1)*(lgo('ms')?1.5:1);
-const revRate=()=>(ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0)*focusM()+(S.tn||0)*tnU())*K()*STAGEM**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*evRM()*(.5+.5*S.rep)*momM();
+const revRate=()=>(ACS.reduce((a,g)=>a+(S.ac[g.id]||0)*acR(g),0)*focusM()+(S.tn||0)*tnU()*slumpM())*K()*STAGEM**S.stage*(has('lea')?3:1)*(has('zet')?2:1)*(has('dbl')?4:1)*achM()*medM()*bm('eu')*evRM()*(.5+.5*S.rep)*momM();
 const citM=()=>.1*(has('arx')?2:1)*(has('haw')?3:1)*S.rep;
 const repCol=()=>S.rep>=.8?'#86e3a6':S.rep>=.5?'#ffd23f':'#ff8a7a';
 /* ---------- logistics: monkeys type into the outbox, carriers take pages to the ivory tower's inbox ----------
@@ -1753,7 +1765,11 @@ var revAct=0,ferAct=0;
 /* solo pause: time spent paused (even with the page closed) never happened. Class games have the teacher's pause instead. */
 if(CLS)S.pausedAt=0;else if(S.pausedAt){const ms=Math.max(0,Date.now()-S.pausedAt);S.lastOk=(S.lastOk||Date.now())+ms;S.buffs.forEach(b=>b.e+=ms);S.last=S.pausedAt=Date.now()}
 /* offline progress */
-{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());if(optOn('dis')){const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/(4*TS)))}if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away);staffAcc(g,r);setTimeout(()=>toast(optOn('dis')?`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`:`While you were away: ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted.`),400)}}
+{const away=Math.min((Date.now()-S.last)/1000,8*3600);S.buffs=S.buffs.filter(b=>b.e>Date.now());if(optOn('dis')){const gone=Math.max(0,idleS()-grace());if(gone>0)S.mom=Math.max(0,(S.mom||0)-Math.floor(gone/(4*TS)))}/* idle time before you left still counts (a reload doesn't wake a slumped lab); time away counts only through the slump and the
+ strike, averaged over the time you were gone, so leaving the game open overnight earns next to nothing */
+const id0=idleS(),idEnd=Math.min(id0,Math.max(grace()+1,id0-away));let avS=1,avT=1;
+if(away>30&&id0>grace()){let a=0,b=0;const N=200;for(let i=0;i<N;i++){S.lastOk=Date.now()-1000*(id0-away+away*(i+.5)/N);const m=slumpM();a+=m;b+=m*strikeM()}avS=a/N;avT=b/N}
+if(S.lastOk&&Date.now()-S.lastOk>(grace()+1)*1000)S.lastOk=Date.now()-(grace()+1)*1000;/* back from a break: distracted, but a minute before anyone runs */if(away>30&&rate()>0){const g=rate()*away*avT;S.pile+=g;S.typed+=g;S.typedAll=(S.typedAll||0)+g;const f=ferry(ferryRate()*away*avS);if(S.pile>topAt())S.pile=topAt()*.9;const r=review(revRate()*away*avS);staffAcc(g,r);setTimeout(()=>toast(optOn('dis')?`While you were away (distracted): ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted. Solve a problem to refocus them.`:`While you were away: ${fmt(g)} pages typed, ${fmt(f)} carried to the tower, ${fmt(r)} sifted.`),400)}if(id0>0)S.lastOk=Date.now()-1000*idEnd}
 /* ---------- tabs ---------- */
 let tab=innerWidth>=900?'shop':'solve';
 function setTab(t){tab=t;setTimeout(()=>typeof fitQ==='function'&&fitQ(),0);const wide=innerWidth>=900;if(wide&&t==='solve')tab='shop';document.querySelectorAll('.tab').forEach(b=>{const on=b.dataset.t===tab||wide&&b.dataset.t==='solve';b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',on);b.tabIndex=b.dataset.t===tab?0:-1});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+tab));if(tab==='mastery')renderMast();if(tab==='proof')renderProof();if(tab==='shop')renderShop();if(typeof railSync==='function')railSync()}
@@ -2154,9 +2170,9 @@ $('mast').addEventListener('click',e=>{const b=e.target.closest('.mrow');if(!b)r
 /* ---------- proof ---------- */
 const canPub=()=>S.stage<ST.length&&S.proof>=goal(S.stage)&&enL()>=req(ST[S.stage].m)&&semOk()&&exOk()&&S.rep>=.5;
 function renderProof(){
- $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the outbox. Capuchin interns, and you, carry them to the ivory tower's slush pile, where academics sift them, binning the junk and keeping any usable sentence. Only sifted pages count toward a lemma. Let the outbox grow past ${fmt(topAt())} pages and it topples, scattering a tenth of it.</li><li>Every lemma you publish draws more unpaid capuchin interns: 5, then 9, 16, 29… for each one.</li><li>Each lemma also needs mastery in your active units.${S.prob>0?` After the Riemann Hypothesis, each lemma also needs a <b>seminar</b>: ${SEM} right answers since the last lemma.`:''}</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and sifting by 1.6 and unlocks new hires.</li>${era3()?`<li><b>Large numbers.</b> Your Insight exponent is now a power tower, E = 10↑↑H, so the numbers on screen are towers of exponents too. Right answers raise the height H (now ${twH().toFixed(2)}) by ${(TWG*EXW[2]).toFixed(3)} at ★★★, more on harder stars, double on a topic due for review, half outside Mixed practice. Each lemma needs a little more height, and this problem needs ${twTarget().toFixed(2)}: ${tN()===1?'enough to pass Skewes’s number, 10^10^10^34':'one more layer'}. Past that, extra answers count a tenth.</li>`:''}${era2()&&!era3()?`<li><b>Hilbert's program.</b> Everything your lab makes is shown raised to the power <b>E</b>, your Insight exponent (now ${fmtE(exOf())}). Only right answers raise E: ×${(1+EXG*EXW[2]).toFixed(3)} at ★★★, more on harder stars, double on a topic due for review, half outside Mixed practice. Each lemma needs a little more E, and this problem needs ${fmtE(exTarget())}. Past that, extra answers count a tenth, so you can't bank ahead.</li>`:''}<li>Every right answer within ${MOMT} seconds adds <b>momentum</b> (watch the ⚡ timer by the topic): ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${st('caf')?'5 minutes':'2½ minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. From about 4½ minutes idle${st('caf')?' (7 with coffee)':''} they start making a run for the exit: most around 6 minutes, stragglers as late as 12. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
- $('lems').innerHTML=`<p class="ptitle">Problem ${S.prob+1}: <b>${PROB().n}</b></p>`+ST.map((s,i)=>{const ln=lemName(i);if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${ln}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${ln}</span><span class="sm">${fmt(goal(i))} pages sifted · ${req(s.m)} mastery${semNeed()?` · ${SEM} right answers`:''}${era3()?` · height ${twNeed(i).toFixed(2)}`:era2()?` · E ${fmtE(exNeed(i))}`:''}</span></div>`;
- return`<div class="lem"><span class="nm">Lemma ${i+1}: ${ln}</span><div class="req"><span>Sifted</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><p class="sm finds" id="pfind"></p><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div>${era2()?`<div class="req"><span>${era3()?'Tower':'Insight'}</span><div class="bar s"><i id="pb5"></i></div><span id="pt5"></span></div>`:''}${semNeed()?`<div class="req"><span>Seminar</span><div class="bar s"><i id="pb4"></i></div><span id="pt4"></span></div>`:''}<div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('')+medalBox();
+ $('proofIntro').innerHTML=`<ul class="plist"><li>Monkeys type pages into the outbox. Capuchin interns, and you, carry them to the ivory tower's slush pile, where academics sift them, binning the junk and keeping any usable sentence. Only sifted pages count toward a lemma. Let the outbox grow past ${fmt(topAt())} pages and it topples, scattering a tenth of it.</li><li>Every lemma you publish draws more unpaid capuchin interns: 5, then 9, 16, 29… for each one.</li><li>Each lemma also needs mastery in your active units, and the journal's <b>approval</b>: prove your lab's worth with right answers since the last lemma, 1 for lemma 1 and one more for each lemma after (8 for lemma 8).${S.prob>0&&!era2()?` After the Riemann Hypothesis the seminar wants at least ${SEM}.`:''}</li><li>Journals reject everything while your reputation is under 50%. Wrong answers make the news; getting the follow-up correction right repairs it.</li><li>Publishing multiplies typing and sifting by 1.6 and unlocks new hires.</li>${era3()?`<li><b>Large numbers.</b> Your Insight exponent is now a power tower, E = 10↑↑H, so the numbers on screen are towers of exponents too. Right answers raise the height H (now ${twH().toFixed(2)}) by ${(TWG*EXW[2]).toFixed(3)} at ★★★, more on harder stars, double on a topic due for review, half outside Mixed practice. Each lemma needs a little more height, and this problem needs ${twTarget().toFixed(2)}: ${tN()===1?'enough to pass Skewes’s number, 10^10^10^34':'one more layer'}. Past that, extra answers count a tenth.</li>`:''}${era2()&&!era3()?`<li><b>Hilbert's program.</b> Everything your lab makes is shown raised to the power <b>E</b>, your Insight exponent (now ${fmtE(exOf())}). Only right answers raise E: ×${(1+EXG*EXW[2]).toFixed(3)} at ★★★, more on harder stars, double on a topic due for review, half outside Mixed practice. Each lemma needs a little more E, and this problem needs ${fmtE(exTarget())}. Past that, extra answers count a tenth, so you can't bank ahead.</li>`:''}<li>Every right answer within ${MOMT} seconds adds <b>momentum</b> (watch the ⚡ timer by the topic): ×${momB().toFixed(2)} output per stack, up to ${momCap()} stacks (now ×${fmt(momM())}). A wrong answer loses ${st('ofh')?'a quarter':'half'} of it.</li><li>Go ${st('caf')?'5 minutes':'2½ minutes'} without a right answer and your monkeys get distracted: output slides to 20% and momentum drains. From about 4½ minutes idle${st('caf')?' (7 with coffee)':''} they start making a run for the exit: most around 6 minutes, stragglers as late as 12. Click them to send them back; any that get out quit for good. Solving is always the fastest way forward.</li></ul><p class="sm">Your monkeys' prose is <b>${Math.round(coher()*100)}%</b> coherent.</p>`;
+ $('lems').innerHTML=`<p class="ptitle">Problem ${S.prob+1}: <b>${PROB().n}</b></p>`+ST.map((s,i)=>{const ln=lemName(i);if(i<S.stage)return`<div class="lem done"><span class="nm">Lemma ${i+1}: ${ln}</span></div>`;if(i>S.stage)return`<div class="lem fut"><span class="nm">Lemma ${i+1}: ${ln}</span><span class="sm">${fmt(goal(i))} pages sifted · ${req(s.m)} mastery${` · ${semFor(i)} right answer${semFor(i)>1?'s':''}`}${era3()?` · height ${twNeed(i).toFixed(2)}`:era2()?` · E ${fmtE(exNeed(i))}`:''}</span></div>`;
+ return`<div class="lem"><span class="nm">Lemma ${i+1}: ${ln}</span><div class="req"><span>Sifted</span><div class="bar"><i id="pb1"></i></div><span id="pt1"></span></div><p class="sm finds" id="pfind"></p><div class="req"><span>Mastery</span><div class="bar m"><i id="pb2"></i></div><span id="pt2"></span></div>${era2()?`<div class="req"><span>${era3()?'Tower':'Insight'}</span><div class="bar s"><i id="pb5"></i></div><span id="pt5"></span></div>`:''}${semNeed()?`<div class="req"><span>Approval</span><div class="bar s"><i id="pb4"></i></div><span id="pt4"></span></div>`:''}<div class="req"><span>Reputation</span><div class="bar r"><i id="pb3"></i></div><span id="pt3"></span></div><button class="pub" id="pub">Submit for publication</button></div>`}).join('')+medalBox();
  const n=Object.keys(S.ach).length;$('awIntro').textContent=`${n} of ${ACH.length} earned. Each award adds 4% to typing and sifting (now ×${achM().toFixed(2)}).`;
  $('aw').innerHTML=ACH.map(a=>`<div class="${S.ach[a[0]]?'got':''}"><b>${a[1]}</b>${a[2]}</div>`).join('');
  updProof();
@@ -2355,8 +2371,8 @@ function renderOpts(){const g=GO(),lk=!!CLS,nt=!!g.nt,T=g.pace,gr=(st('caf')?120
   +(lk?`<p class="onote">These change how fast you score, so your teacher picks them for the whole class.</p>`:'')
   +oRow('No time limits','Take as long as you like. Nothing happens just because time passed: no distraction, no runaways, no momentum clock, no events.',oTog('nt',nt,'No time limits',lk))
   +oRow('Pace',`How long every clock gives you. Now: distracted after ${oDur(gr)} without a right answer; momentum for answers within ${20*T} seconds.`,oSeg('pace',T,PACES,'Pace',lk||nt),nt)
-  +oRow('Distraction',`After ${oDur(gr)} without a right answer, typing and sifting slide to 20% and momentum drains.`,oTog('dis',g.dis&&!nt,'Distraction',lk||nt),nt)
-  +oRow('Runaway monkeys','Idle a few minutes longer and monkeys make a run for the exit. Click them back, or they quit.',oTog('esc',g.esc&&!nt,'Runaway monkeys',lk||nt),nt)
+  +oRow('Distraction',`After ${oDur(gr)} without a right answer, typing and sifting slide to 20% and momentum drains. Keep idling and they slump further, a step every ${oDur(60*T)}, down to 1%. One right answer fixes it.`,oTog('dis',g.dis&&!nt,'Distraction',lk||nt),nt)
+  +oRow('Runaway monkeys',`Idle a few minutes longer and monkeys make a run for the exit. Click them back, or they quit. More than ${OVERP} at once in one room flatten its gorilla. After ${oDur(gr+60*STRIKE*T)} the monkeys go on strike, and some walk out for good.`,oTog('esc',g.esc&&!nt,'Runaway monkeys',lk||nt),nt)
   +oRow('Momentum clock',`Answer within ${20*T} seconds to build momentum. Off: every right answer builds it.`,oTog('mom',g.mom&&!nt,'Momentum clock',lk||nt),nt)
   +oRow('Interruption events','The janitor, the broken coffee machine, Reviewer 2 and photo-ops.',oTog('ev',g.ev&&!nt,'Interruption events',lk||nt),nt)
   +`<h4>Help</h4>`+oRow('Tutorial Mode','Mr. Bananaford Peel, a banana in sunglasses, gives you a quick tour and explains each new thing the first time it shows up. Tap the banana in the top bar to ask about anything.',oTog('tut',OPT.tut,'Tutorial Mode'))
@@ -2962,7 +2978,9 @@ function drawRoom(t){EVHIT.length=0;
   drawGorilla(t,ex)}
  evDrawTower(isoT,M,t);
  // distracted monkeys doze, bored academics sigh
- if(focusM()<1){c2.font='6px monospace';c2.fillStyle='#e8f4ff';mPos.forEach((p,k)=>{if(k%2)return;const q=(t*.6+k*.37)%1;c2.globalAlpha=1-q;c2.fillText('z',p[0]+3+q*4,p[1]-20-q*8);c2.globalAlpha=1});rPos.forEach((p,j)=>{if(j%2)return;const n=1+Math.floor((t*2+j)%3);c2.fillText('.'.repeat(n),p[0]-3,p[1]-21)})}
+ // on strike: every other monkey waves a picket sign
+ if(onStrike()){c2.font='bold 4px monospace';mPos.forEach((p,k)=>{if(k%2)return;const bob=Math.round(Math.sin(t*5+k)*1.5),x=p[0]-2,y=p[1]-30+bob;rect(x+5,y+6,1,7,'#7a5a3a');rect(x-1,y,13,7,'#000');rect(x,y+1,11,5,k%4?'#fff7d6':'#ffe0dc');c2.fillStyle='#c8102e';c2.fillText(k%4?'NO':'✊',x+(k%4?2:2),y+5)})}
+ if(focusM()<1&&!onStrike()){c2.font='6px monospace';c2.fillStyle='#e8f4ff';mPos.forEach((p,k)=>{if(k%2)return;const q=(t*.6+k*.37)%1;c2.globalAlpha=1-q;c2.fillText('z',p[0]+3+q*4,p[1]-20-q*8);c2.globalAlpha=1});rPos.forEach((p,j)=>{if(j%2)return;const n=1+Math.floor((t*2+j)%3);c2.fillText('.'.repeat(n),p[0]-3,p[1]-21)})}
  // lamp glow
  for(const p of [iso(N*.3,N*.3),iso(N*.7,N*.7),isoT(M*.5,M*.5)]){gr=c2.createRadialGradient(p[0],p[1]-6,1,p[0],p[1]-6,N*6);gr.addColorStop(0,`rgba(255,220,140,${night?.28:.12})`);gr.addColorStop(1,'rgba(255,220,140,0)');c2.fillStyle=gr;c2.fillRect(0,0,w,h)}
  decoUpto(1e9);heartsDraw(t);
@@ -3024,6 +3042,11 @@ function drawGorilla(t,ex){const n=gorN();if(!n)return;const now=performance.now
   for(const f of g.fx){if(f.b!==bld||f.yard)continue;const a=(now-f.at)/700;if(a>1)continue;const p=escPos.find(q=>q[2]===f.k)||(g.gp?[g.gp[0]-6,g.gp[1]-14]:[ex[0],ex[1]-14]);c2.globalAlpha=1-a;
    if(f.ok){for(let q=0;q<8;q++){const an=q/8*6.283,r=6+a*6;rect(p[0]+Math.cos(an)*r,p[1]+Math.sin(an)*r,2,2,'#ffd23f')}c2.font='bold 7px monospace';c2.fillStyle='#fff';c2.fillText('SMACK!',p[0]-12,p[1]-12-a*8)}
    else{c2.font='bold 7px monospace';c2.fillStyle='#c5ccd2';c2.fillText('whiff',p[0]-9,p[1]-12-a*8)}c2.globalAlpha=1}
+  /* flattened by a stampede: flat on its back by the door, seeing stars, until KO_T×TS seconds pass */
+  if(g.ko>0){if(i!==bld)continue;const X=Math.round(ex[0]+12),Y=Math.round(ex[1]+5);g.gp=[X,Y];rect(X-11,Y-6,22,6,'#3a3d42');rect(X-8,Y-5,10,4,'#5d6268');rect(X+5,Y-9,7,7,'#3a3d42');
+   for(let q=0;q<4;q++){const an=t*4+q*1.571;rect(X+8+Math.cos(an)*7,Y-13+Math.sin(an)*2.5,2,2,q%2?'#ffd23f':'#fff')}
+   rect(X-14,Y-4,4,3,'#3a3d42');rect(X+12,Y-3,4,3,'#3a3d42');rect(X+7,Y-8,1,1,'#111');rect(X+9,Y-8,1,1,'#111');rect(X+8,Y-7,1,1,'#111');rect(X+7,Y-6,1,1,'#111');rect(X+9,Y-6,1,1,'#111');
+   {const tx=`KO ${Math.ceil(g.ko)}s`;c2.font='bold 7px monospace';c2.fillStyle='#000';c2.fillText(tx,X-9,Y-17);c2.fillStyle=(t*3)%2<1?'#ff3b3b':'#ffd23f';c2.fillText(tx,X-10,Y-18)}continue}
   const e=g.tgt>=0?(ESCB[g.b]||[])[g.tgt]:null,busy=e&&g.b===bld&&e.st==='out',idle=g.tgt<0&&i===bld;if(!busy&&!idle)continue;
   const home=[ex[0]+12,ex[1]+5],tg=busy?escPos.find(p=>p[2]===g.tgt):null,to=tg?[tg[0]+7,tg[1]+11]:home;if(!g.gp)g.gp=[...home];
   g.gp[0]+=(to[0]-g.gp[0])*Math.min(1,dt*(tg?5:2));g.gp[1]+=(to[1]-g.gp[1])*Math.min(1,dt*(tg?5:2));
@@ -3348,6 +3371,12 @@ function escTick(dt){const nb=nB(),m=perRoom(),yard=hasYard();
   else if(e.st==='photo'||e.st==='fame'){if(escPhoto(e,b,k,dt)){A.splice(k,1);k--}}
   else if(e.st==='out'){e.p+=dt/ESC_WALK*(.8+hsh(k+b*31)*.4);escN++;escByB[b]++;if(e.p>=1){if(yard){e.st='yard';e.g=0}else{quitOne(b,k);A.splice(k,1);k--}}}
   else{e.g+=dt/YARD_WALK*(.8+hsh(k*3+b*17)*.4);escN++;yardN++;if(e.g>=1){quitOne(b,k);A.splice(k,1);k--}}}}
+ /* safety in numbers: more than OVERP runaways in one room at once overpower that room's gorilla and all get out together */
+ for(let b=0;b<nb;b++){const g=GT[b];if(escByB[b]<=OVERP||b>=gorN()||!g||g.ko>0)continue;const A=ESCB[b];let n=0,crewN=0;
+  for(let k=A.length-1;k>=0;k--)if(A[k].st==='out'){const was=S.quits||0;quitOne(b,k);crewN+=(S.quits||0)-was;A.splice(k,1);n++}
+  escN-=n;escByB[b]-=n;g.ko=KO_T*TS;g.tgt=-1;g.koAt=performance.now();S.overp=(S.overp||0)+1;sfx('bad');shake($('room'));
+  big('STAMPEDE!','#ff6b5e',`${n} runaways flattened the gorilla`);
+  evNews(pick(OUTLETS),`${fmt(crewN)} MONKEYS OVERPOWER GORILLA IN ${bName(b).toUpperCase()} BREAKOUT`,`More than ${OVERP} runaways in one room is too many for one gorilla. Click runaways back early, or better, solve a problem.`);quitAcc.n=0;quitAcc.kinds={}}
  if(quitAcc.n&&performance.now()-quitAcc.t>2500){const ks=Object.entries(quitAcc.kinds).map(([n,c])=>`${fmt(c)} ${n.toLowerCase()}${c>1?'s':''}`).join(', ');sfx('nudge');toast(`${ks} quit and walked out${yard?' of the main gate':''}. Solve problems to keep them at their desks!`);quitAcc={n:0,t:performance.now(),kinds:{}}}
  if(!escN)escAlert=0;escbSync()}
 let escAlert=0,escbAct=null;
@@ -3381,6 +3410,7 @@ function gCut(v){if(!S.gsvc)return v;const c=v*gsvcR();S.gsvcTot=(S.gsvcTot||0)+
 const G={tgt:-1,b:0,t:0,cool:0,fx:[],at:-1};var GT=[G];
 function gorTick(dt){const n=gorN();while(GT.length<n)GT.push({tgt:-1,b:GT.length,t:0,cool:0,fx:[],at:-1});if(!n||escFrozen)return;
  for(let i=0;i<n;i++){const g=GT[i];g.b=i;const e=(ESCB[i]||[])[g.tgt];
+  if(g.ko>0){g.ko-=dt;g.tgt=-1;continue}
   if(g.tgt<0||!e||(e.st!=='out'&&e.st!=='yard')){g.tgt=-1;if((g.cool-=dt)>0)continue;
    /* its own building's most urgent runaway: nearest the gate first, then nearest the door */
    let best=-1,bv=-1;(ESCB[i]||[]).forEach((x,k)=>{const v=x.st==='yard'?1+x.g:x.st==='out'?x.p:-1;if(v>bv){bv=v;best=k}});
@@ -3390,17 +3420,30 @@ function gorTick(dt){const n=gorN();while(GT.length<n)GT.push({tgt:-1,b:GT.lengt
 function escFrac(){if(!escN)return 0;const tot=nB()*perRoom();return tot?Math.min(1,escN/tot):0}
 /* sending a runaway back: a fighting-game hit, so it freezes, flashes white and shakes for HITSTUN ms before trudging back.
  One caught out on the campus is marched straight back to its room's door. */
-const HITSTUN=380;
+const HITSTUN=380,OVERP=10,KO_T=12;
 function sendBack(k,b=curBld()){const e=(ESCB[b]||[])[k];if(!e||(e.st!=='out'&&e.st!=='yard'))return;if(e.st==='yard'){YFX.push({w:yardPos(b,k,e),at:performance.now()});if(YFX.length>20)YFX.shift();e.p=1;e.g=0}e.st='back';e.hit=performance.now();e.due=idleS()+e.p/1.6+30+Math.random()*15}
 /* where a runaway is on the campus: from its building's door to the main gate, weaving a little */
 function gateW(){const h=nGen()+nAc(),nb=bCount(h),last=nb<BMAX?nb:nb-1,r=Math.max(1,ringOf(last));return[r*4+3.5,r*4+3.5]}
 function yardPos(b,k,e){const[cx,cy]=SP[b]||[0,0],d=[cx*4+1,cy*4+2.3],g=gateW(),u=Math.min(1,e.g),w=Math.sin(u*12+k)*.5*(1-u)+(hsh(k*1.7+b)-.5)*1.2*(1-u);return[d[0]+(g[0]-d[0])*u+w,d[1]+(g[1]-d[1])*u-w]}
 var YFX=[],YPOS=[],YHIT=0;
-let admT=0,distT=0,drainT=0;
+let admT=0,distT=0,drainT=0,slumpSeen=0,strikeSeen=0;
+const SLUMPT=['','Your monkeys are napping on their keyboards. Output is down to 10%. Solve a problem to wake them!','Snoring in the typing pool. Output is down to 5%: even the golden monkeys have nodded off.','Your lab is hibernating. Output is down to 2%. One right answer wakes everyone up.','Your monkeys are fossilising. Output is down to 1%. Archaeologists have been notified. Solve a problem!'];
+function slumpTick(){const k=slumpK();if(k<slumpSeen&&!k&&!strikeSeen)toast('Rise and shine! Your monkeys wake up and get back to work at full speed.',1,4000);if(k>slumpSeen){sfx('nudge');toast(SLUMPT[k],0,6000);if(k>=2)big(`Output ${Math.round(SLUMP[k]*20)}%`,'#9fb7ff',SLUMPN[k]+'. Solve a problem!')}slumpSeen=k}
+/* the strike: on at strikeAt(), then STRIKEQ of every kind of hired monkey walks out each further minute×TS */
+function strikeTick(){if(!onStrike()){if(idleS()<strikeAt()){if(strikeSeen){sfx('gold');big('Strike over!','#7CFC9A','Demands met: one solved problem');toast('Demands met! Your monkeys tear up their picket signs and get back to typing.',1,5000)}strikeSeen=0;S.stkQ=0}return}
+ const k=1+Math.floor((idleS()-strikeAt())/(60*TS));
+ if(!strikeSeen){strikeSeen=1;S.stkQ=S.stkQ||0;sfx('bad');evNews(pick(OUTLETS),'MONKEY TYPING POOL GOES ON STRIKE: "NO PROOF, NO PEACE"','Your monkeys have put down their typewriters until somebody solves a problem. Gorillas won\'t cross a picket line.');big('STRIKE!','#ff6b5e','Solve a problem to meet their demands')}
+ while((S.stkQ||0)<k-1){S.stkQ=(S.stkQ||0)+1;let n=0;const kinds=[];for(const g of GENS){const h=S.g[g.id]||0;if(!h)continue;const q=Math.max(1,Math.round(h*STRIKEQ));S.g[g.id]=h-q;n+=q;kinds.push(`${fmt(q)} ${g.n.toLowerCase()}${q>1?'s':''}`);staffInit();const A=S.staff[g.id]||[];for(let j=0;j<q&&A.length;j++)staffLeave(g.id,A.pop(),'walked out')}
+  if(n){S.quits=(S.quits||0)+n;seatK='';sfx('nudge');toast(`${kinds.join(', ')} gave up on the strike and walked out for good. Solve a problem before the rest follow!`,0,6000)}}}
+
 /* time doesn't count against you while the teacher has paused the class, during lockstep waiting, or while a dialog is open */
-function focusTick(dt){escFrozen=!!(document.querySelector('.ov.on')||mode==='locked'||mode==='lswait'||(P&&P.ls&&mode==='ask'));if(escFrozen){S.lastOk=Math.max(S.lastOk||0,Date.now()-1000*Math.min(idleS(),grace()-1));return}
+/* A menu (decorator, personnel files, options, class info) only pauses the runaways, since you can't click them from there: the idle
+ clock keeps going, or a student could sit in the decorator at full output for the whole lesson. */
+function focusTick(dt){const hold=mode==='locked'||mode==='lswait'||(P&&P.ls&&mode==='ask')||!!document.querySelector('#intro.on,#win.on,#rsOv.on,#soloPause.on,#clsPause.on');
+ escFrozen=hold||!!document.querySelector('.ov.on');if(hold){S.lastOk=Math.max(S.lastOk||0,Date.now()-1000*Math.min(idleS(),grace()-1));return}
  gsvcTick();
  if(!nGen()&&!nAc()){S.lastOk=Date.now();return}
+ slumpTick();strikeTick();
  if(focusM()<1){if(!distT){distT=1;sfx('nudge');toast('Your monkeys got distracted and your academics are bored. Solve a problem to get them back to work!')}drainT+=dt;while(drainT>=4*TS){drainT-=4*TS;if(S.mom>0)S.mom--}}else{distT=0;drainT=0}}
 /* ---------- interruption events: the janitor, the broken coffee machine, Reviewer 2, golden pages and photo-ops ----------
  One event at a time (escapes aside), at least EVCOOL seconds apart. Each drains a different stage of the pipeline a little
@@ -3534,7 +3577,7 @@ function frame(now){
   $('pT').textContent=`typing ${fmt(tr)}/s`;$('pP').textContent=`outbox ${fmt(S.pile)}`;$('pP').classList.toggle('grow',tr>fr*1.05&&S.pile>=1);{const idle=ferAct<fr*.9;$('pF').textContent=`ferry ${fmt(ferAct)}/s${idle?` · can do ${fmt(fr)}`:''}`;$('pF').title=idle?'The capuchins can only carry what the monkeys have typed into the outbox.':''}$('pI').textContent=`slush ${fmt(S.inbox)}`;$('pI').classList.toggle('grow',fr>rr*1.05&&S.inbox>=1);/* what the academics actually review: limited by what reaches their inbox; their spare capacity shows only when they're waiting */
   {const starved=revAct<rr*.9;$('pR').textContent=`sifting ${fmt(revAct)}/s${starved?` · can do ${fmt(rr)}`:''}`;$('pR').title=starved?'The academics can only sift pages that reach their slush pile, so ferrying is the limit right now.':''}
   const bs=S.buffs.filter(b=>b.e>Date.now()),idl=idleS(),gr=grace(),fm=focusM();
-  let fc='';if(fm<1)fc=`<span class="dis" title="Solve a problem to refocus them">Distracted · output ×${fm.toFixed(2)}</span>`;else if(idl>gr-15&&(nGen()||nAc()))fc=`<span class="rst">Restless · ${Math.ceil(gr-idl)}s</span>`;
+  let fc='';if(onStrike())fc=`<span class="dis" title="Solve a problem to meet their demands" style="background:#c8102e;color:#fff">✊ On strike · walkout in ${fmt(Math.max(0,Math.ceil(strikeAt()+60*TS*(1+(S.stkQ||0))-idl)))}s</span>`;else if(fm<1)fc=`<span class="dis" title="Solve a problem to refocus them">${SLUMPN[slumpK()]} · output ×${fm<.1?fm.toFixed(3):fm.toFixed(2)}</span>`;else if(idl>gr-15&&(nGen()||nAc()))fc=`<span class="rst">Restless · ${Math.ceil(gr-idl)}s</span>`;
   $('buffs').innerHTML=fc+(S.mom>0?`<span class="mom">Momentum ${Math.min(S.mom,momCap())} · ×${fmt(momM())}</span>`:'')+bs.map(b=>`<span style="background:${BUFF[b.k].col}">${BUFF[b.k].t} · ${Math.ceil((b.e-Date.now())/1000)}s</span>`).join('');
   if(S.stage<ST.length){$('stgName').title=PROB().n;$('stgName').textContent=`${S.prob?'P'+(S.prob+1)+' · ':''}Lemma ${S.stage+1}: ${lemName(S.stage)}`;$('stgBar').style.width=Math.min(100,S.proof/goal(S.stage)*100)+'%'}else{$('stgName').textContent=`${PROB().sh}: proved`;$('stgBar').style.width='100%'}
   $('room').classList.toggle('frenzy',buffOn('fr'));$('room').classList.toggle('eureka',buffOn('eu'));$('room').classList.toggle('storm',S.rep<.35);$('hint').style.display=S.taps>2||S.typed>500?'none':'';$('pdot').classList.toggle('on',canPub());$('pdotT').textContent=canPub()?' (ready to publish)':'';
