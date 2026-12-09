@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pg i{display:block;height:100%;background:var(--sc);transition:width .8s}
 .sr{margin:.3em .55em;padding:.25em .4em;background:#0c1511;border-radius:4px;font:min(5.6cqw,10.5cqh)/1.25 'Courier Prime',monospace;overflow:hidden;display:flex;align-items:flex-end;word-break:break-all;color:var(--chalk)}
 .sr span{display:block;width:100%;white-space:pre;overflow:hidden}
-.sr .w{white-space:normal}
+.sr .w{white-space:normal;word-break:normal;overflow-wrap:normal}
 .sr i{font-style:normal;color:#5d7768}
 .sr .w{color:#5d7768;font-style:italic}
 .sr .cur::after{content:'▌';color:var(--ban);animation:blink .6s steps(1) infinite}
@@ -190,6 +190,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 #lobby .url{font:700 clamp(15px,1.9vw,34px) Rubik;color:var(--chalk)}#lobby .url span span{white-space:nowrap}
 .dots span{display:inline-block;animation:bounce 1.2s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 @keyframes bounce{40%{transform:translateY(-8px)}}
+/* duels: live strip at the top of the board, a glow on the duelists' cards, and a splash when a monkey changes hands */
+#duels{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:6;display:grid;gap:6px;justify-items:center;pointer-events:none}
+.dl{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#ff5e3a,#ffb238);color:#2a0b00;border:3px solid #000;border-radius:12px;padding:6px 16px;font:700 clamp(15px,1.6vw,24px) system-ui,sans-serif;box-shadow:0 5px 0 #000;animation:evin .5s cubic-bezier(.2,1.5,.4,1)}
+.dl .x{font-size:1.4em;animation:clash 1s ease-in-out infinite}.dl .w{font:700 .75em 'Departure Mono',monospace;background:#ffd23f;border:2px solid #000;border-radius:10px;padding:1px 8px}.dl .tm{font:700 .8em 'Departure Mono',monospace;min-width:3.2em;text-align:right}.dl .o{opacity:.45;text-decoration:line-through}.dl.ask{background:#3a2a10;color:#ffd9a0}
+@keyframes clash{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(12deg) scale(1.25)}}
+.tile.duel{box-shadow:inset 0 0 0 5px #ff7a3a,0 0 24px 6px #ff7a3aaa;z-index:2}.tile.duel .th::after{content:'⚔️';margin-left:auto;font-size:1.1em;animation:clash 1s ease-in-out infinite}
+#dsp{position:fixed;inset:0;z-index:30;display:none;place-items:center;pointer-events:none;background:radial-gradient(circle,#0008,#000c 70%)}#dsp.on{display:grid}
+#dsp .c{text-align:center;color:#fff;font:700 clamp(28px,4.5vw,76px)/1.1 system-ui,sans-serif;text-shadow:0 5px 0 #000;animation:evin .6s cubic-bezier(.2,1.6,.4,1)}#dsp .k{font:700 clamp(16px,1.8vw,30px) 'Departure Mono',monospace;color:#ffd23f;letter-spacing:.08em}#dsp .s{font-size:.5em;color:#ffd9a0;margin-top:10px}
+#dsp .run{position:fixed;top:62%;left:105vw;font-size:clamp(40px,6vw,96px);animation:steal 2.6s linear forwards}
+@keyframes steal{from{left:105vw}to{left:-15vw}}
+@media(prefers-reduced-motion:reduce){.dl .x,.tile.duel .th::after,#dsp .run{animation:none}}
 /* feed */
 #feed{position:fixed;right:14px;bottom:14px;display:grid;gap:6px;justify-items:end;z-index:5;pointer-events:none;max-width:min(440px,50vw)}
 .ev{background:var(--deep);border:2px solid var(--c,var(--ban));border-radius:8px;padding:6px 10px;font-size:clamp(13px,1.2vw,18px);box-shadow:0 4px 0 #000;animation:evin .5s cubic-bezier(.2,1.5,.4,1)}
@@ -288,6 +299,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <label class="evopt" data-t><input type="checkbox" id="sMom" checked> <span>Momentum clock: only quick right answers build momentum. Off: every right answer does.</span></label>
   <label class="evopt" id="sEvL" data-t><input type="checkbox" id="sEv"> <span>Interruption events: the janitor, the broken coffee machine, Reviewer 2 and photo-ops. Off keeps the class focused on problems.</span></label>
  </fieldset>
+ <label class="evopt" id="sDuL" hidden><input type="checkbox" id="sDu"> <span><b>Duels.</b> A student wagers bananas to challenge a classmate, who has to accept. Both get the same problem: first right answer wins and steals a typing monkey. You can switch duels on or off during the game.</span></label>
  <label class="evopt" id="sTutL" hidden><input type="checkbox" id="sTut" checked> <span><b>Tutorial Mode.</b> Mr. Bananaford Peel, a banana in sunglasses, gives each student a one-minute tour of the game when they join, then explains new things the first time they show up. Students can turn it off in Options.</span></label>
  </div>
  <div id="sBtns"><button class="big" id="sLive" hidden>Start a class game</button><button class="big alt" id="sDemo">Preview with 36 demo students</button></div>
@@ -305,7 +317,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="ctl">
    <span class="mleg" title="Card color shows each student's momentum: blackboard green at 0, banana gold at 25 or more">Momentum <i></i></span>
    <select id="sort" aria-label="Sort students"><option value="rank">Sort: progress</option><option value="solved">Sort: solved</option><option value="acc">Sort: accuracy</option><option value="streak">Sort: streak</option><option value="mom">Sort: momentum</option><option value="name">Sort: name</option></select>
-   <button id="bLs">Lockstep</button><button id="bTopics">Accuracy</button><button id="bUnits">Topics</button><button id="bEmo" title="Let students pop up emotes on their cards by tapping their name">Emotes on</button><button id="bLock">Lock</button><button id="bPause">Pause</button><button id="bSnd" aria-label="Sound">♪ on</button><button id="bFull">⛶</button><button class="warn" id="bRestart" title="Send everyone out and start over with a new join code">Restart</button><button class="warn" id="bEnd">End session</button>
+   <button id="bLs">Lockstep</button><button id="bTopics">Accuracy</button><button id="bUnits">Topics</button><button id="bEmo" title="Let students pop up emotes on their cards by tapping their name">Emotes on</button><button id="bDuel" title="Let students wager bananas on duels with each other">Duels off</button><button id="bLock">Lock</button><button id="bPause">Pause</button><button id="bSnd" aria-label="Sound">♪ on</button><button id="bFull">⛶</button><button class="warn" id="bRestart" title="Send everyone out and start over with a new join code">Restart</button><button class="warn" id="bEnd">End session</button>
   </div>
  </div>
  <div id="main"><section id="lsP" hidden aria-live="polite"></section>
@@ -315,6 +327,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </div></div>
 
 <div id="feed" aria-live="polite"></div>
+<div id="duels" aria-live="polite"></div><div id="dsp" aria-hidden="true"></div>
 
 <div class="ov" id="topics"><div class="card"><button class="x" data-close>×</button><h2>Class topics</h2><p style="color:var(--dim);margin-top:0">Accuracy across every student this game, weakest first. Topics with 10+ attempts below 70% are flagged.</p><div id="tBody"></div></div></div>
 <div class="ov" id="units"><div class="card" style="max-width:780px"><button class="x" data-close>×</button><h2>Topics in play<span id="uPk"></span></h2><p style="color:var(--dim);margin-top:0">Pick any mix of topics. They become every student's mixed practice and lock their unit toggles. Lemma mastery goals scale to the number of topics.</p><div id="uBody"></div><p class="perr" id="uErr" role="alert"></p><div class="row2"><button class="ghost" id="uFree">Let students choose</button><button class="big" id="uSet" style="margin:0">Set topics</button></div></div></div>
@@ -426,6 +439,7 @@ function html(text){/* problem text → HTML with KaTeX math; plain text if KaTe
 return{html,split,conv,kind}})();
 /* ---------- end math typesetting ---------- */
 const $=id=>document.getElementById(id);
+const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));/* TeX's esc is private to TeX */
 /* Topic packs (courses): [id, name, unit, curriculum code] per topic, in the game's order. Keep in step with PACKS in index.html
  and server.js (test/packs.test.js checks). quick: shortcut buttons in the topic picker, as [label, unit test]. ul: the unit names already say
  which lesson they are, so the picker shows them without "Unit n". */
@@ -475,7 +489,7 @@ const fmt=n=>n<1e3?String(Math.round(n)):n<1e6?(n/1e3).toFixed(n<1e4?1:0)+'K':n<
 let AC=null,snd=localStorage.getItem('monkeys-host-snd')!=='0';
 function tn(f,d,o={}){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+(o.at||0),g=AC.createGain(),os=AC.createOscillator();os.type=o.w||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(o.v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g).connect(AC.destination);os.start(t);os.stop(t+d+.02)}catch(e){}}
 let alarmT=0;
-const SND={emo:()=>{tn(520,.05,{v:.025});tn(780,.07,{at:.05,v:.025})},alarm:()=>{const t=Date.now();if(t-alarmT<5e3)return;alarmT=t;[880,660,880,660].forEach((f,i)=>tn(f,.12,{at:i*.14,w:'square',v:.025}))},join:()=>{tn(660,.08);tn(990,.12,{at:.07})},pub:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,.25,{at:i*.09,w:'triangle',v:.07})),streak:()=>[880,1175].forEach((f,i)=>tn(f,.1,{at:i*.06,v:.03})),end:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tn(f,.3,{at:i*.16,w:'triangle',v:.08})),tick:()=>tn(1200,.03,{v:.02}),
+const SND={duel:()=>{[523,659,784,1047].forEach((f,i)=>tn(f,.12,{at:i*.09,w:'square',v:.03}))},emo:()=>{tn(520,.05,{v:.025});tn(780,.07,{at:.05,v:.025})},alarm:()=>{const t=Date.now();if(t-alarmT<5e3)return;alarmT=t;[880,660,880,660].forEach((f,i)=>tn(f,.12,{at:i*.14,w:'square',v:.025}))},join:()=>{tn(660,.08);tn(990,.12,{at:.07})},pub:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,.25,{at:i*.09,w:'triangle',v:.07})),streak:()=>[880,1175].forEach((f,i)=>tn(f,.1,{at:i*.06,v:.03})),end:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tn(f,.3,{at:i*.16,w:'triangle',v:.08})),tick:()=>tn(1200,.03,{v:.02}),
  // award show: drumroll, cymbal + fanfare for a winner, a sad trombone for Inefficient, a whoosh between slides
  drum:d=>{for(let t=0,i=0;t<d;t+=.045,i++){const k=t/d;nz(.05,{at:t,v:.05+.25*k,f:180+120*k,q:.8})}},
  crash:()=>nz(1.6,{v:.35,f:5200,hp:1}),
@@ -495,11 +509,21 @@ const Live=s=>({demo:false,code:s.code,state:()=>api('host/state',{code:s.code,k
 
 const NAMES=['Banjo Agnesi','Cocoa Euclid','Maple Lagrange','Pickles Pythagoras','Toffee Bernoulli','Bongo Galois','Jelly Mirzakhani','Noodle Tao','Pretzel Conway','Zuzu Hypatia','Coco Noether','Mango Archimedes','Pepper Euler','Tango Laplace','Biscuit Ramanujan','Ginger Blackwell','Muffin Gauss','Pippin Napier','Ziggy Turing','Cashew Descartes','Kiki Johnson','Peanut Pascal','Taffy Aryabhata','Bingo Fermat','Fig Leibniz','Momo Riemann','Pip Cantor','Waffles Germain','Bubbles Nash','Jojo Vaughan','Nutmeg Erdos','Sprout Khayyam','Banjo Poincare','Cocoa Banneker','Maple Fibonacci','Pickles Lovelace'];
 function Demo(){
- const room={code:'DEMO',pack:PK,emo:true,locked:false,paused:false,ended:false,units:null,n:0,ls:null},bots=[],t0=Date.now();let lsN=0;
+ const room={code:'DEMO',pack:PK,emo:true,du:true,locked:false,paused:false,ended:false,units:null,n:0,ls:null},bots=[],t0=Date.now();let lsN=0;
  NAMES.forEach((name,i)=>{const sk=i<4?.8+Math.random()*.2:.25+Math.random()*.75,head=i<4?[6.6,5.4,4.5,3.7][i]:Math.random()<.7?Math.random()*Math.random()*4:0;
   bots.push({id:'b'+i,name,av:(i*17)%(AV_M.length*6),joinAt:t0+300+i*260+Math.random()*400,sk,acc:.5+.45*sk,sc:head,df:(Math.random()-.5)*2.4*(1.1-sk),ds:(Math.random()-.5)*2.4*(1.1-sk),bs:0,bn:0,
    st:{stage:Math.floor(head),prog:head%1,proof:0,rate:0,rv:head?10**(2+head*1.6)*(.5+sk):0,co:0,solved:Math.round(head*20*sk),wrong:Math.round(head*6*(1-sk)),streak:0,best:Math.round(head*3),rep:1,mom:Math.floor(Math.random()*head*9),momx:1,dis:0,monkeys:head?Math.round(3+head*6):0,buys:head?Math.round(head*(8+Math.random()*30)):0,ty:0,fe:0,sf:0,buff:'',lv:TOP.map(()=>Math.min(5,Math.floor(Math.random()*head*1.4))),tr:TOP.map(()=>{const n=Math.round(Math.random()*head*6);return[Math.round(n*(.5+.45*sk)),Math.round(n*(.5-.45*sk+.1))]})}})});
  let last=Date.now();
+ /* demo duels: every so often two bots duel, so the teacher can preview how duels look on the board */
+ const DL=[],DD=[];let dN=0;
+ function demoDuels(now){for(let i=DL.length-1;i>=0;i--){const d=DL[i];d.left=d.exp-now;const A=bots.find(b=>b.id===d.a),B=bots.find(b=>b.id===d.b);
+   if(!room.du||room.paused||room.ended||room.ls){DL.splice(i,1);continue}
+   if(d.st==='ask'&&now>d.go){if(Math.random()<.2){DL.splice(i,1);DD.push({...d,st:'ask',why:'declined',t:now});continue}d.st='on';d.exp=now+40e3;d.end=now+4e3+Math.random()*12e3}
+   else if(d.st==='on'&&now>d.end){DL.splice(i,1);const r=Math.random(),win=r<.08?null:r<.08+A.sk/(A.sk+B.sk)*.92?'a':'b',L=win==='a'?B:A,W=win==='a'?A:B;let stole=false;
+    if(win&&L.st.monkeys>0){L.st.monkeys--;W.st.monkeys++;stole=true}DD.push({...d,st:'on',win,why:win?'right':'both wrong',stole,t:now});if(DD.length>20)DD.shift()}}
+  const live=bots.filter(b=>now>=b.joinAt&&!b.gone);
+  if(room.du&&!room.paused&&!room.ended&&!room.ls&&DL.length<2&&live.length>3&&Math.random()<.04){const a=pick(live),b=pick(live.filter(x=>x!==a&&!DL.some(d=>[d.a,d.b].includes(x.id))));
+   if(b&&!DL.some(d=>[d.a,d.b].includes(a.id)))DL.push({n:++dN,a:a.id,b:b.id,an:a.name,bn:b.name,w:Math.round(50*10**(a.sc*.8)*(1+Math.random())),st:'ask',exp:now+20e3,go:now+2500+Math.random()*3000,wrong:{},left:20e3})}}
  function demoAns(b){const L=room.ls,p=LSP;if(!L||L.reveal||!p||p.n!==L.n||b.st.ls&&b.st.ls.n===L.n)return;
   if(!b.lsAt||b.lsN!==L.n){b.lsN=L.n;b.lsAt=L.start+1500+Math.random()*(L.dur?L.dur*1000*.9:25000)*(1.25-b.sk*.7);if(Math.random()<.06)b.lsAt=Infinity}
   if(Date.now()<b.lsAt)return;const ok=Math.random()<b.acc*(L.tier>2?.85:1);let a;
@@ -528,8 +552,8 @@ function Demo(){
   hist:async()=>({now:Date.now(),start:G0,players:bots.filter(b=>Date.now()>=b.joinAt&&!b.gone).map(b=>({id:b.id,h:b.h.map(x=>[...x])}))}),
   state:async()=>{step();hist();const ps=bots.filter(b=>Date.now()>=b.joinAt&&!b.gone);room.n=ps.length;const rk=[...ps].sort((a,b)=>score(b.st)-score(a.st)||b.st.solved-a.st.solved);
    if(room.ls)room.ls.answered=ps.filter(b=>b.st.ls&&b.st.ls.n===room.ls.n).length;
-   return{room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,av:b.av,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,bal:b.bn?b.bs/b.bn:null,em:b.em||null,st:JSON.parse(JSON.stringify(b.st))}))}},
-  cmd:async(cmd,x={})=>{if(cmd==='lock')room.locked=x.on;if(cmd==='emo')room.emo=!!x.on;if(cmd==='pause')room.paused=x.on;if(cmd==='end'){room.ended=x.on;room.paused=false}if(cmd==='units'){room.units=x.units&&x.units.length?x.units:null;room.topics=null}if(cmd==='topics'){room.topics=x.topics&&x.topics.length?x.topics:null;room.units=null}if(cmd==='ls')room.ls=x.on?{n:++lsN,seed:Math.floor(Math.random()*2**31),topic:x.topic,tier:x.tier,start:Date.now(),dur:x.dur,reveal:false,answered:0}:null;if(cmd==='reveal'&&room.ls)room.ls.reveal=true;if(cmd==='kick'){const b=bots.find(b=>b.id===x.id);if(b)b.gone=1}return{room:{...room}}}};
+   demoDuels(Date.now());return{duels:{live:DL.map(d=>({...d})),done:DD.slice()},room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,av:b.av,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,bal:b.bn?b.bs/b.bn:null,em:b.em||null,st:JSON.parse(JSON.stringify(b.st))}))}},
+  cmd:async(cmd,x={})=>{if(cmd==='lock')room.locked=x.on;if(cmd==='duel')room.du=!!x.on;if(cmd==='emo')room.emo=!!x.on;if(cmd==='pause')room.paused=x.on;if(cmd==='end'){room.ended=x.on;room.paused=false}if(cmd==='units'){room.units=x.units&&x.units.length?x.units:null;room.topics=null}if(cmd==='topics'){room.topics=x.topics&&x.topics.length?x.topics:null;room.units=null}if(cmd==='ls')room.ls=x.on?{n:++lsN,seed:Math.floor(Math.random()*2**31),topic:x.topic,tier:x.tier,start:Date.now(),dur:x.dur,reveal:false,answered:0}:null;if(cmd==='reveal'&&room.ls)room.ls.reveal=true;if(cmd==='kick'){const b=bots.find(b=>b.id===x.id);if(b)b.gone=1}return{room:{...room}}}};
 }
 
 /* ---------- board ---------- */
@@ -545,14 +569,14 @@ async function poll(){clearTimeout(pollT);
  pollT=setTimeout(poll,1000)}
 
 function update(j){if(j.room.pack&&j.room.pack!==PK)setPack(j.room.pack);R={...j.room,polled};
- $('count').textContent=`${j.players.length}/36`;$('bLock').classList.toggle('on',R.locked);$('bEmo').textContent=R.emo===false?'Emotes off':'Emotes on';$('bEmo').classList.toggle('on',R.emo!==false);$('bLock').textContent=R.locked?'Locked':'Lock';
+ $('count').textContent=`${j.players.length}/36`;$('bLock').classList.toggle('on',R.locked);$('bEmo').textContent=R.emo===false?'Emotes off':'Emotes on';$('bEmo').classList.toggle('on',R.emo!==false);$('bLock').textContent=R.locked?'Locked':'Lock';$('bDuel').textContent=R.du?'Duels on':'Duels off';$('bDuel').classList.toggle('on',!!R.du);
  $('bPause').classList.toggle('on',R.paused);$('bPause').textContent=R.paused?'Resume':'Pause';$('pausePill').hidden=!R.paused;tmPill(R);$('bUnits').classList.toggle('on',!!(R.units||R.topics));
  const seen=new Set();
  for(const p of j.players){seen.add(p.id);let T=tiles.get(p.id);
   if(!T){T=mkTile(p);tiles.set(p.id,T);$('grid').append(T.el);if(R.polled){T.el.classList.add('newj');T.el.addEventListener('animationend',e=>{if(e.animationName==='newj')T.el.classList.remove('newj')});SND.join()}}
   diff(T,p);T.p=p;paint(T);emote(T,p)}
  for(const [id,T] of tiles)if(!seen.has(id)){T.el.remove();tiles.delete(id)}
- R.polled=1;polled=1;players=j.players;$('lobby').style.display=players.length?'none':'';reorder();layout();if(R.now)srvOff=R.now-Date.now();lsSync();gDraw()}
+ duels(j.duels);R.polled=1;polled=1;players=j.players;$('lobby').style.display=players.length?'none':'';reorder();layout();if(R.now)srvOff=R.now-Date.now();lsSync();gDraw()}
 
 function mkTile(p){const el=document.createElement('div');el.className='tile';el.tabIndex=0;el.setAttribute('role','button');
  el.innerHTML='<div class="th"><span class="rk"></span><span class="nm"></span><span class="lsb"></span><span class="lm"></span></div><div class="pg"><i></i></div><div class="sr"><span></span></div><div class="tp"><div class="bars"><i class="t"><b></b></i><i class="f"><b></b></i><i class="s"><b></b></i></div><span class="bv"></span></div><div class="tf"><span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span></div><div class="alrt" aria-live="polite"></div>';
@@ -603,7 +627,7 @@ function typeStreams(dt){for(const T of tiles.values()){const s=T.p.st;
  if(!s.monkeys||!s.rate){if(!T.wait){T.wait=1;T.el.querySelector('.sr span').innerHTML='<span class="w">no monkeys yet… solving the first problem</span>'}continue}T.wait=0;
  if(R.paused)continue;
  T.acc+=dt*Math.min(28,3+Math.log10(s.rate+1)*4);const tg=ST[Math.min(s.stage,7)][1];
- while(T.acc>=1){T.acc--;T.dirty=1;const want=tg[T.i];const good=Math.random()<s.co||want===' '&&Math.random()<.5;T.buf.push(good?want:'\0'+JUNK[Math.floor(Math.random()*JUNK.length)]);T.i++;if(T.i>=tg.length){T.i=0;T.buf.push(' ',' ','¶',' ',' ')}}
+ while(T.acc>=1){T.acc--;T.dirty=1;if(T.i>=tg.length)T.i=0;/* the lemma text changes length when a student publishes */const want=tg[T.i];const good=Math.random()<s.co||want===' '&&Math.random()<.5;T.buf.push(good?want:'\0'+JUNK[Math.floor(Math.random()*JUNK.length)]);T.i++;if(T.i>=tg.length){T.i=0;T.buf.push(' ',' ','¶',' ',' ')}}
  if(T.buf.length>4000)T.buf.splice(0,T.buf.length-4000)}}
 // Like a typewriter: the text is cut into whole lines of a fixed width, and only moves up a line when the bottom line is full.
 const chW=new Map();
@@ -614,7 +638,7 @@ function drawStreams(){for(const T of tiles.values()){if(!T.dirty||T.wait)contin
  // keep whole lines only: drop finished lines from the top, never single characters
  const full=Math.floor(n/g.cols),start=Math.max(0,full-g.rows+1)*g.cols;if(start>g.cols*4){T.buf.splice(0,start-g.cols*2)}
  const st=Math.max(0,Math.floor(T.buf.length/g.cols)-g.rows+1)*g.cols;let h='',bad=false;
- for(let i=st;i<T.buf.length;i++){if(i>st&&(i-st)%g.cols===0){if(bad){h+='</i>';bad=false}h+='\n'}const c=T.buf[i],b=c[0]==='\0',ch=b?c[1]:c;if(b!==bad){h+=b?'<i>':'</i>';bad=b}h+=ch==='<'?'&lt;':ch==='&'?'&amp;':ch}if(bad)h+='</i>';
+ for(let i=st;i<T.buf.length;i++){if(i>st&&(i-st)%g.cols===0){if(bad){h+='</i>';bad=false}h+='\n'}const c=T.buf[i]||' ',b=c[0]==='\0',ch=b?c[1]:c;if(b!==bad){h+=b?'<i>':'</i>';bad=b}h+=ch==='<'?'&lt;':ch==='&'?'&amp;':ch}if(bad)h+='</i>';
  const sp=T.el.querySelector('.sr span');sp.innerHTML=h;sp.className='cur'}}
 
 /* ---------- order and layout ---------- */
@@ -633,12 +657,29 @@ if(document.fonts){const refit=()=>{for(const T of tiles.values())T.fk=0;layout(
 $('sort').onchange=()=>{order=[];reorder()};
 
 /* ---------- feed ---------- */
+/* ---------- duels ---------- */
+let duSeen=null,dspT=0;
+const DUW=['MONKEY HEIST!','STICKY FINGERS!','PRIMATE LARCENY!','GRAND THEFT MONKEY!','FLAWLESS VICTORY!','A MONKEY CHANGES HANDS!'];
+function duels(D){D=D||{live:[],done:[]};const box=$('duels'),pn=id=>players.find(p=>p.id===id),av=id=>{const p=pn(id);return p?avEl(p.av).outerHTML:''},nm=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const on=new Set();for(const d of D.live){on.add(d.a);on.add(d.b)}for(const [id,T] of tiles)T.el.classList.toggle('duel',on.has(id));
+ box.innerHTML=D.live.slice(0,4).map(d=>{const sec=Math.ceil(d.left/1000);return d.st==='ask'?`<div class="dl ask"><span class="x">⚔️</span>${av(d.a)}<b>${nm(d.an)}</b> challenges <b>${nm(d.bn)}</b>${av(d.b)}<span class="w">🍌 ${fmt(d.w)}</span><span class="tm">${sec}s</span></div>`
+  :`<div class="dl">${av(d.a)}<b class="${d.wrong&&d.wrong.a?'o':''}">${nm(d.an)}</b><span class="x">⚔️</span><b class="${d.wrong&&d.wrong.b?'o':''}">${nm(d.bn)}</b>${av(d.b)}<span class="w">🍌 ${fmt(d.w)}</span><span class="tm">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span></div>`}).join('');
+ if(duSeen===null){duSeen=new Set(D.done.map(d=>d.n));return}
+ for(const d of D.done){if(duSeen.has(d.n))continue;duSeen.add(d.n);
+  if(d.st==='ask'){if(d.why==='declined')feed(`<b></b> turned down ${nm(d.an)}'s duel. Bawk bawk.`,d.bn,'#9fb8a8');continue}
+  if(!d.win){feed(`<b></b> vs ${nm(d.bn)}: a draw${d.why==='both wrong'?' (both missed!)':d.why==='time'?' (time ran out)':''}. Wager returned.`,d.an,'#9fb8a8');continue}
+  const W=d.win==='a'?d.an:d.bn,L=d.win==='a'?d.bn:d.an,cash=d.win==='b';
+  feed(`⚔️ <b></b> beat ${nm(L)}${d.stole?' and stole a typing monkey':''}${cash?` (+🍌 ${fmt(d.w)})`:''}`,W,'#ff7a3a');
+  const T=tiles.get(d.win==='a'?d.a:d.b);if(T)flash(T,'pubf');
+  splash(d.stole?pick(DUW):'DUEL WON!',`${W} beats ${L}`,d.stole?`🐒 One typing monkey${cash?` and 🍌 ${fmt(d.w)} bananas`:''} change hands`:cash?`🍌 ${fmt(d.w)} bananas change hands`:`${L} had no monkey to steal`,d.stole)}}
+function splash(k,big,sub,run){const e=$('dsp');clearTimeout(dspT);e.innerHTML=`<div class="c"><div class="k"></div><div class="b"></div><div class="s"></div></div>${run?'<span class="run">🐒💨</span>':''}`;e.querySelector('.k').textContent='⚔️ '+k;e.querySelector('.b').textContent=big;e.querySelector('.s').textContent=sub;e.classList.add('on');SND.duel();confetti(60);dspT=setTimeout(()=>e.classList.remove('on'),3800)}
 function feed(html,name,col){const d=document.createElement('div');d.className='ev';d.style.setProperty('--c',col);d.innerHTML=html;const b=d.querySelector('b');if(b)b.textContent=name;$('feed').prepend(d);
  while($('feed').children.length>3)$('feed').lastChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},7000)}
 
 /* ---------- controls ---------- */
 const cmd=async(c,x)=>{try{const j=await B.cmd(c,x);R=j.room;poll()}catch(e){feed('Could not reach the server: '+String(e.message).replace(/[<>&]/g,''),'','#ff8a7a')}};
 $('bLock').onclick=()=>cmd('lock',{on:!R.locked});
+$('bDuel').onclick=()=>cmd('duel',{on:!R.du});
 $('bEmo').onclick=()=>{if(R.emo===false)cmd('emo',{on:true});else{cmd('emo',{on:false});document.querySelectorAll('#grid .say').forEach(x=>x.remove())}};
 $('bPause').onclick=()=>cmd('pause',{on:!R.paused});
 $('bSnd').onclick=()=>{snd=!snd;localStorage.setItem('monkeys-host-snd',snd?'1':'0');$('bSnd').textContent=snd?'♪ on':'♪ off';SND.tick()};$('bSnd').textContent=snd?'♪ on':'♪ off';
@@ -691,7 +732,7 @@ function startShow(){const W=awardWinners().filter(w=>w.p);if(!W.length){showPod
  $('shDots').innerHTML='<i></i>'.repeat(W.length+1);$('show').classList.add('on');shOpen()}
 function shDots(){[...$('shDots').children].forEach((d,i)=>{d.className=i===SH.i+1?'on':i<SH.i+1?'done':''})}
 function shOpen(){const sl=$('shSlide'),sh=$('show');clearTimeout(SH.tm);sh.classList.remove('won','drum');shDots();
- if(SH.i<0){sh.style.setProperty('--ac','#ffd23f');sl.innerHTML=`<div class="sh-k">${B&&B.demo?'Demo class':'Game '+esc(B?B.code:'')}</div><div class="sh-big">And the awards go to…</div><div class="sh-d">${SH.W.length} award${SH.W.length>1?'s':''} tonight, then the podium.</div>`;SH.phase='open';SND.whoosh();return}
+ if(SH.i<0){sh.style.setProperty('--ac','#ffd23f');sl.innerHTML=`<div class="sh-k">${B&&B.demo?'Demo class':'Game '+escH(B?B.code:'')}</div><div class="sh-big">And the awards go to…</div><div class="sh-d">${SH.W.length} award${SH.W.length>1?'s':''} tonight, then the podium.</div>`;SH.phase='open';SND.whoosh();return}
  const {a}=SH.W[SH.i];sh.style.setProperty('--ac',a.c);
  sl.innerHTML=`<div class="sh-k">Award ${SH.i+1} of ${SH.W.length}</div><div class="sh-i"></div><div class="sh-n"></div><div class="sh-d"></div><div class="sh-w"><div class="q">?</div></div>`;
  sl.querySelector('.sh-i').textContent=a.i;sl.querySelector('.sh-n').textContent=a.n;sl.querySelector('.sh-d').textContent=a.d;
@@ -862,7 +903,8 @@ addEventListener('resize',()=>{$('gtip').style.display='none';gDraw()});
 
 /* ---------- loop ---------- */
 let lt=performance.now(),dr=0;
-function frame(now){const dt=Math.min(.25,(now-lt)/1000);lt=now;typeStreams(dt);dr+=dt;if(dr>.08){dr=0;drawStreams()}drawCf(dt);requestAnimationFrame(frame)}
+// One bad card must never stop the loop: schedule the next frame first, then draw.
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.25,(now-lt)/1000);lt=now;try{typeStreams(dt);dr+=dt;if(dr>.08){dr=0;drawStreams()}}catch(e){console.error(e)}try{drawCf(dt)}catch(e){console.error(e)}}
 requestAnimationFrame(frame);
 
 /* ---------- timer options: picked before the game starts, the same for every student ---------- */
@@ -871,20 +913,20 @@ function tmPill(r){const o=r.opts,e=$('tmPill');if(!o){e.hidden=true;return}cons
 function tmForm(){const nt=$('sNt').checked;document.querySelectorAll('#sTmL [data-t]').forEach(l=>{l.classList.toggle('dim',nt);l.querySelector('input,select').disabled=nt})}
 function tmOpts(){return{nt:$('sNt').checked,pace:+$('sPace').value,dis:$('sDis').checked,esc:$('sEsc').checked,mom:$('sMom').checked}}
 {let o={};try{o=JSON.parse(localStorage.getItem('monkeys-host-opts')||'{}')||{}}catch(e){}
- $('sNt').checked=!!o.nt;$('sPace').value=String([1,2.5,5].includes(o.pace)?o.pace:2.5);for(const[k,id]of[['dis','sDis'],['esc','sEsc'],['mom','sMom']])$(id).checked=o[k]!==false;$('sEv').checked=!!o.ev;$('sTut').checked=o.tut!==false;tmForm()}
+ $('sNt').checked=!!o.nt;$('sPace').value=String([1,2.5,5].includes(o.pace)?o.pace:2.5);for(const[k,id]of[['dis','sDis'],['esc','sEsc'],['mom','sMom']])$(id).checked=o[k]!==false;$('sEv').checked=!!o.ev;$('sTut').checked=o.tut!==false;$('sDu').checked=!!o.du;tmForm()}
 $('sNt').onchange=tmForm;
 
 /* ---------- start ---------- */
 $('sDemo').onclick=()=>{setPack($('sPack').value);startBoard(Demo())};
-$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const o=tmOpts();try{localStorage.setItem('monkeys-host-opts',JSON.stringify({...o,ev:$('sEv').checked,tut:$('sTut').checked,pack:$('sPack').value}))}catch(e){}const j=await api('host/create',{ev:$('sEv').checked&&!o.nt,tut:$('sTut').checked,pack:$('sPack').value,opts:o});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
+$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const o=tmOpts();try{localStorage.setItem('monkeys-host-opts',JSON.stringify({...o,ev:$('sEv').checked,tut:$('sTut').checked,du:$('sDu').checked,pack:$('sPack').value}))}catch(e){}const j=await api('host/create',{ev:$('sEv').checked&&!o.nt,tut:$('sTut').checked,du:$('sDu').checked,pack:$('sPack').value,opts:o});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
 $('sPack').innerHTML=Object.entries(PACKS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');setPack('geo');$('sPackL').hidden=Object.keys(PACKS).length<2;
 {let o={};try{o=JSON.parse(localStorage.getItem('monkeys-host-opts')||'{}')||{}}catch(e){}if(Object.hasOwn(PACKS,o.pack||'')){$('sPack').value=o.pack;setPack(o.pack)}
  let rc=null;try{rc=sessionStorage.getItem('monkeys-host-restarted');sessionStorage.removeItem('monkeys-host-restarted')}catch(e){}
  if(rc)$('sIntro').textContent=`Game ${rc} is closed and everyone was sent out. Pick the course and timers, then start a new game to get a new join code.`}
 if(/[?&]demo\b/.test(location.search))startBoard(Demo());
-else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sTmL').hidden=$('sTutL').hidden=false;
+else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sTmL').hidden=$('sTutL').hidden=$('sDuL').hidden=false;
   const s=JSON.parse(localStorage.getItem('monkeys-host')||'null');
-  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sTmL').hidden=$('sTutL').hidden=$('sPackL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
+  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sTmL').hidden=$('sTutL').hidden=$('sDuL').hidden=$('sPackL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
    const nb=document.createElement('button');nb.className='big alt';nb.textContent='New game';nb.onclick=async()=>{if(!confirm(`Close game ${s.code} and send everyone out?`))return;try{await api('host/cmd',{code:s.code,key:s.key,cmd:'close'})}catch(e){}localStorage.removeItem('monkeys-host');location.reload()};$('sBtns').insertBefore(nb,$('sDemo'));$('sDemo').hidden=true}catch(e){localStorage.removeItem('monkeys-host')}})
  .catch(()=>{$('sIntro').innerHTML='Real class games need the game running on a class server (a hosted copy of this site). You can still preview the teacher screen with simulated students.'});
 }

@@ -37,6 +37,7 @@ function cleanOpts(o) {
 }
 
 const NAMES = require('./names');
+const DUELS = require('./duels');
 const rooms = new Map();
 const closed = new Map(); // code -> when the teacher closed it (restart). Students still syncing get a clear message.
 const rnd = n => crypto.randomBytes(n).toString('hex');
@@ -63,6 +64,8 @@ function cleanState(s, TOPICS) {
     // runaways: esc = monkeys heading for the exit right now, stk = on strike, ovp = stampedes so far (the teacher's card alarm)
     esc: Math.round(num(s.esc, 0, 1e6)), stk: s.stk ? 1 : 0, ovp: Math.round(num(s.ovp, 0, 1e7)),
     monkeys: Math.round(num(s.monkeys, 0, 1e9)),
+    // duels: bananas on hand, typing monkeys, and the price of the next typing monkey (sets the minimum wager)
+    ban: num(s.ban, 0, 1e300), mk: Math.round(num(s.mk, 0, 1e9)), wp: num(s.wp, 0, 1e300),
     // pipeline rates (pages/s) for the throughput balance on the teacher's cards, and items bought for the Minmaxxer award
     ty: num(s.ty, 0, 1e300), fe: num(s.fe, 0, 1e300), sf: num(s.sf, 0, 1e300), buys: Math.round(num(s.buys, 0, 1e12)), buff: ['fr', 'eu', ''].includes(s.buff) ? s.buff : '',
     lv: arr(s.lv, TOPICS, v => Math.round(num(v, 0, 5))),
@@ -88,7 +91,7 @@ const score = st => (st.prob || 0) * (STAGES + 1) + st.stage + st.prog; // each 
 function roomMeta(r) {
   let ls = null;
   if (r.ls) { let answered = 0; for (const p of r.players.values()) if (p.st.ls && p.st.ls.n === r.ls.n) answered++; ls = { ...r.ls, answered }; }
-  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, tut: !!r.tut, emo: r.emo !== false, opts: r.opts || cleanOpts(), n: r.players.size, ls, now: now() };
+  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, tut: !!r.tut, du: r.du === true, emo: r.emo !== false, opts: r.opts || cleanOpts(), n: r.players.size, ls, now: now() };
 }
 function ranks(r) {
   const ps = [...r.players.values()].sort((a, b) => score(b.st) - score(a.st) || b.st.solved - a.st.solved);
@@ -104,13 +107,13 @@ const routes = {
     for (const [c, t] of closed) if (now() - t > ROOM_IDLE_MS) closed.delete(c);
     if (rooms.size >= MAX_ROOMS) return [503, { error: 'Server is full. Try again later.' }];
     const code = newCode(), key = rnd(16), pack = b && typeof b.pack === 'string' && Object.hasOwn(PACKS, b.pack) ? b.pack : 'geo';
-    rooms.set(code, { code, key, created: now(), touched: now(), locked: false, paused: false, ended: false, pack, units: null, ev: !!(b && b.ev), tut: !!(b && b.tut), opts: cleanOpts(b && b.opts), players: new Map(), banned: new Set() });
+    rooms.set(code, { code, key, created: now(), touched: now(), locked: false, paused: false, ended: false, pack, units: null, ev: !!(b && b.ev), tut: !!(b && b.tut), du: !!(b && b.du), packIds: PACKS[pack].ids, opts: cleanOpts(b && b.opts), players: new Map(), banned: new Set() });
     return { code, key, pack, opts: rooms.get(code).opts };
   },
 
   'POST /api/host/state': (b, r) => {
     r.touched = now(); const rk = ranks(r);
-    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), bal: p.bn ? p.bs / p.bn : null, em: p.em || null, st: p.st })) };
+    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), bal: p.bn ? p.bs / p.bn : null, em: p.em || null, st: p.st })), duels: DUELS.forHost(r) };
   },
 
   'POST /api/host/hist': (b, r) => {
@@ -124,6 +127,7 @@ const routes = {
       case 'lock': r.locked = !!b.on; break;
       case 'pause': r.paused = !!b.on; break;
       case 'emo': r.emo = !!b.on; break;
+      case 'duel': r.du = !!b.on; DUELS.tick(r); break; // turning duels off calls off any that are running (wagers go back)
       case 'end': r.ended = !!b.on; r.paused = false; break;
       case 'units': r.units = Array.isArray(b.units) ? [...new Set(b.units.map(u => Math.round(num(u, 1, 99))))].filter(u => packOf(r).units.includes(u)).sort((x, y) => x - y) : null; if (r.units && !r.units.length) r.units = null; r.topics = null; break;
       case 'topics': r.topics = Array.isArray(b.topics) ? packOf(r).ids.filter(id => b.topics.includes(id)) : null; if (r.topics && !r.topics.length) r.topics = null; r.units = null; break;
@@ -165,8 +169,10 @@ const routes = {
     const p = r.players.get(String(b.id));
     if (!p || p.token !== b.token) return [403, { error: r.banned.has(b.token) ? 'kicked' : 'unknown player', gone: true }];
     p.seen = r.touched = now(); p.st = cleanState(b.st, packOf(r).ids.length); record(p);
-    return { room: roomMeta(r), rank: ranks(r).get(p.id) };
+    return { room: roomMeta(r), rank: ranks(r).get(p.id), ...DUELS.forSync(r, p, b.dk) };
   },
+
+  'POST /api/duel': (b, r) => DUELS.api(b, r),
 
   'POST /api/emote': (b, r) => {
     const p = r.players.get(String(b.id));
@@ -227,4 +233,7 @@ http.createServer((req, res) => {
       Array.isArray(out) ? send(res, out[0], out[1]) : send(res, 200, out);
     } catch (e) { console.error(e); send(res, 500, { error: 'server error' }); }
   });
-}).listen(PORT, () => console.log(`Monkeys vs. Riemann on http://localhost:${PORT}  (teacher screen: /host)`));
+}).listen(PORT, () => {
+  try { DUELS.gen(); } catch (e) { console.error('Duel problems unavailable:', e.message); }
+  console.log(`Monkeys vs. Riemann on http://localhost:${PORT}  (teacher screen: /host)`);
+});

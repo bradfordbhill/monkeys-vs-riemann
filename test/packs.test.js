@@ -56,3 +56,19 @@ test('the same avatar icons everywhere', () => {
   assert.deepEqual(g.slice(0, 7), ['🐵', '🐒', '🙈', '🙉', '🙊', '🦍', '🦧'], 'monkeys keep their old numbers');
   for (const e of ['🍌', '🌴', '🧮']) assert.ok(g.includes(e), e);
 });
+
+// Missed-question headlines: Bren's rule is that every topic in every course gets its own stinging set (write one whenever a
+// course is added), and the generic jabs name the course's subject instead of assuming geometry.
+test('every topic has its own missed-question headlines', () => {
+  const head = new Function('return ' + block(idx, /const HEAD=(\{\n[\s\S]*?\});/, 'HEAD in index.html'))();
+  const subj = new Function('return ' + block(idx, /const SUBJ=(\{[^}]*\})/, 'SUBJ in index.html'))();
+  for (const [k, p] of Object.entries(game)) {
+    assert.ok(subj[k], `${k}: a subject word for the generic headlines`);
+    for (const t of p.top) {
+      const h = head[t.id];
+      assert.ok(Array.isArray(h) && h.length >= 4, `${k}/${t.id} (${t.n}) needs at least 4 headlines`);
+      for (const x of h) assert.ok(x === x.toUpperCase() || /[a-zπ²³]/.test(x), `${t.id}: headline in caps: ${x}`);
+    }
+  }
+  assert.doesNotMatch(block(idx, /(const SKIPH=[^\n]*)/, 'SKIPH'), /GEOMETRY|TRIANGLE/, 'skip headlines fit every course');
+});
