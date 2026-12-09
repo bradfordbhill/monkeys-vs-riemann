@@ -8,7 +8,7 @@ const h = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
 const grab = re => { const m = h.match(re); assert.ok(m, 'missing ' + re); return m[0]; };
 const code = [/const ri=\(a,b\)=>[^\n]*/, /const nm=n=>[^\n]*/, /const gcd=[^\n]*/, /function sqf[^\n]*/, /function ex\(c[^\n]*/, /const r1=[^\n]*/,
   /const chq=[^\n]*/, /function parse\(s\)[^\n]*/, /\/\* -{10} Pre-Calculus Readiness pack[\s\S]*?\/\* -{10} end of extra packs -{10} \*\//].map(grab).join('\n');
-const G = new Function(code + ';return {PCR_TOP,FACT_TOP,PALG_TOP,parse,sqf,gcd}')();
+const G = new Function(code + ';return {PCR_TOP,FACT_TOP,PALG_TOP,VC_TOP,parse,sqf,gcd}')();
 
 /* ---- a tiny evaluator over complex numbers for the game's plain-text math ---- */
 const C = (re, im = 0) => ({ re, im });
@@ -100,3 +100,51 @@ for (const [pack, TOP] of [['pcr', G.PCR_TOP], ['facts', G.FACT_TOP], ['palg', G
     assert.ok(qs.size > 40, `${tp.id}: only ${qs.size} different problems`);
     assert.ok(checked / n > 0.5, `${tp.id}: only ${checked} of ${n} problems could be checked`);
   });
+
+/* ---- Vector Calculus: every question is multiple choice. The sign questions are re-derived numerically from the question's own
+   text (field, function, point, region, orientation), so a mismatch between what is shown and the answer key fails. ---- */
+const jsx = t => t.replace(/−/g, '-').replace(/²/g, '**2').replace(/³/g, '**3').replace(/⁴/g, '**4').replace(/([xyz])\*\*(\d)/g, '($1**$2)').replace(/e\^y/g, 'Math.exp(y)').replace(/sin x/g, 'Math.sin(x)')
+  .replace(/(\d)([xyz(M])/g, '$1*$2').replace(/([xyz)])([xyz(M])/g, '$1*$2').replace(/([xyz]) ([xyz])/g, '$1*$2');
+const fn = t => { const f = new Function('x', 'y', 'z', 'return ' + jsx(t)); f(0.3, 0.2, 0.1); return f; };
+const vecOf = q => q.match(/F = ⟨([^⟩]*)⟩/)[1].split(', ').map(fn);
+const fOf = q => fn(q.match(/f\(x, y\) = (.*?)(\.| has)/)[1]);
+const ptOf = q => q.match(/[Aa]t \((−?\d+), (−?\d+)\)/).slice(1, 3).map(v => +v.replace('−', '-'));
+const H = 1e-4, dx = (f, x, y, z = 0) => (f(x + H, y, z) - f(x - H, y, z)) / (2 * H), dy = (f, x, y, z = 0) => (f(x, y + H, z) - f(x, y - H, z)) / (2 * H);
+const sgnW = v => Math.abs(v) < 1e-2 ? 'Zero' : v > 0 ? 'Positive' : 'Negative';
+const REG = { 'the unit disk x² + y² ≤ 1': (x, y) => x * x + y * y <= 1, 'the square −1 ≤ x ≤ 1, −1 ≤ y ≤ 1': () => true,
+  'the upper half-disk x² + y² ≤ 1, y ≥ 0': (x, y) => x * x + y * y <= 1 && y >= 0, 'the right half-disk x² + y² ≤ 1, x ≥ 0': (x, y) => x * x + y * y <= 1 && x >= 0,
+  'the square 0 ≤ x ≤ 1, 0 ≤ y ≤ 1': (x, y) => x >= 0 && y >= 0 };
+function vcSign(p) {
+  const q = p.q, sp = p.sp;
+  if (sp.lin) { const [P, Q] = vecOf(q), x = .37, y = -.61; return /curl/.test(q) ? dx(Q, x, y) - dy(P, x, y) : dx(P, x, y) + dy(Q, x, y); }
+  if (sp.f) { const f = fOf(q), [x, y] = ptOf(q), m = q.match(/∂f\/∂([xy])/), u = m ? (m[1] === 'x' ? [1, 0] : [0, 1]) : q.match(/direction ⟨(−?1|0), (−?1|0)⟩/).slice(1, 3).map(v => +v.replace('−', '-'));
+    return dx(f, x, y) * u[0] + dy(f, x, y) * u[1]; }
+  if (sp.dA !== undefined) { const g = fn(q.match(/∬_R (.*?) dA/)[1]), R = REG[q.match(/where R is (.*)\?$/)[1]]; let s = 0; const n = 400, h = 2 / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = -1 + (i + .5) * h, y = -1 + (j + .5) * h; if (R(x, y)) s += g(x, y, 0) * h * h; } return s; }
+  if (sp.circ) { const [P, Q] = vecOf(q), cw = /clockwise\?/.test(q) && !/counterclockwise/.test(q); let s = 0; const n = 2000;
+    for (let i = 0; i < n; i++) { const t = (i + .5) / n * 2 * Math.PI, x = Math.cos(t), y = Math.sin(t); s += (P(x, y, 0) * -y + Q(x, y, 0) * x) * 2 * Math.PI / n; } return cw ? -s : s; }
+  if (sp.flux) { const [P, Q, Rr] = vecOf(q); let s = 0; const n = 200;
+    for (let i = 0; i < n; i++) for (let j = 0; j < 2 * n; j++) { const ph = (i + .5) / n * Math.PI, th = (j + .5) / (2 * n) * 2 * Math.PI, x = Math.sin(ph) * Math.cos(th), y = Math.sin(ph) * Math.sin(th), z = Math.cos(ph);
+      s += (P(x, y, z) * x + Q(x, y, z) * y + Rr(x, y, z) * z) * Math.sin(ph) * (Math.PI / n) * (Math.PI / n); } return /inward/.test(q) ? -s : s; }
+  return null;
+}
+for (const tp of G.VC_TOP) test(`vc · ${tp.n}`, () => {
+  let n = 0, signs = 0; const qs = new Set();
+  for (let t = 1; t <= 4; t++) for (let k = 0; k < 600; k++) {
+    const p = tp.f(t), tag = `${tp.id} ★${t} "${p.q}"`; n++; qs.add(p.q);
+    assert.ok(p.ch && p.ch.length >= 3 && p.ch.length <= 4, tag + ': needs 3 or 4 choices');
+    assert.equal(new Set(p.ch).size, p.ch.length, tag + ': repeated choice');
+    assert.ok(Number.isInteger(p.a) && p.ch[p.a] !== undefined, tag + ': bad answer index');
+    assert.ok(p.ex && typeof p.ex === 'string', tag + ' has no explanation');
+    assert.ok(!/(?<!or |is )undefined|NaN|Infinity|\+ −|− −|\+ -|-\d|(^|[^\d.])1[xyz]|(^|[^\d.])0[xyz]|\$\{/.test(p.q + ' ' + p.ch.join(' ') + ' ' + p.ex), `${tag}: malformed text ${p.ch.join(' | ')} / ${p.ex}`);
+    if (p.sp && p.sp.crit) { const f = fOf(p.q), e = 1e-3, fxx = (f(e, 0) - 2 * f(0, 0) + f(-e, 0)) / e / e, fyy = (f(0, e) - 2 * f(0, 0) + f(0, -e)) / e / e,
+        fxy = (f(e, e) - f(e, -e) - f(-e, e) + f(-e, -e)) / 4 / e / e, D = fxx * fyy - fxy * fxy;
+      assert.ok(Math.abs(dx(f, 0, 0)) < 1e-6 && Math.abs(dy(f, 0, 0)) < 1e-6, tag + ': origin is not critical');
+      assert.equal(p.ch[p.a], D < 0 ? 'Saddle point' : fxx > 0 ? 'Local minimum' : 'Local maximum', tag); signs++; continue; }
+    if (p.sp) { const v = vcSign(p); assert.deepEqual([...p.ch].sort(), ['Negative', 'Positive', 'Zero'], tag);
+      assert.ok(Math.abs(v) < 1e-2 || Math.abs(v) > 0.05, `${tag}: value ${v} too close to zero to call`);
+      assert.equal(p.ch[p.a], sgnW(v), `${tag}: numeric value ${v}`); signs++; }
+  }
+  assert.ok(qs.size >= 14, `${tp.id}: only ${qs.size} different problems`);
+  if (/vcfield|vcderiv|vcint/.test(tp.id)) assert.equal(signs, n, `${tp.id}: only ${signs} of ${n} sign questions checked`);
+});

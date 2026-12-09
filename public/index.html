@@ -324,6 +324,7 @@ h2{font:700 15px Silkscreen,monospace;color:var(--ban);margin:4px 0 10px}
 .mrow{padding:12px 6px;gap:6px 10px}.mrow .pk{font-size:13.5px;line-height:1.45}.mrow .cd{font-size:13px}.mrow .lv{font-size:13px}
 .units{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .uchip{padding:0 8px;font-size:13px}
+.units.named{display:flex;flex-wrap:wrap}.units.named .uchip{white-space:nowrap;padding:0 12px}
 .req{font-size:14px;grid-template-columns:7em minmax(0,1fr) auto}.req span:last-child{font-size:13px}
 .lem{padding:12px 0}
 .lem.fut{opacity:1}.lem.fut .nm{color:#b8c9be}.lem.fut .sm{color:var(--dim)}
@@ -1245,6 +1246,121 @@ const PALG_TOP=[
  {id:'padd',u:2,c:'÷',n:'Dividing decimals',f:paDd,pk:'Divisors are made whole before anything else.'},
  {id:'pasq',u:3,c:'√',n:'Square roots',f:paSq,pk:'√0.25 is 0.5, not 0.05. Every time.'},
  {id:'parad',u:3,c:'a√b',n:'Simplifying radicals',f:paRad,pk:'Perfect squares are pulled out on sight.'}];
+/* ---------- Vector Calculus pack: concepts, vocabulary and sign gut-checks, no long calculations ----------
+ Everything is multiple choice. The sign questions (is this derivative or integral positive, negative or zero?) are answered by
+ symmetry or a quick look at the integrand; each carries a machine-readable spec (P.sp) that test/problems.test.js checks
+ numerically. Banks are shuffled; generated items vary the field, function, region and orientation. */
+const SGN=['Positive','Negative','Zero'],sgnOf=v=>Math.abs(v)<1e-9?'Zero':v>0?'Positive':'Negative';
+const sgq=(q,v,exs,sp,h)=>{const r=sgnOf(v),o=chq(q,r,SGN.filter(x=>x!==r),exs);o.sp=sp;if(h)o.h=1;return o};
+const bankQ=(B,h)=>{const[q,r,...w]=pick(B);const o=chq(q,r,w.slice(0,3),'');const r2=/^(Green|Stokes)/.test(r)?r:r[0].toLowerCase()+r.slice(1);o.ex=/…$/.test(q)?q.replace('…',' '+r2+'.'):/___/.test(q)?q.replace('___',r2):/= \?$/.test(q)?q.replace('?',r2)+'.':`${r}.`;if(h)o.h=1;return o};
+const ps=(x,y)=>`${nm(x)} ${y<0?'−':'+'} ${Math.abs(y)}`,vt=(c,s)=>c===0?'':(c<0?' − ':' + ')+(Math.abs(c)===1?'':Math.abs(c))+s,vlt=(a,b)=>{const s=(vt(a,'x')+vt(b,'y')).trim().replace(/^\+ /,'').replace(/^− /,'−');return s||'0'};
+
+/* vocabulary: definition → word, and word → definition */
+const VOC=[['Gradient','the vector of partial derivatives of a scalar function, pointing in the direction of fastest increase'],
+ ['Divergence','a scalar measuring how much a vector field spreads out from (or flows into) a point'],
+ ['Curl','a vector measuring how much a vector field rotates around a point, and about which axis'],
+ ['Vector field','a rule that assigns a vector to every point'],['Scalar field','a rule that assigns a number to every point'],
+ ['Level curve','the set of points where f(x, y) equals a constant'],['Directional derivative','the rate of change of f in the direction of a unit vector u'],
+ ['Conservative field','a field equal to the gradient of some potential function'],['Potential function','a scalar f with ∇f = F'],
+ ['Flux','the amount of a field flowing through a surface'],['Circulation','the line integral of a field around a closed curve'],
+ ['Line integral','an integral of a function or field along a curve'],['Surface integral','an integral of a function or field over a surface'],
+ ['Jacobian','the determinant that scales area or volume when you change variables'],['Parametrization','a description of a curve or surface by a function of one or two parameters'],
+ ['Normal vector','a vector perpendicular to a surface or curve'],['Simply connected region','a region where every closed loop can shrink to a point without leaving it'],
+ ['Incompressible field','a field with zero divergence everywhere'],['Irrotational field','a field with zero curl everywhere'],
+ ['Saddle point','a critical point that is neither a local max nor a local min'],['Critical point','a point where the gradient is zero or undefined'],
+ ['Laplacian','the divergence of the gradient, ∇ · ∇f'],['Path independence','the line integral depends only on the endpoints, not the route'],
+ ['Orientation','a choice of direction along a curve, or of normal on a surface']];
+function vcVoc(){const i=ri(0,VOC.length-1),[w,d]=VOC[i],o=VOC.filter((_,j)=>j!==i).sort(()=>Math.random()-.5).slice(0,3);
+ if(Math.random()<.5){const r=chq(`Which term means: ${d}?`,w,o.map(x=>x[0]),`${w}: ${d}.`);return r}
+ return chq(`${w} means…`,cap(d),o.map(x=>cap(x[1])),`${w}: ${d}.`)}
+
+/* operators: what kind of object comes out, which combinations make sense, and the identities */
+const OPS=[['If f is a scalar field, ∇f is a…','Vector field','Scalar field','Single number','Undefined'],
+ ['If F is a vector field, ∇ · F is a…','Scalar field','Vector field','Single number','Undefined'],
+ ['If F is a vector field in 3D, ∇ × F is a…','Vector field','Scalar field','Single number','Undefined'],
+ ['If f is a scalar field, ∇ · f is…','Undefined','A scalar field','A vector field','Zero'],
+ ['If f is a scalar field, ∇ × f is…','Undefined','A scalar field','A vector field','Zero'],
+ ['∇ × (∇f) = ?','The zero vector','∇²f','Undefined','It depends on f'],
+ ['∇ · (∇ × F) = ?','0','∇²F','Undefined','It depends on F'],
+ ['∇ · (∇f) is called…','The Laplacian of f','The curl of f','The Jacobian of f','The flux of f'],
+ ['∇(∇ · F) is a…','Vector field','Scalar field','Single number','Undefined'],
+ ['∇ × (∇ · F) is…','Undefined','The zero vector','A scalar field','A vector field'],
+ ['∫_C F · dr is a…','Single number','Vector','Vector field','Scalar field'],
+ ['The gradient ∇f points in the direction of…','Fastest increase of f','Fastest decrease of f','The level curve','The origin'],
+ ['The largest directional derivative of f at a point equals…','|∇f|','0','∇f · ∇f','1'],
+ ['At a point, ∇f is ___ to the level curve of f through that point.','Perpendicular','Tangent','Parallel','Unrelated'],
+ ['The directional derivative of f along a level curve is…','0','|∇f|','Negative','Undefined'],
+ ['∂f/∂x measures how fast f changes when…','x changes and y is held fixed','both x and y change','y changes and x is held fixed','f is held fixed'],
+ ['In polar coordinates, dA = ?','r dr dθ','dr dθ','r² dr dθ','θ dr dθ'],
+ ['In cylindrical coordinates, dV = ?','r dr dθ dz','dr dθ dz','r² dr dθ dz','ρ² sin φ dρ dφ dθ'],
+ ['In spherical coordinates, dV = ?','ρ² sin φ dρ dφ dθ','ρ dρ dφ dθ','ρ² dρ dφ dθ','r dr dθ dz'],
+ ['If F = ∇f, then ∫_C F · dr from A to B = ?','f(B) − f(A)','f(A) − f(B)','0','|B − A|'],
+ ['A field whose curl is zero everywhere in all of 3D space is…','Conservative','Incompressible','Constant','Zero'],
+ ['A field with ∇ · F = 0 everywhere is called…','Incompressible','Irrotational','Conservative','Constant']];
+const vcOps=()=>bankQ(OPS);
+
+/* divergence and curl signs of linear fields F = ⟨ax + by, cx + dy⟩, and the named classics */
+function vcField(t){const k=ri(0,t<2?1:3);
+ if(k===0){/* a classic picture */const C=[['⟨x, y⟩ (pointing away from the origin)',[1,0,0,1]],['⟨−x, −y⟩ (pointing toward the origin)',[-1,0,0,-1]],['⟨−y, x⟩ (spinning counterclockwise)',[0,-1,1,0]],['⟨y, −x⟩ (spinning clockwise)',[0,1,-1,0]],['⟨y, 0⟩ (a shear flow)',[0,1,0,0]],['⟨1, 2⟩ (a constant field)',[0,0,0,0]]],[s,L]=pick(C),cu=Math.random()<.5;
+  const v=cu?L[2]-L[1]:L[0]+L[3];return sgq(`For F = ${s}, is ${cu?'the curl (k-component of ∇ × F)':'∇ · F'} positive, negative or zero?`,v,cu?`curl = ∂Q/∂x − ∂P/∂y = ${ps(L[2],-L[1])} = ${nm(L[2]-L[1])}.`:`∇ · F = ∂P/∂x + ∂Q/∂y = ${ps(L[0],L[3])} = ${nm(L[0]+L[3])}.`,{lin:L,ask:cu?'curl':'div'})}
+ let a,b,c,d;do{a=ri(-3,3);b=ri(-3,3);c=ri(-3,3);d=ri(-3,3)}while(!a&&!b||!c&&!d);const cu=k>=2&&Math.random()<.6,v=cu?c-b:a+d;
+ return sgq(`F = ⟨${vlt(a,b)}, ${vlt(c,d)}⟩. Is ${cu?'curl F (the k-component)':'∇ · F'} positive, negative or zero?`,v,cu?`curl = ∂Q/∂x − ∂P/∂y = ${ps(c,-b)} = ${nm(c-b)}.`:`∇ · F = ∂P/∂x + ∂Q/∂y = ${ps(a,d)} = ${nm(a+d)}.`,{lin:[a,b,c,d],ask:cu?'curl':'div'})}
+
+/* derivative signs: partials and directional derivatives of a quadratic at a point; classifying a critical point */
+const l3=(a,b,c)=>{const s=(vt(a,'x')+vt(b,'y')+(c?(c<0?' − ':' + ')+Math.abs(c):'')).trim().replace(/^\+ /,'').replace(/^− /,'−');return s||'0'},vcx=(a,v)=>a===0?'0':a===1?v:a===-1?'−'+v:nm(a)+v;
+const fq2=(A,B,C,D,E)=>{const s=[[A,'x²'],[B,'y²'],[C,'xy'],[D,'x'],[E,'y']].map(([c,m])=>vt(c,m)).join('').trim().replace(/^\+ /,'').replace(/^− /,'−');return s||'0'};
+function vcDeriv(t){const k=ri(0,t<2?0:t<3?1:2);
+ if(k===2){/* critical point at the origin of Ax² + Cxy + By² */let A,B,C,D_;do{A=ri(-3,3);B=ri(-3,3);C=ri(-3,3);D_=4*A*B-C*C}while(!D_);
+  const r=D_<0?'Saddle point':A>0?'Local minimum':'Local maximum',o=chq(`f(x, y) = ${fq2(A,B,C,0,0)} has a critical point at the origin. It is a…`,r,['Saddle point','Local minimum','Local maximum','Not enough information'].filter(x=>x!==r).slice(0,3),`f_xx = ${nm(2*A)}, f_yy = ${nm(2*B)}, f_xy = ${nm(C)}, so D = f_xx·f_yy − f_xy² = ${nm(D_)}. ${D_<0?'D < 0: saddle.':`D > 0 and f_xx ${A>0?'> 0: minimum.':'< 0: maximum.'}`}`);o.sp={crit:[A,B,C],r};return o}
+ let A,B,C,D,E,p,q,fx,fy;do{A=ri(-2,2);B=ri(-2,2);C=ri(-2,2);D=ri(-3,3);E=ri(-3,3);p=ri(-2,2);q=ri(-2,2);fx=2*A*p+C*q+D;fy=2*B*q+C*p+E}while(!A&&!B&&!C||(!fx&&!fy&&Math.random()<.7));
+ const f=fq2(A,B,C,D,E),at=`(${nm(p)}, ${nm(q)})`;
+ if(k===0){const wx=Math.random()<.5,v=wx?fx:fy;return sgq(`f(x, y) = ${f}. Is ∂f/∂${wx?'x':'y'} at ${at} positive, negative or zero?`,v,`∂f/∂${wx?'x':'y'} = ${wx?l3(2*A,C,D):l3(C,2*B,E)}, which is ${nm(v)} at ${at}.`,{f:[A,B,C,D,E],pt:[p,q],u:wx?[1,0]:[0,1]})}
+ const U=pick([[[1,0],'⟨1, 0⟩'],[[0,1],'⟨0, 1⟩'],[[-1,0],'⟨−1, 0⟩'],[[0,-1],'⟨0, −1⟩'],[[1,1],'⟨1, 1⟩/√2'],[[1,-1],'⟨1, −1⟩/√2'],[[-1,1],'⟨−1, 1⟩/√2']]),v=fx*U[0][0]+fy*U[0][1];
+ return sgq(`f(x, y) = ${f}. At ${at}, is the directional derivative in the direction ${U[1]} positive, negative or zero?`,v,`∇f(${nm(p)}, ${nm(q)}) = ⟨${nm(fx)}, ${nm(fy)}⟩, and its dot product with ${U[1]} has the sign of ${nm(v)}.`,{f:[A,B,C,D,E],pt:[p,q],u:U[0]},t>3)}
+
+/* integral signs by symmetry: double integrals over symmetric regions, circulation and flux */
+const RG=[{s:'the unit disk x² + y² ≤ 1',in:(x,y)=>x*x+y*y<=1,sx:1,sy:1},{s:'the square −1 ≤ x ≤ 1, −1 ≤ y ≤ 1',in:()=>true,sx:1,sy:1},
+ {s:'the upper half-disk x² + y² ≤ 1, y ≥ 0',in:(x,y)=>x*x+y*y<=1&&y>=0,sx:1,sy:0},{s:'the right half-disk x² + y² ≤ 1, x ≥ 0',in:(x,y)=>x*x+y*y<=1&&x>=0,sx:0,sy:1},
+ {s:'the square 0 ≤ x ≤ 1, 0 ≤ y ≤ 1',in:(x,y)=>x>=0&&y>=0,sx:0,sy:0}];
+const IG=[['x',(x,y)=>x],['y',(x,y)=>y],['xy',(x,y)=>x*y],['x²',(x,y)=>x*x],['x³',(x,y)=>x**3],['y³',(x,y)=>y**3],['x²y',(x,y)=>x*x*y],['xy²',(x,y)=>x*y*y],
+ ['x + 2',(x,y)=>x+2],['y − 3',(x,y)=>y-3],['−(x² + y²)',(x,y)=>-(x*x+y*y)],['x²y²',(x,y)=>x*x*y*y],['sin x',(x,y)=>Math.sin(x)],['x⁴ − 5',(x,y)=>x**4-5],['e^y',(x,y)=>Math.exp(y)],['xy³',(x,y)=>x*y**3]];
+function dbl(g,R,n=120){let s=0;const h=2/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=-1+(i+.5)*h,y=-1+(j+.5)*h;if(R.in(x,y))s+=g(x,y)*h*h}return s}
+function vcInt(t){const k=ri(0,t<2?0:t<3?1:2);
+ if(k===0){for(let tries=0;tries<200;tries++){const R=pick(RG),[gs,g]=pick(IG),oddX=Math.abs(g(.37,.21)+g(-.37,.21))<1e-12&&Math.abs(g(.8,-.5)+g(-.8,-.5))<1e-12,oddY=Math.abs(g(.37,.21)+g(.37,-.21))<1e-12&&Math.abs(g(-.6,.7)+g(-.6,-.7))<1e-12;
+   let why='';if(oddX&&R.sx)why=`${gs} is odd in x and the region is symmetric about the y-axis, so the left and right halves cancel.`;else if(oddY&&R.sy)why=`${gs} is odd in y and the region is symmetric about the x-axis, so the top and bottom halves cancel.`;
+   else{let pos=0,neg=0;for(let i=0;i<400;i++){const x=Math.random()*2-1,y=Math.random()*2-1;if(!R.in(x,y))continue;const v=g(x,y);if(v>1e-12)pos++;else if(v<-1e-12)neg++}if(pos&&neg)continue;why=pos?`${gs} is never negative on the region (and positive on most of it).`:`${gs} is never positive on the region (and negative on most of it).`}
+   const v=why.includes('cancel')?0:dbl(g,R,60);return sgq(`Without integrating: is ∬_R ${gs} dA positive, negative or zero, where R is ${R.s}?`,v,why,{dA:gs,R:RG.indexOf(R)})}
+  return sgq('Without integrating: is ∬_R x² dA positive, negative or zero, where R is the unit disk x² + y² ≤ 1?',1,'x² is never negative on the region (and positive on most of it).',{dA:'x²',R:0})}
+ if(k===1){/* circulation of a linear field around the unit circle, either way round */let a,b,c,d;do{a=ri(-2,2);b=ri(-3,3);c=ri(-3,3);d=ri(-2,2)}while(c===b&&Math.random()<.6);const ccw=Math.random()<.5,v=(c-b)*Math.PI*(ccw?1:-1);
+  return sgq(`F = ⟨${vlt(a,b)}, ${vlt(c,d)}⟩. Is the circulation ∮_C F · dr positive, negative or zero, where C is the unit circle traversed ${ccw?'counterclockwise':'clockwise'}?`,v,`By Green's theorem, the counterclockwise circulation is ∬ (∂Q/∂x − ∂P/∂y) dA = (${ps(c,-b)})π = ${c-b===1?'':c-b===-1?'−':nm(c-b)}π${ccw?'':', and clockwise flips the sign'}.`,{circ:[a,b,c,d],ccw})}
+ /* outward or inward flux of ⟨ax, by, cz⟩ through the unit sphere */let a,b,c;do{a=ri(-3,3);b=ri(-3,3);c=ri(-3,3)}while(!a&&!b&&!c);const out=Math.random()<.6,v=(a+b+c)*(out?1:-1);
+ return sgq(`F = ⟨${vcx(a,'x')}, ${vcx(b,'y')}, ${vcx(c,'z')}⟩. Is the ${out?'outward':'inward'} flux of F through the unit sphere positive, negative or zero?`,v,`By the divergence theorem, the outward flux is ∭ ∇ · F dV = (${nm(a)}${sg(b)}${sg(c)})·(4π/3)${out?'':', and inward flips the sign'}.`,{flux:[a,b,c],out},t>3)}
+
+/* the big theorems: which one, and what it trades for what */
+const THM=[['∮_C F · dr = ∬_D (∂Q/∂x − ∂P/∂y) dA','Green\'s theorem','Stokes\' theorem','The divergence theorem','The fundamental theorem for line integrals'],
+ ['∯_S F · n dS = ∭_E (∇ · F) dV','The divergence theorem','Stokes\' theorem','Green\'s theorem','The fundamental theorem for line integrals'],
+ ['∮_C F · dr = ∬_S (∇ × F) · n dS','Stokes\' theorem','The divergence theorem','Green\'s theorem','The fundamental theorem for line integrals'],
+ ['∫_C ∇f · dr = f(end) − f(start)','The fundamental theorem for line integrals','Green\'s theorem','Stokes\' theorem','The divergence theorem']];
+const THM2=[['The divergence theorem trades a flux through a closed surface for…','A triple integral of the divergence','A line integral around its edge','A double integral of the curl','Nothing: it only works in 2D'],
+ ['Stokes\' theorem trades a circulation around a closed curve for…','The flux of the curl through a surface it bounds','A triple integral of the divergence','The value of a potential at the endpoints','The length of the curve'],
+ ['Green\'s theorem works for…','A closed curve in the plane and the region inside it','Any curve in 3D','A closed surface in 3D','Only circles'],
+ ['If ∇ · F = 0 everywhere inside a closed surface S, the net outward flux through S is…','Zero','Positive','Negative','Undefined'],
+ ['The flux of ∇ × F through a closed surface (like a sphere) is always…','Zero','Positive','Negative','Equal to the surface area'],
+ ['If F is conservative, ∮_C F · dr around any closed curve is…','Zero','Positive','Negative','Equal to the area inside C'],
+ ['The area of a region D can be found from a line integral using…','Green\'s theorem','The divergence theorem','The chain rule','The Jacobian alone'],
+ ['A field is conservative on a simply connected region exactly when…','Its curl is zero there','Its divergence is zero there','It is constant','It has no critical points'],
+ ['In Green\'s theorem, C must be traversed…','Counterclockwise (region on the left)','Clockwise','Either way: it doesn\'t matter','From left to right'],
+ ['In the divergence theorem, the normal n points…','Outward','Inward','Toward the origin','Upward']];
+function vcThm(){if(Math.random()<.4){const[e,r,...w]=pick(THM);return chq(`Which theorem is this? ${e}`,r,w,`That's ${r.replace(/^The /,'the ')}.`)}return bankQ(THM2)}
+
+const VC_TOP=[
+ {id:'vcvoc',u:1,c:'words',n:'Vocabulary',f:vcVoc,pk:'Monkeys stop calling the curl "the swirly one".'},
+ {id:'vcops',u:1,c:'∇',n:'Operators and identities',f:vcOps,pk:'Nobody takes the curl of a scalar ever again.'},
+ {id:'vcfield',u:2,c:'∇·, ∇×',n:'Divergence and curl signs',f:vcField,pk:'Sources, sinks and whirlpools spotted on sight.'},
+ {id:'vcderiv',u:2,c:'∂',n:'Derivative signs',f:vcDeriv,pk:'Uphill and downhill, read straight off the gradient.'},
+ {id:'vcint',u:3,c:'∬ ∮ ∯',n:'Integral sign gut-checks',f:vcInt,pk:'Symmetry does the integral. The monkeys just point.'},
+ {id:'vcthm',u:3,c:'Green, Stokes',n:'The big theorems',f:vcThm,pk:'Green, Stokes and Gauss, all on speaking terms.'}];
+
 /* ---------- end of extra packs ---------- */
 const GEO_TOP=[
  {id:'ang',u:1,c:'1B–1D',n:'Angles and transformations',f:t=>mixG(t,gAng,t=>Math.random()<.45?yAng(t)||xAng(t):xAng(t),.55),pk:'Monkeys stop typing angles bigger than 360°.'},
@@ -1269,7 +1385,8 @@ const PACKS={
  geo:{n:'Honors Geometry',units:{1:'Constructions and rigid transformations',2:'Congruence',3:'Similarity',4:'Right triangle trigonometry',5:'Solid geometry',6:'Coordinate geometry',7:'Circles'},def:[1,2,3],top:GEO_TOP},
  pcr:{n:'Pre-Calculus Readiness',units:{1:'Review: real numbers and exponents (0.1–0.2)',2:'PR.1 Polynomials (0.3)',3:'PR.2 Factoring completely (0.4)',4:'PR.3 Rational expressions (0.5)',5:'PR.4 Radicals and rational exponents (0.6–0.7)',6:'PR.5 Complex numbers (0.8)'},ul:{1:'0.1–0.2',2:'PR.1',3:'PR.2',4:'PR.3',5:'PR.4',6:'PR.5'},def:[1,2,3,4,5,6],top:PCR_TOP},
  facts:{n:'Basic Math Facts',units:{1:'Adding and subtracting',2:'Multiplying and dividing',3:'Integers (negative numbers)',4:'Order of operations'},def:[1,2],top:FACT_TOP},
- palg:{n:'Pre-Algebra',units:{1:'Fractions and percents',2:'Decimals',3:'Square roots and radicals'},ul:{1:'Fractions',2:'Decimals',3:'Radicals'},def:[1,2,3],top:PALG_TOP}};
+ palg:{n:'Pre-Algebra',units:{1:'Fractions and percents',2:'Decimals',3:'Square roots and radicals'},ul:{1:'Fractions',2:'Decimals',3:'Radicals'},def:[1,2,3],top:PALG_TOP},
+ vc:{n:'Vector Calculus',units:{1:'Vocabulary and operators',2:'Derivatives and fields',3:'Integrals and theorems'},ul:{1:'Vocab',2:'Derivatives',3:'Integrals'},def:[1,2,3],top:VC_TOP}};
 const ALLTOP=Object.values(PACKS).flatMap(p=>p.top),topOf=id=>ALLTOP.find(t=>t.id===id);
 let TOP=PACKS.geo.top,UNITS=PACKS.geo.units;
 const seeded=(seed,f)=>{const r0=Math.random;let a=seed>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=r0}};
@@ -1893,7 +2010,7 @@ function usePack(id){if(!PACKS[id]||id===S.pack)return false;S.pack=id;TOP=PACKS
  if(S.cor&&!TOP.some(t=>t.id===S.cor.id))S.cor=null;if(S.focus!=='mix'&&!TOP.some(t=>t.id===S.focus))S.focus='mix';S.recent=[];save();return true}
 function renderMast(){
  {const ks=Object.keys(PACKS);$('packBox').hidden=ks.length<2;if(ks.length>1)$('packs').innerHTML=ks.map(k=>`<button class="uchip${S.pack===k?' on':''}" data-p="${k}" aria-pressed="${S.pack===k}">${PACKS[k].n}</button>`).join('')}
- $('units').innerHTML=Object.entries(UNITS).map(([u,n])=>`<button class="uchip${S.units.includes(+u)?' on':''}" data-u="${u}" aria-pressed="${S.units.includes(+u)}" title="${n}">${(PACKS[S.pack].ul||{})[u]||'Unit '+u}</button>`).join('');
+ $('units').classList.toggle('named',!!PACKS[S.pack].ul);$('units').innerHTML=Object.entries(UNITS).map(([u,n])=>`<button class="uchip${S.units.includes(+u)?' on':''}" data-u="${u}" aria-pressed="${S.units.includes(+u)}" title="${n}">${(PACKS[S.pack].ul||{})[u]||'Unit '+u}</button>`).join('');
  $('mast').innerHTML=`<button class="mrow${S.focus==='mix'?' on':''}" data-f="mix"><span>Mixed practice (active units)</span><span class="lv">${enL()} / ${5*enT().length}</span><span class="pk">Weighted toward your weakest active topics${S.prob>0?' and any due for review':''}.${era2()?' Full Insight credit; a single topic earns half.':''}</span></button>`+TOP.map(t=>{const l=lvl(t.id),x=S.xp[t.id]||0,lo=l?LV[l-1]:0,hi=LV[Math.min(l,4)],pc=l>=5?100:Math.round((x-lo)/(hi-lo)*100);
  return`<button class="mrow${S.focus===t.id?' on':''}${enT().includes(t)?'':' off'}" data-f="${t.id}"><span>${t.n} <span class="cd">${t.c}</span>${due(t.id)&&enT().includes(t)?' <span class="due">⏰ review due</span>':''}</span><span class="lv">${LVN[l]}</span><div class="bar m"><i style="width:${pc}%"></i></div><span class="pk">${l>=5?'Perk: '+t.pk:`${x} xp · next level at ${hi}. Harder stars give more xp.`}</span></button>`}).join('');
 }
