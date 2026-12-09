@@ -241,7 +241,14 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 @media(prefers-reduced-motion:reduce){.mesay{animation:none}}
 .hrow{display:contents}.hrow>.clsb,.hrow>.mute{order:1}
 @media(max-width:799px){.hud:has(.me:not([hidden])){flex-wrap:wrap;row-gap:6px}.hud:has(.me:not([hidden])) .hrow{display:flex;align-items:center;gap:inherit;flex:1 1 100%;min-width:0}.me{flex:1 1 100%;max-width:none;justify-content:center;font-size:18px;min-height:40px;margin-bottom:-2px}.me .avt{font-size:20px}}
-.avt{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;border:2px solid #000;line-height:1;vertical-align:middle}.avt.avbig{font-size:40px}
+.avt{position:relative;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;border:2px solid #000;line-height:1;vertical-align:middle}
+.avt .hat{position:absolute;left:50%;top:-.62em;font-size:.82em;transform:translateX(-50%) rotate(-14deg);pointer-events:none;filter:drop-shadow(0 1px 0 #000)}
+.men{display:flex;flex-direction:column;min-width:0;line-height:1.05}.men small{font:700 11px 'Departure Mono',monospace;color:var(--ban);overflow:hidden;text-overflow:ellipsis}
+.flp{display:flex;align-items:center;gap:14px;margin:16px 0 4px;padding:10px 12px;border:2px solid #000;border-radius:10px;background:#13221b;color:var(--chalk)}.flp .avbig{margin-top:14px}.flp span{display:grid;gap:2px}.flp b{font-size:20px}.flp small{font:700 14px 'Departure Mono',monospace;color:var(--ban)}
+.flh{margin:12px 0 4px;font:700 14px 'Departure Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.flg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.flg button{display:grid;justify-items:start;gap:2px;min-height:52px;padding:7px 10px;border:2px solid #000;border-radius:8px;background:#fffbea;color:#1b1200;font:700 14px/1.15 system-ui,sans-serif;text-align:left;box-shadow:0 3px 0 #000}
+.flg.hats button{justify-items:center;text-align:center}.flg i{font-style:normal;font-size:28px;line-height:1}.flg small{font:700 11px 'Departure Mono',monospace;color:#6b5a2a}
+.flg button[aria-pressed=true]{background:var(--ban);outline:3px solid #000;outline-offset:-5px}.flg button:disabled{opacity:.5;background:#d8d2bd;box-shadow:none;cursor:not-allowed}.flg button:disabled i{filter:grayscale(1)}.avt.avbig{font-size:40px}
 .avp{display:grid;gap:8px;justify-items:center}.avp .avm,.avp .avc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.avp button{min-width:44px;min-height:44px;border-radius:50%;border:3px solid transparent;background:var(--deep);font-size:24px;line-height:1;cursor:pointer;padding:0}.avp button[aria-pressed=true]{border-color:var(--chalk);box-shadow:0 0 0 2px #000}.avp .avc button{min-width:34px;min-height:34px}
 .jn{display:grid;gap:4px}.jn .sm{font-size:13px;color:var(--dim)}.jnr{display:flex;gap:8px;align-items:center}.jdice{align-items:stretch}.jdice button{flex:1 1 0;min-width:0;min-height:44px;margin:0!important;padding:0 6px;white-space:nowrap}#jName{min-height:48px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:700 20px Rubik;display:flex;align-items:center;padding:0 12px}#jRoll{min-height:48px;white-space:nowrap;padding:0 12px}
 .cf2{display:grid;gap:10px;text-align:left;margin:14px 0 4px}.cf2 label{font-size:13px;color:var(--dim);display:grid;gap:4px}.cf2 input{min-height:48px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:700 22px 'Departure Mono',monospace;padding:0 12px;width:100%}.cf2 input#jCode{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-size:28px}
@@ -512,7 +519,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
   <button class="mute" id="pauseB" aria-label="Pause the game" title="Pause the game" hidden><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
   <button class="mute" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path class="w" d="M15.5 8.5c1.6 1.6 1.6 5.4 0 7M18 6c3 3 3 9 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="x" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
-  <button type="button" class="me" id="me" hidden title="This is you in the class game. Tap to send an emote to your teacher's board."><span class="vh">You are </span><span id="meAv"></span><b id="meN"></b><span class="emh" id="meH" aria-hidden="true">💬</span></button>
+  <button type="button" class="me" id="me" hidden title="This is you in the class game. Tap to send an emote or change your hat and title."><span class="vh">You are </span><span id="meAv"></span><span class="men"><b id="meN"></b><small id="meT"></small></span><span class="emh" id="meH" aria-hidden="true">💬</span></button>
  </header>
  <div class="room" id="room"><canvas id="cv" tabindex="0" role="button" aria-label="Your workshop. Click the paper stack, or press Enter, to carry pages to the academics' slush pile."></canvas>
   <div class="news" id="news" hidden role="status"><span class="nb">Breaking</span><span class="no" id="newsO"></span><b id="newsH"></b><span class="nr" id="newsR"></span></div>
@@ -1586,10 +1593,38 @@ const EMOTES=[
  'This problem is bananas fr fr.','Main chimpacter energy.','Lowkey going ape.',"Orangutan't stop me now.",
  'Gorilla grindset.','Return to monke.','Big brain ape moment.',
 ];
+// Flair: hats (on the avatar) and titles (under the name), earned during a class game by right answers (s), best streak (b)
+// or lemmas published (g, every lemma of every problem). The server keeps only earned ones. Keep in step with HATS and TITLES
+// in server.js and public/host.html (test/packs.test.js checks). Rows: [hat, name, kind, needed] and [title, kind, needed].
+const HATS=[
+ ['','No hat','s',0],
+ ['🧢','Thinking Cap','s',1],
+ ['🎀','Bow of Brilliance','s',5],
+ ['🎩','Top Hat','b',3],
+ ['👒','Field Trip Sun Hat','g',1],
+ ['⛑️','Hard Hat','b',8],
+ ['🎓','Mortarboard','s',20],
+ ['🍌','Banana Fascinator','s',40],
+ ['👑','Crown of Q.E.D.','g',8],
+];
+const TITLES=[
+ ['Banana Intern','s',0],
+ ['Lab Assistant','s',3],
+ ['Certified Chimp','b',5],
+ ['Lemma Wrangler','g',2],
+ ['Professor of Peels','s',15],
+ ['Tenured Primate','s',30],
+ ['Streak Silverback','b',12],
+ ["Riemann's Nemesis",'g',6],
+ ['Grand Banana of Analysis','g',8],
+];
+const flN=(k,st)=>k==='s'?st.solved:k==='b'?st.best:(st.prob||0)*8+st.stage,flEarned=(row,st)=>flN(row[row.length-2],st)>=row[row.length-1];
+const flNeed=row=>{const k=row[row.length-2],n=row[row.length-1];return k==='s'?`${n} right answer${n>1?'s':''}`:k==='b'?`a streak of ${n}`:n>=8?'prove the Riemann Hypothesis':`publish ${n} lemma${n>1?'s':''}`};
+const hatHTML=h=>HATS[h]&&HATS[h][0]?`<span class="hat">${HATS[h][0]}</span>`:'';
 // Avatar icons: av = icon*6 + colour. Monkeys first, then banana, palm tree, coconut and math emoji. Only ever append
 // (saved avatars are indexes). server.js AVATARS = AV_M.length*6 (test/packs.test.js checks).
 const AV_M=['🐵','🐒','🙈','🙉','🙊','🦍','🦧','🍌','🌴','🥥','🧮','📐','📏','🔢','➗','♾️','🥧'],AV_C=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#b79cff','#ff8f6b'];
-const avHTML=(av,k='')=>Number.isInteger(av)&&av>=0&&av<AV_M.length*6?`<span class="avt ${k}" style="background:${AV_C[av%6]}" aria-hidden="true">${AV_M[av/6|0]}</span>`:'';
+const avHTML=(av,k='',h=0)=>Number.isInteger(av)&&av>=0&&av<AV_M.length*6?`<span class="avt ${k}" style="background:${AV_C[av%6]}" aria-hidden="true">${AV_M[av/6|0]}${hatHTML(h)}</span>`:'';
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
 const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,room:0,revRun:0,revAll:0,inbox:0,pack:'geo',cap:0,capF:0,lg:{},fr:{},carried:0,topples:0,v2:1});
 let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(def(),d)}catch(e){}
@@ -3407,7 +3442,16 @@ setInterval(()=>{if(LS)lsUI()},250);
 async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error('No class server here.');if(!r.ok)throw Object.assign(new Error(j.error||'Network error'),{gone:j.gone,suggest:j.suggest});return j}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{prob:S.prob||0,stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof/K()+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),rv:S.revAll||0,co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,mom:Math.min(S.mom||0,momCap()),momx:momM(),dis:focusM()<1?1:0,esc:escN,stk:onStrike()?1:0,ovp:S.overp||0,monkeys:nGen(),ty:rate(),fe:ferryRate(),sf:revRate(),buys:S.buys||0,buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null,ban:S.coins,mk:S.g.mk||0,wp:costOf('g:mk',1)[0]}}
-function meBadge(){const m=$('me');if(!CLS||cGone){m.hidden=true;return}m.hidden=false;$('meAv').innerHTML=avHTML(CLS.av);$('meN').textContent=CLS.name;m.style.borderColor=Number.isInteger(CLS.av)?AV_C[CLS.av%6]:'';$('meH').hidden=!emoOn()}
+/* flair: what this student wears (h hat, t title), whether they picked it themselves (man), and which unlocks they've seen */
+const FL=(()=>{const d={h:0,t:0,man:0,sh:1,stt:1};try{const o=JSON.parse(localStorage.getItem('monkeys-fl')||'null');return o&&CLS&&o.id===CLS.id?{...d,...o}:{...d,id:CLS&&CLS.id}}catch(e){return{...d,id:CLS&&CLS.id}}})();
+const flSave=()=>localStorage.setItem('monkeys-fl',JSON.stringify(FL)),flSt=()=>({solved:S.solved,best:S.best,prob:S.prob||0,stage:S.stage});
+// sh/stt: how many hats/titles were earned at the last check (lists are in rough order, so "new" = any earned past that count)
+function flCheck(){if(!CLS)return;const st=flSt(),nh=HATS.filter(r=>flEarned(r,st)).length,nt=TITLES.filter(r=>flEarned(r,st)).length;let ch=0,hat=0;
+ if(nh>FL.sh){const i=HATS.findLastIndex(r=>flEarned(r,st));FL.sh=nh;ch=hat=1;if(!FL.man)FL.h=i;toast(`${HATS[i][0]} New hat: ${HATS[i][1]}!${FL.man?' Tap your name to wear it.':''}`,1,4000);sfx('lvl')}
+ if(nt>FL.stt){const i=TITLES.findLastIndex(r=>flEarned(r,st));FL.stt=nt;ch=1;if(!FL.man)FL.t=i;setTimeout(()=>toast(`🏅 New title: ${TITLES[i][0]}!${FL.man?' Tap your name to use it.':''}`,1,4000),hat?2500:0)}
+ if(!flEarned(HATS[FL.h]||HATS[0],st)){FL.h=0;ch=1}if(!flEarned(TITLES[FL.t]||TITLES[0],st)){FL.t=0;ch=1}
+ if(ch){flSave();meBadge()}}
+function meBadge(){const m=$('me');if(!CLS||cGone){m.hidden=true;return}m.hidden=false;$('meAv').innerHTML=avHTML(CLS.av,'',FL.h);$('meN').textContent=CLS.name;$('meT').textContent=TITLES[FL.t][0];m.style.borderColor=Number.isInteger(CLS.av)?AV_C[CLS.av%6]:'';$('meH').hidden=!emoOn()}
 const emoOn=()=>!cRoom||cRoom.emo!==false;
 let emoNext=0,emoT=0;
 /* duels: wager bananas, race a classmate to one problem, the winner steals a typing monkey. The server builds and checks the
@@ -3458,7 +3502,7 @@ function applyRoom(r){const ok=JSON.stringify(GO()),had=!!cRoom,eo=emoOn(),du=!!
  if(!r.topics&&r.units&&r.units.join()!==S.units.join()){S.units=r.units.slice();if(S.cor&&!r.units.includes((TOP.find(t=>t.id===S.cor.id)||{}).u))S.cor=null;save();if(tab==='mastery')renderMast();if(mode==='ask'&&!busy&&!inp)newProb();toast(`Your teacher set the units: ${r.units.map(u=>'Unit '+u).join(', ')}.`)}
  if(r.ended&&!cEndSeen){cEndSeen=1;openCls('end')}}
 let cGone=0;
-async function sync(){if(!CLS||cGone)return;try{const j=await api('sync',{code:CLS.code,id:CLS.id,token:CLS.token,st:clsState(),dk:dlk()});cFail=0;cRank=j.rank;applyRoom(j.room);ledger(j.led);duelSync(j.duel||null)}catch(e){cFail++;if(e.gone&&!cGone){cGone=1;meBadge();$('clsPause').classList.remove('on');localStorage.removeItem('monkeys-class');openCls('gone',e.message==='kicked'?'The host removed you from this game.':e.message)}}clsChip()}
+async function sync(){if(!CLS||cGone)return;flCheck();try{const j=await api('sync',{code:CLS.code,id:CLS.id,token:CLS.token,st:clsState(),fl:[FL.h,FL.t],dk:dlk()});cFail=0;cRank=j.rank;applyRoom(j.room);ledger(j.led);duelSync(j.duel||null)}catch(e){cFail++;if(e.gone&&!cGone){cGone=1;meBadge();$('clsPause').classList.remove('on');localStorage.removeItem('monkeys-class');openCls('gone',e.message==='kicked'?'The host removed you from this game.':e.message)}}clsChip()}
 function openCls(v,msg){const B=$('cBody');$('clsOv').classList.add('on');sfx('tab');
  if(v==='join'){$('cH').textContent='Join class';B.innerHTML=`<p class="sm">Enter the code on your teacher's screen. Class games start fresh: your solo game stays saved separately.</p><form class="cf2" id="jForm"><label>Game code<input id="jCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label><div class="jn"><span class="sm">Your class name</span><output id="jName" aria-live="polite">…</output><div class="jnr jdice"><button type="button" class="ghost" id="jRollF" aria-label="Roll a new first name">🎲 First</button><button type="button" class="ghost" id="jRollL" aria-label="Roll a new last name">🎲 Last</button><button type="button" class="ghost" id="jRoll" aria-label="Roll a whole new name">🎲 Both</button></div></div><div class="avp" role="group" aria-label="Pick your icon"><span class="sm">Pick your icon</span><span id="jAv"></span><div class="avm">${AV_M.map((m,i)=>`<button type="button" data-m="${i}" aria-label="Icon ${i+1}">${m}</button>`).join('')}</div><div class="avc">${AV_C.map((c,i)=>`<button type="button" data-c="${i}" style="background:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div></div></form><p class="cerr" id="jErr" role="alert"></p><div class="row2"><button class="pub" id="jGo" style="padding:0 22px">Join</button><button class="ghost" id="jX">Cancel</button></div>`;
   $('jCode').value=qCode;let name='',NL=null;
@@ -3472,7 +3516,7 @@ function openCls(v,msg){const B=$('cBody');$('clsOv').classList.add('on');sfx('t
   const go=async e=>{e&&e.preventDefault();const code=$('jCode').value.toUpperCase().replace(/[^A-Z]/g,''),n=name;if(code.length!==4){$('jErr').textContent='Codes are 4 letters.';return}if(!n){$('jErr').textContent='Roll a name first.';return}
    $('jGo').disabled=true;$('jErr').textContent='';try{const j=await api('join',{code,name:n,av});localStorage.setItem('monkeys-class',JSON.stringify({code,id:j.id,token:j.token,name:j.name,av:j.av}));localStorage.setItem('monkeys-name',j.name);localStorage.setItem('monkeys-av',String(av));save();location.href=location.pathname+'?c='+code}catch(err){$('jErr').textContent=err.message;if(err.suggest){name=err.suggest;$('jName').textContent=name}$('jGo').disabled=false;sfx('nudge')}};
   $('jForm').onsubmit=go;$('jGo').onclick=go;$('jX').onclick=()=>$('clsOv').classList.remove('on')}
- else if(v==='emo'){$('cH').textContent='Say something';B.innerHTML=`<p class="sm">Tap one and it pops up next to your monkey on your teacher's board.</p><div class="emg">${EMOTES.map((t,i)=>`<button type="button" data-i="${i}">${esc(t)}</button>`).join('')}</div><div class="row2"><button class="ghost" id="jInfo">Class info</button><button class="ghost" id="jX">Close</button></div>`;
+ else if(v==='emo'){$('cH').textContent='Say something';B.innerHTML=`<p class="sm">Tap one and it pops up next to your monkey on your teacher's board.</p><div class="emg">${EMOTES.map((t,i)=>`<button type="button" data-i="${i}">${esc(t)}</button>`).join('')}</div><div class="row2"><button class="ghost" id="jFl">🎩 Hats &amp; titles</button><button class="ghost" id="jInfo">Class info</button><button class="ghost" id="jX">Close</button></div>`;$('jFl').onclick=()=>openCls('flair');
   const wait=emoNext-Date.now();if(wait>0){B.querySelectorAll('.emg button').forEach(b=>b.disabled=true);setTimeout(()=>B.querySelectorAll('.emg button').forEach(b=>b.disabled=false),wait)}
   B.querySelectorAll('.emg button').forEach(b=>b.onclick=()=>sendEmote(+b.dataset.i));$('jX').onclick=()=>$('clsOv').classList.remove('on');$('jInfo').onclick=()=>openCls('info')}
  else if(v==='duel'){$('cH').textContent='⚔️ Duel';B.innerHTML=`<p class="sm">Wager bananas and challenge a classmate. You both get the same problem: first right answer wins and steals one of the other's typing monkeys. Win and your wager comes back. Lose and it's theirs. One wrong answer and you're out.</p><p id="duI" class="sm">Loading…</p><div class="dul" id="duL"></div><div class="row2"><button class="ghost" id="jX">Close</button></div>`;$('jX').onclick=()=>$('clsOv').classList.remove('on');
@@ -3482,11 +3526,19 @@ function openCls(v,msg){const B=$('cBody');$('clsOv').classList.add('on');sfx('t
  else if(v==='duelWait'){const d=DU;$('cH').textContent='⚔️ Challenge sent';B.innerHTML=`<div class="duv">You <span class="vs">VS</span>${duOpp(d)}</div><p class="sm" style="text-align:center">Wager <span class="duw">🍌 ${fmt(d.w)}</span>. Waiting for them to accept…</p><div class="dutm" id="duT"></div><div class="row2"><button class="ghost" id="duC">Withdraw</button></div>`;$('duC').onclick=()=>duelAct('cancel')}
  else if(v==='duelAsk'){const d=DU;$('cH').textContent='⚔️ You\'ve been challenged!';B.innerHTML=`<div class="duv">${duOpp(d)}<span class="vs">challenges you to a duel</span></div><p class="sm" style="text-align:center">They wagered <span class="duw">🍌 ${fmt(d.w)}</span>. Beat them to the answer and it's yours, plus one of their typing monkeys. Lose and they steal one of yours.</p><div class="dutm" id="duT"></div><div class="row2"><button class="pub" id="duY" style="padding:0 22px">Accept</button><button class="ghost" id="duN">Decline</button></div>`;
   $('duY').onclick=()=>{$('duY').disabled=true;duelAct('accept')};$('duN').onclick=()=>{duelAct('decline');$('clsOv').classList.remove('on')}}
- else if(v==='info'){$('cH').textContent=CLS.code;B.innerHTML=`<p>You're playing as ${avHTML(CLS.av)} <b>${esc(CLS.name)}</b>${cRank?`, currently <b>#${cRank}</b> of ${cN}`:''}. Your progress shows on your teacher's screen.</p><div class="row2"><button class="pub" id="jOk" style="padding:0 22px">Back to it</button><button class="ghost" id="jLeave">Leave class game</button></div>`;
+ else if(v==='flair'){const st=flSt(),cell=(L,i,on,face,nm)=>{const ok=flEarned(L[i],st);return`<button type="button" data-i="${i}" ${ok?'':'disabled'} aria-pressed="${on}" title="${ok?esc(nm):'Locked: '+esc(flNeed(L[i]))}">${face}<span>${esc(nm)}</span><small>${ok?on?'wearing':'tap to wear':'🔒 '+esc(flNeed(L[i]))}</small></button>`};
+  $('cH').textContent='Hats & titles';B.innerHTML=`<p class="sm">Earn these by solving problems in this class game. Your teacher's board shows what you pick.</p><div class="flp">${avHTML(CLS.av,'avbig',FL.h)}<span><b>${esc(CLS.name)}</b><small>${esc(TITLES[FL.t][0])}</small></span></div>
+  <h4 class="flh">Hats</h4><div class="flg hats">${HATS.map((r,i)=>cell(HATS,i,FL.h===i,`<i>${r[0]||'🚫'}</i>`,r[1])).join('')}</div>
+  <h4 class="flh">Titles</h4><div class="flg ttls">${TITLES.map((r,i)=>cell(TITLES,i,FL.t===i,'',r[0])).join('')}</div>
+  <div class="row2">${emoOn()?'<button class="ghost" id="jEmo">💬 Emotes</button>':''}<button class="ghost" id="jInfo">Class info</button><button class="pub" id="jX" style="padding:0 22px">Done</button></div>`;
+  const pick=(k,i)=>{FL[k]=i;FL.man=1;flSave();meBadge();sfx('tab');openCls('flair');sync()};
+  B.querySelectorAll('.hats button').forEach(b=>b.onclick=()=>pick('h',+b.dataset.i));B.querySelectorAll('.ttls button').forEach(b=>b.onclick=()=>pick('t',+b.dataset.i));
+  if($('jEmo'))$('jEmo').onclick=()=>openCls('emo');$('jInfo').onclick=()=>openCls('info');$('jX').onclick=()=>$('clsOv').classList.remove('on')}
+ else if(v==='info'){$('cH').textContent=CLS.code;B.innerHTML=`<p>You're playing as ${avHTML(CLS.av,'',FL.h)} <b>${esc(CLS.name)}</b>, ${esc(TITLES[FL.t][0])}${cRank?`, currently <b>#${cRank}</b> of ${cN}`:''}. Your progress shows on your teacher's screen.</p><div class="row2"><button class="pub" id="jOk" style="padding:0 22px">Back to it</button><button class="ghost" id="jFl">🎩 Hats &amp; titles</button><button class="ghost" id="jLeave">Leave class game</button></div>`;$('jFl').onclick=()=>openCls('flair');
   $('jOk').onclick=()=>$('clsOv').classList.remove('on');$('jLeave').onclick=()=>{if(confirm('Leave this class game? Your class progress stays on this device but stops counting.')){localStorage.removeItem('monkeys-class');location.href=location.pathname}}}
  else if(v==='end'){$('cH').textContent='Time!';B.innerHTML=`<p>The class game is over. You finished <b>#${cRank||'?'}</b> of ${cN}, with ${S.solved} problems solved and a best streak of ${S.best}.</p><div class="row2"><button class="pub" id="jOk" style="padding:0 22px">Keep playing</button></div>`;rain(60);sfx('pub');$('jOk').onclick=()=>$('clsOv').classList.remove('on')}
  else{$('cH').textContent='Class game';B.innerHTML=`<p>${esc(msg||'That class game is no longer running.')}</p><div class="row2"><button class="pub" id="jNew" style="padding:0 22px">Join a new game</button><button class="ghost" id="jOk">Play solo</button></div>`;$('jOk').onclick=()=>{location.href=location.pathname};$('jNew').onclick=()=>{location.href=location.pathname+'?join'}}}
-$('cls').onclick=()=>openCls(CLS?'info':'join');$('me').onclick=()=>openCls(emoOn()?'emo':'info');
+$('cls').onclick=()=>openCls(CLS?'info':'join');$('me').onclick=()=>openCls(emoOn()?'emo':'flair');
 (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(j=>{if(j.app!=='monkeys-riemann')return;$('cls').hidden=false;clsChip();if(CLS){meBadge();sync();let k=0;setInterval(()=>{if(LS||DU&&DU.st!=='done'||++k%2===0)sync()},1000)}else if(qCode||/[?&]join\b/.test(location.search))openCls('join')}).catch(()=>{if(CLS){cFail=3;clsChip();meBadge()}});
 /* ---------- loop ---------- */
 let thunderOn=0,lt=performance.now(),hudT=0,saveT=0,achT=0,lastAuto=autoTier();

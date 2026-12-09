@@ -253,6 +253,18 @@ test('throughput balance is averaged over the game for the podium awards', { tim
   assert.deepEqual([p.st.ty, p.st.fe, p.st.sf, p.st.buys], [0, 0, 1e300, 1e12], 'bad numbers are clamped');
 });
 
+test('hats and titles: the server keeps only flair the student has earned', { timeout: 30e3 }, async t => {
+  const srv = await startServer(); t.after(() => srv.stop());
+  if (process.env.BASE_URL) return;
+  const { code, key } = (await post(srv.base, 'host/create', {})).body;
+  const j = (await post(srv.base, 'join', { code, name: NAMES.freeName(new Set()) })).body;
+  const fl = async (st, want) => { await post(srv.base, 'sync', { code, id: j.id, token: j.token, st, fl: want }); return (await post(srv.base, 'host/state', { code, key })).body.players[0].fl; };
+  assert.deepEqual(await fl({}, [8, 8]), [0, 0], 'crown and top title need a proof');
+  assert.deepEqual(await fl({ solved: 5, best: 3 }, [3, 2]), [3, 0], 'top hat (streak 3) yes, Certified Chimp (streak 5) not yet');
+  assert.deepEqual(await fl({ solved: 5, best: 3 }, [99, 'x']), [3, 0], 'junk keeps what they wear');
+  assert.deepEqual(await fl({ solved: 40, best: 12, prob: 1, stage: 0 }, [8, 8]), [8, 8], 'proving Riemann (8 lemmas) earns the crown');
+});
+
 test('the award show clicks through one award per slide and ends on the podium', { timeout: 60e3 }, async t => {
   const srv = await startServer(); t.after(() => srv.stop());
   const browser = await chromium.launch(); t.after(() => browser.close());

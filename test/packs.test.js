@@ -72,3 +72,15 @@ test('every topic has its own missed-question headlines', () => {
   }
   assert.doesNotMatch(block(idx, /(const SKIPH=[^\n]*)/, 'SKIPH'), /GEOMETRY|TRIANGLE/, 'skip headlines fit every course');
 });
+
+// Flair: students send hat/title indexes and the server checks they were earned, so all three lists must match.
+test('the same hats and titles everywhere', () => {
+  const list = (src, name, sp) => new Function('return [' + block(src, new RegExp(`const ${name}${sp}=${sp}\\[\\n([\\s\\S]*?)\\];\\n`), name) + ']')();
+  for (const name of ['HATS', 'TITLES']) {
+    const g = list(idx, name, '');
+    assert.deepEqual(list(host, name, ''), g, name + ' in host.html');
+    assert.deepEqual(list(srv, name, ' '), g, name + ' in server.js');
+    assert.equal(g[0][g[0].length - 1], 0, name + ': the first one is free');
+    for (const r of g) assert.ok(['s', 'b', 'g'].includes(r[r.length - 2]) && Number.isInteger(r[r.length - 1]), JSON.stringify(r));
+  }
+});

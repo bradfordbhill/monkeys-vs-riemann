@@ -25,6 +25,39 @@ const EMOTES = [
   'This problem is bananas fr fr.', 'Main chimpacter energy.', 'Lowkey going ape.', "Orangutan't stop me now.",
   'Gorilla grindset.', 'Return to monke.', 'Big brain ape moment.',
 ];
+// Flair: hats (on the avatar) and titles (under the name), earned during a class game by right answers (s), best streak (b)
+// or lemmas published (g, counting every lemma of every problem). Students send indexes; the server only keeps ones they have
+// earned. Keep in step with HATS and TITLES in public/index.html and public/host.html (test/packs.test.js checks).
+const HATS = [
+  ['', 'No hat', 's', 0],
+  ['🧢', 'Thinking Cap', 's', 1],
+  ['🎀', 'Bow of Brilliance', 's', 5],
+  ['🎩', 'Top Hat', 'b', 3],
+  ['👒', 'Field Trip Sun Hat', 'g', 1],
+  ['⛑️', 'Hard Hat', 'b', 8],
+  ['🎓', 'Mortarboard', 's', 20],
+  ['🍌', 'Banana Fascinator', 's', 40],
+  ['👑', 'Crown of Q.E.D.', 'g', 8],
+];
+const TITLES = [
+  ['Banana Intern', 's', 0],
+  ['Lab Assistant', 's', 3],
+  ['Certified Chimp', 'b', 5],
+  ['Lemma Wrangler', 'g', 2],
+  ['Professor of Peels', 's', 15],
+  ['Tenured Primate', 's', 30],
+  ['Streak Silverback', 'b', 12],
+  ["Riemann's Nemesis", 'g', 6],
+  ['Grand Banana of Analysis', 'g', 8],
+];
+const flN = (k, st) => k === 's' ? st.solved : k === 'b' ? st.best : (st.prob || 0) * STAGES + st.stage;
+const earned = (row, st) => flN(row[row.length - 2], st) >= row[row.length - 1];
+// The flair a student asked for, if earned; otherwise what they already wear (still earned), else none.
+function cleanFlair(want, had, st) {
+  const pick = (L, i, old) => Number.isInteger(i) && i >= 0 && i < L.length && earned(L[i], st) ? i : old;
+  const w = Array.isArray(want) ? want : [], h = had || [0, 0];
+  return [pick(HATS, w[0], pick(HATS, h[0], 0)), pick(TITLES, w[1], pick(TITLES, h[1], 0))];
+}
 const EMOTE_GAP_MS = 5000; // one emote per student every 5 s, so the board doesn't turn into a wall of bubbles
 // Timer options (score-affecting, so the teacher sets them for everyone when starting the game; students can't change them).
 // pace: how much slower every idle clock runs than the original (1 brisk, 2.5 normal, 5 relaxed). nt: no time limits at all.
@@ -113,7 +146,7 @@ const routes = {
 
   'POST /api/host/state': (b, r) => {
     r.touched = now(); const rk = ranks(r);
-    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), bal: p.bn ? p.bs / p.bn : null, em: p.em || null, st: p.st })), duels: DUELS.forHost(r) };
+    return { room: roomMeta(r), players: [...r.players.values()].map(p => ({ id: p.id, name: p.name, av: p.av, joined: p.joined, online: now() - p.seen < PLAYER_STALE_MS, rank: rk.get(p.id), bal: p.bn ? p.bs / p.bn : null, em: p.em || null, fl: p.fl || [0, 0], st: p.st })), duels: DUELS.forHost(r) };
   },
 
   'POST /api/host/hist': (b, r) => {
@@ -168,7 +201,7 @@ const routes = {
   'POST /api/sync': (b, r) => {
     const p = r.players.get(String(b.id));
     if (!p || p.token !== b.token) return [403, { error: r.banned.has(b.token) ? 'kicked' : 'unknown player', gone: true }];
-    p.seen = r.touched = now(); p.st = cleanState(b.st, packOf(r).ids.length); record(p);
+    p.seen = r.touched = now(); p.st = cleanState(b.st, packOf(r).ids.length); p.fl = cleanFlair(b.fl, p.fl, p.st); record(p);
     return { room: roomMeta(r), rank: ranks(r).get(p.id), ...DUELS.forSync(r, p, b.dk) };
   },
 
