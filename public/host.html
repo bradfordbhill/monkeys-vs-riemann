@@ -152,10 +152,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes escGlow{0%,100%{box-shadow:inset 0 0 0 4px #ff3b30,0 0 8px 2px #ff3b3077}50%{box-shadow:inset 0 0 0 7px #ff8a7a,0 0 40px 14px #ff3b30ee}}
 .alrt{display:none;position:absolute;left:-2%;right:-2%;top:50%;transform:translateY(-50%) rotate(-4deg);background:#ff2b2b;color:#fff;font:700 min(8.5cqw,19cqh)/1.15 'Departure Mono',monospace;text-align:center;padding:.12em .3em;border-block:3px solid #000;text-shadow:0 2px 0 #000;z-index:2;pointer-events:none;white-space:nowrap;overflow:hidden;box-shadow:0 4px 0 #0008}
 .tile.esc .alrt{display:block}
-.tile.okf{animation:okf .7s}
-@keyframes okf{0%{box-shadow:inset 0 0 0 2px var(--sc),0 0 0 0 #86e3a6}30%{box-shadow:inset 0 0 0 4px var(--ok),0 0 24px 6px #86e3a6aa;transform:scale(1.03)}}
-.tile.badf{animation:badf .6s}
-@keyframes badf{20%,60%{transform:translateX(-4px);box-shadow:inset 0 0 0 4px var(--bad)}40%,80%{transform:translateX(4px);box-shadow:inset 0 0 0 4px var(--bad)}}
+.tile.okf{animation:okf .45s ease-out}
+/* one quick pulse per answer: green for right, red for wrong or skipped (the student game counts a skip as wrong). No shake: shaking means runaways. */
+@keyframes okf{0%{box-shadow:inset 0 0 0 999px #86e3a600,0 0 0 0 #86e3a600}35%{box-shadow:inset 0 0 0 999px #86e3a677,inset 0 0 0 5px #86e3a6,0 0 28px 8px #86e3a6cc}100%{box-shadow:inset 0 0 0 999px #86e3a600,0 0 0 0 #86e3a600}}
+.tile.badf{animation:badf .55s ease-out}
+@keyframes badf{0%{box-shadow:inset 0 0 0 999px #ff3b3000,0 0 0 0 #ff3b3000}35%{box-shadow:inset 0 0 0 999px #ff3b3077,inset 0 0 0 5px #ff3b30,0 0 28px 8px #ff3b30cc}100%{box-shadow:inset 0 0 0 999px #ff3b3000,0 0 0 0 #ff3b3000}}
 .tile.pubf{animation:pubf 1.6s}
 @keyframes pubf{0%,100%{box-shadow:inset 0 0 0 2px var(--sc)}20%,60%{box-shadow:inset 0 0 0 5px var(--ban),0 0 40px 10px #ffd23fbb;transform:scale(1.07);z-index:3}}
 .tile.newj{animation:newj .6s cubic-bezier(.2,1.6,.4,1)}
@@ -463,7 +464,7 @@ function update(j){if(j.room.pack&&j.room.pack!==PK)setPack(j.room.pack);R={...j
  $('bPause').classList.toggle('on',R.paused);$('bPause').textContent=R.paused?'Resume':'Pause';$('pausePill').hidden=!R.paused;tmPill(R);$('bUnits').classList.toggle('on',!!(R.units||R.topics));
  const seen=new Set();
  for(const p of j.players){seen.add(p.id);let T=tiles.get(p.id);
-  if(!T){T=mkTile(p);tiles.set(p.id,T);$('grid').append(T.el);if(R.polled){T.el.classList.add('newj');SND.join()}}
+  if(!T){T=mkTile(p);tiles.set(p.id,T);$('grid').append(T.el);if(R.polled){T.el.classList.add('newj');T.el.addEventListener('animationend',e=>{if(e.animationName==='newj')T.el.classList.remove('newj')});SND.join()}}
   diff(T,p);T.p=p;paint(T)}
  for(const [id,T] of tiles)if(!seen.has(id)){T.el.remove();tiles.delete(id)}
  R.polled=1;polled=1;players=j.players;$('lobby').style.display=players.length?'none':'';reorder();layout();if(R.now)srvOff=R.now-Date.now();lsSync();gDraw()}
@@ -473,7 +474,7 @@ function mkTile(p){const el=document.createElement('div');el.className='tile';el
  el.querySelector('.nm').textContent=p.name;el.querySelector('.nm').before(avEl(p.av));el.onclick=()=>openDetail(p.id);el.onkeydown=e=>{if(e.key==='Enter')openDetail(p.id)};
  return{el,p,buf:[],i:0,acc:0,dirty:1}}
 
-function flash(T,c){T.el.classList.remove('okf','badf','pubf');void T.el.offsetWidth;T.el.classList.add(c)}
+function flash(T,c){T.el.classList.remove('okf','badf','pubf','newj');void T.el.offsetWidth;T.el.classList.add(c)}
 function diff(T,p){const a=T.p.st,b=p.st;if(T.p===p)return;
  if((b.prob||0)>(a.prob||0)){flash(T,'pubf');SND.pub();feed(`<b></b> moved on to ${b.prob>=17?'large-number problem '+(b.prob-16):b.prob>=7?'Hilbert problem '+(b.prob-6):'Millennium Problem '+(b.prob+1)}`,p.name,SCOL[8]);confetti(80)}else if(b.stage>a.stage){flash(T,'pubf');SND.pub();feed(`<b></b> published Lemma ${b.stage}${b.stage>=8?': the Riemann Hypothesis!':': '+ST[b.stage-1][0]}`,p.name,SCOL[b.stage]);if(b.stage>=8)confetti(160)}
  else if(b.solved>a.solved)flash(T,'okf');else if(b.wrong>a.wrong)flash(T,'badf');
