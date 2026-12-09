@@ -47,6 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes blink{50%{opacity:.5}}
 #main{display:grid;grid-template-columns:1fr;min-height:0;min-width:0}
 #board.ls #main{grid-template-columns:minmax(400px,46%) 1fr}
+#lsP[hidden]{display:none}
 #grid{display:grid;gap:8px;padding:10px;overflow:hidden;align-content:center;position:relative;min-height:0;min-width:0}
 /* lockstep panel */
 #lsP{display:flex;flex-direction:column;gap:10px;padding:14px 18px;background:var(--deep);border-right:3px solid #000;overflow:auto;min-height:0}
@@ -97,16 +98,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fld{display:grid;gap:6px;margin:12px 0;font-size:14px;color:var(--dim)}
 .fld select{min-height:46px;border-radius:8px;border:2px solid #4d6b5d;background:var(--deep);color:var(--chalk);font:500 17px Rubik;padding:0 10px}
 /* tile */
-.tile{container-type:size;position:relative;background:var(--board);border:3px solid #000;border-radius:10px;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;cursor:pointer;transition:box-shadow .3s,opacity .3s;--sc:#4d6b5d;box-shadow:inset 0 0 0 2px var(--sc)}
+.tile{container-type:size;position:relative;background:var(--board);border:3px solid #000;border-radius:10px;overflow:hidden;display:grid;grid-template-rows:auto auto 1fr auto;grid-template-columns:minmax(0,1fr);cursor:pointer;transition:box-shadow .3s,opacity .3s;--sc:#4d6b5d;box-shadow:inset 0 0 0 2px var(--sc)}
 .tile .in{display:contents}
 .th{display:flex;align-items:center;gap:.4em;padding:.35em .55em .2em;font-size:min(7.5cqw,15cqh)}
 .rk{font:700 1em Rubik,sans-serif;color:var(--dim);min-width:1.6em}
-.nm{font-weight:700;flex:1;min-width:0;line-height:1.1;overflow-wrap:anywhere} /* full name, wrapping to a second line if needed */
+.nm{font-weight:700;flex:1;min-width:0;line-height:1.1;white-space:nowrap;overflow:hidden;overflow-wrap:anywhere} /* fitName() shrinks a long name to fit, and wraps it only as a last resort */
 .lm{font:700 .72em Silkscreen,monospace;background:var(--sc);color:#000;padding:.1em .4em;border-radius:.3em;white-space:nowrap}
 .pg{height:max(3px,3.5cqh);margin:0 .55em;background:#0007;border-radius:2px;overflow:hidden}
 .pg i{display:block;height:100%;background:var(--sc);transition:width .8s}
 .sr{margin:.3em .55em;padding:.25em .4em;background:#0c1511;border-radius:4px;font:min(5.6cqw,10.5cqh)/1.25 'Courier Prime',monospace;overflow:hidden;display:flex;align-items:flex-end;word-break:break-all;color:var(--chalk)}
-.sr span{display:block;width:100%}
+.sr span{display:block;width:100%;white-space:pre;overflow:hidden}
+.sr .w{white-space:normal}
 .sr i{font-style:normal;color:#5d7768}
 .sr .w{color:#5d7768;font-style:italic}
 .sr .cur::after{content:'▌';color:var(--ban);animation:blink .6s steps(1) infinite}
@@ -181,7 +183,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pod>div{display:grid;justify-items:center;gap:8px;animation:rise .9s cubic-bezier(.2,1.4,.4,1) backwards}
 .pod>div:nth-child(1){animation-delay:1.2s}.pod>div:nth-child(2){animation-delay:2.2s}.pod>div:nth-child(3){animation-delay:.4s}
 @keyframes rise{from{transform:translateY(200px);opacity:0}}
-.pod .pn{font:700 clamp(18px,2.4vw,30px) Rubik;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pn{font:700 clamp(18px,2.4vw,30px)/1.1 Rubik;max-width:260px;overflow-wrap:anywhere}
 .pod .blk{width:clamp(110px,16vw,200px);border:4px solid #000;border-radius:8px 8px 0 0;display:grid;place-items:center;font:700 clamp(40px,6vw,80px) Silkscreen;color:#000}
 .pod .ps{font-size:15px;color:var(--dim)}
 .totals{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;font:700 18px Silkscreen;color:var(--dim)}.totals b{display:block;font-size:34px;color:var(--chalk)}
@@ -374,9 +376,17 @@ function typeStreams(dt){for(const T of tiles.values()){const s=T.p.st;
  if(R.paused)continue;
  T.acc+=dt*Math.min(28,3+Math.log10(s.rate+1)*4);const tg=ST[Math.min(s.stage,7)][1];
  while(T.acc>=1){T.acc--;T.dirty=1;const want=tg[T.i];const good=Math.random()<s.co||want===' '&&Math.random()<.5;T.buf.push(good?want:'\0'+JUNK[Math.floor(Math.random()*JUNK.length)]);T.i++;if(T.i>=tg.length){T.i=0;T.buf.push(' ',' ','¶',' ',' ')}}
- if(T.buf.length>220)T.buf.splice(0,T.buf.length-220)}}
-function drawStreams(){for(const T of tiles.values()){if(!T.dirty||T.wait)continue;T.dirty=0;let h='',bad=false;
- for(const c of T.buf){const b=c[0]==='\0',ch=b?c[1]:c;if(b!==bad){h+=b?'<i>':'</i>';bad=b}h+=ch}if(bad)h+='</i>';
+ if(T.buf.length>4000)T.buf.splice(0,T.buf.length-4000)}}
+// Like a typewriter: the text is cut into whole lines of a fixed width, and only moves up a line when the bottom line is full.
+const chW=new Map();
+function srGrid(T){const sr=T.el.querySelector('.sr'),cs=getComputedStyle(sr),fs=parseFloat(cs.fontSize)||12,w=sr.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=sr.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+ let k=chW.get(cs.fontFamily);if(!k){const c=document.createElement('canvas').getContext('2d');c.font=`100px ${cs.fontFamily}`;k=c.measureText('MMMMMMMMMM').width/1000||.6;chW.set(cs.fontFamily,k)}
+ return{cols:Math.max(4,Math.floor(w/(fs*k))-1),rows:Math.max(1,Math.floor(h/(fs*1.25)))}}
+function drawStreams(){for(const T of tiles.values()){if(!T.dirty||T.wait)continue;T.dirty=0;const g=srGrid(T),n=T.buf.length;
+ // keep whole lines only: drop finished lines from the top, never single characters
+ const full=Math.floor(n/g.cols),start=Math.max(0,full-g.rows+1)*g.cols;if(start>g.cols*4){T.buf.splice(0,start-g.cols*2)}
+ const st=Math.max(0,Math.floor(T.buf.length/g.cols)-g.rows+1)*g.cols;let h='',bad=false;
+ for(let i=st;i<T.buf.length;i++){if(i>st&&(i-st)%g.cols===0){if(bad){h+='</i>';bad=false}h+='\n'}const c=T.buf[i],b=c[0]==='\0',ch=b?c[1]:c;if(b!==bad){h+=b?'<i>':'</i>';bad=b}h+=ch==='<'?'&lt;':ch==='&'?'&amp;':ch}if(bad)h+='</i>';
  const sp=T.el.querySelector('.sr span');sp.innerHTML=h;sp.className='cur'}}
 
 /* ---------- order and layout ---------- */
@@ -387,8 +397,11 @@ function reorder(){const ps=[...players].sort(SORTS[$('sort').value]),ids=ps.map
  for(const [id,T] of tiles){const a=before.get(id),b=T.el.getBoundingClientRect();if(!a||!a.width)continue;const dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)T.el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.3,1.3,.5,1)'})}}
 function layout(){const g=$('grid'),n=Math.max(1,tiles.size),W=g.clientWidth-20,H=g.clientHeight-20,gap=8;let best=null;
  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((W-gap*(c-1))/c,W/3),/* a card is at most a third of the screen wide */h=(H-gap*(r-1))/r,th=Math.min(h,w/1.55),sc=th*Math.min(w,th*1.9);if(!best||sc>best.sc)best={c,th,w:Math.min(w,th*1.9),sc}}
- g.style.gridTemplateColumns=`repeat(${best.c},${best.w}px)`;g.style.gridAutoRows=best.th+'px';g.style.justifyContent='center'}
+ g.style.gridTemplateColumns=`repeat(${best.c},${best.w}px)`;g.style.gridAutoRows=best.th+'px';g.style.justifyContent='center';for(const T of tiles.values())fitName(T)}
+// Full names on every card: shrink the name (down to 60%) until it fits on one line; wrap only if it still doesn't.
+function fitName(T){const e=T.el.querySelector('.nm');if(!e)return;const k=T.el.clientWidth+'|'+e.clientWidth+'|'+T.el.className.replace(/\b(okf|badf|pubf|newj|shine)\b/g,'')+'|'+e.textContent;if(T.fk===k)return;T.fk=k;e.style.fontSize='';e.style.whiteSpace='';let f=1;while(e.scrollWidth>e.clientWidth+1&&f>.6){f-=.05;e.style.fontSize=f.toFixed(2)+'em'}if(e.scrollWidth>e.clientWidth+1)e.style.whiteSpace='normal'}
 addEventListener('resize',layout);
+if(document.fonts){const refit=()=>{for(const T of tiles.values())T.fk=0;layout()};document.fonts.addEventListener('loadingdone',refit);document.fonts.ready.then(refit)}
 $('sort').onchange=()=>{order=[];reorder()};
 
 /* ---------- feed ---------- */
