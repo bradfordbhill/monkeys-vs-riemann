@@ -30,13 +30,14 @@ function cleanOpts(o) {
 
 const NAMES = require('./names');
 const rooms = new Map();
+const closed = new Map(); // code -> when the teacher closed it (restart). Students still syncing get a clear message.
 const rnd = n => crypto.randomBytes(n).toString('hex');
 const now = () => Date.now();
 
 function newCode() {
   for (let i = 0; i < 1000; i++) {
     let c = ''; for (let j = 0; j < 4; j++) c += CODE_CHARS[crypto.randomInt(CODE_CHARS.length)];
-    if (!rooms.has(c)) return c;
+    if (!rooms.has(c) && !closed.has(c)) return c;
   }
   throw new Error('no codes left');
 }
@@ -84,6 +85,7 @@ const routes = {
 
   'POST /api/host/create': (b) => {
     for (const [c, r] of rooms) if (now() - r.touched > ROOM_IDLE_MS) rooms.delete(c);
+    for (const [c, t] of closed) if (now() - t > ROOM_IDLE_MS) closed.delete(c);
     if (rooms.size >= MAX_ROOMS) return [503, { error: 'Server is full. Try again later.' }];
     const code = newCode(), key = rnd(16), pack = b && typeof b.pack === 'string' && Object.hasOwn(PACKS, b.pack) ? b.pack : 'geo';
     rooms.set(code, { code, key, created: now(), touched: now(), locked: false, paused: false, ended: false, pack, units: null, ev: !!(b && b.ev), opts: cleanOpts(b && b.opts), players: new Map(), banned: new Set() });
@@ -114,6 +116,8 @@ const routes = {
         r.ls = { n: (r.lsN = (r.lsN || 0) + 1), seed: crypto.randomInt(2 ** 31), topic: b.topic, tier: Math.round(num(b.tier, 1, 4)), start: now(), dur: Math.round(num(b.dur, 0, 600)), reveal: false };
         break;
       case 'reveal': if (r.ls) r.ls.reveal = true; break;
+      case 'close': // restart: everyone is sent out and the code stops working; the teacher starts a new game for a new code
+        rooms.delete(r.code); closed.set(r.code, now()); return { closed: true };
       case 'kick': { const p = r.players.get(String(b.id)); if (p) { r.banned.add(p.token); r.players.delete(p.id); } break; }
       default: return [400, { error: 'unknown command' }];
     }
@@ -185,7 +189,7 @@ http.createServer((req, res) => {
     let room = null;
     if (!/create|ping|names/.test(u.pathname)) {
       room = rooms.get(String(b.code || '').toUpperCase());
-      if (!room) return send(res, 404, { error: 'No game with that code.', gone: true });
+      if (!room) return send(res, 404, { error: closed.has(String(b.code || '').toUpperCase()) ? 'Your teacher closed this game and started a new one. Ask for the new code.' : 'No game with that code.', gone: true });
       if (u.pathname.startsWith('/api/host/') && b.key !== room.key) return send(res, 403, { error: 'not the host' });
     }
     try {
