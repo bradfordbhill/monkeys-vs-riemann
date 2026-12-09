@@ -36,3 +36,23 @@ test('topic ids are unique across packs (mastery is saved by topic id)', () => {
   const ids = Object.values(game).flatMap(p => p.top.map(t => t.id));
   assert.equal(new Set(ids).size, ids.length);
 });
+
+// Emotes: students send an index into this list, so all three copies must be the same list in the same order.
+test('the same emotes everywhere', () => {
+  const list = (src, re, what) => new Function('return [' + block(src, re, what) + ']')();
+  const g = list(idx, /const EMOTES=\[\n([\s\S]*?)\];\n/, 'EMOTES in index.html');
+  assert.ok(g.length >= 3 && g.every(t => typeof t === 'string' && t.length <= 32), 'short emotes');
+  assert.deepEqual(list(host, /const EMOTES=\[\n([\s\S]*?)\];\n/, 'EMOTES in host.html'), g);
+  assert.deepEqual(list(srv, /const EMOTES = \[\n([\s\S]*?)\];\n/, 'EMOTES in server.js'), g);
+  for (const t of ['Skill issue!', 'Need more banana!', "I'm locked in monkey style."]) assert.ok(g.includes(t), t);
+});
+
+// Avatars are icon*6+colour indexes: the game, teacher screen and server must agree on the icon list.
+test('the same avatar icons everywhere', () => {
+  const icons = src => new Function('return ' + block(src, /const AV_M=(\[[^\]]*\])/, 'AV_M'))();
+  const g = icons(idx);
+  assert.deepEqual(icons(host), g);
+  assert.equal(new Function('return ' + block(srv, /AVATARS = ([^;]*);/, 'AVATARS'))(), g.length * 6);
+  assert.deepEqual(g.slice(0, 7), ['🐵', '🐒', '🙈', '🙉', '🙊', '🦍', '🦧'], 'monkeys keep their old numbers');
+  for (const e of ['🍌', '🌴', '🧮']) assert.ok(g.includes(e), e);
+});
