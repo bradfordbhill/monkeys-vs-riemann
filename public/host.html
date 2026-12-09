@@ -121,6 +121,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .th{display:flex;align-items:center;gap:.4em;padding:.35em .55em .2em;font-size:min(7.5cqw,15cqh)}
 .rk{font:700 1em Rubik,sans-serif;color:var(--dim);min-width:1.6em}
 .nm{font-weight:700;flex:1;min-width:0;line-height:1.1;white-space:nowrap;overflow:hidden;overflow-wrap:anywhere} /* fitName() shrinks a long name to fit, and wraps it only as a last resort */
+.th{position:relative}
+.say{position:absolute;z-index:6;left:1.7em;top:calc(100% + .45em);max-width:calc(100% - 2.2em);width:max-content;background:#fffbea;color:#1b1200;border:max(2px,.12em) solid #000;border-radius:.35em;padding:.25em .45em;font:700 .8em/1.2 'Departure Mono',monospace;white-space:normal;overflow-wrap:break-word;box-shadow:0 .15em 0 #000;pointer-events:none;transform-origin:2.5em -.6em;animation:sayin .3s cubic-bezier(.2,1.6,.4,1),sayout .5s ease-in forwards 5.5s}
+.say::before{content:'';position:absolute;left:2.1em;top:-.62em;border-style:solid;border-width:0 .4em .62em;border-color:transparent transparent #000}
+.say::after{content:'';position:absolute;left:2.22em;top:-.38em;border-style:solid;border-width:0 .28em .44em;border-color:transparent transparent #fffbea}
+@keyframes sayin{from{transform:scale(.3);opacity:0}}@keyframes sayout{to{opacity:0;transform:translateY(-.3em)}}
+@media(prefers-reduced-motion:reduce){.say{animation:sayout .5s ease-in forwards 5.5s}}
 .lm{font:700 .72em 'Departure Mono',monospace;background:var(--sc);color:#000;padding:.1em .4em;border-radius:.3em;white-space:nowrap}
 .pg{height:max(3px,3.5cqh);margin:0 .55em;background:#0007;border-radius:2px;overflow:hidden}
 .pg i{display:block;height:100%;background:var(--sc);transition:width .8s}
@@ -240,7 +246,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="ctl">
    <span class="mleg" title="Card color shows each student's momentum: blackboard green at 0, banana gold at 25 or more">Momentum <i></i></span>
    <select id="sort" aria-label="Sort students"><option value="rank">Sort: progress</option><option value="solved">Sort: solved</option><option value="acc">Sort: accuracy</option><option value="streak">Sort: streak</option><option value="mom">Sort: momentum</option><option value="name">Sort: name</option></select>
-   <button id="bLs">Lockstep</button><button id="bTopics">Accuracy</button><button id="bUnits">Topics</button><button id="bLock">Lock</button><button id="bPause">Pause</button><button id="bSnd" aria-label="Sound">♪ on</button><button id="bFull">⛶</button><button class="warn" id="bRestart" title="Send everyone out and start over with a new join code">Restart</button><button class="warn" id="bEnd">End session</button>
+   <button id="bLs">Lockstep</button><button id="bTopics">Accuracy</button><button id="bUnits">Topics</button><button id="bEmo" title="Let students pop up emotes on their cards by tapping their name">Emotes on</button><button id="bLock">Lock</button><button id="bPause">Pause</button><button id="bSnd" aria-label="Sound">♪ on</button><button id="bFull">⛶</button><button class="warn" id="bRestart" title="Send everyone out and start over with a new join code">Restart</button><button class="warn" id="bEnd">End session</button>
   </div>
  </div>
  <div id="main"><section id="lsP" hidden aria-live="polite"></section>
@@ -388,15 +394,25 @@ const LVN=['Unseen','Novice','Apprentice','Adept','Expert','Master'];
 const JUNK='abcdefghijklmnopqrstuvwxyz,.;';
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const score=st=>(st.prob||0)*9+st.stage+st.prog;const PN=s=>s.prob?`P${s.prob+1}·`:'';
-const AV_M=['🐵','🐒','🙈','🙉','🙊','🦍','🦧'],AV_C=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#b79cff','#ff8f6b'];
-function avEl(av){const e=document.createElement('span');e.className='avt';e.setAttribute('aria-hidden','true');av=Number.isInteger(av)&&av>=0&&av<42?av:0;e.style.background=AV_C[av%6];e.textContent=AV_M[av/6|0];return e}
+// Emotes students send by tapping their name badge; the server passes only an index. Keep in step with EMOTES in
+// server.js and public/index.html (test/packs.test.js checks).
+const EMOTES=[
+ 'Skill issue!','Need more banana!',"I'm locked in monkey style.","It's giving primate.",'Ape-solutely slaying.',
+ 'This problem is bananas fr fr.','Main chimpacter energy.','Lowkey going ape.',"Orangutan't stop me now.",
+ 'Gorilla grindset.','Return to monke.','Big brain ape moment.',
+];
+const EMOTE_MS=6000;
+// Avatar icons: av = icon*6 + colour. Monkeys first, then banana, palm tree, coconut and math emoji. Only ever append
+// (saved avatars are indexes). server.js AVATARS = AV_M.length*6 (test/packs.test.js checks).
+const AV_M=['🐵','🐒','🙈','🙉','🙊','🦍','🦧','🍌','🌴','🥥','🧮','📐','📏','🔢','➗','♾️','🥧'],AV_C=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#b79cff','#ff8f6b'];
+function avEl(av){const e=document.createElement('span');e.className='avt';e.setAttribute('aria-hidden','true');av=Number.isInteger(av)&&av>=0&&av<AV_M.length*6?av:0;e.style.background=AV_C[av%6];e.textContent=AV_M[av/6|0];return e}
 const acc=st=>st.solved+st.wrong?st.solved/(st.solved+st.wrong):0;
 const fmt=n=>n<1e3?String(Math.round(n)):n<1e6?(n/1e3).toFixed(n<1e4?1:0)+'K':n<1e9?(n/1e6).toFixed(1)+'M':n.toExponential(1).replace('e+','e');
 
 /* ---------- sound ---------- */
 let AC=null,snd=localStorage.getItem('monkeys-host-snd')!=='0';
 function tn(f,d,o={}){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+(o.at||0),g=AC.createGain(),os=AC.createOscillator();os.type=o.w||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(o.v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g).connect(AC.destination);os.start(t);os.stop(t+d+.02)}catch(e){}}
-const SND={join:()=>{tn(660,.08);tn(990,.12,{at:.07})},pub:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,.25,{at:i*.09,w:'triangle',v:.07})),streak:()=>[880,1175].forEach((f,i)=>tn(f,.1,{at:i*.06,v:.03})),end:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tn(f,.3,{at:i*.16,w:'triangle',v:.08})),tick:()=>tn(1200,.03,{v:.02})};
+const SND={join:()=>{tn(660,.08);tn(990,.12,{at:.07})},emo:()=>{tn(520,.05,{v:.025});tn(780,.07,{at:.05,v:.025})},pub:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,.25,{at:i*.09,w:'triangle',v:.07})),streak:()=>[880,1175].forEach((f,i)=>tn(f,.1,{at:i*.06,v:.03})),end:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tn(f,.3,{at:i*.16,w:'triangle',v:.08})),tick:()=>tn(1200,.03,{v:.02})};
 
 /* ---------- backends ---------- */
 async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error('No class server here.');if(!r.ok)throw Object.assign(new Error(j.error||'Network error'),{status:r.status});return j}
@@ -404,9 +420,9 @@ const Live=s=>({demo:false,code:s.code,state:()=>api('host/state',{code:s.code,k
 
 const NAMES=['Banjo Agnesi','Cocoa Euclid','Maple Lagrange','Pickles Pythagoras','Toffee Bernoulli','Bongo Galois','Jelly Mirzakhani','Noodle Tao','Pretzel Conway','Zuzu Hypatia','Coco Noether','Mango Archimedes','Pepper Euler','Tango Laplace','Biscuit Ramanujan','Ginger Blackwell','Muffin Gauss','Pippin Napier','Ziggy Turing','Cashew Descartes','Kiki Johnson','Peanut Pascal','Taffy Aryabhata','Bingo Fermat','Fig Leibniz','Momo Riemann','Pip Cantor','Waffles Germain','Bubbles Nash','Jojo Vaughan','Nutmeg Erdos','Sprout Khayyam','Banjo Poincare','Cocoa Banneker','Maple Fibonacci','Pickles Lovelace'];
 function Demo(){
- const room={code:'DEMO',pack:PK,locked:false,paused:false,ended:false,units:null,n:0,ls:null},bots=[],t0=Date.now();let lsN=0;
+ const room={code:'DEMO',pack:PK,emo:true,locked:false,paused:false,ended:false,units:null,n:0,ls:null},bots=[],t0=Date.now();let lsN=0;
  NAMES.forEach((name,i)=>{const sk=i<4?.8+Math.random()*.2:.25+Math.random()*.75,head=i<4?[6.6,5.4,4.5,3.7][i]:Math.random()<.7?Math.random()*Math.random()*4:0;
-  bots.push({id:'b'+i,name,av:(i*17)%42,joinAt:t0+300+i*260+Math.random()*400,sk,acc:.5+.45*sk,sc:head,
+  bots.push({id:'b'+i,name,av:(i*17)%(AV_M.length*6),joinAt:t0+300+i*260+Math.random()*400,sk,acc:.5+.45*sk,sc:head,
    st:{stage:Math.floor(head),prog:head%1,proof:0,rate:0,rv:head?10**(2+head*1.6)*(.5+sk):0,co:0,solved:Math.round(head*20*sk),wrong:Math.round(head*6*(1-sk)),streak:0,best:Math.round(head*3),rep:1,mom:Math.floor(Math.random()*head*9),momx:1,dis:0,monkeys:head?Math.round(3+head*6):0,buff:'',lv:TOP.map(()=>Math.min(5,Math.floor(Math.random()*head*1.4))),tr:TOP.map(()=>{const n=Math.round(Math.random()*head*6);return[Math.round(n*(.5+.45*sk)),Math.round(n*(.5-.45*sk+.1))]})}})});
  let last=Date.now();
  function demoAns(b){const L=room.ls,p=LSP;if(!L||L.reveal||!p||p.n!==L.n||b.st.ls&&b.st.ls.n===L.n)return;
@@ -417,6 +433,7 @@ function Demo(){
   b.st.ls={n:L.n,ok,a:String(a),ms:Date.now()-L.start}}
  function step(){const now=Date.now(),dt=(now-last)/1000;last=now;if(room.paused||room.ended)return;
   for(const b of bots)if(now>=b.joinAt&&!b.gone)demoAns(b);
+  if(room.emo)for(const b of bots)if(now>=b.joinAt&&!b.gone&&Math.random()<dt*.008&&(!b.em||now-b.em.t>8e3))b.em={n:(b.em?b.em.n:0)+1,i:Math.floor(Math.random()*EMOTES.length),t:now};
   for(const b of bots){if(now<b.joinAt||b.gone)continue;const s=b.st;if(!s.dis&&Math.random()<dt*.006){s.dis=1}if(s.dis&&Math.random()<dt*.3&&s.mom)s.mom--;
    if(!(room.ls&&!room.ls.reveal)&&Math.random()<dt*(.12+.3*b.sk)){const ti=Math.floor(Math.random()*TOP.length);
     if(room.units&&!room.units.includes(TOP[ti][1])||room.topics&&!room.topics.includes(TIDS[ti]))continue;
@@ -435,8 +452,8 @@ function Demo(){
   hist:async()=>({now:Date.now(),start:G0,players:bots.filter(b=>Date.now()>=b.joinAt&&!b.gone).map(b=>({id:b.id,h:b.h.map(x=>[...x])}))}),
   state:async()=>{step();hist();const ps=bots.filter(b=>Date.now()>=b.joinAt&&!b.gone);room.n=ps.length;const rk=[...ps].sort((a,b)=>score(b.st)-score(a.st)||b.st.solved-a.st.solved);
    if(room.ls)room.ls.answered=ps.filter(b=>b.st.ls&&b.st.ls.n===room.ls.n).length;
-   return{room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,av:b.av,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,st:JSON.parse(JSON.stringify(b.st))}))}},
-  cmd:async(cmd,x={})=>{if(cmd==='lock')room.locked=x.on;if(cmd==='pause')room.paused=x.on;if(cmd==='end'){room.ended=x.on;room.paused=false}if(cmd==='units'){room.units=x.units&&x.units.length?x.units:null;room.topics=null}if(cmd==='topics'){room.topics=x.topics&&x.topics.length?x.topics:null;room.units=null}if(cmd==='ls')room.ls=x.on?{n:++lsN,seed:Math.floor(Math.random()*2**31),topic:x.topic,tier:x.tier,start:Date.now(),dur:x.dur,reveal:false,answered:0}:null;if(cmd==='reveal'&&room.ls)room.ls.reveal=true;if(cmd==='kick'){const b=bots.find(b=>b.id===x.id);if(b)b.gone=1}return{room:{...room}}}};
+   return{room:{...room,now:Date.now()},players:ps.map(b=>({id:b.id,name:b.name,av:b.av,joined:b.joinAt,online:true,rank:rk.indexOf(b)+1,em:b.em||null,st:JSON.parse(JSON.stringify(b.st))}))}},
+  cmd:async(cmd,x={})=>{if(cmd==='lock')room.locked=x.on;if(cmd==='emo')room.emo=!!x.on;if(cmd==='pause')room.paused=x.on;if(cmd==='end'){room.ended=x.on;room.paused=false}if(cmd==='units'){room.units=x.units&&x.units.length?x.units:null;room.topics=null}if(cmd==='topics'){room.topics=x.topics&&x.topics.length?x.topics:null;room.units=null}if(cmd==='ls')room.ls=x.on?{n:++lsN,seed:Math.floor(Math.random()*2**31),topic:x.topic,tier:x.tier,start:Date.now(),dur:x.dur,reveal:false,answered:0}:null;if(cmd==='reveal'&&room.ls)room.ls.reveal=true;if(cmd==='kick'){const b=bots.find(b=>b.id===x.id);if(b)b.gone=1}return{room:{...room}}}};
 }
 
 /* ---------- board ---------- */
@@ -452,12 +469,12 @@ async function poll(){clearTimeout(pollT);
  pollT=setTimeout(poll,1000)}
 
 function update(j){if(j.room.pack&&j.room.pack!==PK)setPack(j.room.pack);R={...j.room,polled};
- $('count').textContent=`${j.players.length}/36`;$('bLock').classList.toggle('on',R.locked);$('bLock').textContent=R.locked?'Locked':'Lock';
+ $('count').textContent=`${j.players.length}/36`;$('bLock').classList.toggle('on',R.locked);$('bEmo').textContent=R.emo===false?'Emotes off':'Emotes on';$('bEmo').classList.toggle('on',R.emo!==false);$('bLock').textContent=R.locked?'Locked':'Lock';
  $('bPause').classList.toggle('on',R.paused);$('bPause').textContent=R.paused?'Resume':'Pause';$('pausePill').hidden=!R.paused;tmPill(R);$('bUnits').classList.toggle('on',!!(R.units||R.topics));
  const seen=new Set();
  for(const p of j.players){seen.add(p.id);let T=tiles.get(p.id);
   if(!T){T=mkTile(p);tiles.set(p.id,T);$('grid').append(T.el);if(R.polled){T.el.classList.add('newj');SND.join()}}
-  diff(T,p);T.p=p;paint(T)}
+  diff(T,p);T.p=p;paint(T);emote(T,p)}
  for(const [id,T] of tiles)if(!seen.has(id)){T.el.remove();tiles.delete(id)}
  R.polled=1;polled=1;players=j.players;$('lobby').style.display=players.length?'none':'';reorder();layout();if(R.now)srvOff=R.now-Date.now();lsSync();gDraw()}
 
@@ -466,6 +483,10 @@ function mkTile(p){const el=document.createElement('div');el.className='tile';el
  el.querySelector('.nm').textContent=p.name;el.querySelector('.nm').before(avEl(p.av));el.onclick=()=>openDetail(p.id);el.onkeydown=e=>{if(e.key==='Enter')openDetail(p.id)};
  return{el,p,buf:[],i:0,acc:0,dirty:1}}
 
+function emote(T,p){const e=p.em;if(!e||T.emN===e.n)return;const first=T.emN===undefined;T.emN=e.n;
+ if(R.emo===false||!EMOTES[e.i]||(R.now||Date.now())-e.t>EMOTE_MS-500)return;
+ const th=T.el.querySelector('.th');th.querySelectorAll('.say').forEach(x=>x.remove());const b=document.createElement('span');b.className='say';b.textContent=EMOTES[e.i];th.append(b);
+ clearTimeout(T.sayT);T.sayT=setTimeout(()=>b.remove(),EMOTE_MS);if(!first||R.polled)SND.emo()}
 function flash(T,c){T.el.classList.remove('okf','badf','pubf');void T.el.offsetWidth;T.el.classList.add(c)}
 function diff(T,p){const a=T.p.st,b=p.st;if(T.p===p)return;
  if((b.prob||0)>(a.prob||0)){flash(T,'pubf');SND.pub();feed(`<b></b> moved on to ${b.prob>=17?'large-number problem '+(b.prob-16):b.prob>=7?'Hilbert problem '+(b.prob-6):'Millennium Problem '+(b.prob+1)}`,p.name,SCOL[8]);confetti(80)}else if(b.stage>a.stage){flash(T,'pubf');SND.pub();feed(`<b></b> published Lemma ${b.stage}${b.stage>=8?': the Riemann Hypothesis!':': '+ST[b.stage-1][0]}`,p.name,SCOL[b.stage]);if(b.stage>=8)confetti(160)}
@@ -533,6 +554,7 @@ function feed(html,name,col){const d=document.createElement('div');d.className='
 /* ---------- controls ---------- */
 const cmd=async(c,x)=>{try{const j=await B.cmd(c,x);R=j.room;poll()}catch(e){feed('Could not reach the server: '+String(e.message).replace(/[<>&]/g,''),'','#ff8a7a')}};
 $('bLock').onclick=()=>cmd('lock',{on:!R.locked});
+$('bEmo').onclick=()=>{if(R.emo===false)cmd('emo',{on:true});else{cmd('emo',{on:false});document.querySelectorAll('#grid .say').forEach(x=>x.remove())}};
 $('bPause').onclick=()=>cmd('pause',{on:!R.paused});
 $('bSnd').onclick=()=>{snd=!snd;localStorage.setItem('monkeys-host-snd',snd?'1':'0');$('bSnd').textContent=snd?'♪ on':'♪ off';SND.tick()};$('bSnd').textContent=snd?'♪ on':'♪ off';
 $('bFull').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
