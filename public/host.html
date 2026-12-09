@@ -146,6 +146,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tile.fr{animation:frz 1.2s linear infinite}
 @keyframes frz{to{filter:hue-rotate(360deg)}}
 .tile.eu{box-shadow:inset 0 0 0 2px var(--sc),0 0 16px var(--rev)}
+.tile.esc{animation:escShake 1.6s infinite,escGlow 1.6s ease-in-out infinite;box-shadow:inset 0 0 0 5px #ff3b30,0 0 26px 8px #ff3b30bb;z-index:2}
+/* monkeys heading for the exit (or on strike): the card turns red, shakes in bursts, glows and pulses, with a banner across it */
+@keyframes escShake{0%,22%,100%{transform:none}3%,9%,15%{transform:translateX(-6px) rotate(-1.2deg)}6%,12%,18%{transform:translateX(6px) rotate(1.2deg)}}
+@keyframes escGlow{0%,100%{box-shadow:inset 0 0 0 4px #ff3b30,0 0 8px 2px #ff3b3077}50%{box-shadow:inset 0 0 0 7px #ff8a7a,0 0 40px 14px #ff3b30ee}}
+.alrt{display:none;position:absolute;left:-2%;right:-2%;top:50%;transform:translateY(-50%) rotate(-4deg);background:#ff2b2b;color:#fff;font:700 min(8.5cqw,19cqh)/1.15 'Departure Mono',monospace;text-align:center;padding:.12em .3em;border-block:3px solid #000;text-shadow:0 2px 0 #000;z-index:2;pointer-events:none;white-space:nowrap;overflow:hidden;box-shadow:0 4px 0 #0008}
+.tile.esc .alrt{display:block}
 .tile.okf{animation:okf .7s}
 @keyframes okf{0%{box-shadow:inset 0 0 0 2px var(--sc),0 0 0 0 #86e3a6}30%{box-shadow:inset 0 0 0 4px var(--ok),0 0 24px 6px #86e3a6aa;transform:scale(1.03)}}
 .tile.badf{animation:badf .6s}
@@ -396,7 +402,8 @@ const fmt=n=>n<1e3?String(Math.round(n)):n<1e6?(n/1e3).toFixed(n<1e4?1:0)+'K':n<
 /* ---------- sound ---------- */
 let AC=null,snd=localStorage.getItem('monkeys-host-snd')!=='0';
 function tn(f,d,o={}){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+(o.at||0),g=AC.createGain(),os=AC.createOscillator();os.type=o.w||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(o.v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(g).connect(AC.destination);os.start(t);os.stop(t+d+.02)}catch(e){}}
-const SND={join:()=>{tn(660,.08);tn(990,.12,{at:.07})},pub:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,.25,{at:i*.09,w:'triangle',v:.07})),streak:()=>[880,1175].forEach((f,i)=>tn(f,.1,{at:i*.06,v:.03})),end:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tn(f,.3,{at:i*.16,w:'triangle',v:.08})),tick:()=>tn(1200,.03,{v:.02})};
+let alarmT=0;
+const SND={alarm:()=>{const t=Date.now();if(t-alarmT<5e3)return;alarmT=t;[880,660,880,660].forEach((f,i)=>tn(f,.12,{at:i*.14,w:'square',v:.025}))},join:()=>{tn(660,.08);tn(990,.12,{at:.07})},pub:()=>[523,659,784,1047,1319].forEach((f,i)=>tn(f,.25,{at:i*.09,w:'triangle',v:.07})),streak:()=>[880,1175].forEach((f,i)=>tn(f,.1,{at:i*.06,v:.03})),end:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tn(f,.3,{at:i*.16,w:'triangle',v:.08})),tick:()=>tn(1200,.03,{v:.02})};
 
 /* ---------- backends ---------- */
 async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error('No class server here.');if(!r.ok)throw Object.assign(new Error(j.error||'Network error'),{status:r.status});return j}
@@ -417,10 +424,10 @@ function Demo(){
   b.st.ls={n:L.n,ok,a:String(a),ms:Date.now()-L.start}}
  function step(){const now=Date.now(),dt=(now-last)/1000;last=now;if(room.paused||room.ended)return;
   for(const b of bots)if(now>=b.joinAt&&!b.gone)demoAns(b);
-  for(const b of bots){if(now<b.joinAt||b.gone)continue;const s=b.st;if(!s.dis&&Math.random()<dt*.006){s.dis=1}if(s.dis&&Math.random()<dt*.3&&s.mom)s.mom--;
+  for(const b of bots){if(now<b.joinAt||b.gone)continue;const s=b.st;if(!s.dis&&Math.random()<dt*.006){s.dis=1}if(s.dis&&s.monkeys&&!s.esc&&Math.random()<dt*.03)s.esc=1+Math.floor(Math.random()*6);if(s.esc&&Math.random()<dt*.04)s.esc=0;if(s.dis&&Math.random()<dt*.3&&s.mom)s.mom--;
    if(!(room.ls&&!room.ls.reveal)&&Math.random()<dt*(.12+.3*b.sk)){const ti=Math.floor(Math.random()*TOP.length);
     if(room.units&&!room.units.includes(TOP[ti][1])||room.topics&&!room.topics.includes(TIDS[ti]))continue;
-    if(Math.random()<b.acc){s.mom=Math.min(40,(s.mom||0)+1+(Math.random()<.4?1:0));s.momx=1.1**s.mom;s.dis=0;s.solved++;s.streak++;s.best=Math.max(s.best,s.streak);s.tr[ti][0]++;s.rep=Math.min(1,s.rep+.03);if(Math.random()<.18)s.lv[ti]=Math.min(5,s.lv[ti]+1);if(!s.monkeys)s.monkeys=1;else if(Math.random()<.5)s.monkeys++}
+    if(Math.random()<b.acc){s.mom=Math.min(40,(s.mom||0)+1+(Math.random()<.4?1:0));s.momx=1.1**s.mom;s.dis=0;s.esc=0;s.solved++;s.streak++;s.best=Math.max(s.best,s.streak);s.tr[ti][0]++;s.rep=Math.min(1,s.rep+.03);if(Math.random()<.18)s.lv[ti]=Math.min(5,s.lv[ti]+1);if(!s.monkeys)s.monkeys=1;else if(Math.random()<.5)s.monkeys++}
     else{s.mom=Math.floor((s.mom||0)/2);s.momx=1.1**s.mom;s.wrong++;s.streak=0;s.tr[ti][1]++;s.rep=Math.max(.2,s.rep-.1)}}
    if(s.monkeys){b.sc+=dt*.006*(.4+b.sk)*(1+s.monkeys*.02)*(.5+s.rep);s.stage=Math.min(8,Math.floor(b.sc));s.prog=s.stage>=8?1:b.sc%1}
    s.rate=s.monkeys?s.monkeys*Math.pow(10,b.sc*1.3)*(.5+b.sk):0;s.rv+=s.rate*Math.max(.06,s.co)*dt*(1+b.sc);
@@ -462,7 +469,7 @@ function update(j){if(j.room.pack&&j.room.pack!==PK)setPack(j.room.pack);R={...j
  R.polled=1;polled=1;players=j.players;$('lobby').style.display=players.length?'none':'';reorder();layout();if(R.now)srvOff=R.now-Date.now();lsSync();gDraw()}
 
 function mkTile(p){const el=document.createElement('div');el.className='tile';el.tabIndex=0;el.setAttribute('role','button');
- el.innerHTML='<div class="th"><span class="rk"></span><span class="nm"></span><span class="lsb"></span><span class="lm"></span></div><div class="pg"><i></i></div><div class="sr"><span></span></div><div class="tf"><span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span></div>';
+ el.innerHTML='<div class="th"><span class="rk"></span><span class="nm"></span><span class="lsb"></span><span class="lm"></span></div><div class="pg"><i></i></div><div class="sr"><span></span></div><div class="tf"><span class="a"></span><span class="b"></span><span class="c"></span><span class="d"></span></div><div class="alrt" aria-live="polite"></div>';
  el.querySelector('.nm').textContent=p.name;el.querySelector('.nm').before(avEl(p.av));el.onclick=()=>openDetail(p.id);el.onkeydown=e=>{if(e.key==='Enter')openDetail(p.id)};
  return{el,p,buf:[],i:0,acc:0,dirty:1}}
 
@@ -472,6 +479,9 @@ function diff(T,p){const a=T.p.st,b=p.st;if(T.p===p)return;
  else if(b.solved>a.solved)flash(T,'okf');else if(b.wrong>a.wrong)flash(T,'badf');
  if((b.mom||0)>=MOMFULL&&(a.mom||0)<MOMFULL)feed(`<b></b> hit full momentum`,p.name,'#ffd23f');
  if(b.dis&&!a.dis)feed(`<b></b>'s monkeys got distracted`,p.name,'#9fb8a8');
+ if(b.esc&&!a.esc){feed(`<b></b>'s monkeys are heading for the exit!`,p.name,'#ff6b5e');SND.alarm()}
+ if(b.stk&&!a.stk){feed(`<b></b>'s monkeys went on strike`,p.name,'#ff6b5e');SND.alarm()}
+ if((b.ovp||0)>(a.ovp||0)){feed(`STAMPEDE! <b></b>'s runaways flattened the gorilla`,p.name,'#ff3b30');flash(T,'badf')}
  if(b.streak>=5&&Math.floor(b.streak/5)>Math.floor(a.streak/5)){feed(`<b></b> is on a ${b.streak} streak`,p.name,'#ff8f6b');SND.streak()}
  b.lv.forEach((l,i)=>{if(l===5&&a.lv[i]<5)feed(`<b></b> mastered ${TOP[i][0]}`,p.name,'#86e3a6')})}
 
@@ -481,6 +491,9 @@ function momCol(m){const t=Math.min(1,(m||0)/MOMFULL),e=1-(1-t)**1.6,c=G0.map((v
  return{bg:`rgb(${c})`,dark:Y>.18,full:t>=1}}
 function paint(T){const p=T.p,s=p.st,el=T.el;el.style.setProperty('--sc',SCOL[Math.min(8,s.stage)]);
  {const k=momCol(s.mom);el.style.setProperty('--bg',k.bg);el.style.setProperty('--fg',k.dark?'#1a1400':'#eef3e8');el.style.setProperty('--fd',k.dark?'#3d3410':'#9fb8a8');el.style.setProperty('--lo',k.dark?'#8a1500':'#ff8a7a');el.classList.toggle('shine',k.full);el.classList.toggle('dis',!!s.dis)}
+ /* runaway alarm: monkeys heading for the exit, or on strike (they walk out next) */
+ {const on=!!(s.esc||s.stk);el.classList.toggle('esc',on);if(on){el.style.setProperty('--bg','#8f1018');el.style.setProperty('--fg','#fff');el.style.setProperty('--fd','#ffc9c4');el.style.setProperty('--lo','#ffd23f');el.classList.remove('shine')}
+  const t=s.esc?`🐒 ${fmt(s.esc)} ESCAPING!`:s.stk?'✊ ON STRIKE!':'',b=el.querySelector('.alrt');if(b.textContent!==t)b.textContent=t}
  el.querySelector('.rk').textContent='#'+p.rank;el.querySelector('.lm').textContent=PN(s)+(s.stage>=8?'Q.E.D.':'L'+(s.stage+1));
  el.querySelector('.pg i').style.width=(s.stage>=8?100:s.prog*100)+'%';
  const f=el.querySelector('.tf');const n=s.solved+s.wrong,ac=Math.round(acc(s)*100);
@@ -490,7 +503,7 @@ function paint(T){const p=T.p,s=p.st,el=T.el;el.style.setProperty('--sc',SCOL[Ma
  f.children[3].textContent=fmt(s.rate)+'/s';
  {const L=R.ls,a=L&&s.ls&&s.ls.n===L.n?s.ls:null,bd=el.querySelector('.lsb');if(L){if(!L.reveal){bd.className='lsb '+(a?'in':'th');bd.textContent=a?`✓ ${(a.ms/1000).toFixed(0)}s`:'…'}else{bd.className='lsb '+(a?a.ok?'ok':'no':'th');bd.textContent=a?(a.ok?`✓ ${(a.ms/1000).toFixed(0)}s`:'✗'):'—'}}}
  el.classList.toggle('off',!p.online);el.classList.toggle('first',p.rank===1&&score(s)>0);el.classList.toggle('fr',s.buff==='fr');el.classList.toggle('eu',s.buff==='eu');
- el.title=`${p.name}: ${s.prob?'Problem '+(s.prob+1)+', ':''}Lemma ${Math.min(8,s.stage+1)}, ${s.solved} solved, ${n?ac+'%':'no'} accuracy, reputation ${Math.round(s.rep*100)}%, momentum ${s.mom||0}${s.dis?', distracted':''}`}
+ el.title=`${p.name}: ${s.prob?'Problem '+(s.prob+1)+', ':''}Lemma ${Math.min(8,s.stage+1)}, ${s.solved} solved, ${n?ac+'%':'no'} accuracy, reputation ${Math.round(s.rep*100)}%, momentum ${s.mom||0}${s.dis?', distracted':''}${s.esc?`, ${s.esc} monkeys escaping`:''}${s.stk?', monkeys on strike':''}`}
 
 /* stream: same rules as the student's own ticker. Speed grows with typing rate; coherence with lemma and mastery. */
 function typeStreams(dt){for(const T of tiles.values()){const s=T.p.st;
