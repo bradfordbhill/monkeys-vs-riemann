@@ -1496,7 +1496,7 @@ let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assi
 /* saves from before the ivory tower: the old pile becomes the outbox, and an empty faculty gets its first grad student */
 if(S.adm&&!S.prob&&!S.v3){S.adm=0;S.cit=(S.cit||0)+3000;S.admRefund=1}S.v3=1;
 if(S.admRefund){delete S.admRefund;setTimeout(()=>toast('The department administrator now joins after you prove the Riemann Hypothesis. Your 3,000 citations were refunded.',1),1500)}
-if(S.revRun===undefined)S.revRun=S.proof||0;if(S.revAll===undefined)S.revAll=S.revRun||0;/* lifetime raw pages sifted, for the teacher's graphs */
+if(S.revRun===undefined)S.revRun=S.proof||0;if(!(S.revAll>=0&&S.revAll<Infinity))S.revAll=S.revRun||0;/* lifetime raw pages sifted, for the teacher's graphs */
 /* the saved pack, if this copy of the game still has it */
 if(!PACKS[S.pack])S.pack='geo';TOP=PACKS[S.pack].top;UNITS=PACKS[S.pack].units;if(!S.units.some(u=>UNITS[u]))S.units=PACKS[S.pack].def.slice();
 if(S.room===undefined)S.room=0;{const n=Object.values(S.g||{}).reduce((a,b)=>a+(+b||0),0);while(20*2**S.room<n)S.room++}
@@ -1981,7 +1981,7 @@ function admTick(dt){if(!has('adm')||!S.auto.on)return;const res=(S.auto.res||0)
 let admFx=0;
 /* keep every number finite: no NaN, no Infinity, nothing past 1e300 */
 function sanitize(){const fix=(o,k,d)=>{const v=o[k];if(v===Infinity)o[k]=1e300;else if(typeof v!=='number'||!Number.isFinite(v))o[k]=d;else if(v>1e300)o[k]=1e300;else if(v<0&&k!=='last')o[k]=0};
- for(const k of['room','revRun','revAll','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','mSpent','ex','prob','tw','br','stage','mom','pp','gfeed','smacks','gm','tn','rk','gsvcTot'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
+ for(const k of['room','revRun','inbox','cap','capF','carried','topples','coins','cit','citTot','pile','proof','typed','typedAll','lifeW','potB','potC','medals','mSpent','ex','prob','tw','br','stage','mom','pp','gfeed','smacks','gm','tn','rk','gsvcTot'])fix(S,k,0);fix(S,'lastOk',Date.now());if(!S.st||typeof S.st!=='object')S.st={};if(!S.lg||typeof S.lg!=='object')S.lg={};fix(S,'rep',1);
  if(!S.fr||typeof S.fr!=='object')S.fr={};for(const o of['gmT','rkT'])if(!S[o]||typeof S[o]!=='object')S[o]={};for(const o of[S.g,S.ac,S.xp,S.lg,S.fr,S.gmT,S.rkT])for(const k in o)fix(o,k,0);if(!S.auto||typeof S.auto!=='object')S.auto={on:1,res:25,x:{}};if(!S.auto.x)S.auto.x={};if(![1,10,100,0].includes(S.bulk))S.bulk=1}
 sanitize();
 /* saves from before the carrier ladder: the retired ferry upgrades are refunded at today's prices */
