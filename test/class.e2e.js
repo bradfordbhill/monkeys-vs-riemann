@@ -38,6 +38,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
 
   // Teacher starts a game.
   const teacher = await (await browser.newContext()).newPage();
+  const tErrors = []; teacher.on('pageerror', e => tErrors.push(e.message));
   await teacher.goto(srv.base + '/host');
   // Timer options are the teacher's: this game has no time limits, so the other timer settings grey out.
   await teacher.waitForSelector('#sTmL:not([hidden])');
@@ -53,7 +54,8 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
 
   // Students open site/CODE on their own devices (separate contexts = separate localStorage).
   const pages = await Promise.all(Array.from({ length: N_STUDENTS }, async (_, i) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    // Student 1 has a short phone: the join box is taller than the screen, so it must scroll to reach Join.
+    const ctx = await browser.newContext({ viewport: i === 1 ? { width: 360, height: 640 } : { width: 390, height: 844 } });
     await ctx.addInitScript(() => localStorage.setItem('monkeys-intro', '1'));
     const pg = await ctx.newPage();
     const errors = []; pg.on('pageerror', e => errors.push(e.message));
@@ -74,7 +76,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     assert.ok(NAMES.isName(n2), `"${n2}" is from the lists`);
     await pg.click(`#jForm .avm button[data-m="${ICONS[i]}"]`); // student i picks icon ICONS[i], colour 2
     await pg.click('#jForm .avc button[data-c="2"]');
-    await pg.click('#jGo');
+    await pg.click('#jGo', { timeout: 5e3 }); // fails if the button is stuck below the bottom of the screen
     await pg.waitForURL(u => u.search === '?c=' + code);
     await pg.waitForFunction(() => /^#\d+\/\d+$/.test(document.getElementById('clsT').textContent), null, { timeout: 15e3 });
     // Tutorial Mode is on for this class (the teacher's default): Mr. Bananaford Peel starts the tour; skip it.
@@ -89,7 +91,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     assert.equal(await pg.textContent('#me .avt'), ['🐵', '🐒', '🍌', '🧮'][i], `${name}: badge shows the picked monkey`);
     const [hb, sb] = await Promise.all(['.hud', '#p-solve'].map(s => pg.locator(s).boundingBox()));
     const mb = await pg.locator('#me').boundingBox();
-    assert.ok(mb.y + mb.height <= hb.y + hb.height && mb.x + mb.width <= 390 && mb.y + mb.height <= sb.y, `${name}: badge sits inside the top bar, above the problem`);
+    assert.ok(mb.y + mb.height <= hb.y + hb.height && mb.x + mb.width <= (i === 1 ? 360 : 390) && mb.y + mb.height <= sb.y, `${name}: badge sits inside the top bar, above the problem`);
     return pg;
   }));
 
@@ -188,7 +190,10 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   await teacher.click('#bEnd');
   // The award show comes first when anyone won something; Escape skips to the podium.
   await teacher.waitForSelector('#podium.on, #show.on');
-  if (await teacher.isVisible('#show.on')) await teacher.keyboard.press('Escape');
+  if (await teacher.isVisible('#show.on')) {
+    assert.match(await teacher.textContent('#shSlide'), new RegExp(`Game ${code}[\\s\\S]*awards go to`), 'the opening slide names the game');
+    await teacher.keyboard.press('Escape');
+  }
   await teacher.waitForSelector('#podium.on');
   assert.equal(await teacher.locator('#pod .pn:not(:empty)').count(), 3, 'three students on the podium');
   assert.equal(await teacher.locator('#pod .avt').count(), 3, 'podium avatars');
@@ -220,6 +225,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   await lost.goto(srv.base + '/ZZZZ');
   await lost.waitForFunction(() => / /.test(document.getElementById('jName').textContent)); await lost.click('#jGo');
   await lost.waitForFunction(() => /No game with that code/.test(document.getElementById('jErr').textContent));
+  assert.deepEqual(tErrors, [], 'no errors on the teacher screen');
 });
 
 test('throughput balance is averaged over the game for the podium awards', { timeout: 30e3 }, async t => {
@@ -263,5 +269,26 @@ test('the award show clicks through one award per slide and ends on the podium',
   assert.equal(await pg.locator('#awards .aw:not(.none)').count(), 5, 'the podium recaps every award');
   await pg.click('#pShow'); await pg.waitForSelector('#show.on');
   await pg.keyboard.press('Escape'); await pg.waitForSelector('#podium.on');
+  assert.deepEqual(errors, []);
+});
+
+test('card text streams keep typing when a student publishes a lemma', { timeout: 60e3 }, async t => {
+  const srv = await startServer(); t.after(() => srv.stop());
+  if (process.env.BASE_URL) return; // fills a fresh room with fake syncs
+  const browser = await chromium.launch(); t.after(() => browser.close());
+  const { code, key } = (await post(srv.base, 'host/create', {})).body;
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(([code, key]) => { localStorage.setItem('monkeys-host', JSON.stringify({ code, key })); window.__frames = 0; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(n => { window.__frames++; f(n) }) }, [code, key]);
+  const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
+  await pg.goto(srv.base + '/host');
+  await pg.click('#sLive:has-text("Back to game")');
+  const j = (await post(srv.base, 'join', { code, name: NAMES.freeName(new Set()) })).body;
+  const sync = stage => post(srv.base, 'sync', { code, id: j.id, token: j.token, st: { monkeys: 50, rate: 1e9, co: 1, stage } });
+  await sync(4); await pg.waitForSelector('#grid .tile .sr .cur', { timeout: 10e3 });
+  // Lemma 5's line is longer than lemma 2's: switching mid-line used to read past the end, throw, and freeze every card.
+  for (let i = 0; i < 6; i++) { await sync(i % 2 ? 4 : 1); await pg.waitForTimeout(1300); }
+  const f0 = await pg.evaluate(() => window.__frames); await pg.waitForTimeout(1000);
+  assert.ok(await pg.evaluate(() => window.__frames) > f0 + 10, 'the teacher screen keeps animating');
+  assert.ok(!/undefined/.test(await pg.textContent('#grid .tile .sr')), 'no "undefined" in the stream');
   assert.deepEqual(errors, []);
 });
