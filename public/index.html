@@ -173,6 +173,8 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 @keyframes up{to{translate:0 -34px;opacity:0}}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;z-index:10;padding:20px}
 .ov.on{display:grid}
+/* a dialog taller than the screen (the join box on a short phone or laptop) scrolls instead of hiding its buttons off the bottom */
+.ov{overflow-y:auto;overscroll-behavior:contain}.ov:not(#decOv)>.card{margin:auto}
 .pub.danger{background:var(--bad);color:#2a0600;box-shadow:0 3px 0 #7a1d12}
 .story{max-width:440px}.ov .story,.ov .story p,.ov .story ol{text-align:left}.ov .story h2{font-family:'Departure Mono',monospace;color:var(--ban);font-size:26px;line-height:1.15;margin:0 0 12px}.ov .story .kick{text-align:left}.story p{line-height:1.55;margin:0 0 10px}.story ol{margin:4px 0 16px;padding-left:22px;line-height:1.55}.story li{margin-bottom:4px}.story .kick{font:700 11px 'Departure Mono',monospace;color:var(--dim);letter-spacing:.06em;margin-bottom:4px;text-transform:uppercase}.story h3{margin-top:0}
 .card{background:var(--board);border:6px solid var(--wood);border-radius:10px;padding:24px;max-width:420px;text-align:center}
@@ -3286,7 +3288,7 @@ function tickText(dt){
  const r=rate();if(!nGen()){$('tick').textContent='No monkeys yet. Solve a problem to earn bananas.';return}
  /* frantic: faster as you hire (log of the headcount) and with every typing upgrade; the bar jitters once it races */
  const cps=Math.min(120,(3+Math.log10(nGen()+1)*2.5+Math.log10(r+1))*(1+.25*S.tw)*(1+.1*S.br));tk.acc+=dt*cps;{const e=$('tick').parentNode;e.classList.toggle('hot',cps>40);e.classList.toggle('mad',cps>70)}const tg=lemText(Math.min(S.stage,ST.length-1)),co=coher();let ch=0;
- while(tk.acc>=1){tk.acc--;ch=1;const want=tg[tk.i];tk.buf+=Math.random()<co||want===' '&&Math.random()<.5?want:'abcdefghijklmnopqrstuvwxyz,.;'[ri(0,28)];tk.i++;if(tk.i>=tg.length){tk.i=0;tk.buf+='  ¶  '}}
+ while(tk.acc>=1){tk.acc--;ch=1;if(tk.i>=tg.length)tk.i=0;const want=tg[tk.i];tk.buf+=Math.random()<co||want===' '&&Math.random()<.5?want:'abcdefghijklmnopqrstuvwxyz,.;'[ri(0,28)];tk.i++;if(tk.i>=tg.length){tk.i=0;tk.buf+='  ¶  '}}
  if(ch){tk.buf=tk.buf.slice(-160);$('tick').textContent=tk.buf}
 }
 /* ---------- class mode ---------- */
