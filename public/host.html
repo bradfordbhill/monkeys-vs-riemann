@@ -323,7 +323,7 @@ function Demo(){
    s.buff=s.buff&&Math.random()<dt*.15?'':!s.buff&&Math.random()<dt*.01?pick(['fr','eu']):s.buff}}
  /* history: pretend the class started 12 minutes ago, so the graphs have a shape straight away */
  const G0=t0-12*60e3,hrec=(b,t,st)=>b.h.push([t,st.rv,st.solved,st.wrong,score(st)]);
- for(const b of bots){b.h=[];const s=b.st,lr=Math.log10(Math.max(1,s.rv));for(let t=G0;t<t0;t+=5e3){const u=(t-G0)/(t0-G0),w=u**1.15*(.9+.1*Math.random());
+ for(const b of bots){b.h=[];const s=b.st,lr=Math.log10(Math.max(1,s.rv));for(let t=G0;t<t0;t+=5e3){const u=(t-G0)/(t0-G0),w=u**1.15;
   hrec(b,t,{rv:s.rv?10**(lr*Math.min(1,u*(1.05+.05*Math.random()))):0,solved:Math.round(s.solved*w),wrong:Math.round(s.wrong*u**(.8+.4*b.sk)),prob:0,stage:Math.floor(b.sc*u),prog:b.sc*u%1})}}
  const hist=()=>{const now=Date.now();for(const b of bots){if(b.gone)continue;const l=b.h[b.h.length-1];if(now-l[0]>=2e3)hrec(b,now,b.st)}};
  return{demo:true,code:'DEMO',pack:PK,
@@ -525,11 +525,13 @@ function drawCf(dt){if(!parts.length)return;cx.clearRect(0,0,cf.width,cf.height)
 
 /* ---------- graphs tab: every student's progress over time, one line each in their avatar colour ----------
  History comes from the server (a sample per student every 5 s, thinned in long games) plus each student's latest poll. */
-const GV={ll:{b:'log log pages',t:'log(log(pages reviewed))',d:'log₁₀ of log₁₀ of the pages each lab has sifted. Pages grow by powers of ten, so even this barely moves: 1 is 10 billion pages, 2 is a googol.',y:r=>r[1]>10?Math.log10(Math.log10(r[1])):null,f:v=>v.toFixed(2),ex:v=>fmt(Math.min(1e300,10**(10**v)))},
+const SUP=n=>String(n).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+const GV={lg:{b:'log pages',t:'log(pages reviewed)',d:'How many pages each lab has sifted, on a log scale: every step up the axis is 10 times more pages.',y:r=>r[1]>=1?Math.log10(r[1]):null,f:v=>'10'+SUP(Math.round(v)),lv:v=>fmt(Math.min(1e300,10**v)),tt:v=>fmt(Math.min(1e300,10**v))+' pages'},
+ ll:{b:'log log pages',t:'log(log(pages reviewed))',d:'log₁₀ of log₁₀ of the pages each lab has sifted. Pages grow by powers of ten, so even this barely moves: 1 is 10 billion pages, 2 is a googol.',y:r=>r[1]>10?Math.log10(Math.log10(r[1])):null,f:v=>v.toFixed(2),ex:v=>fmt(Math.min(1e300,10**(10**v)))},
  sol:{b:'Right answers',t:'Right answers',d:'Problems solved so far. Steep lines are on a roll; flat lines may be stuck or distracted.',y:r=>r[2],f:v=>String(Math.round(v)),i:1},
  acc:{b:'Accuracy',t:'Accuracy',d:'Right answers out of everything answered so far (skips count as wrong). A line starts after 3 answers.',y:r=>r[2]+r[3]>=3?r[2]/(r[2]+r[3])*100:null,f:v=>Math.round(v)+'%',lo:0,hi:100},
  prog:{b:'Lemmas',t:'Lemmas published',d:'Progress toward the proof: 8 lemmas prove the Riemann Hypothesis, and each later Millennium Problem adds 9 more.',y:r=>r[4],f:v=>v.toFixed(1)}};
-let gView=localStorage.getItem('monkeys-host-gview');if(!GV[gView])gView='ll';
+let gView=localStorage.getItem('monkeys-host-gview');if(!GV[gView])gView='lg';
 let GH=null,gHi=null,gT=0,gGeo=null;
 const avCol=av=>AV_C[(Number.isInteger(av)&&av>=0?av:0)%6];
 $('gViews').innerHTML=Object.entries(GV).map(([k,v])=>`<button data-v="${k}">${v.b}</button>`).join('');
@@ -542,10 +544,12 @@ async function gFetch(){clearTimeout(gT);if(!gOn()||!B||!B.hist)return;try{GH=aw
 /* each present student's samples, plus their live state as the newest point */
 function gSeries(){const by=new Map(((GH&&GH.players)||[]).map(p=>[p.id,p.h])),V=GV[gView],now=srvNow();
  return players.map(p=>{const h=(by.get(p.id)||[]).slice(),s=p.st,last=h[h.length-1];if(!last||now-last[0]>500)h.push([now,s.rv||0,s.solved,s.wrong,score(s)]);
-  const pts=[];for(const r of h){const y=V.y(r);if(y!=null&&Number.isFinite(y))pts.push([r[0],y])}return{p,pts,cur:pts.length?pts[pts.length-1][1]:null}})}
+  const pts=[],pips=[];h.forEach((r,i)=>{const y=V.y(r),ok=y!=null&&Number.isFinite(y);if(ok)pts.push([r[0],y]);
+   /* a lemma published since the last sample: a pip on the line there */
+   if(ok&&i&&Math.floor(r[4]+1e-6)>Math.floor(h[i-1][4]+1e-6))pips.push([r[0],y])});return{p,pts,pips,cur:pts.length?pts[pts.length-1][1]:null}})}
 function niceStep(span,n){const raw=span/n,m=10**Math.floor(Math.log10(raw)),f=raw/m;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*m}
 function gDraw(){if(!gOn())return;const V=GV[gView],cv=$('gc'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
- document.querySelectorAll('#gViews button').forEach(b=>b.classList.toggle('on',b.dataset.v===gView));$('gT').textContent=V.t;$('gD').textContent=V.d;
+ document.querySelectorAll('#gViews button').forEach(b=>b.classList.toggle('on',b.dataset.v===gView));$('gT').textContent=V.t;$('gD').textContent=V.d+' ▲ marks each lemma a student published.';
  const dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
  const S=gSeries(),fs=Math.max(15,Math.min(22,W/50));let t0=GH&&GH.start||Infinity,t1=srvNow(),lo=Infinity,hi=-Infinity;
@@ -563,6 +567,8 @@ function gDraw(){if(!gOn())return;const V=GV[gView],cv=$('gc'),W=cv.clientWidth,
  const order=[...S].sort((a,b)=>(a.p.id===gHi)-(b.p.id===gHi));
  for(const s of order){if(!s.pts.length)continue;const on=s.p.id===gHi;c.globalAlpha=gHi&&!on?.22:.95;c.strokeStyle=avCol(s.p.av);c.lineWidth=on?6:3;c.lineJoin='round';c.beginPath();
   s.pts.forEach(([t,y],i)=>i?c.lineTo(X(t),Y(y)):c.moveTo(X(t),Y(y)));c.stroke();
+  const k=on?fs*.55:fs*.38;c.fillStyle=avCol(s.p.av);c.strokeStyle='#0c1511';c.lineWidth=on?2.5:1.5;
+  for(const[t,y]of s.pips){const x=X(t),yy=Y(y);c.beginPath();c.moveTo(x,yy-k*1.1);c.lineTo(x+k,yy+k*.6);c.lineTo(x-k,yy+k*.6);c.closePath();c.fill();c.stroke()}
   const[lt,ly]=s.pts[s.pts.length-1],r=on?fs*.85:fs*.6;c.beginPath();c.arc(X(lt),Y(ly),r,0,7);c.fillStyle=avCol(s.p.av);c.fill();c.font=`${r*1.3}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(AV_M[(s.p.av/6|0)%7],X(lt),Y(ly)+1);
   if(on){c.font=`700 ${fs*1.1}px Rubik,system-ui,sans-serif`;c.textAlign='right';c.fillStyle='#000a';const tx=X(lt)-r-8,w=c.measureText(s.p.name).width;c.fillRect(tx-w-6,Y(ly)-fs*.8,w+12,fs*1.6);c.fillStyle=avCol(s.p.av);c.fillText(s.p.name,tx,Y(ly))}}
  c.globalAlpha=1;gGeo={S,X,Y,V};
@@ -572,12 +578,12 @@ function gDraw(){if(!gOn())return;const V=GV[gView],cv=$('gc'),W=cv.clientWidth,
  if(leg.dataset.k!==key){leg.dataset.k=key;leg.innerHTML='';for(const s of rows){const b=document.createElement('button');b.dataset.id=s.p.id;b.style.setProperty('--c',avCol(s.p.av));b.classList.toggle('on',s.p.id===gHi);
   const sw=document.createElement('span');sw.className='sw';sw.style.background=avCol(s.p.av);const nm=document.createElement('span');nm.className='nm';nm.textContent=s.p.name;const v=document.createElement('span');v.className='v';
   b.append(avEl(s.p.av),nm,v,sw);leg.append(b)}}
- for(const b of leg.children){const s=S.find(q=>q.p.id===b.dataset.id);b.querySelector('.v').textContent=s&&s.cur!=null?V.f(s.cur):'–'}}
+ for(const b of leg.children){const s=S.find(q=>q.p.id===b.dataset.id);b.querySelector('.v').textContent=s&&s.cur!=null?(V.lv||V.f)(s.cur):'–'}}
 $('gleg').onclick=e=>{const b=e.target.closest('button');if(!b)return;gHi=gHi===b.dataset.id?null:b.dataset.id;gDraw()};
 function gNear(e){if(!gGeo)return null;const r=$('gc').getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let best=null,bd=28**2;
  for(const s of gGeo.S)for(let i=0;i<s.pts.length;i++){const x=gGeo.X(s.pts[i][0]),y=gGeo.Y(s.pts[i][1]),d=(x-mx)**2+(y-my)**2;if(d<bd){bd=d;best={s,i,x,y}}}return best}
 $('gc').onmousemove=e=>{const n=gNear(e),tip=$('gtip');if(!n){tip.style.display='none';return}const{s,i,x,y}=n,[t,v]=s.pts[i],V=gGeo.V,m=Math.round((t-(GH&&GH.start||s.pts[0][0]))/60e3);
- tip.textContent=`${s.p.name}: ${V.f(v)}${V.ex?' ('+V.ex(v)+' pages)':''} · ${m<0?0:m} min`;tip.style.setProperty('--c',avCol(s.p.av));tip.style.display='block';
+ tip.textContent=`${s.p.name}: ${V.tt?V.tt(v):V.f(v)+(V.ex?' ('+V.ex(v)+' pages)':'')} · ${m<0?0:m} min`;tip.style.setProperty('--c',avCol(s.p.av));tip.style.display='block';
  const w=tip.offsetWidth,W=$('gvw').clientWidth;tip.style.left=Math.min(W-w-6,Math.max(6,x+14))+'px';tip.style.top=Math.max(6,y-48)+'px'};
 $('gc').onmouseleave=()=>{$('gtip').style.display='none'};
 $('gc').onclick=e=>{const n=gNear(e);gHi=n&&gHi!==n.s.p.id?n.s.p.id:null;gDraw()};

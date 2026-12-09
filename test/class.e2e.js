@@ -113,6 +113,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   await teacher.click('#tabG');
   await teacher.waitForFunction(n => document.querySelectorAll('#gleg button').length === n, N_STUDENTS);
   assert.ok(await teacher.isHidden('#grid'), 'cards are hidden on the graphs tab');
+  assert.equal(await teacher.textContent('#gT'), 'log(pages reviewed)', 'log pages is the default view');
   for (const v of ['sol', 'acc', 'prog', 'll']) await teacher.click(`#gViews [data-v=${v}]`);
   assert.equal(await teacher.textContent('#gT'), 'log(log(pages reviewed))');
   await teacher.click('#tabC');
