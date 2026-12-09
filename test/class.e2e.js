@@ -138,6 +138,18 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   assert.equal(csv.length, STUDENTS.length + 1, 'CSV has a header and a row per student');
   await pages[1].waitForFunction(() => document.getElementById('cH').textContent === 'Time!', null, { timeout: 10e3 });
 
+  // Restart: the teacher closes the game, students are sent out with a clear message, and a new game gets a new code.
+  teacher.once('dialog', d => d.accept());
+  await teacher.click('#pNew');
+  await teacher.waitForSelector('#setup #sLive:not([hidden])');
+  assert.match(await teacher.textContent('#sIntro'), new RegExp(`Game ${code} is closed`));
+  assert.equal((await post(srv.base, 'host/state', { code, key })).status, 404, 'old game is gone');
+  await pages[2].waitForFunction(() => /closed this game/.test(document.getElementById('cBody').textContent), null, { timeout: 10e3 });
+  await pages[2].click('#jNew'); await pages[2].waitForSelector('#clsOv.on #jCode');
+  await teacher.click('#sLive');
+  await teacher.waitForFunction(old => /^[A-Z]{4}$/.test(document.getElementById('jCode').textContent) && document.getElementById('jCode').textContent !== old, code);
+  assert.equal(await teacher.textContent('#count'), '0/36', 'new game starts empty');
+
   // A wrong code gives a clear message instead of "Not found".
   const lost = await (await browser.newContext()).newPage();
   await lost.addInitScript(() => localStorage.setItem('monkeys-intro', '1'));
