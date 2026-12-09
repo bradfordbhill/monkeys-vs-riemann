@@ -12,8 +12,8 @@ body{background:var(--bg);color:var(--chalk);font:16px/1.4 Rubik,system-ui,sans-
 button{font:inherit;color:inherit;cursor:pointer}
 .px{font-family:Silkscreen,monospace}
 /* setup */
-#setup{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,#24463a,var(--bg) 70%)}
-.card{background:var(--board);border:6px solid var(--wood);border-radius:12px;padding:28px;max-width:560px;text-align:center;box-shadow:0 10px 0 #0006}
+#setup{position:fixed;inset:0;display:flex;overflow-y:auto;padding:20px;background:radial-gradient(circle at 50% 30%,#24463a,var(--bg) 70%)}
+.card{background:var(--board);border:6px solid var(--wood);border-radius:12px;padding:28px;max-width:560px;text-align:center;box-shadow:0 10px 0 #0006}#setup>.card{margin:auto}
 .card h1{font:700 clamp(30px,5vw,52px)/1.05 Silkscreen,monospace;color:var(--ban);margin:0 0 6px;text-shadow:0 4px 0 #000}
 .card p{color:var(--dim);margin:10px 0}
 .big{min-height:54px;border:0;border-radius:10px;background:var(--ban);color:#2a1d00;font:700 18px Silkscreen,monospace;padding:0 26px;box-shadow:0 4px 0 #8a6d0f;margin:8px 6px}
@@ -198,6 +198,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <label class="evopt" data-t><input type="checkbox" id="sMom" checked> <span>Momentum clock: only quick right answers build momentum. Off: every right answer does.</span></label>
   <label class="evopt" id="sEvL" data-t><input type="checkbox" id="sEv"> <span>Interruption events: the janitor, the broken coffee machine, Reviewer 2 and photo-ops. Off keeps the class focused on problems.</span></label>
  </fieldset>
+ <label class="evopt" id="sTutL" hidden><input type="checkbox" id="sTut" checked> <span><b>Tutorial Mode.</b> Professor Peel, a banana in sunglasses, gives each student a one-minute tour of the game when they join, then explains new things the first time they show up. Students can turn it off in Options.</span></label>
  <div id="sBtns"><button class="big" id="sLive" hidden>Start a class game</button><button class="big alt" id="sDemo">Preview with 36 demo students</button></div>
  <p class="err" id="sErr" role="alert"></p>
 </div></div>
@@ -509,17 +510,17 @@ function tmPill(r){const o=r.opts,e=$('tmPill');if(!o){e.hidden=true;return}cons
 function tmForm(){const nt=$('sNt').checked;document.querySelectorAll('#sTmL [data-t]').forEach(l=>{l.classList.toggle('dim',nt);l.querySelector('input,select').disabled=nt})}
 function tmOpts(){return{nt:$('sNt').checked,pace:+$('sPace').value,dis:$('sDis').checked,esc:$('sEsc').checked,mom:$('sMom').checked}}
 {let o={};try{o=JSON.parse(localStorage.getItem('monkeys-host-opts')||'{}')||{}}catch(e){}
- $('sNt').checked=!!o.nt;$('sPace').value=String([1,2.5,5].includes(o.pace)?o.pace:2.5);for(const[k,id]of[['dis','sDis'],['esc','sEsc'],['mom','sMom']])$(id).checked=o[k]!==false;$('sEv').checked=!!o.ev;tmForm()}
+ $('sNt').checked=!!o.nt;$('sPace').value=String([1,2.5,5].includes(o.pace)?o.pace:2.5);for(const[k,id]of[['dis','sDis'],['esc','sEsc'],['mom','sMom']])$(id).checked=o[k]!==false;$('sEv').checked=!!o.ev;$('sTut').checked=o.tut!==false;tmForm()}
 $('sNt').onchange=tmForm;
 
 /* ---------- start ---------- */
 $('sDemo').onclick=()=>{setPack($('sPack').value);startBoard(Demo())};
-$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const o=tmOpts();try{localStorage.setItem('monkeys-host-opts',JSON.stringify({...o,ev:$('sEv').checked}))}catch(e){}const j=await api('host/create',{ev:$('sEv').checked&&!o.nt,pack:$('sPack').value,opts:o});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
+$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const o=tmOpts();try{localStorage.setItem('monkeys-host-opts',JSON.stringify({...o,ev:$('sEv').checked,tut:$('sTut').checked}))}catch(e){}const j=await api('host/create',{ev:$('sEv').checked&&!o.nt,tut:$('sTut').checked,pack:$('sPack').value,opts:o});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
 $('sPack').innerHTML=Object.entries(PACKS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');setPack('geo');$('sPackL').hidden=Object.keys(PACKS).length<2;
 if(/[?&]demo\b/.test(location.search))startBoard(Demo());
-else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sTmL').hidden=false;
+else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sTmL').hidden=$('sTutL').hidden=false;
   const s=JSON.parse(localStorage.getItem('monkeys-host')||'null');
-  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sTmL').hidden=$('sPackL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
+  if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sTmL').hidden=$('sTutL').hidden=$('sPackL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
    const nb=document.createElement('button');nb.className='big alt';nb.textContent='New game';nb.onclick=async()=>{localStorage.removeItem('monkeys-host');location.reload()};$('sBtns').insertBefore(nb,$('sDemo'));$('sDemo').hidden=true}catch(e){localStorage.removeItem('monkeys-host')}})
  .catch(()=>{$('sIntro').innerHTML='Real class games need the game running on a class server (a hosted copy of this site). You can still preview the teacher screen with simulated students.'});
 }

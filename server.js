@@ -62,7 +62,7 @@ const score = st => (st.prob || 0) * (STAGES + 1) + st.stage + st.prog; // each 
 function roomMeta(r) {
   let ls = null;
   if (r.ls) { let answered = 0; for (const p of r.players.values()) if (p.st.ls && p.st.ls.n === r.ls.n) answered++; ls = { ...r.ls, answered }; }
-  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, opts: r.opts || cleanOpts(), n: r.players.size, ls, now: now() };
+  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, tut: !!r.tut, opts: r.opts || cleanOpts(), n: r.players.size, ls, now: now() };
 }
 function ranks(r) {
   const ps = [...r.players.values()].sort((a, b) => score(b.st) - score(a.st) || b.st.solved - a.st.solved);
@@ -77,7 +77,7 @@ const routes = {
     for (const [c, r] of rooms) if (now() - r.touched > ROOM_IDLE_MS) rooms.delete(c);
     if (rooms.size >= MAX_ROOMS) return [503, { error: 'Server is full. Try again later.' }];
     const code = newCode(), key = rnd(16), pack = b && typeof b.pack === 'string' && Object.hasOwn(PACKS, b.pack) ? b.pack : 'geo';
-    rooms.set(code, { code, key, created: now(), touched: now(), locked: false, paused: false, ended: false, pack, units: null, ev: !!(b && b.ev), opts: cleanOpts(b && b.opts), players: new Map(), banned: new Set() });
+    rooms.set(code, { code, key, created: now(), touched: now(), locked: false, paused: false, ended: false, pack, units: null, ev: !!(b && b.ev), tut: !!(b && b.tut), opts: cleanOpts(b && b.opts), players: new Map(), banned: new Set() });
     return { code, key, pack, opts: rooms.get(code).opts };
   },
 
