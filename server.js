@@ -15,6 +15,7 @@ const PACKS = {
   pcr: { ids: ['rdyeval', 'rdyexp', 'rdypoly', 'rdyspec', 'rdyfac', 'rdyrat', 'rdycfr', 'rdyrad', 'rdyrtz', 'rdyrxp', 'rdycx'], units: [1, 2, 3, 4, 5, 6] },
   facts: { ids: ['fadd', 'fsub', 'fmul', 'fdiv', 'fiad', 'fimd', 'fmix'], units: [1, 2, 3, 4] },
   palg: { ids: ['pafr', 'pazero', 'paof', 'paconv', 'padm', 'padd', 'pasq', 'parad'], units: [1, 2, 3] },
+  vc: { ids: ['vcvoc', 'vcops', 'vcfield', 'vcderiv', 'vcint', 'vcthm'], units: [1, 2, 3] },
 };
 const packOf = r => PACKS[r.pack] || PACKS.geo;
 // Timer options (score-affecting, so the teacher sets them for everyone when starting the game; students can't change them).
