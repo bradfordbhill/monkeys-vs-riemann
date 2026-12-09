@@ -41,6 +41,7 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
   // Timer options are the teacher's: this game has no time limits, so the other timer settings grey out.
   await teacher.waitForSelector('#sTmL:not([hidden])');
   await teacher.check('#sNt');
+  assert.ok(await teacher.isChecked('#sTut'), 'Tutorial Mode is on by default for class games');
   assert.ok(await teacher.isDisabled('#sPace') && await teacher.isDisabled('#sEv'), 'no time limits greys out the other timers');
   await teacher.click('#sLive');
   await teacher.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('jCode').textContent));
@@ -69,6 +70,10 @@ test('students join a class game from the short link', { timeout: 120e3 }, async
     await pg.click('#jGo');
     await pg.waitForURL(u => u.search === '?c=' + code);
     await pg.waitForFunction(() => /^#\d+\/\d+$/.test(document.getElementById('clsT').textContent), null, { timeout: 15e3 });
+    // Tutorial Mode is on for this class (the teacher's default): Mr. Bananaford Peel starts the tour; skip it.
+    await pg.waitForSelector('#tutBub:not([hidden]) [data-a="end"]', { timeout: 15e3 });
+    assert.ok(await pg.isVisible('#tutB'), `${name}: the tutorial banana is in the top bar`);
+    await pg.click('#tutBub [data-a="end"]'); await pg.waitForSelector('#tutBub', { state: 'hidden' });
     assert.deepEqual(errors, [], `${name}: no page errors`);
     STUDENTS[i] = await pg.evaluate(() => JSON.parse(localStorage.getItem('monkeys-class')).name);
     return pg;
