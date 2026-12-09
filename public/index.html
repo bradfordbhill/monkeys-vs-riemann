@@ -1496,12 +1496,12 @@ const CLS=(()=>{try{const s=JSON.parse(localStorage.getItem('monkeys-class')||'n
 const AV_M=['🐵','🐒','🙈','🙉','🙊','🦍','🦧'],AV_C=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#b79cff','#ff8f6b'];
 const avHTML=(av,k='')=>Number.isInteger(av)&&av>=0&&av<42?`<span class="avt ${k}" style="background:${AV_C[av%6]}" aria-hidden="true">${AV_M[av/6|0]}</span>`:'';
 const KEY=CLS?`monkeys-class-${CLS.code}-${CLS.id}`:'monkeys-riemann-v1';
-const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,room:0,revRun:0,inbox:0,pack:'geo',cap:0,capF:0,lg:{},fr:{},carried:0,topples:0,v2:1});
+const def=()=>({coins:0,cit:0,citTot:0,pile:0,proof:0,typed:0,stage:0,g:{},ac:{gs:1},rs:{},ach:{},buffs:[],tw:0,br:0,xp:{},streak:0,best:0,solved:0,wrong:0,taps:0,golds:0,radOK:0,honOK:0,insp:0,rep:1,cor:null,corDone:0,scand:0,low:0,news:0,focus:'mix',sel:4,seenTier:1,stab:'mk',recent:[],units:[1,2,3],tr:{},last:Date.now(),won:0,prob:0,medals:0,lifeW:0,adm:0,auto:{on:1,res:25,x:{}},potB:0,potC:0,bulk:1,view:'auto',numf:'short',typedAll:0,probsDone:0,mom:0,lastOk:Date.now(),st:{},pp:0,gor:0,gfeed:0,smacks:0,room:0,revRun:0,revAll:0,inbox:0,pack:'geo',cap:0,capF:0,lg:{},fr:{},carried:0,topples:0,v2:1});
 let S=def();try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(def(),d)}catch(e){}
 /* saves from before the ivory tower: the old pile becomes the outbox, and an empty faculty gets its first grad student */
 if(S.adm&&!S.prob&&!S.v3){S.adm=0;S.cit=(S.cit||0)+3000;S.admRefund=1}S.v3=1;
 if(S.admRefund){delete S.admRefund;setTimeout(()=>toast('The department administrator now joins after you prove the Riemann Hypothesis. Your 3,000 citations were refunded.',1),1500)}
-if(S.revRun===undefined)S.revRun=S.proof||0;
+if(S.revRun===undefined)S.revRun=S.proof||0;if(!(S.revAll>=0&&S.revAll<Infinity))S.revAll=S.revRun||0;/* lifetime raw pages sifted, for the teacher's graphs */
 /* the saved pack, if this copy of the game still has it */
 if(!PACKS[S.pack])S.pack='geo';TOP=PACKS[S.pack].top;UNITS=PACKS[S.pack].units;if(!S.units.some(u=>UNITS[u]))S.units=PACKS[S.pack].def.slice();
 if(S.room===undefined)S.room=0;{const n=Object.values(S.g||{}).reduce((a,b)=>a+(+b||0),0);while(20*2**S.room<n)S.room++}
@@ -1679,7 +1679,7 @@ const coher=()=>Math.min(.97,.06+.11*S.stage+.006*totL());
 /* flavour only: the usable sentences your academics have fished out of the junk. One per ~2,000 pages at 6% coherence, one per ~120 at 97%.
  Nothing in the economy reads it: pages sifted still drive lemmas and citations exactly as before. */
 const finds=n=>Math.floor(n*coher()/120);
-function review(n){n=Math.max(0,Math.min(n,S.inbox));S.inbox-=n;S.proof+=n;evDivert(n);S.revRun=(S.revRun||0)+n;const c=n*citM()*(S.csub?.9:1);S.cit+=c;S.citTot+=c;return n}
+function review(n){n=Math.max(0,Math.min(n,S.inbox));S.inbox-=n;S.proof+=n;evDivert(n);S.revRun=(S.revRun||0)+n;S.revAll=(S.revAll||0)+n;const c=n*citM()*(S.csub?.9:1);S.cit+=c;S.citTot+=c;return n}
 const SUF=['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No'];{const U=['','U','D','T','Qa','Qi','Sx','Sp','O','N'],T=['','Dc','Vg','Tg','Qag','Qig','Sxg','Stg','Og','Ng','Ce'];for(let k=11;k<=101;k++){const n=k-1;SUF.push(U[n%10]+T[Math.floor(n/10)])}}
 var WPP=4;/* real words per page of monkey gibberish: with ~27 keys, about one position in 500 starts a short dictionary word */
 const wordsTyped=()=>(S.typedAll||0)*WPP;
@@ -3119,7 +3119,7 @@ function lsUI(){const b=$('lsb');if(!LS||!P||P.ls!==LS.n){b.hidden=true;return}b
 setInterval(()=>{if(LS)lsUI()},250);
 async function api(p,b){const r=await fetch('api/'+p,{method:b?'POST':'GET',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined,cache:'no-store'});let j=null;try{j=await r.json()}catch(e){}if(!j)throw new Error('No class server here.');if(!r.ok)throw Object.assign(new Error(j.error||'Network error'),{gone:j.gone,suggest:j.suggest});return j}
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{prob:S.prob||0,stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof/K()+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,mom:Math.min(S.mom||0,momCap()),momx:momM(),dis:focusM()<1?1:0,monkeys:nGen(),buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null}}
+function clsState(){const g=ST[Math.min(S.stage,ST.length-1)];return{prob:S.prob||0,stage:S.stage,prog:S.stage>=ST.length?1:Math.min(1,Math.log10(S.proof/K()+1)/Math.log10(g.g+1)),proof:S.proof,rate:rate(),rv:S.revAll||0,co:coher(),solved:S.solved,wrong:S.wrong,streak:S.streak,best:S.best,rep:S.rep,mom:Math.min(S.mom||0,momCap()),momx:momM(),dis:focusM()<1?1:0,monkeys:nGen(),buff:buffOn('fr')?'fr':buffOn('eu')?'eu':'',lv:TOP.map(t=>lvl(t.id)),tr:TOP.map(t=>S.tr[t.id]||[0,0]),ls:S.lsA||null}}
 function clsChip(){const b=$('cls');if(CLS){b.hidden=false;b.classList.add('in');b.classList.toggle('off',cFail>2);$('clsT').textContent=cFail>2?'offline':cRank?`#${cRank}/${cN}`:CLS.code}else{$('clsT').textContent='Join class';b.classList.add('join')}}
 function applyRoom(r){const ok=JSON.stringify(GO()),had=!!cRoom;cRoom=r;cN=r.n;if(JSON.stringify(GO())!==ok){applyOpts();if(had)toast('Your teacher changed the timer options.')}if(r.now)srvOff=r.now-Date.now();
  if(!r.ls){if(LS){LS=null;$('lsb').hidden=true;$('p-solve').classList.remove('lock');if(P&&P.ls&&!busy)newProb()}}
