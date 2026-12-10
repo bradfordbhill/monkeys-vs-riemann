@@ -16,7 +16,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #setup{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,#24463a,var(--bg) 70%)}
 /* setup card fits the screen: the intro and options scroll, the start buttons stay in view */
 #setup>.card{display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);box-sizing:border-box;min-height:0}
-.evopt[hidden],.simp[hidden]{display:none}.simp{max-width:560px;margin:0 auto 10px;text-align:left;color:var(--dim);font-size:15px}.simp p{margin:4px 0}.simpb{display:flex;gap:10px;margin:6px 0}#sImpT{width:100%;font:13px monospace;background:#0004;color:var(--chalk);border:1px solid #ffffff33;border-radius:6px;padding:6px}#sImpRep ul{margin:4px 0;padding-left:20px;max-height:140px;overflow-y:auto}#sImpRep .bad{color:#ff8a7a}#sImpRep .ok{color:var(--ok)}
+.evopt[hidden],.simp[hidden]{display:none}.lsarw{margin:8px 0}.lsar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;padding:0;list-style:none;font-size:clamp(16px,1.5vw,24px)}.lsar>li,.lsar>span,.lsar>b{background:var(--board2);border:3px solid #000;border-radius:8px;padding:6px 12px}ol.lsar{counter-reset:o}ol.lsar>li::before{counter-increment:o;content:counter(o) '. ';color:var(--dim);font:700 .8em 'Departure Mono',monospace}.lsg>b{background:var(--ban);color:#2a1d00}.lsm{display:grid;grid-template-columns:1fr 1fr}.lsm>div{display:grid;gap:8px;align-content:start}.lsm span{background:var(--board2);border:3px solid #000;border-radius:8px;padding:6px 12px}
+.simp{max-width:560px;margin:0 auto 10px;text-align:left;color:var(--dim);font-size:15px}.simp p{margin:4px 0}.simpb{display:flex;gap:10px;margin:6px 0}#sImpT{width:100%;font:13px monospace;background:#0004;color:var(--chalk);border:1px solid #ffffff33;border-radius:6px;padding:6px}#sImpRep ul{margin:4px 0;padding-left:20px;max-height:140px;overflow-y:auto}#sImpRep .bad{color:#ff8a7a}#sImpRep .ok{color:var(--ok)}
 .lsq .lsblank{display:inline-block;min-width:3em;border-bottom:3px solid var(--chalk);margin:0 .2em;text-align:center;font-size:.7em;color:var(--dim)}.lsq .qall{font-size:.6em;color:var(--dim)}.lsfig .qimg{max-height:30vh;max-width:100%;width:auto;height:auto}
 .sScroll{flex:1 1 auto;min-height:0;overflow-y:auto;border:1px solid #ffffff22;border-radius:10px;padding:0 10px;margin:6px 0 10px;background:#0002}
 #sBtns{flex:none}
@@ -462,7 +463,7 @@ const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
  (no eval) for graphs and typed expressions. Nothing in a set is ever inserted as markup or run as code.
  The teacher screen and the class server use this same block (tests check the copies match). */
 const QSET=(()=>{
-const KINDS=['mc','tf','multi','num','text','blanks'],LATER=['order','group','match','slider','numline','hotspot','graph','expr'];
+const KINDS=['mc','tf','multi','num','text','blanks','order','group','match'],LATER=['slider','numline','hotspot','graph','expr'];
 const LIM={units:12,topics:60,questions:2000,prompt:600,choice:200,img:300*1024,imgAll:3*1024*1024,tex:300,head:90};
 const BAD=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‎‏‪-‮⁦-⁩]/g;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
@@ -546,7 +547,7 @@ function fx(src,vars,deg){src=clean(src).replace(/[−–]/g,'-').replace(/[×·
 const ID=/^[a-z0-9-]{3,40}$/,TID=/^[a-z0-9-]{1,24}$/,QID=/^[a-z0-9_-]{1,24}$/i,IMG=/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,([A-Za-z0-9+/=\s]+)$/;
 const TOPKEYS=['format','version','id','title','author','math','units','topics','defaultUnits','headlines','questions'];
 const QKEYS={'*':['id','kind','topic','tier','prompt','figure','explain','unit'],mc:['choices','answer','shuffle'],tf:['answer'],multi:['choices','answer','shuffle'],
- num:['answer','tol','tolPct','form','accept'],text:['accept','case','near'],blanks:['blanks']};
+ num:['answer','tol','tolPct','form','accept'],text:['accept','case','near'],blanks:['blanks'],order:['items','labels'],group:['groups','items'],match:['pairs','extra']};
 let QUICK=false;
 function validate(raw,opt){QUICK=!!(opt&&opt.quick);
  const errors=[],warnings=[],skipped=[];const E=(p,m)=>errors.push(p+': '+m),W=(p,m)=>warnings.push(p+': '+m);
@@ -632,6 +633,16 @@ function one(q,i,E,W,set,ids){
     else if(b.accept!=null)o.blanks[k]={t:'text',text:textField(b,p+'.',E)};
     else if(b.answer!=null)o.blanks[k]={t:'num',num:numField(b,p+'.',E)};
     else E(p,'needs "choices" (a drop-down), "accept" (typed words) or "answer" (a number)')}}}
+ else if(kind==='order'){o.items=choices(q.items,'items',2,8);if(q.labels!=null){if(!Array.isArray(q.labels)||q.labels.length!==2)E('labels','must be two words, like ["smallest", "largest"]');else o.labels=q.labels.map((l,j)=>label(txt(l,`labels[${j}]`,24)))}
+  if(!o.labels||!o.labels[0])o.labels=['first','last'];if(o.items.length&&new Set(o.items.map(c=>c.trim())).size<2)E('items','are all the same')}
+ else if(kind==='group'){const G=q.groups;if(!Array.isArray(G)||G.length<2||G.length>4){E('groups','must be a list of 2–4 group names');o.groups=[]}else o.groups=G.map((g,j)=>txt(g,`groups[${j}]`,60,1));
+  const I=q.items;if(!Array.isArray(I)||I.length<2||I.length>12){E('items','must be a list of 2–12 items like {"text": "…", "group": 0}');o.items=[]}
+  else o.items=I.map((it,j)=>{if(!isObj(it)){E(`items[${j}]`,'must be {"text": "…", "group": 0}');return{text:'',group:0}}const g=it.group;if(!Number.isInteger(g)||g<0||g>=o.groups.length)E(`items[${j}].group`,`${JSON.stringify(g)} is not a group number (0 to ${o.groups.length-1}; the first group is 0)`);return{text:txt(it.text,`items[${j}].text`,LIM.choice,1),group:g}})}
+ else if(kind==='match'){const L=q.pairs;if(!Array.isArray(L)||L.length<2||L.length>8){E('pairs','must be a list of 2–8 pairs like ["left", "right"]');o.pairs=[]}
+  else o.pairs=L.map((pr,j)=>{if(!Array.isArray(pr)||pr.length!==2){E(`pairs[${j}]`,'must be ["left", "right"]');return['','']}return[txt(pr[0],`pairs[${j}][0]`,LIM.choice,1),txt(pr[1],`pairs[${j}][1]`,LIM.choice,1)]});
+  if(new Set(o.pairs.map(x=>x[0].trim())).size<o.pairs.length)E('pairs','two left-hand items are the same');
+  o.extra=[];if(q.extra!=null){if(!Array.isArray(q.extra)||q.extra.length>4)E('extra','must be a list of up to 4 right-hand items');else o.extra=q.extra.map((x,j)=>txt(x,`extra[${j}]`,LIM.choice,1))}
+  if(o.extra.some(x=>o.pairs.some(pr=>pr[1].trim()===x.trim())))E('extra','an extra item is the same as a right answer')}
  return o}
 function numField(q,p,E){const a=q.answer;let v=null,as='';
  if(typeof a==='number'&&isFinite(a)){v=a;as=String(a)}else if(typeof a==='string'){const u=num(a);if(u){v=u.v;as=a.trim()}}
@@ -658,6 +669,14 @@ function build(q,set,rnd){rnd=rnd||Math.random;const M=set.math,R=s=>rich(s,M);
    if(b.t==='choice'){h+=`<select class="blk" data-b="${s}" aria-label="Blank ${s}"><option value="">…</option>${b.choices.map((c,k)=>`<option value="${k}">${esc(c)}</option>`).join('')}</select>`;ans.push(esc(b.choices[b.answer]))}
    else{h+=`<input class="blk" data-b="${s}" aria-label="Blank ${s}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" ${b.t==='num'?'inputmode="decimal" size="6"':'size="10"'}>`;ans.push(b.t==='num'?R(b.num.as):esc(b.text.acc[0]))}});
   P.qh=h;P.ah=ans.join(' · ')}
+ else if(q.kind==='order'){const o=shuffled(q.items.length,rnd,true);P.oh=o.map(k=>R(q.items[k]));P.ot=o.map(k=>q.items[k].trim());P.want=q.items.map(x=>x.trim());P.lab=q.labels.map(esc);
+  P.ah=q.items.map(R).join(' → ');P.bh=`<ol class="lsar">${P.oh.map(h=>`<li>${h}</li>`).join('')}</ol>`}
+ else if(q.kind==='group'){const o=shuffled(q.items.length,rnd);P.gn=q.groups.map(R);P.gh=o.map(k=>R(q.items[k].text));P.ga=o.map(k=>q.items[k].group);
+  P.ah=q.groups.map((g,i)=>`${R(g)}: ${q.items.filter(x=>x.group===i).map(x=>R(x.text)).join(', ')||'none'}`).join('; ');
+  P.bh=`<div class="lsar">${P.gh.map(h=>`<span>${h}</span>`).join('')}</div><div class="lsar lsg">${P.gn.map(h=>`<b>${h}</b>`).join('')}</div>`}
+ else if(q.kind==='match'){const lo=shuffled(q.pairs.length,rnd),right=q.pairs.map(x=>x[1]).concat(q.extra),ro=shuffled(right.length,rnd);
+  P.ml=lo.map(k=>R(q.pairs[k][0]));P.mw=lo.map(k=>q.pairs[k][1].trim());P.mr=ro.map(k=>R(right[k]));P.mt=ro.map(k=>right[k].trim());
+  P.ah=q.pairs.map(x=>`${R(x[0])} ↔ ${R(x[1])}`).join('; ');P.bh=`<div class="lsar lsm"><div>${P.ml.map(h=>`<span>${h}</span>`).join('')}</div><div>${P.mr.map(h=>`<span>${h}</span>`).join('')}</div></div>`}
  return P}
 /* grade structured answers: multi → indexes picked; text → string; blanks → {n: value}. Returns {ok, nudge?, marks?} */
 function checkMulti(P,picked){const a=[...new Set(picked)].sort((x,y)=>x-y);if(!a.length)return{nudge:'Pick at least one choice.'};return{ok:a.length===P.ma.length&&a.every((v,i)=>v===P.ma[i])}}
@@ -666,6 +685,11 @@ function checkBlanks(P,vals){const marks={};let nudge='';
   if(b.t==='choice')marks[k]=+v===b.answer;else{const r=b.t==='num'?checkNum(b.num,v):checkText(b.text,v);if(r.nudge){nudge=r.nudge;marks[k]=null}else marks[k]=!!r.ok}}
  if(nudge&&Object.values(marks).every(m=>m!==false))return{nudge};return{ok:Object.values(marks).every(m=>m===true),marks}}
 /* a short code for a structured answer (class games send at most 24 characters) */
+/* arranging answers. order: the displayed items' indexes in the student's order. group: a group index (or -1) per displayed item.
+ match: a right-hand index (or -1) per left-hand item. Items with the same text are interchangeable. */
+function checkOrder(P,ord){if(!Array.isArray(ord)||ord.length!==P.ot.length)return{nudge:'Put every item in order first.'};const marks=ord.map((k,i)=>P.ot[k]===P.want[i]);return{ok:marks.every(Boolean),marks}}
+function checkGroup(P,pl){if(!Array.isArray(pl)||pl.length!==P.ga.length||pl.some(g=>!(g>=0)))return{nudge:'Put every item in a group first.'};const marks=pl.map((g,i)=>g===P.ga[i]);return{ok:marks.every(Boolean),marks}}
+function checkMatch(P,pr){if(!Array.isArray(pr)||pr.length!==P.ml.length||pr.some(r=>!(r>=0)))return{nudge:'Match every item on the left first.'};const marks=pr.map((r,i)=>P.mt[r]===P.mw[i]);return{ok:marks.every(Boolean),marks}}
 const code=(k,v)=>(k+':'+(Array.isArray(v)?v.join(''):typeof v==='object'?Object.keys(v).map(n=>n+'='+v[n]).join(','):v)).slice(0,24);
 /* the built-in headlines for sets that bring none */
 const HEAD=['MONKEY LAB FAILS TEACHER’S OWN QUIZ; TEACHER “NOT EVEN SURPRISED”','TEACHER WROTE THE ANSWER KEY. MONKEYS STILL MISSED IT.',
@@ -673,7 +697,7 @@ const HEAD=['MONKEY LAB FAILS TEACHER’S OWN QUIZ; TEACHER “NOT EVEN SURPRISE
  'MONKEYS DEMAND PARTIAL CREDIT; REQUEST DENIED IN UNDER A SECOND','GRADEBOOK ENTRY FOR MONKEY LAB NOW JUST A SAD FACE',
  'TEACHER’S RED PEN RUNS DRY GRADING MONKEY LAB','MONKEYS “STUDIED THE WRONG CHAPTER”; THERE IS ONE CHAPTER',
  'LAB’S ANSWER RETURNED WITH NOTE: “SEE ME AFTER CLASS”','HOMEMADE QUIZ HUMBLES WORLD-CLASS MONKEY LAB'];
-return{validate,rich,build,checkNum,checkText,checkMulti,checkBlanks,fx,num,label,esc,code,HEAD,KINDS,LATER,LIM}})();
+return{validate,rich,build,checkNum,checkText,checkMulti,checkBlanks,checkOrder,checkGroup,checkMatch,fx,num,label,esc,code,HEAD,KINDS,LATER,LIM}})();
 /* ---------- end question sets ---------- */
 /* Topic packs (courses): [id, name, unit, curriculum code] per topic, in the game's order. Keep in step with PACKS in index.html
  and server.js (test/packs.test.js checks). quick: shortcut buttons in the topic picker, as [label, unit test]. ul: the unit names already say
@@ -1050,7 +1074,7 @@ async function lsSync(){const L=R.ls;$('board').classList.toggle('ls',!!L);$('bL
  if(!LSP||LSP.n!==L.n){if(lsLoading===L.n)return;lsLoading=L.n;try{const p=await gen(L.topic,L.tier,L.seed);p.n=L.n;LSP=p;SND.join()}catch(e){feed('Could not build the class problem. Reload this page.','','#ff8a7a')}lsLoading=0;renderLsQ()}
  lsStatus()}
 function renderLsQ(){const p=LSP,L=R.ls;if(!p||!L)return;const P=$('lsP');
- P.innerHTML=`<div class="lsh"><span>Class problem ${L.n}</span><span class="tp"></span><span class="st">${'★'.repeat(L.tier)}</span></div><p class="lsq"></p>${p.f?`<div class="lsfig">${p.f}</div>`:''}${p.ch||(p.imp&&p.imp.mch)?`<div class="lsch">${(p.ch||p.imp.mch).map((c,i)=>`<div data-i="${i}"><i style="width:0"></i><span class="ct"></span><b>${i+1}</b>${p.imp?(p.imp.chh||p.imp.mch)[i]:TeX.html(c)}</div>`).join('')}</div>`:''}
+ P.innerHTML=`<div class="lsh"><span>Class problem ${L.n}</span><span class="tp"></span><span class="st">${'★'.repeat(L.tier)}</span></div><p class="lsq"></p>${p.imp&&p.imp.bh?`<div class="lsarw">${p.imp.bh}</div>`:''}${p.f?`<div class="lsfig">${p.f}</div>`:''}${p.ch||(p.imp&&p.imp.mch)?`<div class="lsch">${(p.ch||p.imp.mch).map((c,i)=>`<div data-i="${i}"><i style="width:0"></i><span class="ct"></span><b>${i+1}</b>${p.imp?(p.imp.chh||p.imp.mch)[i]:TeX.html(c)}</div>`).join('')}</div>`:''}
   <div class="lsclock"><span class="t" id="lsT"></span><div class="ab"><span id="lsA"></span><div class="bar"><i id="lsAB" style="width:0"></i></div></div></div><div class="lsbtn" id="lsB"></div><div id="lsR"></div>`;
  P.querySelector('.tp').textContent=p.tp.c+' · '+p.tp.n;{const q=P.querySelector('.lsq'),L=p.f?99:p.q.length;q.innerHTML=p.imp?p.imp.qh.replace(/<select[^>]*data-b="(\d+)"[\s\S]*?<\/select>|<input[^>]*data-b="(\d+)"[^>]*>/g,(m,a,b)=>`<span class="lsblank">${a||b}</span>`):TeX.html(p.q);q.classList.toggle('big',L<=24);q.classList.toggle('mid',L>24&&L<=56)}revealSent=0;lsStatus()}
 function lsStatus(){const L=R.ls,p=LSP;if(!L||!p||p.n!==L.n||!$('lsT'))return;
@@ -1068,7 +1092,7 @@ function showResults(L,p,ans,quiet){const ok=ans.filter(q=>q.st.ls.ok),pc=ans.le
  box.querySelector('.ans').innerHTML=p.imp?p.imp.ah:TeX.html(p.ans);box.querySelector('.ex').innerHTML=p.imp?p.imp.exh:TeX.html(p.ex);box.querySelector('.fast').textContent=fast.length?fast.map(q=>q.name).join(', '):'–';box.querySelector('.fast').style.fontSize='20px';
  if(p.imp&&p.imp.mch){const picks=q=>(q.st.ls.a.match(/^multi:(\d*)/)||[0,''])[1].split('').map(Number);document.querySelectorAll('#lsP .lsch div').forEach(d=>{const i=+d.dataset.i,n=ans.filter(q=>picks(q).includes(i)).length;d.classList.toggle('ok',p.imp.ma.includes(i));d.querySelector('.ct').textContent=n;d.querySelector('i').style.width=(ans.length?n/ans.length*100:0)+'%'})}
  else if(p.ch){document.querySelectorAll('#lsP .lsch div').forEach(d=>{const i=+d.dataset.i,n=ans.filter(q=>+q.st.ls.a===i).length;d.classList.toggle('ok',i===p.a);d.querySelector('.ct').textContent=n;d.querySelector('i').style.width=(ans.length?n/ans.length*100:0)+'%'})}
- else{const g=new Map();for(const q of ans){const k=q.st.ls.a.replace(/^(text|blanks):/,'').trim()||'(blank)',e=g.get(k)||{n:0,ok:q.st.ls.ok};e.n++;g.set(k,e)}const rows=[...g].sort((a,b)=>b[1].n-a[1].n).slice(0,6);const D=box.querySelector('.dist');
+ else if(!(p.imp&&/^(order|group|match)$/.test(p.imp.qk))){const g=new Map();for(const q of ans){const k=q.st.ls.a.replace(/^(text|blanks):/,'').trim()||'(blank)',e=g.get(k)||{n:0,ok:q.st.ls.ok};e.n++;g.set(k,e)}const rows=[...g].sort((a,b)=>b[1].n-a[1].n).slice(0,6);const D=box.querySelector('.dist');
   for(const [k,e] of rows){const d=document.createElement('div');if(e.ok)d.className='ok';d.innerHTML=`<span></span><div class="bar"><i style="width:${e.n/ans.length*100}%"></i></div><span>${e.n}</span>`;d.firstChild.textContent=k+(p.u&&p.u!=='rad'?(p.u==='π'?'π':p.u):'');D.append(d)}}
  if(!quiet){SND.pub();if(pc>=90&&ans.length>=3)confetti(120)}}
 setInterval(()=>{if(R.ls)lsStatus()},250);

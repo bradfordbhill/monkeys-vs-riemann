@@ -435,9 +435,10 @@ test('a teacher\'s own question set: import on the teacher screen, students down
   const srv = await startServer(); t.after(() => srv.stop());
   const browser = await chromium.launch(); t.after(() => browser.close());
   const set = { format: 'monkeys-qset', version: 1, id: 'e2e-set', title: 'E2E Review', units: [{ id: 1, name: 'Only unit' }],
-    topics: [{ id: 'm', unit: 1, name: 'Evens' }, { id: 'w', unit: 1, name: 'Words' }],
+    topics: [{ id: 'm', unit: 1, name: 'Evens' }, { id: 'w', unit: 1, name: 'Words' }, { id: 'o', unit: 1, name: 'Ordering' }],
     questions: [
       { id: 'm1', kind: 'multi', topic: 'm', prompt: 'Which are even?', choices: ['2', '3', '4', '5'], answer: [0, 2], shuffle: false },
+      { id: 'o1', kind: 'order', topic: 'o', prompt: 'Smallest first.', items: ['1', '2', '3'] },
       { id: 'w1', kind: 'text', topic: 'w', tier: 1, prompt: 'Spell the shape with three sides.', accept: ['triangle'] }] };
   const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const terr = []; teacher.on('pageerror', e => terr.push(e.message));
@@ -472,7 +473,7 @@ test('a teacher\'s own question set: import on the teacher screen, students down
     }, [code, j, name]);
     const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
     await pg.goto(`${srv.base}/?c=${code}`);
-    await pg.waitForFunction(() => /Evens|Words/.test(document.getElementById('topic').textContent), null, { timeout: 15e3 });
+    await pg.waitForFunction(() => /Evens|Words|Ordering/.test(document.getElementById('topic').textContent), null, { timeout: 15e3 });
     kids.push({ pg, j, errors });
   }
   assert.equal((await post(srv.base, 'duel', { code, id: kids[0].j.id, token: kids[0].j.token, act: 'list' })).status, 400, 'no duels with an imported course');
@@ -490,6 +491,16 @@ test('a teacher\'s own question set: import on the teacher screen, students down
   await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
   await B.pg.waitForFunction(() => /Not quite/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
   assert.equal(await B.pg.locator('#choices button.wrong').count(), 1);
+
+  // lockstep sorting: the board lists the items; A sorts them with taps, B checks them as shuffled (never already in order)
+  assert.equal((await post(srv.base, 'host/cmd', { code, key, cmd: 'ls', on: true, topic: 'e2e-set/o', tier: 2, dur: 0 })).status, 200);
+  await teacher.waitForFunction(() => document.querySelectorAll('#lsP ol.lsar li').length === 3, null, { timeout: 10e3 });
+  for (const k of kids) await k.pg.waitForFunction(() => !document.getElementById('lsb').hidden && document.querySelectorAll('#qa .ord .ait:not(:disabled)').length === 3, null, { timeout: 10e3 });
+  const sortIt = async pg => { for (let a = 0; a < 3; a++) { const v = await pg.$$eval('#qa .ord .ait', bs => bs.map(b => +b.textContent.slice(1))); const m = v.indexOf(Math.min(...v.slice(a))); if (m !== a) { await pg.click(`#qa [data-o="${a}"]`); await pg.click(`#qa [data-o="${m}"]`); } } };
+  await sortIt(A.pg); await A.pg.click('#qx .qgo'); await B.pg.click('#qx .qgo');
+  await teacher.waitForFunction(() => /50%/.test((document.querySelector('#lsR') || {}).textContent || ''), null, { timeout: 15e3 });
+  await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
+  await B.pg.waitForFunction(() => document.querySelectorAll('#qa .ait.bad').length > 0, null, { timeout: 10e3 });
 
   // back to free play: the typed-word question works from the downloaded set
   await post(srv.base, 'host/cmd', { code, key, cmd: 'topics', topics: ['e2e-set/w'] });

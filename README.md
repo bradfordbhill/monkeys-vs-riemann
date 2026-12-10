@@ -54,7 +54,7 @@ Teachers can bring their own question sets: one JSON file with units, topics and
 [docs/question-import-spec.md](docs/question-import-spec.md), a sample in [docs/sample-set.mvr.json](docs/sample-set.mvr.json)).
 Solo: Mastery tab → **Import a course…**. Class games: on the teacher screen pick **Import a course…** in the Course list;
 students' games download the set when they join. Question types so far: multiple choice, true/false, typed numbers,
-select all that apply, typed words and fill in the blanks. Duels use the built-in courses only.
+select all that apply, typed words, fill in the blanks, put in order, sort into groups and matching. Duels use the built-in courses only.
 
 ## Problem bank, units 1–3
 

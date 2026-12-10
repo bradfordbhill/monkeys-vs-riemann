@@ -468,6 +468,18 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 /* short problems (math facts, pre-algebra, one-line pre-calc) are big enough to read from the back of the room */
 .q.qbig{font:600 72px/1.15 Rubik,system-ui,sans-serif;white-space:nowrap;text-align:center;margin:18px 0 14px;letter-spacing:.01em}
 .q.qmid{font-size:clamp(24px,3.2vw,34px);line-height:1.3}
+#p-solve .qa{margin:6px 0 4px}#p-solve .qa[hidden]{display:none}
+.qa .ait{min-height:48px;border:0;border-radius:8px;background:var(--board2);color:var(--chalk);font:500 17px Rubik,system-ui,sans-serif;text-align:left;padding:8px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 3px 0 var(--shd,#0d1612);width:100%}
+.qa .ait .n{font:700 12px 'Departure Mono',monospace;color:var(--dim)}.qa .ait.sel{outline:3px solid var(--rev);outline-offset:2px}.qa .ait.ok{background:var(--ok);color:#06210f}.qa .ait.bad{background:var(--bad);color:#2a0600}.qa .ait.ok .n,.qa .ait.bad .n{color:inherit}
+.qa .ord{list-style:none;margin:0;padding:0;display:grid;gap:6px}.qa .ord li{display:grid;grid-template-columns:1fr 44px 44px;gap:6px}.qa .amv{border:0;border-radius:8px;background:var(--board2);color:var(--chalk);font-size:16px;min-height:44px}.qa .amv:disabled{opacity:.35}
+.qa .arl{margin:2px 0;font:700 12px 'Departure Mono',monospace;color:var(--dim);text-transform:uppercase}
+.qa .gpool{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;padding:6px;border:2px dashed var(--board2);border-radius:8px;margin-bottom:8px}.qa .gpool .ait,.qa .gcol .ait{width:auto}
+.qa .gbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.qa .gcol{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:8px;background:rgba(0,0,0,.18);min-height:90px}
+.qa .ghd{border:0;border-radius:6px;background:var(--ban);color:#2a1d00;font:700 15px Rubik,system-ui,sans-serif;min-height:44px;padding:4px 8px}
+.qa .mcols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qa .mcols>div{display:grid;gap:6px;align-content:start}
+.qa .pn{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;font:700 13px 'Departure Mono',monospace;background:var(--pc,#5cc8ff);color:#06121a}
+.qa .pc0{--pc:#5cc8ff}.qa .pc1{--pc:#ffd23f}.qa .pc2{--pc:#ff7bb0}.qa .pc3{--pc:#86e3a6}.qa .pc4{--pc:#ff8f6b}.qa .pc5{--pc:#c9a7ff}.qa .pc6{--pc:#7fe7e0}.qa .pc7{--pc:#f4f1de}
+.qa [class*=pc]:not(.ok):not(.bad){box-shadow:inset 4px 0 0 var(--pc),0 3px 0 var(--shd,#0d1612)}
 #p-solve .qx{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}#p-solve .qx[hidden]{display:none}
 .tin{flex:1 1 220px;min-width:0;min-height:52px;font:500 22px Rubik,system-ui,sans-serif;padding:8px 12px;border-radius:8px;border:3px solid var(--edge,#3d6b57);background:var(--board2);color:var(--chalk)}
 .blk{font:inherit;font-size:.85em;min-height:1.6em;padding:0 6px;margin:2px;border-radius:6px;border:3px solid var(--edge,#3d6b57);background:var(--board2);color:var(--chalk);max-width:100%;vertical-align:middle}
@@ -558,6 +570,7 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
   <div class="meta"><span class="tp" id="topic">Angles</span><span class="worth" id="worth" title="Bananas for a right answer"></span><span class="mt" id="momT" title="Answer within 50 seconds to build momentum"></span><span class="hon" id="hon" hidden>Honors</span><span class="r2tag" id="r2tag" hidden title="Get this one right and Reviewer 2 accepts the paper">Reviewer 2 asks</span><span class="insp" id="insp" hidden></span><span class="corb" id="corb" hidden>Correction</span><span class="stars" id="stars"></span><span id="streak"></span><button type="button" class="decb" id="decb" title="Decorate your problem board with Fields Medal prize money"><span aria-hidden="true">🎨</span><span class="dl">Decorate</span></button><button type="button" class="decb skipb" id="skipb" title="Skip this problem. It counts as a wrong answer: you lose your streak, half your momentum and some reputation.">⏭ Skip</button></div>
   <p class="q" id="q" aria-live="polite"></p>
   <div class="figbox" id="fig"></div>
+  <div class="qa" id="qa" hidden></div>
   <div class="ansrow" id="ansrow"><div class="inp" id="inp" role="status" aria-label="Your answer"></div><span class="unit" id="unit"></span></div>
   <div class="fb" id="fb" role="status" aria-live="polite"></div>
   <div class="pad" id="pad">
@@ -1549,7 +1562,7 @@ const GEO_TOP=[
  (no eval) for graphs and typed expressions. Nothing in a set is ever inserted as markup or run as code.
  The teacher screen and the class server use this same block (tests check the copies match). */
 const QSET=(()=>{
-const KINDS=['mc','tf','multi','num','text','blanks'],LATER=['order','group','match','slider','numline','hotspot','graph','expr'];
+const KINDS=['mc','tf','multi','num','text','blanks','order','group','match'],LATER=['slider','numline','hotspot','graph','expr'];
 const LIM={units:12,topics:60,questions:2000,prompt:600,choice:200,img:300*1024,imgAll:3*1024*1024,tex:300,head:90};
 const BAD=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‎‏‪-‮⁦-⁩]/g;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
@@ -1633,7 +1646,7 @@ function fx(src,vars,deg){src=clean(src).replace(/[−–]/g,'-').replace(/[×·
 const ID=/^[a-z0-9-]{3,40}$/,TID=/^[a-z0-9-]{1,24}$/,QID=/^[a-z0-9_-]{1,24}$/i,IMG=/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,([A-Za-z0-9+/=\s]+)$/;
 const TOPKEYS=['format','version','id','title','author','math','units','topics','defaultUnits','headlines','questions'];
 const QKEYS={'*':['id','kind','topic','tier','prompt','figure','explain','unit'],mc:['choices','answer','shuffle'],tf:['answer'],multi:['choices','answer','shuffle'],
- num:['answer','tol','tolPct','form','accept'],text:['accept','case','near'],blanks:['blanks']};
+ num:['answer','tol','tolPct','form','accept'],text:['accept','case','near'],blanks:['blanks'],order:['items','labels'],group:['groups','items'],match:['pairs','extra']};
 let QUICK=false;
 function validate(raw,opt){QUICK=!!(opt&&opt.quick);
  const errors=[],warnings=[],skipped=[];const E=(p,m)=>errors.push(p+': '+m),W=(p,m)=>warnings.push(p+': '+m);
@@ -1719,6 +1732,16 @@ function one(q,i,E,W,set,ids){
     else if(b.accept!=null)o.blanks[k]={t:'text',text:textField(b,p+'.',E)};
     else if(b.answer!=null)o.blanks[k]={t:'num',num:numField(b,p+'.',E)};
     else E(p,'needs "choices" (a drop-down), "accept" (typed words) or "answer" (a number)')}}}
+ else if(kind==='order'){o.items=choices(q.items,'items',2,8);if(q.labels!=null){if(!Array.isArray(q.labels)||q.labels.length!==2)E('labels','must be two words, like ["smallest", "largest"]');else o.labels=q.labels.map((l,j)=>label(txt(l,`labels[${j}]`,24)))}
+  if(!o.labels||!o.labels[0])o.labels=['first','last'];if(o.items.length&&new Set(o.items.map(c=>c.trim())).size<2)E('items','are all the same')}
+ else if(kind==='group'){const G=q.groups;if(!Array.isArray(G)||G.length<2||G.length>4){E('groups','must be a list of 2–4 group names');o.groups=[]}else o.groups=G.map((g,j)=>txt(g,`groups[${j}]`,60,1));
+  const I=q.items;if(!Array.isArray(I)||I.length<2||I.length>12){E('items','must be a list of 2–12 items like {"text": "…", "group": 0}');o.items=[]}
+  else o.items=I.map((it,j)=>{if(!isObj(it)){E(`items[${j}]`,'must be {"text": "…", "group": 0}');return{text:'',group:0}}const g=it.group;if(!Number.isInteger(g)||g<0||g>=o.groups.length)E(`items[${j}].group`,`${JSON.stringify(g)} is not a group number (0 to ${o.groups.length-1}; the first group is 0)`);return{text:txt(it.text,`items[${j}].text`,LIM.choice,1),group:g}})}
+ else if(kind==='match'){const L=q.pairs;if(!Array.isArray(L)||L.length<2||L.length>8){E('pairs','must be a list of 2–8 pairs like ["left", "right"]');o.pairs=[]}
+  else o.pairs=L.map((pr,j)=>{if(!Array.isArray(pr)||pr.length!==2){E(`pairs[${j}]`,'must be ["left", "right"]');return['','']}return[txt(pr[0],`pairs[${j}][0]`,LIM.choice,1),txt(pr[1],`pairs[${j}][1]`,LIM.choice,1)]});
+  if(new Set(o.pairs.map(x=>x[0].trim())).size<o.pairs.length)E('pairs','two left-hand items are the same');
+  o.extra=[];if(q.extra!=null){if(!Array.isArray(q.extra)||q.extra.length>4)E('extra','must be a list of up to 4 right-hand items');else o.extra=q.extra.map((x,j)=>txt(x,`extra[${j}]`,LIM.choice,1))}
+  if(o.extra.some(x=>o.pairs.some(pr=>pr[1].trim()===x.trim())))E('extra','an extra item is the same as a right answer')}
  return o}
 function numField(q,p,E){const a=q.answer;let v=null,as='';
  if(typeof a==='number'&&isFinite(a)){v=a;as=String(a)}else if(typeof a==='string'){const u=num(a);if(u){v=u.v;as=a.trim()}}
@@ -1745,6 +1768,14 @@ function build(q,set,rnd){rnd=rnd||Math.random;const M=set.math,R=s=>rich(s,M);
    if(b.t==='choice'){h+=`<select class="blk" data-b="${s}" aria-label="Blank ${s}"><option value="">…</option>${b.choices.map((c,k)=>`<option value="${k}">${esc(c)}</option>`).join('')}</select>`;ans.push(esc(b.choices[b.answer]))}
    else{h+=`<input class="blk" data-b="${s}" aria-label="Blank ${s}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" ${b.t==='num'?'inputmode="decimal" size="6"':'size="10"'}>`;ans.push(b.t==='num'?R(b.num.as):esc(b.text.acc[0]))}});
   P.qh=h;P.ah=ans.join(' · ')}
+ else if(q.kind==='order'){const o=shuffled(q.items.length,rnd,true);P.oh=o.map(k=>R(q.items[k]));P.ot=o.map(k=>q.items[k].trim());P.want=q.items.map(x=>x.trim());P.lab=q.labels.map(esc);
+  P.ah=q.items.map(R).join(' → ');P.bh=`<ol class="lsar">${P.oh.map(h=>`<li>${h}</li>`).join('')}</ol>`}
+ else if(q.kind==='group'){const o=shuffled(q.items.length,rnd);P.gn=q.groups.map(R);P.gh=o.map(k=>R(q.items[k].text));P.ga=o.map(k=>q.items[k].group);
+  P.ah=q.groups.map((g,i)=>`${R(g)}: ${q.items.filter(x=>x.group===i).map(x=>R(x.text)).join(', ')||'none'}`).join('; ');
+  P.bh=`<div class="lsar">${P.gh.map(h=>`<span>${h}</span>`).join('')}</div><div class="lsar lsg">${P.gn.map(h=>`<b>${h}</b>`).join('')}</div>`}
+ else if(q.kind==='match'){const lo=shuffled(q.pairs.length,rnd),right=q.pairs.map(x=>x[1]).concat(q.extra),ro=shuffled(right.length,rnd);
+  P.ml=lo.map(k=>R(q.pairs[k][0]));P.mw=lo.map(k=>q.pairs[k][1].trim());P.mr=ro.map(k=>R(right[k]));P.mt=ro.map(k=>right[k].trim());
+  P.ah=q.pairs.map(x=>`${R(x[0])} ↔ ${R(x[1])}`).join('; ');P.bh=`<div class="lsar lsm"><div>${P.ml.map(h=>`<span>${h}</span>`).join('')}</div><div>${P.mr.map(h=>`<span>${h}</span>`).join('')}</div></div>`}
  return P}
 /* grade structured answers: multi → indexes picked; text → string; blanks → {n: value}. Returns {ok, nudge?, marks?} */
 function checkMulti(P,picked){const a=[...new Set(picked)].sort((x,y)=>x-y);if(!a.length)return{nudge:'Pick at least one choice.'};return{ok:a.length===P.ma.length&&a.every((v,i)=>v===P.ma[i])}}
@@ -1753,6 +1784,11 @@ function checkBlanks(P,vals){const marks={};let nudge='';
   if(b.t==='choice')marks[k]=+v===b.answer;else{const r=b.t==='num'?checkNum(b.num,v):checkText(b.text,v);if(r.nudge){nudge=r.nudge;marks[k]=null}else marks[k]=!!r.ok}}
  if(nudge&&Object.values(marks).every(m=>m!==false))return{nudge};return{ok:Object.values(marks).every(m=>m===true),marks}}
 /* a short code for a structured answer (class games send at most 24 characters) */
+/* arranging answers. order: the displayed items' indexes in the student's order. group: a group index (or -1) per displayed item.
+ match: a right-hand index (or -1) per left-hand item. Items with the same text are interchangeable. */
+function checkOrder(P,ord){if(!Array.isArray(ord)||ord.length!==P.ot.length)return{nudge:'Put every item in order first.'};const marks=ord.map((k,i)=>P.ot[k]===P.want[i]);return{ok:marks.every(Boolean),marks}}
+function checkGroup(P,pl){if(!Array.isArray(pl)||pl.length!==P.ga.length||pl.some(g=>!(g>=0)))return{nudge:'Put every item in a group first.'};const marks=pl.map((g,i)=>g===P.ga[i]);return{ok:marks.every(Boolean),marks}}
+function checkMatch(P,pr){if(!Array.isArray(pr)||pr.length!==P.ml.length||pr.some(r=>!(r>=0)))return{nudge:'Match every item on the left first.'};const marks=pr.map((r,i)=>P.mt[r]===P.mw[i]);return{ok:marks.every(Boolean),marks}}
 const code=(k,v)=>(k+':'+(Array.isArray(v)?v.join(''):typeof v==='object'?Object.keys(v).map(n=>n+'='+v[n]).join(','):v)).slice(0,24);
 /* the built-in headlines for sets that bring none */
 const HEAD=['MONKEY LAB FAILS TEACHER’S OWN QUIZ; TEACHER “NOT EVEN SURPRISED”','TEACHER WROTE THE ANSWER KEY. MONKEYS STILL MISSED IT.',
@@ -1760,7 +1796,7 @@ const HEAD=['MONKEY LAB FAILS TEACHER’S OWN QUIZ; TEACHER “NOT EVEN SURPRISE
  'MONKEYS DEMAND PARTIAL CREDIT; REQUEST DENIED IN UNDER A SECOND','GRADEBOOK ENTRY FOR MONKEY LAB NOW JUST A SAD FACE',
  'TEACHER’S RED PEN RUNS DRY GRADING MONKEY LAB','MONKEYS “STUDIED THE WRONG CHAPTER”; THERE IS ONE CHAPTER',
  'LAB’S ANSWER RETURNED WITH NOTE: “SEE ME AFTER CLASS”','HOMEMADE QUIZ HUMBLES WORLD-CLASS MONKEY LAB'];
-return{validate,rich,build,checkNum,checkText,checkMulti,checkBlanks,fx,num,label,esc,code,HEAD,KINDS,LATER,LIM}})();
+return{validate,rich,build,checkNum,checkText,checkMulti,checkBlanks,checkOrder,checkGroup,checkMatch,fx,num,label,esc,code,HEAD,KINDS,LATER,LIM}})();
 /* ---------- end question sets ---------- */
 /* ---------- topic packs ----------
  A pack is a course: its units, its topics and their problem generators. A save belongs to one pack (S.pack): switching packs
@@ -1802,7 +1838,7 @@ const seeded=(seed,f)=>{const r0=Math.random;let a=seed>>>0;Math.random=()=>{a=a
 const ansOf=p=>p.ch?p.ch[p.a]:(p.round?nm(r1(p.a)):p.as||nm(+p.a.toFixed(4)))+(p.u==='π'?'π':p.u==='rad'?' rad':p.u||'');
 if(/[?&]gen\b/.test(location.search)){/* teacher screen builds lockstep problems through this hidden copy */
  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(typeof e.data.qset==='string'){try{const r=QSET.validate(e.data.qset,{quick:1});if(r.set)setPack(r.set,1)}catch(x){}return}if(!e.data.gen)return;const[id,t,seed]=e.data.gen,tp=topOf(id)||TOP[0],p=seeded(seed,()=>tp.f(t));
-  parent.postMessage({rid:e.data.rid,p:{q:p.q,f:p.f||'',ch:p.ch||null,a:p.qk?p.a??null:p.a,ans:p.qk?'':ansOf(p),imp:p.qk?{qk:p.qk,qh:p.qh,chh:p.chh||null,mch:p.mch||null,ma:p.ma||null,ah:p.ah,exh:p.exh}:null,ex:String(p.ex||''),u:p.u||'',round:!!p.round,exact:!!p.exact,tp:{id:tp.id,n:tp.n,c:tp.c,u:tp.u},t}},'*')});
+  parent.postMessage({rid:e.data.rid,p:{q:p.q,f:p.f||'',ch:p.ch||null,a:p.qk?p.a??null:p.a,ans:p.qk?'':ansOf(p),imp:p.qk?{qk:p.qk,qh:p.qh,chh:p.chh||null,mch:p.mch||null,ma:p.ma||null,bh:p.bh||'',ah:p.ah,exh:p.exh}:null,ex:String(p.ex||''),u:p.u||'',round:!!p.round,exact:!!p.exact,tp:{id:tp.id,n:tp.n,c:tp.c,u:tp.u},t}},'*')});
  parent.postMessage({genReady:1},'*');break main}
 /* ---------- economy ---------- */
 const GENS=[
@@ -2219,7 +2255,7 @@ function badFx(){sfx('bad');flash('rgba(255,70,70,.6)');shake($('p-solve'));shak
 function buyFx(b){sfx('buy');const[x,y]=ctr(b);burst(x,y,14,['#ffd23f','#fff','#ff7bb0','#5cc8ff'],70);const r=b.closest('.row');if(r)bump(r,'flashrow');const cur=b.classList.contains('buy')&&(b.classList.contains('ac')||b.classList.contains('rs'))?$('cits').parentElement:$('coins').parentElement;fly(cur,b,3,cur.querySelector('svg').outerHTML)}
 function pubFx(){sfx('pub');stamp('ACCEPTED','#ffd23f');rain(170);flash('rgba(255,210,63,.6)');fireworks(8)}
 function fireworks(n){for(let b=0;b<n;b++)setTimeout(()=>{const cx=FW[0]*(.15+Math.random()*.7),cy=FW[1]*(.1+Math.random()*.4),c=pick(['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#ff8f6b','#b674de','#fff']);sfx('boom');for(let i=0;i<46;i++){const a=i/46*6.28,s=20+Math.random()*30;fw.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c,l:1+Math.random()*.6})}},b*380)}
-function enterFx(){if(RM)return;for(const id of['q','fig','ansrow','choices','qx'])bump($(id),'enter');bump($('fig'),'draw')}
+function enterFx(){if(RM)return;for(const id of['q','fig','qa','ansrow','choices','qx'])bump($(id),'enter');bump($('fig'),'draw')}
 function trackSpawn(m,a,t){if(pm<0||m<pm)pm=m;if(pa<0||a<pa)pa=a;for(let k=pm;k<m;k++)spM[k]=t;for(let j=pa;j<a;j++)spA[j]=t;pm=m;pa=a}
 /* feeding time: after a right answer a banana drops from the sky into each monkey's open mouth, a little staggered, then gets chomped */
 let feedT=-9;const feedFx=(X,Y,k,t)=>{const p=t-feedT-k*.012-hsh(k*7.31)*.3;if(p<0||p>.9)return;const my=Y-16;
@@ -2395,10 +2431,10 @@ function fitQ(){const q=$('q');q.style.fontSize='';q.style.whiteSpace='';q.class
 addEventListener('resize',()=>fitQ());
 function showProb(){const cor=P.cor,tp=P.tp;inp='';mode='ask';$('corb').hidden=!cor;$('lsb').hidden=!P.ls;$('dub').hidden=!P.duel;$('skipb').hidden=!!P.duel;$('p-solve').classList.remove('lock');
  $('topic').textContent=`${tp.c} · ${tp.n}`;$('hon').hidden=!P.h;$('insp').hidden=!S.insp;$('insp').textContent=`Inspired ×3 (${S.insp} left)`;$('q').innerHTML=P.qh!=null?P.qh:TeX.html(P.q);{const L=P.f||P.qk==='blanks'?99:P.q.length,big=L<=24,mid=!big&&L<=56;$('q').classList.toggle('qbig',big);$('q').classList.toggle('qmid',mid);$('p-solve').classList.toggle('bigq',big||mid);fitQ()};$('fig').innerHTML=P.f||'';$('fig').hidden=!P.f;$('unit').textContent=P.u==='π'?'π':P.u||'';$('fb').className='fb';$('fb').innerHTML='';$('go').textContent='Check';goW='';P.el=0;goLbl();momTLbl();$('inp').className='inp';
- const X=xKind(),C=!!P.ch||P.qk==='multi',T=X&&!C;$('ansrow').hidden=C||X;$('pad').hidden=C||X;$('choices').hidden=!C;$('qx').hidden=!T;
+ const X=xKind(),C=!!P.ch||P.qk==='multi',T=X&&!C,AR=ARR.includes(P.qk);$('qa').hidden=!AR;$('qa').dataset.k=AR?P.qk:'';if(AR){arrInit();arrUI()}else{P.as=null;$('qa').innerHTML=''}$('ansrow').hidden=C||X;$('pad').hidden=C||X;$('choices').hidden=!C;$('qx').hidden=!T;
  $('choices').innerHTML=P.ch?P.ch.map((c,i)=>`<button data-c="${i}"><span class="n">${i+1}</span>${P.chh?P.chh[i]:TeX.html(c)}</button>`).join(''):P.qk==='multi'?P.mch.map((c,i)=>`<button data-m="${i}" class="mt" aria-pressed="false"><span class="n">${i+1}</span>${c}</button>`).join('')+'<button class="nx mgo" data-go="1">Check</button>':'';
  $('qx').innerHTML=P.qk==='text'?'<input id="tin" class="tin" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" enterkeyhint="done"><button class="qgo" data-go="1">Check</button>':T?'<button class="qgo" data-go="1">Check</button>':'';
- renderStars();showInp();enterFx();if(T&&tab==='solve'&&!document.querySelector('.ov.on')){const f=$('p-solve').querySelector('#tin,.blk');if(f)f.focus({preventScroll:true})}
+ renderStars();showInp();enterFx();if(T&&tab==='solve'&&!document.querySelector('.ov.on')){const f=$('p-solve').querySelector('#tin,.blk,#qa .ait');if(f)f.focus({preventScroll:true})}
 }
 function renderStars(){const L=P&&P.ls,a=L?0:autoTier(),t=L?P.t:tier();$('stars').innerHTML=[1,2,3,4].map(i=>`<button data-s="${i}" class="${i<=t?'on':''}" ${i>a?'disabled':''} aria-label="Difficulty ${i}${i>a?' (locked: type faster to unlock)':''}">★</button>`).join('')+`<span class="sm" style="align-self:center;margin-left:4px">×${TM[t-1]}</span>`;$('streak').textContent=S.streak?`Streak ${S.streak} (+${Math.min(S.streak,10)*10}%)`:'';$('streak').classList.toggle('hot',S.streak>=5)}
 $('stars').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.disabled||busy)return;S.sel=+b.dataset.s;if(S.sel>=autoTier())S.sel=4;newProb()});
@@ -2441,19 +2477,38 @@ function check(){
  result(ok);
 }
 /* question-set kinds that bring their own answer UI: select-all, typed words, fill in the blanks */
-const xKind=()=>!!P&&(P.qk==='multi'||P.qk==='text'||P.qk==='blanks');
+const ARR=['order','group','match'],xKind=()=>!!P&&(P.qk==='multi'||P.qk==='text'||P.qk==='blanks'||ARR.includes(P.qk));
+/* arranging questions: tap an item, then tap where it goes. Order: tap two items to swap them (or use ▲ ▼). Groups: tap an item,
+ then a group (tap the pool to take it back out). Matching: tap a left item, then its partner on the right (tap a pair to undo). */
+function arrInit(){P.as={sel:null,ord:P.qk==='order'?P.oh.map((_,i)=>i):null,pl:P.qk==='group'?P.gh.map(()=>-1):null,pr:P.qk==='match'?P.ml.map(()=>-1):null,marks:null,lock:0}}
+function arrUI(){const A=P.as,M=A.marks,dis=A.lock||M?' disabled':'',cl=(i,sel)=>(sel?' sel':'')+(M?M[i]?' ok':' bad':'');let h='';
+ if(P.qk==='order'){h=`<p class="arl">${P.lab[0]}</p><ol class="ord">${A.ord.map((k,i)=>`<li><button class="ait${cl(i,A.sel===i)}" data-o="${i}"${dis} aria-pressed="${A.sel===i}"><span class="n">${i+1}</span>${P.oh[k]}</button><button class="amv" data-up="${i}"${dis||(i?'':' disabled')} aria-label="Move up">▲</button><button class="amv" data-dn="${i}"${dis||(i<A.ord.length-1?'':' disabled')} aria-label="Move down">▼</button></li>`).join('')}</ol><p class="arl">${P.lab[1]}</p>`}
+ else if(P.qk==='group'){const it=i=>`<button class="ait${cl(i,A.sel===i)}" data-g="${i}"${dis} aria-pressed="${A.sel===i}">${P.gh[i]}</button>`;
+  h=`<div class="gpool" data-to="-1" aria-label="Not sorted yet">${A.pl.map((g,i)=>g<0?it(i):'').join('')||'<span class="sm">Every item is in a group.</span>'}</div><div class="gbox">${P.gn.map((g,j)=>`<div class="gcol"><button class="ghd" data-to="${j}"${dis}>${g}</button>${A.pl.map((x,i)=>x===j?it(i):'').join('')}</div>`).join('')}</div>`}
+ else{const num=r=>A.pr.indexOf(r);h=`<div class="mcols"><div>${P.ml.map((l,i)=>`<button class="ait${cl(i,A.sel===i)}${A.pr[i]>=0?' pc'+i%8:''}" data-l="${i}"${dis} aria-pressed="${A.sel===i}">${A.pr[i]>=0?`<span class="pn">${i+1}</span>`:''}${l}</button>`).join('')}</div><div>${P.mr.map((r,j)=>`<button class="ait${num(j)>=0?' pc'+num(j)%8:''}" data-r="${j}"${dis}>${num(j)>=0?`<span class="pn">${num(j)+1}</span>`:''}${r}</button>`).join('')}</div></div>`}
+ const f=document.activeElement&&$('qa').contains(document.activeElement)?Object.entries(document.activeElement.dataset)[0]:null;$('qa').innerHTML=h;
+ if(f){const e=$('qa').querySelector(`[data-${f[0]}="${f[1]}"]`);if(e&&!e.disabled)e.focus({preventScroll:true})}}
+function arrTap(t){const A=P.as;if(!A||A.lock||A.marks||mode!=='ask'||busy)return;const d=t.dataset;sfx('key','5');
+ if(P.qk==='order'){if(d.up!=null||d.dn!=null){const i=+(d.up??d.dn),j=d.up!=null?i-1:i+1;[A.ord[i],A.ord[j]]=[A.ord[j],A.ord[i]];A.sel=null}
+  else if(d.o!=null){const i=+d.o;if(A.sel==null)A.sel=i;else{const j=A.sel;[A.ord[i],A.ord[j]]=[A.ord[j],A.ord[i]];A.sel=null}}}
+ else if(P.qk==='group'){if(d.g!=null){const i=+d.g;A.sel=A.sel===i?null:i}else if(d.to!=null&&A.sel!=null){A.pl[A.sel]=+d.to;A.sel=null}}
+ else{if(d.l!=null){const i=+d.l;if(A.pr[i]>=0&&A.sel!==i){A.pr[i]=-1;A.sel=i}else A.sel=A.sel===i?null:i}
+  else if(d.r!=null){const j=+d.r,o=A.pr.indexOf(j);if(A.sel==null){if(o>=0)A.pr[o]=-1}else{if(o>=0)A.pr[o]=-1;A.pr[A.sel]=j;A.sel=null}}}
+ arrUI()}
 function mToggle(b){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('pick',on);sfx('key','5')}
-function gradeX(){let r,resp;
- if(P.qk==='multi'){resp=[...$('choices').querySelectorAll('button[data-m][aria-pressed=true]')].map(b=>+b.dataset.m);r=QSET.checkMulti(P,resp)}
+function gradeX(){let r,resp;const b36=a=>a.map(x=>x<0?'-':x.toString(36)).join('');
+ if(P.qk==='order'){resp=b36(P.as.ord);r=QSET.checkOrder(P,P.as.ord)}else if(P.qk==='group'){resp=b36(P.as.pl);r=QSET.checkGroup(P,P.as.pl)}else if(P.qk==='match'){resp=b36(P.as.pr);r=QSET.checkMatch(P,P.as.pr)}
+ else if(P.qk==='multi'){resp=[...$('choices').querySelectorAll('button[data-m][aria-pressed=true]')].map(b=>+b.dataset.m);r=QSET.checkMulti(P,resp)}
  else if(P.qk==='text'){resp=$('tin')?$('tin').value:'';r=QSET.checkText(P.tf,resp)}
  else{resp={};for(const el of $('q').querySelectorAll('.blk'))resp[el.dataset.b]=el.value;r=QSET.checkBlanks(P,resp)}
  return Object.assign(r,{resp})}
 function checkX(){if(mode!=='ask'||busy||!xKind())return;const r=gradeX();
  if(r.nudge){sfx('nudge');$('fb').className='fb nd';$('fb').textContent=r.nudge;return}
- if(P.ls){for(const el of $('p-solve').querySelectorAll('#tin,.blk,#choices button[data-m]'))el.disabled=true;for(const g of $('p-solve').querySelectorAll('.qgo,.mgo'))g.remove();return lsSubmit(!!r.ok,QSET.code(P.qk,r.resp))}
+ if(P.ls){if(P.as){P.as.lock=1;P.as.sel=null;arrUI()}for(const el of $('p-solve').querySelectorAll('#tin,.blk,#choices button[data-m]'))el.disabled=true;for(const g of $('p-solve').querySelectorAll('.qgo,.mgo'))g.remove();return lsSubmit(!!r.ok,QSET.code(P.qk,r.resp))}
  markX(r);result(!!r.ok)}
 function markX(r){
- if(P.qk==='multi'){$('choices').querySelectorAll('button[data-m]').forEach(b=>{b.disabled=true;const i=+b.dataset.m,want=P.ma.includes(i),got=b.getAttribute('aria-pressed')==='true';b.classList.remove('pick');if(want)b.classList.add('right');if(want&&!got)b.classList.add('miss');if(!want&&got)b.classList.add('wrong')});const g=$('choices').querySelector('.mgo');if(g)g.remove()}
+ if(ARR.includes(P.qk)){P.as.sel=null;P.as.marks=r.marks||P.as.ord?.map(()=>false)||P.as.pl?.map(()=>false)||P.as.pr.map(()=>false);arrUI();const g=$('qx').querySelector('.qgo');if(g)g.remove()}
+ else if(P.qk==='multi'){$('choices').querySelectorAll('button[data-m]').forEach(b=>{b.disabled=true;const i=+b.dataset.m,want=P.ma.includes(i),got=b.getAttribute('aria-pressed')==='true';b.classList.remove('pick');if(want)b.classList.add('right');if(want&&!got)b.classList.add('miss');if(!want&&got)b.classList.add('wrong')});const g=$('choices').querySelector('.mgo');if(g)g.remove()}
  else{for(const el of $('p-solve').querySelectorAll('#tin,.blk')){el.disabled=true;const m=P.qk==='text'?r.ok:r.marks&&r.marks[el.dataset.b];el.classList.add(m?'ok':'bad')}const g=$('qx').querySelector('.qgo');if(g)g.remove()}
 }
 function result(ok,skip){
@@ -2483,6 +2538,7 @@ function pop(t){const e=document.createElement('div');e.className='pop';e.textCo
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
 $('choices').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)return choose(+b.dataset.c);const m=e.target.closest('button[data-m]');if(m&&!m.disabled&&mode==='ask'&&!busy)return mToggle(m);if(e.target.closest('[data-go]'))checkX()});
 $('qx').addEventListener('click',e=>{if(e.target.closest('[data-go]'))checkX()});
+$('qa').addEventListener('click',e=>{const t=e.target.closest('button,[data-to]');if(t&&!t.disabled&&$('qa').contains(t))arrTap(t)});
 $('p-solve').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('#tin,.blk')||e.target.tagName==='SELECT'&&e.altKey)return;e.preventDefault();if(mode==='fb')newProb();else checkX()});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,tg=e.target;if(tg&&tg.closest&&(tg.closest('input,textarea,select,[contenteditable]')||document.querySelector('.ov.on')))return;if((k==='Enter'||k===' ')&&tg&&tg.closest&&tg.closest('#pad')){e.preventDefault();if(k==='Enter')key('go');return}if((k==='Enter'||k===' ')&&tg&&tg!==document.body&&tg.closest('button,a,[role=button]'))return;if(/^[0-9]$/.test(k))key(k);else if(k==='.'||k===',')key('.');else if(k==='-')key('-');else if(k==='/')key('/');else if(k==='r'||k==='s')key('r');else if(k==='Backspace')key('b');else if(k==='Enter'){e.preventDefault();key('go')}else return;if(innerWidth<900&&tab!=='solve')setTab('solve')});
 /* ---------- shop ---------- */
@@ -2664,7 +2720,7 @@ function closeReset(){$('rsOv').classList.remove('on');(rsPack?document.querySel
 /* ---------- importing a course (question set) ----------
  Choose a file or paste it, see the report (what's in it, what was skipped and why), then import. The raw text is saved under
  its own key; a set with the same id as the current course is an update and keeps progress, any other set is a new game. */
-const QSAMPLE={"format":"monkeys-qset","version":1,"id":"sample-set","title":"Sample question set","author":"Monkeys vs. Riemann","units":[{"id":1,"name":"Every question type","label":"Sample"}],"topics":[{"id":"types","unit":1,"name":"Question types","code":"S.1","perk":"Your monkeys can read the file format."}],"headlines":{"*":["MONKEY LAB FAILS THE SAMPLE FILE; SAMPLE FILE UNIMPRESSED"]},"questions":[{"id":"mc","kind":"mc","topic":"types","tier":1,"prompt":"Multiple choice: which is $\\frac{1}{2}$ as a decimal?","choices":["$0.5$","$0.2$","$1.2$","$2$"],"answer":0,"explain":"Divide: $1 \\div 2 = 0.5$."},{"id":"tf","kind":"tf","topic":"types","tier":1,"prompt":"True or false: $\\sqrt{9} = 3$.","answer":true},{"id":"multi","kind":"multi","topic":"types","tier":2,"prompt":"Select every even number.","choices":["$2$","$3$","$4$","$7$"],"answer":[0,2]},{"id":"num","kind":"num","topic":"types","tier":2,"prompt":"Typed number in exact form: $\\sqrt{18} = ?$","answer":"3√2","form":"exact"},{"id":"num-round","kind":"num","topic":"types","tier":3,"prompt":"Typed number, rounded: $\\pi$ to the nearest hundredth.","answer":3.14159265,"form":"hundredth"},{"id":"text","kind":"text","topic":"types","tier":2,"prompt":"Typed word: what is the longest side of a right triangle called?","accept":["hypotenuse","the hypotenuse"]},{"id":"blanks","kind":"blanks","topic":"types","tier":3,"prompt":"Fill in the blanks: a $3$-$4$-$5$ triangle is a {{1}} triangle, its area is {{2}}, and its longest side is the {{3}}.","blanks":{"1":{"choices":["right","acute","obtuse"],"answer":0},"2":{"answer":6},"3":{"accept":["hypotenuse"]}}}]};
+const QSAMPLE={"format":"monkeys-qset","version":1,"id":"sample-set","title":"Sample question set","author":"Monkeys vs. Riemann","units":[{"id":1,"name":"Every question type","label":"Sample"}],"topics":[{"id":"types","unit":1,"name":"Question types","code":"S.1","perk":"Your monkeys can read the file format."}],"headlines":{"*":["MONKEY LAB FAILS THE SAMPLE FILE; SAMPLE FILE UNIMPRESSED"]},"questions":[{"id":"mc","kind":"mc","topic":"types","tier":1,"prompt":"Multiple choice: which is $\\frac{1}{2}$ as a decimal?","choices":["$0.5$","$0.2$","$1.2$","$2$"],"answer":0,"explain":"Divide: $1 \\div 2 = 0.5$."},{"id":"tf","kind":"tf","topic":"types","tier":1,"prompt":"True or false: $\\sqrt{9} = 3$.","answer":true},{"id":"multi","kind":"multi","topic":"types","tier":2,"prompt":"Select every even number.","choices":["$2$","$3$","$4$","$7$"],"answer":[0,2]},{"id":"num","kind":"num","topic":"types","tier":2,"prompt":"Typed number in exact form: $\\sqrt{18} = ?$","answer":"3√2","form":"exact"},{"id":"num-round","kind":"num","topic":"types","tier":3,"prompt":"Typed number, rounded: $\\pi$ to the nearest hundredth.","answer":3.14159265,"form":"hundredth"},{"id":"text","kind":"text","topic":"types","tier":2,"prompt":"Typed word: what is the longest side of a right triangle called?","accept":["hypotenuse","the hypotenuse"]},{"id":"blanks","kind":"blanks","topic":"types","tier":3,"prompt":"Fill in the blanks: a $3$-$4$-$5$ triangle is a {{1}} triangle, its area is {{2}}, and its longest side is the {{3}}.","blanks":{"1":{"choices":["right","acute","obtuse"],"answer":0},"2":{"answer":6},"3":{"accept":["hypotenuse"]}}},{"id":"order","kind":"order","topic":"types","tier":2,"prompt":"Put in order: smallest first.","items":["$\\frac{1}{4}$","$0.3$","$\\frac{1}{2}$","$0.75$"],"labels":["smallest","largest"]},{"id":"group","kind":"group","topic":"types","tier":3,"prompt":"Sort each number into its group.","groups":["Rational","Irrational"],"items":[{"text":"$\\sqrt{9}$","group":0},{"text":"$\\pi$","group":1},{"text":"$0.5$","group":0},{"text":"$\\sqrt{2}$","group":1}]},{"id":"match","kind":"match","topic":"types","tier":3,"prompt":"Match each expression to its value.","pairs":[["$\\sin 30^\\circ$","$\\frac{1}{2}$"],["$\\cos 0^\\circ$","$1$"],["$\\tan 45^\\circ$","$1$"]],"extra":["$0$"]}]};
 let impRaw='',impR=null,impBack=null;
 function openImp(){impBack=document.activeElement;impRaw='';impR=null;$('impRep').innerHTML='';$('impYes').disabled=true;$('impYes').textContent='Import';$('impCopy').hidden=true;$('impPb').hidden=true;$('impPaste').setAttribute('aria-expanded','false');$('impTxt').value='';$('impOv').classList.add('on');setTimeout(()=>$('impPick').focus(),30)}
 function closeImp(){$('impOv').classList.remove('on');if(impBack&&impBack.focus)impBack.focus()}
