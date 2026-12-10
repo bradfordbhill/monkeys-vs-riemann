@@ -1,0 +1,39 @@
+{
+  "format": "monkeys-qset",
+  "version": 1,
+  "id": "sample-set",
+  "title": "Sample question set",
+  "author": "Monkeys vs. Riemann",
+  "units": [
+    { "id": 1, "name": "Every question type", "label": "Sample" }
+  ],
+  "topics": [
+    { "id": "types", "unit": 1, "name": "Question types", "code": "S.1", "perk": "Your monkeys can read the file format." }
+  ],
+  "headlines": {
+    "*": ["MONKEY LAB FAILS THE SAMPLE FILE; SAMPLE FILE UNIMPRESSED"]
+  },
+  "questions": [
+    { "id": "mc", "kind": "mc", "topic": "types", "tier": 1,
+      "prompt": "Multiple choice: which is $\\frac{1}{2}$ as a decimal?",
+      "choices": ["$0.5$", "$0.2$", "$1.2$", "$2$"], "answer": 0,
+      "explain": "Divide: $1 \\div 2 = 0.5$." },
+    { "id": "tf", "kind": "tf", "topic": "types", "tier": 1,
+      "prompt": "True or false: $\\sqrt{9} = 3$.", "answer": true },
+    { "id": "multi", "kind": "multi", "topic": "types", "tier": 2,
+      "prompt": "Select every even number.", "choices": ["$2$", "$3$", "$4$", "$7$"], "answer": [0, 2] },
+    { "id": "num", "kind": "num", "topic": "types", "tier": 2,
+      "prompt": "Typed number in exact form: $\\sqrt{18} = ?$", "answer": "3√2", "form": "exact" },
+    { "id": "num-round", "kind": "num", "topic": "types", "tier": 3,
+      "prompt": "Typed number, rounded: $\\pi$ to the nearest hundredth.", "answer": 3.14159265, "form": "hundredth" },
+    { "id": "text", "kind": "text", "topic": "types", "tier": 2,
+      "prompt": "Typed word: what is the longest side of a right triangle called?", "accept": ["hypotenuse", "the hypotenuse"] },
+    { "id": "blanks", "kind": "blanks", "topic": "types", "tier": 3,
+      "prompt": "Fill in the blanks: a $3$-$4$-$5$ triangle is a {{1}} triangle, its area is {{2}}, and its longest side is the {{3}}.",
+      "blanks": {
+        "1": { "choices": ["right", "acute", "obtuse"], "answer": 0 },
+        "2": { "answer": 6 },
+        "3": { "accept": ["hypotenuse"] }
+      } }
+  ]
+}
