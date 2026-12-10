@@ -417,3 +417,16 @@ test('card text streams keep typing when a student publishes a lemma', { timeout
   assert.ok(!/undefined/.test(await pg.textContent('#grid .tile .sr')), 'no "undefined" in the stream');
   assert.deepEqual(errors, []);
 });
+
+test('petting the cat 20 times turns a student into 🐈 on the teacher board, and sync accepts only that avatar change', { timeout: 30e3 }, async t => {
+  const srv = await startServer(); t.after(() => srv.stop());
+  const { body: room } = await post(srv.base, 'host/create', {});
+  const { body: me } = await post(srv.base, 'join', { code: room.code, name: 'Momo Riemann', av: 2 * 6 + 3 });
+  const avOf = async () => (await post(srv.base, 'host/state', { code: room.code, key: room.key })).body.players.find(p => p.id === me.id).av;
+  const sync = av => post(srv.base, 'sync', { code: room.code, id: me.id, token: me.token, st: {}, av });
+  assert.equal(await avOf(), 2 * 6 + 3);
+  await sync(5 * 6 + 1); // not the cat: ignored
+  assert.equal(await avOf(), 2 * 6 + 3);
+  await sync(17 * 6 + 3); // the cat (icon 17), same colour
+  assert.equal(await avOf(), 17 * 6 + 3);
+});
