@@ -51,7 +51,7 @@ test('a broken question is skipped with its reason; the rest import', () => {
     { ...base, kind: 'text', accept: [] },
     { ...base, kind: 'blanks', prompt: 'x {{1}} {{2}}', blanks: { 1: { accept: ['y'] } } },
     { ...base, kind: 'sorting' },
-    { ...base, kind: 'order', items: ['a', 'b'] },
+    { ...base, kind: 'slider', min: 0, max: 1 },
     { ...base, kind: 'tf', answer: true, topic: 'nope' },
     { ...base, kind: 'tf', answer: true, tier: 7 },
     { ...base, kind: 'tf', answer: true, id: 'same' }, { ...base, kind: 'tf', answer: false, id: 'same' },
@@ -170,4 +170,42 @@ test('topics without questions drop out, small topics warn, banks sort by tier',
   assert.deepEqual(r.set.topics.map(t => t.id), ['types']);
   assert.ok(r.warnings.some(w => /"empty".*no questions/.test(w))); assert.ok(r.warnings.some(w => /only 1 question/.test(w)));
   assert.deepEqual(r.set.bank.types, { 1: [], 2: [], 3: [0], 4: [] });
+});
+
+test('put in order: shuffled, never shown already in order, ties are interchangeable', () => {
+  const set = Q.validate(withQ({ ...base, kind: 'order', items: ['$1$', '$2$', '$2$', '$3$'], labels: ['smallest', 'largest'] })).set;
+  for (let s = 1; s < 40; s++) {
+    let seed = s; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const p = Q.build(set.qs[0], set, rnd);
+    assert.notDeepEqual(p.ot, p.want, 'never already sorted');
+    const right = p.want.map(w => p.ot.indexOf(w)); if (p.ot.filter(x => x === '$2$').length === 2) right[2] = p.ot.lastIndexOf('$2$');
+    assert.ok(Q.checkOrder(p, right).ok);
+    const swapped = right.slice(); [swapped[0], swapped[3]] = [swapped[3], swapped[0]];
+    const r = Q.checkOrder(p, swapped); assert.equal(r.ok, false); assert.deepEqual(r.marks, [false, true, true, false]);
+  }
+  assert.deepEqual(set.qs[0].labels, ['smallest', 'largest']);
+  assert.match(Q.validate(withQ({ ...base, kind: 'order', items: ['a', 'a'] })).skipped[0], /all the same/);
+  assert.match(Q.validate(withQ({ ...base, kind: 'order', items: ['a'] })).skipped[0], /2–8/);
+});
+test('sort into groups: every item placed, each in its group', () => {
+  const set = Q.validate(withQ({ ...base, kind: 'group', groups: ['Rational', 'Irrational'], items: [{ text: '$\\sqrt9$', group: 0 }, { text: '$\\pi$', group: 1 }, { text: '$0.5$', group: 0 }] })).set;
+  const p = Q.build(set.qs[0], set);
+  assert.ok(Q.checkGroup(p, p.ga).ok);
+  assert.match(Q.checkGroup(p, p.ga.map((g, i) => i ? g : -1)).nudge, /every item/);
+  const r = Q.checkGroup(p, p.ga.map(g => 1 - g)); assert.equal(r.ok, false); assert.deepEqual(r.marks, [false, false, false]);
+  assert.match(p.ah, /^Rational: [\s\S]*; Irrational: /);
+  assert.match(Q.validate(withQ({ ...base, kind: 'group', groups: ['a', 'b'], items: [{ text: 'x', group: 2 }, { text: 'y', group: 0 }] })).skipped[0], /not a group number/);
+});
+test('matching: pairs, extra right-hand items, shared answers', () => {
+  const set = Q.validate(withQ({ ...base, kind: 'match', pairs: [['$\\sin 30^\\circ$', '$\\frac12$'], ['$\\cos 0^\\circ$', '$1$'], ['$\\tan 45^\\circ$', '$1$']], extra: ['$0$'] })).set;
+  const p = Q.build(set.qs[0], set);
+  assert.equal(p.mr.length, 4);
+  const pick = p.mw.map(w => p.mt.indexOf(w)); // both "1" lefts may take the same "1": fix the second
+  const ones = p.mt.map((t, i) => t === '$1$' ? i : -1).filter(i => i >= 0); let n = 0; for (let i = 0; i < pick.length; i++) if (p.mw[i] === '$1$') pick[i] = ones[n++];
+  assert.ok(Q.checkMatch(p, pick).ok, 'either "1" fits either 1-answer');
+  const extra = p.mt.indexOf('$0$'), bad = pick.slice(); bad[0] = extra;
+  assert.equal(Q.checkMatch(p, bad).ok, false);
+  assert.match(Q.checkMatch(p, pick.map((x, i) => i ? x : -1)).nudge, /every item/);
+  assert.match(Q.validate(withQ({ ...base, kind: 'match', pairs: [['a', '1'], ['b', '2']], extra: ['1'] })).skipped[0], /same as a right answer/);
+  assert.match(Q.validate(withQ({ ...base, kind: 'match', pairs: [['a', '1'], ['a', '2']] })).skipped[0], /left-hand items are the same/);
 });
