@@ -1,6 +1,6 @@
 # Importing your own questions: specification
 
-Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Steps 2 (solo import), 3 (class games) and 4 (`order`, `group`, `match`) of the build order are in; sliders, number lines, hot spots, graphs and expressions are not built yet. Drag and drop is not built: the three arranging types work by tapping (and ▲ ▼ for order), which also covers keyboards. Duels stay on the built-in courses for now: the server turns them off in a game that uses an imported set. This document defines a file format that lets a
+Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Steps 2 (solo import), 3 (class games), 4 (`order`, `group`, `match`) and 5 (`slider`, `numline`, `hotspot`, drawn graph figures) of the build order are in; the `graph` and `expr` question types are not built yet. Drag and drop is not built: the three arranging types work by tapping (and ▲ ▼ for order), which also covers keyboards. Duels stay on the built-in courses for now: the server turns them off in a game that uses an imported set. This document defines a file format that lets a
 teacher bring their own question set into Monkeys vs. Riemann, solo or in a class game, and the new question types
 that format can carry. It does not include any actual questions: the samples below only show the format.
 
@@ -228,14 +228,17 @@ answer. Right only if every left item is joined correctly.
 ### 4.10 `slider`: pick a value on a slider
 
 ```json
-{ "kind": "slider", "min": 0, "max": 180, "step": 1, "answer": 135, "tol": 5,
-  "show": true, "figure": { } }
+{ "kind": "slider", "min": -3, "max": 3, "step": 0.5, "answer": 2, "tol": 0.25,
+  "show": true, "bind": "a",
+  "figure": { "graph": { "window": { "x": [-3, 3], "y": [-4, 4] }, "fns": ["a*x^2"] }, "alt": "y = a x squared" } }
 ```
 
-A large slider (thumb at least 44 px) with the value shown (or hidden with `"show": false` for estimation
-questions). Arrow keys move one `step`, Page Up/Down ten. Right if within `tol` of `answer` (default: half a step).
-Optional `figure` can be linked to the slider (section 5.3, `bind`), for example an angle that opens as the slider
-moves. A wrong answer shows a marker at the right value.
+A large slider (44 px tall) with the value shown beside it (or hidden with `"show": false` for estimation
+questions). It starts in the middle (snapped to a step) and must be moved before Check, so leaving it alone is never
+an answer. Arrow keys move one `step` (it is a native range input). Right if within `tol` of `answer` (default: half
+a step). `bind` (one letter, not `x` or `e`) links the slider to a drawn graph figure: the letter can appear in the
+graph's `fns`, and the graph redraws as the slider moves. A graph that uses a letter nobody binds is refused. A wrong
+answer shows the right value.
 
 ### 4.11 `numline`: plot on a number line
 
@@ -244,9 +247,12 @@ moves. A wrong answer shows a marker at the right value.
   "answer": [{ "at": -2.5 }], "tol": 0 }
 ```
 
-Tap the line to drop a point; tap a point to remove it. `answer` is 1–4 points (`at`), and optionally open or closed
-rays (`{"from": 2, "dir": "right", "open": true}`) for inequalities: the student taps a point, then picks open or
-closed and a direction. Right if the plotted set matches.
+Tap the line to drop a mark; tap a mark to remove it. `answer` is 1–4 points (`{"at": -2.5}`, closed unless
+`"open": true`) and rays (`{"from": 2, "dir": "right", "open": true}`) for inequalities. Above the line are tool
+buttons: closed point and open point always, plus the four rays (closed or open, left or right) when the answer has
+a ray. Below it, a number box and Place button put a mark at a typed value, so a keyboard works too. Marks snap to
+`snap` (default: the tick spacing). At most 40 ticks and 400 snap steps. Right if the marks match the answer exactly,
+in any order, each value within `tol` (default 0). A wrong answer draws the right answer on its own number line.
 
 ### 4.12 `hotspot`: tap the right place on a picture
 
@@ -261,8 +267,9 @@ closed and a direction. Right if the plotted set matches.
   "pick": 1 }
 ```
 
-The figure can be an image or a drawn graph (5.3). Regions are in the figure's own coordinates (`w` x `h`), so they
-stay right at any screen size. `pick` is how many places the student must tap (default 1). The student taps to place
+The figure can be an image or a drawn graph (5.3), and is required. Regions are in the figure's own coordinates
+(pixels of `w` x `h` for an image, x and y for a graph; a graph circle's `r` is in x units), so they stay right at
+any screen size. Up to 12 regions; a poly has 3–30 points. `pick` is how many places the student must tap (default 1). The student taps to place
 a marker (tap a marker to remove it), then Check. Right if every marker is inside a different region marked
 `right: true` and the number of markers equals `pick`. Regions without `right` are allowed so a wrong answer can say
 which part they tapped. The regions are never drawn before the answer; after a wrong answer the right regions are
@@ -356,10 +363,17 @@ A figure is one of:
   SVG, given as a `data:` URL inside the file, at most 300 KB each and 3 MB for the whole set. Shown with an `<img>`
   element, never inserted as markup, so an SVG's scripts and links can't run. Web links (`https://...`) are refused:
   the claude.ai artifact can't load them anyway, and they would let a set track who opens it. `alt` is required.
-- **Drawn graph**: `{"graph": {"window": ..., "fns": [{"fn": "x^2-1"}], "points": [[1,0,"A"]], "segs": [...],
-  "polys": [...], "labels": [...]}}`, drawn by the game in its own SVG from numbers and safe text only. This
-  covers most coordinate-plane figures without any image. `bind` on a slider question names one numeric parameter
-  (`"a"`) that the slider value feeds into the drawing (for example `"fn": "a*x"`).
+- **Drawn graph**: `{"graph": {...}, "alt": "..."}`, drawn by the game in its own SVG from numbers and safe text
+  only. This covers most coordinate-plane figures without any image. In `graph`:
+  - `window` (required): `{"x": [min, max], "y": [min, max], "grid": 1}`; at most 60 grid lines across. Axes are
+    drawn where 0 is in view, with numbers on them (about 12 at most per axis).
+  - `fns`: up to 6 functions of `x`, each `"x^2-1"` or `{"fn": "x^2-1", "dash": true}`, read by the expression
+    evaluator (5.4), never `eval`.
+  - `points`: up to 20 `[x, y]` or `[x, y, "label"]` (label up to 12 characters).
+  - `segs`: up to 20 segments `[x1, y1, x2, y2]`. `polys`: up to 6 shaded polygons, each 3–20 `[x, y]` points.
+  - `labels`: up to 20 `[x, y, "text"]` (up to 30 characters).
+  `bind` on a slider question names one numeric parameter (`"a"`) that the slider value feeds into the drawing (for
+  example `"fn": "a*x"`). On a hot spot question the figure is drawn in the answer area, big, rather than above it.
 
 Images make a file big. The import report shows each image's size, and the class server keeps the limit (section 7).
 

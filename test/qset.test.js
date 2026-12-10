@@ -51,7 +51,7 @@ test('a broken question is skipped with its reason; the rest import', () => {
     { ...base, kind: 'text', accept: [] },
     { ...base, kind: 'blanks', prompt: 'x {{1}} {{2}}', blanks: { 1: { accept: ['y'] } } },
     { ...base, kind: 'sorting' },
-    { ...base, kind: 'slider', min: 0, max: 1 },
+    { ...base, kind: 'graph' },
     { ...base, kind: 'tf', answer: true, topic: 'nope' },
     { ...base, kind: 'tf', answer: true, tier: 7 },
     { ...base, kind: 'tf', answer: true, id: 'same' }, { ...base, kind: 'tf', answer: false, id: 'same' },
@@ -208,4 +208,77 @@ test('matching: pairs, extra right-hand items, shared answers', () => {
   assert.match(Q.checkMatch(p, pick.map((x, i) => i ? x : -1)).nudge, /every item/);
   assert.match(Q.validate(withQ({ ...base, kind: 'match', pairs: [['a', '1'], ['b', '2']], extra: ['1'] })).skipped[0], /same as a right answer/);
   assert.match(Q.validate(withQ({ ...base, kind: 'match', pairs: [['a', '1'], ['a', '2']] })).skipped[0], /left-hand items are the same/);
+});
+test('sliders: range, step, tolerance, and a graph that follows the slider', () => {
+  const fig = { graph: { window: { x: [-5, 5], y: [-5, 5] }, fns: ['a*x^2'] }, alt: 'a parabola y = a x squared' };
+  const set = Q.validate(withQ({ ...base, kind: 'slider', min: -3, max: 3, step: 0.5, answer: 2, bind: 'a', figure: fig })).set;
+  const p = Q.build(set.qs[0], set);
+  assert.deepEqual([p.sl.min, p.sl.max, p.sl.step, p.sl.tol], [-3, 3, 0.5, 0.25]);
+  assert.equal(Q.sl0(p.sl), 0);
+  assert.match(p.f, /^<svg viewBox="0 0 400 400" class="qfig" role="img" aria-label="a parabola y = a x squared">/);
+  assert.match(p.f, /class="gf"/);
+  assert.notEqual(Q.figSVG(p.fig, { a: 1 }), Q.figSVG(p.fig, { a: -1 }), 'the curve moves with the slider');
+  assert.ok(Q.checkSlider(p, 2).ok); assert.ok(Q.checkSlider(p, 2.2).ok); assert.equal(Q.checkSlider(p, 1.5).ok, false);
+  assert.match(Q.checkSlider(p, NaN).nudge, /slider/);
+  const sk = q => Q.validate(withQ({ ...base, kind: 'slider', ...q })).skipped.join('\n');
+  assert.match(sk({ min: 0, max: 10, answer: 11 }), /between min and max/);
+  assert.match(sk({ min: 5, max: 1, answer: 3 }), /more than min/);
+  assert.match(sk({ min: 0, max: 1e6, step: 1, answer: 3 }), /10,000 steps/);
+  assert.match(sk({ min: 0, max: 1 }), /needs numbers/);
+  assert.match(sk({ min: 0, max: 5, answer: 1, bind: 'a' }), /needs a drawn graph/);
+  assert.match(sk({ min: 0, max: 5, answer: 1, bind: 'x', figure: fig }), /one letter/);
+  assert.match(sk({ min: 0, max: 5, answer: 1, figure: fig }), /a\*x\^2/, 'a letter the graph uses must be bound');
+});
+test('drawn graphs: numbers and labels only, all text escaped', () => {
+  const go = g => Q.validate(withQ({ ...base, kind: 'tf', answer: true, figure: { graph: g, alt: 'graph' } }));
+  const set = go({ window: { x: [0, 10], y: [0, 5], grid: 1 }, fns: [{ fn: 'sqrt(x)', dash: true }], points: [[4, 2, '<b>P</b>']], segs: [[0, 0, 4, 2]], polys: [[[0, 0], [1, 0], [0, 1]]], labels: [[5, 4, 'y = √x & "more"']] }).set;
+  const f = Q.build(set.qs[0], set).f;
+  assert.match(f, /class="gf dash"/); assert.match(f, /<polygon class="gp"/); assert.match(f, /class="gs"/);
+  assert.ok(!/<b>/.test(f)); assert.match(f, /y = √x and &#39;more&#39;/);
+  assert.match(go({ window: { x: [0, 1] } }).skipped[0], /window/);
+  assert.match(go({ window: { x: [0, 1], y: [0, 1] }, fns: ['alert(1)'] }).skipped[0], /fns\[0\]/);
+  assert.match(go({ window: { x: [0, 100], y: [0, 1], grid: 1 } }).skipped[0], /60 grid lines/);
+  assert.match(go({ window: { x: [0, 1], y: [0, 1] }, points: [['a', 1]] }).skipped[0], /points\[0\]/);
+});
+test('number lines: points and rays, open or closed, any order, snapped', () => {
+  const set = Q.validate(withQ({ ...base, kind: 'numline', min: -5, max: 5, answer: [{ from: 2, dir: 'right', open: true }, { at: -1 }] })).set;
+  const p = Q.build(set.qs[0], set);
+  assert.deepEqual(p.nl.ans, [{ k: 'r', v: 2, open: true }, { k: 'p', v: -1, open: false }]);
+  assert.ok(Q.checkNumline(p, [{ k: 'p', v: -1 }, { k: 'r', v: 2, open: true }]).ok);
+  assert.equal(Q.checkNumline(p, [{ k: 'r', v: 2, open: false }, { k: 'p', v: -1 }]).ok, false, 'closed is not open');
+  assert.equal(Q.checkNumline(p, [{ k: 'r', v: 2, open: true }]).ok, false, 'missing the point');
+  assert.equal(Q.checkNumline(p, [{ k: 'r', v: 2, open: true }, { k: 'p', v: -1 }, { k: 'p', v: 3 }]).ok, false, 'extra mark');
+  assert.match(Q.checkNumline(p, []).nudge, /number line/);
+  assert.match(p.ah, /class="nl ans"/); assert.match(p.ah, /ray from 2 to the right \(open\); closed point at -1/);
+  assert.match(p.bh, /^<svg viewBox="0 0 600 110" class="nl"/);
+  const sk = q => Q.validate(withQ({ ...base, kind: 'numline', min: 0, max: 10, ...q })).skipped.join('\n');
+  assert.match(sk({ answer: [{ at: 11 }] }), /off the line/);
+  assert.match(sk({ answer: [{ from: 1, dir: 'up' }] }), /left" or "right/);
+  assert.match(sk({ answer: [] }), /1–4 points/);
+  assert.match(sk({ ticks: 0.1, answer: [{ at: 1 }] }), /40 ticks/);
+});
+test('hot spots: shapes on a picture or a graph, one marker per right region', () => {
+  const png = 'data:image/png;base64,' + 'A'.repeat(400);
+  const set = Q.validate(withQ({ ...base, kind: 'hotspot', pick: 2, figure: { image: png, w: 400, h: 300, alt: 'a map' },
+    regions: [{ shape: 'circle', x: 100, y: 100, r: 30, right: true }, { shape: 'rect', x: 200, y: 50, w: 80, h: 60, right: true }, { shape: 'poly', pts: [[10, 250], [90, 250], [50, 290]] }] })).set;
+  const p = Q.build(set.qs[0], set);
+  assert.equal(p.f, '', 'the picture is drawn in the answer area, not above it');
+  assert.ok(Q.checkHot(p, [[110, 95], [240, 80]]).ok);
+  assert.ok(Q.checkHot(p, [[240, 80], [110, 95]]).ok);
+  const two = Q.checkHot(p, [[110, 95], [100, 110]]);
+  assert.equal(two.ok, false, 'two markers in one region'); assert.deepEqual(two.marks, [true, true]);
+  assert.deepEqual(Q.checkHot(p, [[50, 270], [240, 80]]).marks, [false, true]);
+  assert.match(Q.checkHot(p, [[110, 95]]).nudge, /exactly 2/);
+  assert.ok(Q.inReg(p.hs.rs[2], 50, 260)); assert.equal(Q.inReg(p.hs.rs[2], 5, 200), false);
+  assert.equal((p.ah.match(/class="hok"/g) || []).length, 2);
+  const g = Q.validate(withQ({ ...base, kind: 'hotspot', figure: { graph: { window: { x: [-4, 4], y: [-4, 4] }, fns: ['x^2-1'] }, alt: 'parabola' },
+    regions: [{ shape: 'circle', x: 0, y: -1, r: 0.5, right: true }] })).set;
+  const pg = Q.build(g.qs[0], g);
+  assert.ok(Q.checkHot(pg, [[0.2, -1.1]]).ok);
+  const F = Q.frame(pg.fig), s = F.S(0, -1), back = F.M(s[0], s[1]);
+  assert.ok(Math.abs(back[0]) < 1e-9 && Math.abs(back[1] + 1) < 1e-9, 'screen and graph coordinates round-trip');
+  const sk = q => Q.validate(withQ({ ...base, kind: 'hotspot', ...q })).skipped.join('\n');
+  assert.match(sk({ regions: [{ shape: 'circle', x: 1, y: 1, r: 1, right: true }] }), /picture to tap on/);
+  assert.match(sk({ figure: { image: png, alt: 'x' }, regions: [{ shape: 'blob' }] }), /circle/);
+  assert.match(sk({ figure: { image: png, alt: 'x' }, regions: [{ shape: 'circle', x: 1, y: 1, r: 1 }] }), /pick/);
 });

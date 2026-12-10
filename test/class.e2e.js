@@ -435,10 +435,13 @@ test('a teacher\'s own question set: import on the teacher screen, students down
   const srv = await startServer(); t.after(() => srv.stop());
   const browser = await chromium.launch(); t.after(() => browser.close());
   const set = { format: 'monkeys-qset', version: 1, id: 'e2e-set', title: 'E2E Review', units: [{ id: 1, name: 'Only unit' }],
-    topics: [{ id: 'm', unit: 1, name: 'Evens' }, { id: 'w', unit: 1, name: 'Words' }, { id: 'o', unit: 1, name: 'Ordering' }],
+    topics: [{ id: 'm', unit: 1, name: 'Evens' }, { id: 'w', unit: 1, name: 'Words' }, { id: 'o', unit: 1, name: 'Ordering' }, { id: 'n', unit: 1, name: 'Lines' }, { id: 'h', unit: 1, name: 'Spots' }],
     questions: [
       { id: 'm1', kind: 'multi', topic: 'm', prompt: 'Which are even?', choices: ['2', '3', '4', '5'], answer: [0, 2], shuffle: false },
       { id: 'o1', kind: 'order', topic: 'o', prompt: 'Smallest first.', items: ['1', '2', '3'] },
+      { id: 'n1', kind: 'numline', topic: 'n', prompt: 'Graph x = -1.', min: -3, max: 3, answer: [{ at: -1 }] },
+      { id: 'h1', kind: 'hotspot', topic: 'h', prompt: 'Tap the origin.', figure: { graph: { window: { x: [-2, 2], y: [-2, 2] } }, alt: 'axes' },
+        regions: [{ shape: 'circle', x: 0, y: 0, r: 0.3, right: true }, { shape: 'circle', x: 1, y: 1, r: 0.3 }] },
       { id: 'w1', kind: 'text', topic: 'w', tier: 1, prompt: 'Spell the shape with three sides.', accept: ['triangle'] }] };
   const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   const terr = []; teacher.on('pageerror', e => terr.push(e.message));
@@ -473,7 +476,7 @@ test('a teacher\'s own question set: import on the teacher screen, students down
     }, [code, j, name]);
     const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
     await pg.goto(`${srv.base}/?c=${code}`);
-    await pg.waitForFunction(() => /Evens|Words|Ordering/.test(document.getElementById('topic').textContent), null, { timeout: 15e3 });
+    await pg.waitForFunction(() => /Evens|Words|Ordering|Lines|Spots/.test(document.getElementById('topic').textContent), null, { timeout: 15e3 });
     kids.push({ pg, j, errors });
   }
   assert.equal((await post(srv.base, 'duel', { code, id: kids[0].j.id, token: kids[0].j.token, act: 'list' })).status, 400, 'no duels with an imported course');
@@ -501,6 +504,29 @@ test('a teacher\'s own question set: import on the teacher screen, students down
   await teacher.waitForFunction(() => /50%/.test((document.querySelector('#lsR') || {}).textContent || ''), null, { timeout: 15e3 });
   await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
   await B.pg.waitForFunction(() => document.querySelectorAll('#qa .ait.bad').length > 0, null, { timeout: 10e3 });
+
+  // lockstep number line: the board draws the empty line; A types -1, B taps 2; marks only after the reveal
+  assert.equal((await post(srv.base, 'host/cmd', { code, key, cmd: 'ls', on: true, topic: 'e2e-set/n', tier: 2, dur: 0 })).status, 200);
+  await teacher.waitForFunction(() => !!document.querySelector('#lsP .lsarw svg.nl'), null, { timeout: 10e3 });
+  for (const k of kids) await k.pg.waitForFunction(() => !document.getElementById('lsb').hidden && document.querySelector('#qa svg.nl.tap') && !document.querySelector('#qa .nlv').disabled, null, { timeout: 10e3 });
+  await A.pg.fill('#qa .nlv', '-1'); await A.pg.press('#qa .nlv', 'Enter'); await A.pg.click('#qx .qgo');
+  { const L = B.pg.locator('#qa svg.nl'), b = await L.boundingBox(); await L.click({ position: { x: (30 + 5 / 6 * 540) / 600 * b.width, y: b.height / 2 } }); }
+  assert.equal(await B.pg.locator('#qa svg.nl circle').count(), 1); await B.pg.click('#qx .qgo');
+  await teacher.waitForFunction(() => /50%/.test((document.querySelector('#lsR') || {}).textContent || ''), null, { timeout: 15e3 });
+  assert.match(await teacher.innerHTML('#lsP .ans'), /class="nl ans"/, 'the board shows the answer on a number line');
+  await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
+  await B.pg.waitForFunction(() => !!document.querySelector('#qa .nlbox.bad'), null, { timeout: 10e3 });
+
+  // lockstep hot spot: A taps the origin, B uses the keyboard on the wrong spot
+  assert.equal((await post(srv.base, 'host/cmd', { code, key, cmd: 'ls', on: true, topic: 'e2e-set/h', tier: 2, dur: 0 })).status, 200);
+  await teacher.waitForFunction(() => !!document.querySelector('#lsP .lsarw svg.hot'), null, { timeout: 10e3 });
+  for (const k of kids) await k.pg.waitForFunction(() => !document.getElementById('lsb').hidden && document.querySelector('#qa svg.hot.tap'), null, { timeout: 10e3 });
+  { const L = A.pg.locator('#qa svg.hot'), b = await L.boundingBox(); await L.click({ position: { x: b.width / 2 + 3, y: b.height / 2 - 2 } }); }
+  await A.pg.click('#qx .qgo');
+  await B.pg.focus('#qa .hreg[data-rg="1"]'); await B.pg.keyboard.press('Enter'); await B.pg.click('#qx .qgo');
+  await teacher.waitForFunction(() => /50%/.test((document.querySelector('#lsR') || {}).textContent || ''), null, { timeout: 15e3 });
+  await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
+  await B.pg.waitForFunction(() => !!document.querySelector('#qa .hm.bad') && !!document.querySelector('#qa .hok'), null, { timeout: 10e3 });
 
   // back to free play: the typed-word question works from the downloaded set
   await post(srv.base, 'host/cmd', { code, key, cmd: 'topics', topics: ['e2e-set/w'] });

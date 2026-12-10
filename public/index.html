@@ -486,6 +486,19 @@ h2{font:700 15px 'Departure Mono',monospace;color:var(--ban);margin:4px 0 10px}
 .tin.ok,.blk.ok{border-color:var(--ok)}.tin.bad,.blk.bad{border-color:var(--bad)}.tin:focus-visible,.blk:focus-visible{outline:3px solid var(--rev);outline-offset:1px}
 .qgo{min-height:52px;padding:0 24px;border:0;border-radius:8px;background:var(--ban);color:#2a1d00;font:700 17px 'Departure Mono',monospace;box-shadow:0 3px 0 var(--shd,#0d1612)}
 .choices button.pick{outline:3px solid var(--rev);outline-offset:2px}.choices button.miss{outline:3px dashed var(--ok);outline-offset:2px}
+.qfig .gbg,.nl .nlbg{fill:#1b2a22}.qfig .gr{stroke:rgba(244,241,222,.13);stroke-width:1}.qfig .ax{stroke:rgba(244,241,222,.7);stroke-width:2}.qfig .gt{fill:#b9c6bf;font:16px Rubik,system-ui,sans-serif}
+.qfig .gp{fill:rgba(255,210,63,.16);stroke:#ffd23f;stroke-width:2.5}.qfig .gf{fill:none;stroke:#5cc8ff;stroke-width:3.5;stroke-linejoin:round}.qfig .gf.dash{stroke-dasharray:9 7}.qfig .gs{stroke:#ff7bb0;stroke-width:3}.qfig .dot{fill:#ffd23f}
+.qfig .gl{fill:#f4f1de;font:700 19px Rubik,system-ui,sans-serif;paint-order:stroke;stroke:#1b2a22;stroke-width:4px}.qfig .hok{fill:rgba(134,227,166,.28);stroke:#86e3a6;stroke-width:3}
+.nl .nla,.nl .nlt{stroke:#f4f1de;stroke-width:3}.nl .nlh{fill:#f4f1de}.nl .nll{fill:#f4f1de;font:600 24px Rubik,system-ui,sans-serif}.nl .nlr{stroke:#5cc8ff;stroke-width:7}.nl .nlrh,.nl .nlc{fill:#5cc8ff}.nl .nlc,.nl .nlo{stroke:#5cc8ff;stroke-width:3.5}.nl .nlo{fill:#1b2a22}
+.nl.ans .nlr,.nl.ans .nlc,.nl.ans .nlo{stroke:#86e3a6}.nl.ans .nlrh,.nl.ans .nlc{fill:#86e3a6}.fb .nl,.fb svg.qfig{display:block;width:min(100%,420px);height:auto;margin:6px 0}
+#p-solve .figbox:has(svg.qfig){height:clamp(160px,32vh,340px)}
+.qa .sldw{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--board2)}.qa .sld{flex:1;min-width:0;height:44px;accent-color:var(--ban,#ffd23f)}
+.qa .sldv{min-width:5ch;text-align:center;font:700 22px 'Departure Mono',monospace;color:var(--chalk)}.qa .sldw.ok{background:var(--ok);--chalk:#06210f}.qa .sldw.bad{background:var(--bad);--chalk:#2a0600}
+.qa .nltools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.qa .ntl{min-width:56px;min-height:44px;border:0;border-radius:8px;background:var(--board2);color:var(--chalk);font:700 18px Rubik,system-ui,sans-serif}.qa .ntl.sel{outline:3px solid var(--rev);outline-offset:2px}
+.qa .nlbox,.qa .hotw{border-radius:10px;padding:3px}.qa .nlbox.ok,.qa .hotw.ok{background:var(--ok)}.qa .nlbox.bad,.qa .hotw.bad{background:var(--bad)}.qa svg.nl{display:block;width:100%;height:auto}.qa svg.tap{cursor:crosshair;touch-action:manipulation}
+.qa .nlkey{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.qa .nlkey .sm{flex:1}.qa .nlv{width:9ch;min-height:44px;border-radius:8px;border:2px solid var(--board2);background:var(--board);color:var(--chalk);font:600 18px Rubik,system-ui,sans-serif;padding:0 8px}.qa .nlkey .amv{padding:0 14px}
+.qa svg.hot{display:block;width:100%;height:auto;max-height:52vh}.qa .hreg{fill:transparent;outline:none}.qa .hreg:focus-visible{stroke:#ffd23f;stroke-width:4;stroke-dasharray:8 5}
+.qa .hm{fill:#ffd23f;stroke:#2a1d00;stroke-width:3;pointer-events:none}.qa .hm.ok{fill:#86e3a6}.qa .hm.bad{fill:#ff7b6b}
 .qall{font-size:.6em;color:var(--dim);white-space:nowrap}#p-solve .figbox:has(.qimg){height:clamp(140px,30vh,340px)}.figbox .qimg{height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:6px}
 #p-solve.bigq .choices button{font-size:clamp(20px,2.4vw,30px);min-height:64px}
 #p-solve.bigq .inp{font-size:clamp(30px,3.4vw,40px);min-height:64px}
@@ -1562,7 +1575,7 @@ const GEO_TOP=[
  (no eval) for graphs and typed expressions. Nothing in a set is ever inserted as markup or run as code.
  The teacher screen and the class server use this same block (tests check the copies match). */
 const QSET=(()=>{
-const KINDS=['mc','tf','multi','num','text','blanks','order','group','match'],LATER=['slider','numline','hotspot','graph','expr'];
+const KINDS=['mc','tf','multi','num','text','blanks','order','group','match','slider','numline','hotspot'],LATER=['graph','expr'];
 const LIM={units:12,topics:60,questions:2000,prompt:600,choice:200,img:300*1024,imgAll:3*1024*1024,tex:300,head:90};
 const BAD=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‎‏‪-‮⁦-⁩]/g;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
@@ -1646,7 +1659,7 @@ function fx(src,vars,deg){src=clean(src).replace(/[−–]/g,'-').replace(/[×·
 const ID=/^[a-z0-9-]{3,40}$/,TID=/^[a-z0-9-]{1,24}$/,QID=/^[a-z0-9_-]{1,24}$/i,IMG=/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,([A-Za-z0-9+/=\s]+)$/;
 const TOPKEYS=['format','version','id','title','author','math','units','topics','defaultUnits','headlines','questions'];
 const QKEYS={'*':['id','kind','topic','tier','prompt','figure','explain','unit'],mc:['choices','answer','shuffle'],tf:['answer'],multi:['choices','answer','shuffle'],
- num:['answer','tol','tolPct','form','accept'],text:['accept','case','near'],blanks:['blanks'],order:['items','labels'],group:['groups','items'],match:['pairs','extra']};
+ num:['answer','tol','tolPct','form','accept'],text:['accept','case','near'],blanks:['blanks'],order:['items','labels'],group:['groups','items'],match:['pairs','extra'],slider:['min','max','step','answer','tol','show','bind'],numline:['min','max','ticks','snap','answer','tol'],hotspot:['regions','pick']};
 let QUICK=false;
 function validate(raw,opt){QUICK=!!(opt&&opt.quick);
  const errors=[],warnings=[],skipped=[];const E=(p,m)=>errors.push(p+': '+m),W=(p,m)=>warnings.push(p+': '+m);
@@ -1703,15 +1716,17 @@ function one(q,i,E,W,set,ids){
  const txt=(v,p,max,req)=>{if(v==null||v===''){if(req)E(p,'is required');return''}if(typeof v!=='string'&&typeof v!=='number'){E(p,'must be text');return''}v=clean(v);
   if(v.length>max)E(p,`is ${v.length} characters; the limit is ${max}`);if(!QUICK)for(const b of badTeX(v))W(p,'KaTeX cannot typeset $'+b+'; it will show as typed');return v};
  const o={id,kind,topic:q.topic,tier,prompt:txt(q.prompt,'prompt',LIM.prompt,1),explain:txt(q.explain,'explain',LIM.prompt),unit:label(txt(q.unit,'unit',12)),fig:null};
+ const bind=kind==='slider'&&q.bind!=null?q.bind:null;if(bind!=null&&!(typeof bind==='string'&&/^[a-df-wyz]$/.test(bind)))E('bind','must be one letter (not x or e), used in the figure, like "a"');
  if(q.figure!=null){const f=q.figure;
   if(!isObj(f))E('figure','must be an object');
-  else if(f.graph!=null)E('figure.graph','drawn graphs arrive in a later update of the game');
-  else if(typeof f.image!=='string')E('figure.image','must be a data: URL (web links are not allowed)');
-  else{const m=f.image.match(IMG);if(!m)E('figure.image',/^https?:/i.test(f.image)?'web links are not allowed: put the picture in the file as a data:image/…;base64 URL':'must be a data:image/png, jpeg, webp, gif or svg+xml base64 URL');
-   else{const bytes=Math.floor(m[2].replace(/\s/g,'').length*3/4);set.imgBytes+=bytes;if(bytes>LIM.img)E('figure.image',`is ${Math.round(bytes/1024)} KB; the limit is ${LIM.img/1024} KB`);
-    const w=f.w==null?400:f.w,h=f.h==null?300:f.h;if(!(w>0&&w<=4000&&h>0&&h<=4000))E('figure','w and h must be numbers from 1 to 4000');
-    const alt=label(txt(f.alt,'figure.alt',200));if(!alt)E('figure.alt','is required: describe the picture for students who can’t see it');
-    o.fig={src:f.image.replace(/\s/g,''),w,h,alt}}}}
+  else{const alt=label(txt(f.alt,'figure.alt',200));if(!alt)E('figure.alt','is required: describe the picture for students who can’t see it');
+   if(f.graph!=null){const g=graphFig(f.graph,'figure.graph',E,bind);if(g)o.fig={graph:g,alt}}
+   else if(typeof f.image!=='string')E('figure.image','must be a data: URL (web links are not allowed), or use "graph" for a drawn graph');
+   else{const m=f.image.match(IMG);if(!m)E('figure.image',/^https?:/i.test(f.image)?'web links are not allowed: put the picture in the file as a data:image/…;base64 URL':'must be a data:image/png, jpeg, webp, gif or svg+xml base64 URL');
+    else{const bytes=Math.floor(m[2].replace(/\s/g,'').length*3/4);set.imgBytes+=bytes;if(bytes>LIM.img)E('figure.image',`is ${Math.round(bytes/1024)} KB; the limit is ${LIM.img/1024} KB`);
+     const w=f.w==null?400:f.w,h=f.h==null?300:f.h;if(!(w>0&&w<=4000&&h>0&&h<=4000))E('figure','w and h must be numbers from 1 to 4000');
+     o.fig={img:{src:f.image.replace(/\s/g,''),w,h},alt}}}}}
+ if(bind&&!(o.fig&&o.fig.graph))E('bind','needs a drawn graph figure that uses it');
  const choices=(L,p,min,max)=>{if(!Array.isArray(L)||L.length<min||L.length>max){E(p,`must be a list of ${min}–${max} choices`);return[]}return L.map((c,j)=>txt(c,`${p}[${j}]`,LIM.choice,1))};
  const idx=(a,n,p)=>{if(!Number.isInteger(a)||a<0||a>=n){E(p,`${JSON.stringify(a)} is not a choice number (0 to ${n-1}; the first choice is 0)`);return false}return true};
  if(kind==='mc'){o.choices=choices(q.choices,'choices',2,6);if(idx(q.answer,o.choices.length,'answer'))o.answer=q.answer;o.shuffle=q.shuffle!==false;
@@ -1742,6 +1757,27 @@ function one(q,i,E,W,set,ids){
   if(new Set(o.pairs.map(x=>x[0].trim())).size<o.pairs.length)E('pairs','two left-hand items are the same');
   o.extra=[];if(q.extra!=null){if(!Array.isArray(q.extra)||q.extra.length>4)E('extra','must be a list of up to 4 right-hand items');else o.extra=q.extra.map((x,j)=>txt(x,`extra[${j}]`,LIM.choice,1))}
   if(o.extra.some(x=>o.pairs.some(pr=>pr[1].trim()===x.trim())))E('extra','an extra item is the same as a right answer')}
+ else if(kind==='slider'){const n=(k,d)=>q[k]==null?d:q[k],mn=n('min',null),mx=n('max',null),st=n('step',1),a=n('answer',null);
+  if(![mn,mx,st,a].every(v=>typeof v==='number'&&isFinite(v)))E('','needs numbers "min", "max" and "answer" ("step" is 1 if left out)');
+  else{if(!(mx>mn))E('max','must be more than min');if(!(st>0)||(mx-mn)/st>10000)E('step','must be positive, with at most 10,000 steps from min to max');if(a<mn||a>mx)E('answer','must be between min and max')}
+  const tol=n('tol',st/2);if(!(typeof tol==='number'&&tol>=0))E('tol','must be a number 0 or more');o.sl={min:mn,max:mx,step:st,answer:a,tol,show:q.show!==false,bind}}
+ else if(kind==='numline'){const n=(k,d)=>q[k]==null?d:q[k],mn=n('min',null),mx=n('max',null),tk=n('ticks',1),sn=n('snap',tk);
+  if(![mn,mx].every(v=>typeof v==='number'&&isFinite(v))||!(mx>mn))E('','needs numbers "min" and "max", with max more than min');
+  else{if(!(tk>0)||(mx-mn)/tk>40)E('ticks','must be positive, with at most 40 ticks');if(!(sn>0)||(mx-mn)/sn>400)E('snap','must be positive, at most 400 steps')}
+  const A=q.answer,obs=[];if(!Array.isArray(A)||!A.length||A.length>4)E('answer','must be a list of 1–4 points or rays, like [{"at": 2}] or [{"from": 2, "dir": "right", "open": true}]');
+  else A.forEach((x,j)=>{const P0=`answer[${j}]`;if(!isObj(x))return E(P0,'must be {"at": …} or {"from": …, "dir": …}');
+   if(typeof x.at==='number'){if(x.at<mn||x.at>mx)E(P0+'.at','is off the line');obs.push({k:'p',v:x.at,open:x.open===true})}
+   else if(typeof x.from==='number'&&(x.dir==='left'||x.dir==='right')){if(x.from<mn||x.from>mx)E(P0+'.from','is off the line');obs.push({k:x.dir==='right'?'r':'l',v:x.from,open:x.open===true})}
+   else E(P0,'must be {"at": number} or {"from": number, "dir": "left" or "right"}')});
+  const tol=n('tol',0);if(!(typeof tol==='number'&&tol>=0))E('tol','must be a number 0 or more');o.nl={min:mn,max:mx,ticks:tk,snap:sn,ans:obs,tol}}
+ else if(kind==='hotspot'){if(!o.fig)E('figure','is required: the picture to tap on');const R=q.regions,rs=[];
+  if(!Array.isArray(R)||!R.length||R.length>12)E('regions','must be a list of 1–12 regions');
+  else R.forEach((r,j)=>{const P0=`regions[${j}]`,ok=a=>a.every(v=>typeof v==='number'&&isFinite(v));if(!isObj(r))return E(P0,'must be an object');
+   if(r.shape==='circle'&&ok([r.x,r.y,r.r])&&r.r>0)rs.push({s:'c',x:r.x,y:r.y,r:r.r,ok:r.right===true});
+   else if(r.shape==='rect'&&ok([r.x,r.y,r.w,r.h])&&r.w>0&&r.h>0)rs.push({s:'r',x:r.x,y:r.y,w:r.w,h:r.h,ok:r.right===true});
+   else if(r.shape==='poly'&&Array.isArray(r.pts)&&r.pts.length>=3&&r.pts.length<=30&&r.pts.every(p=>Array.isArray(p)&&p.length===2&&ok(p)))rs.push({s:'p',pts:r.pts.map(p=>p.slice()),ok:r.right===true});
+   else E(P0,'must be a circle {x, y, r}, a rect {x, y, w, h} or a poly {pts: [[x, y], …]} with numbers')});
+  const pick=q.pick==null?1:q.pick,nr=rs.filter(r=>r.ok).length;if(!Number.isInteger(pick)||pick<1||pick>nr)E('pick',`must be a whole number from 1 to the number of right regions (${nr})`);o.hs={rs,pick}}
  return o}
 function numField(q,p,E){const a=q.answer;let v=null,as='';
  if(typeof a==='number'&&isFinite(a)){v=a;as=String(a)}else if(typeof a==='string'){const u=num(a);if(u){v=u.v;as=a.trim()}}
@@ -1753,10 +1789,53 @@ function numField(q,p,E){const a=q.answer;let v=null,as='';
 function textField(q,p,E){const A=q.accept;if(!Array.isArray(A)||!A.length||A.length>10){E(p+'accept','must be a list of 1–10 accepted answers');return{acc:[],cs:false,near:true}}
  const acc=A.map((a,j)=>{if(typeof a!=='string'&&typeof a!=='number'){E(`${p}accept[${j}]`,'must be text');return''}const s=clean(a).trim();if(!s||s.length>40)E(`${p}accept[${j}]`,'must be 1–40 characters');return s});
  return{acc,cs:q.case===true,near:q.near!==false}}
+/* ---- drawn graphs: numbers and short labels only, drawn here as SVG. bind: the slider's letter, usable in "fn". ---- */
+const isN=v=>typeof v==='number'&&isFinite(v),isPt=p=>Array.isArray(p)&&p.length>=2&&isN(p[0])&&isN(p[1]);
+function graphFig(g,p,E,bind){if(!isObj(g)){E(p,'must be an object');return null}const w=g.window,ok=a=>Array.isArray(a)&&a.length===2&&a.every(isN)&&a[0]<a[1];
+ if(!isObj(w)||!ok(w.x)||!ok(w.y)){E(p+'.window','needs "x": [min, max] and "y": [min, max]');return null}
+ const grid=w.grid==null?1:w.grid;if(!(grid>0)||(w.x[1]-w.x[0])/grid>60||(w.y[1]-w.y[0])/grid>60){E(p+'.window.grid','must be positive, with at most 60 grid lines across');return null}
+ const out={x:w.x.slice(),y:w.y.slice(),grid,fns:[],pts:[],segs:[],polys:[],labels:[]},list=(k,max)=>{const L=g[k];if(L==null)return[];if(!Array.isArray(L)||L.length>max){E(`${p}.${k}`,`must be a list of at most ${max}`);return[]}return L};
+ list('fns',6).forEach((f,j)=>{const fn=isObj(f)?f.fn:f;try{fx(String(fn),['x'].concat(bind?[bind]:[]));out.fns.push({fn:String(fn),dash:!!(isObj(f)&&f.dash)})}catch(e){E(`${p}.fns[${j}]`,'"'+String(fn).slice(0,40)+'": '+e.message)}});
+ list('points',20).forEach((q,j)=>{if(!isPt(q))return E(`${p}.points[${j}]`,'must be [x, y] or [x, y, "label"]');out.pts.push([q[0],q[1],label(q[2]==null?'':String(q[2])).slice(0,12)])});
+ list('segs',20).forEach((q,j)=>{if(!(Array.isArray(q)&&q.length===4&&q.every(isN)))return E(`${p}.segs[${j}]`,'must be [x1, y1, x2, y2]');out.segs.push(q.slice())});
+ list('polys',6).forEach((q,j)=>{if(!(Array.isArray(q)&&q.length>=3&&q.length<=20&&q.every(isPt)))return E(`${p}.polys[${j}]`,'must be a list of 3–20 [x, y] points');out.polys.push(q.map(v=>[v[0],v[1]]))});
+ list('labels',20).forEach((q,j)=>{if(!(isPt(q)&&q[2]!=null))return E(`${p}.labels[${j}]`,'must be [x, y, "text"]');out.labels.push([q[0],q[1],label(String(q[2])).slice(0,30)])});
+ out.bind=bind||null;return out}
+/* the frame of a figure: its SVG size and the map between figure coordinates (picture pixels, or graph x/y) and SVG ones */
+function frame(fig){if(fig.img)return{W:fig.img.w,H:fig.img.h,S:(x,y)=>[x,y],M:(a,b)=>[a,b]};const g=fig.graph,xr=g.x[1]-g.x[0],yr=g.y[1]-g.y[0],W=400,H=Math.round(Math.min(600,Math.max(200,W*yr/xr)));
+ return{W,H,S:(x,y)=>[(x-g.x[0])/xr*W,H-(y-g.y[0])/yr*H],M:(a,b)=>[g.x[0]+a/W*xr,g.y[0]+(H-b)/H*yr]}}
+const f2=v=>Math.round(v*100)/100,r6=v=>Math.round(v*1e6)/1e6;
+const sl0=L=>r6(L.min+Math.round((L.max-L.min)/2/L.step)*L.step);/* where a slider starts (and the value its graph is first drawn with) */
+/* figure → SVG markup. env: values for the slider letter. inner: extra shapes drawn on top (already in SVG coordinates). */
+function figSVG(fig,env,inner,cls){const F=frame(fig),{W,H}=F;let h='';
+ if(fig.img)h=`<image href="${esc(fig.img.src)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/>`;
+ else{const g=fig.graph,[x0,x1]=g.x,[y0,y1]=g.y,st=g.grid,L=(a,b,c,d,k)=>{const p=F.S(a,b),q=F.S(c,d);return`<line x1="${f2(p[0])}" y1="${f2(p[1])}" x2="${f2(q[0])}" y2="${f2(q[1])}"${k}/>`};
+  h+=`<rect width="${W}" height="${H}" class="gbg"/>`;
+  for(let v=Math.ceil(x0/st)*st;v<=x1+1e-9;v+=st)h+=L(v,y0,v,y1,' class="gr"');for(let v=Math.ceil(y0/st)*st;v<=y1+1e-9;v+=st)h+=L(x0,v,x1,v,' class="gr"');
+  if(x0<=0&&x1>=0)h+=L(0,y0,0,y1,' class="ax"');if(y0<=0&&y1>=0)h+=L(x0,0,x1,0,' class="ax"');
+  const lab=(n)=>Math.abs(n)<1e-9?'':esc(String(r6(n)));
+  const lx=st*Math.ceil((x1-x0)/st/12),ly=st*Math.ceil((y1-y0)/st/12);/* at most about 12 numbers along each axis */
+  if(y0<=0&&y1>=0)for(let k=Math.ceil(x0/lx);k*lx<=x1+1e-9;k++){const v=r6(k*lx),p=F.S(v,0);if(Math.abs(v)>1e-9&&v>x0&&v<x1)h+=`<text x="${f2(p[0])}" y="${f2(Math.min(H-4,p[1]+19))}" class="gt" text-anchor="middle">${lab(v)}</text>`}
+  if(x0<=0&&x1>=0)for(let k=Math.ceil(y0/ly);k*ly<=y1+1e-9;k++){const v=r6(k*ly),p=F.S(0,v);if(Math.abs(v)>1e-9&&v>y0&&v<y1)h+=`<text x="${f2(p[0]-6)}" y="${f2(p[1]+5)}" class="gt" text-anchor="${p[0]<30?'start':'end'}"${p[0]<30?` dx="12"`:''}>${lab(v)}</text>`}
+  for(const pg of g.polys)h+=`<polygon class="gp" points="${pg.map(v=>F.S(v[0],v[1]).map(f2).join(',')).join(' ')}"/>`;
+  for(const f of g.fns){const c=fx(f.fn,['x'].concat(g.bind?[g.bind]:[]));let d='',pen=0;for(let i=0;i<=240;i++){const x=x0+(x1-x0)*i/240,y=c(Object.assign({x},env||{}));if(!isFinite(y)||y<y0-(y1-y0)||y>y1+(y1-y0)){pen=0;continue}const p=F.S(x,y);d+=(pen?'L':'M')+f2(p[0])+' '+f2(p[1]);pen=1}
+   if(d)h+=`<path d="${d}" class="gf${f.dash?' dash':''}"/>`}
+  for(const sg of g.segs)h+=L(sg[0],sg[1],sg[2],sg[3],' class="gs"');
+  for(const q of g.pts){const p=F.S(q[0],q[1]);h+=`<circle cx="${f2(p[0])}" cy="${f2(p[1])}" r="5" class="dot"/>`;if(q[2])h+=`<text x="${f2(p[0]+8)}" y="${f2(p[1]-8)}" class="gl">${esc(q[2])}</text>`}
+  for(const q of g.labels){const p=F.S(q[0],q[1]);h+=`<text x="${f2(p[0])}" y="${f2(p[1])}" class="gl">${esc(q[2])}</text>`}}
+ return`<svg viewBox="0 0 ${W} ${H}" class="qfig${cls?' '+cls:''}" role="img" aria-label="${esc(fig.alt)}">${h}${inner||''}</svg>`}
+/* hot spot regions → SVG shapes (in figure coordinates through the frame) */
+function regSVG(fig,r,a){const F=frame(fig),sx=F.W/((fig.graph?fig.graph.x[1]-fig.graph.x[0]:F.W)),sy=F.H/((fig.graph?fig.graph.y[1]-fig.graph.y[0]:F.H));
+ if(r.s==='c'){const p=F.S(r.x,r.y);return`<ellipse cx="${f2(p[0])}" cy="${f2(p[1])}" rx="${f2(r.r*sx)}" ry="${f2(r.r*sy)}"${a}/>`}
+ if(r.s==='r'){const p=F.S(r.x,r.y),q=F.S(r.x+r.w,r.y+r.h);return`<rect x="${f2(Math.min(p[0],q[0]))}" y="${f2(Math.min(p[1],q[1]))}" width="${f2(Math.abs(q[0]-p[0]))}" height="${f2(Math.abs(q[1]-p[1]))}"${a}/>`}
+ return`<polygon points="${r.pts.map(v=>F.S(v[0],v[1]).map(f2).join(',')).join(' ')}"${a}/>`}
+function inReg(r,x,y){if(r.s==='c')return(x-r.x)**2+(y-r.y)**2<=r.r*r.r;if(r.s==='r')return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;
+ let c=false;const P=r.pts;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+const regC=r=>r.s==='c'?[r.x,r.y]:r.s==='r'?[r.x+r.w/2,r.y+r.h/2]:[r.pts.reduce((a,p)=>a+p[0],0)/r.pts.length,r.pts.reduce((a,p)=>a+p[1],0)/r.pts.length];
 /* ---- a question → a problem for the Solve tab. rnd: Math.random (seeded in lockstep games). ---- */
 function shuffled(n,rnd,avoidSorted){const o=[...Array(n).keys()];for(let k=0;k<6;k++){for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(!avoidSorted||o.some((v,i)=>v!==i))break}return o}
 function build(q,set,rnd){rnd=rnd||Math.random;const M=set.math,R=s=>rich(s,M);
- const P={q:q.prompt,qid:q.id,qk:q.kind,qh:R(q.prompt),ex:q.explain,exh:R(q.explain),u:q.unit||'',f:q.fig?`<img class="qimg" src="${esc(q.fig.src)}" width="${+q.fig.w}" height="${+q.fig.h}" alt="${esc(q.fig.alt)}">`:''};
+ const P={q:q.prompt,qid:q.id,qk:q.kind,qh:R(q.prompt),ex:q.explain,exh:R(q.explain),u:q.unit||'',f:q.fig&&q.kind!=='hotspot'?q.fig.img?`<img class="qimg" src="${esc(q.fig.img.src)}" width="${+q.fig.img.w}" height="${+q.fig.img.h}" alt="${esc(q.fig.alt)}">`:figSVG(q.fig,q.sl&&q.sl.bind?{[q.sl.bind]:sl0(q.sl)}:null):''};
  if(q.kind==='tf'){P.qk='mc';P.ch=['True','False'];P.chh=P.ch.slice();P.a=q.answer?0:1;P.ah=P.ch[P.a]}
  else if(q.kind==='mc'){const o=q.shuffle?shuffled(q.choices.length,rnd):[...q.choices.keys()];P.ch=o.map(k=>q.choices[k]);P.chh=P.ch.map(R);P.a=o.indexOf(q.answer);P.ah=P.chh[P.a]}
  else if(q.kind==='multi'){const o=q.shuffle?shuffled(q.choices.length,rnd):[...q.choices.keys()];P.mch=o.map(k=>R(q.choices[k]));P.ma=q.answer.map(a=>o.indexOf(a)).sort((a,b)=>a-b);
@@ -1768,6 +1847,9 @@ function build(q,set,rnd){rnd=rnd||Math.random;const M=set.math,R=s=>rich(s,M);
    if(b.t==='choice'){h+=`<select class="blk" data-b="${s}" aria-label="Blank ${s}"><option value="">…</option>${b.choices.map((c,k)=>`<option value="${k}">${esc(c)}</option>`).join('')}</select>`;ans.push(esc(b.choices[b.answer]))}
    else{h+=`<input class="blk" data-b="${s}" aria-label="Blank ${s}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" ${b.t==='num'?'inputmode="decimal" size="6"':'size="10"'}>`;ans.push(b.t==='num'?R(b.num.as):esc(b.text.acc[0]))}});
   P.qh=h;P.ah=ans.join(' · ')}
+ else if(q.kind==='slider'){const S=q.sl;P.sl=S;P.fig=q.fig;P.ah=esc(String(r6(S.answer)))+(q.unit?' '+esc(q.unit):'');P.bh=`<p class="lsnote">Slider from ${esc(String(S.min))} to ${esc(String(S.max))}</p>`}
+ else if(q.kind==='numline'){P.nl=q.nl;P.ah=nlSVG(q.nl,q.nl.ans,'ans')+`<span class="vh">${nlText(q.nl.ans)}</span>`;P.bh=nlSVG(q.nl,[])}
+ else if(q.kind==='hotspot'){P.hs=q.hs;P.fig=q.fig;P.ah=figSVG(q.fig,null,q.hs.rs.filter(r=>r.ok).map(r=>regSVG(q.fig,r,' class="hok"')).join(''),'hot');P.bh=figSVG(q.fig,null,'','hot')}
  else if(q.kind==='order'){const o=shuffled(q.items.length,rnd,true);P.oh=o.map(k=>R(q.items[k]));P.ot=o.map(k=>q.items[k].trim());P.want=q.items.map(x=>x.trim());P.lab=q.labels.map(esc);
   P.ah=q.items.map(R).join(' → ');P.bh=`<ol class="lsar">${P.oh.map(h=>`<li>${h}</li>`).join('')}</ol>`}
  else if(q.kind==='group'){const o=shuffled(q.items.length,rnd);P.gn=q.groups.map(R);P.gh=o.map(k=>R(q.items[k].text));P.ga=o.map(k=>q.items[k].group);
@@ -1789,6 +1871,19 @@ function checkBlanks(P,vals){const marks={};let nudge='';
 function checkOrder(P,ord){if(!Array.isArray(ord)||ord.length!==P.ot.length)return{nudge:'Put every item in order first.'};const marks=ord.map((k,i)=>P.ot[k]===P.want[i]);return{ok:marks.every(Boolean),marks}}
 function checkGroup(P,pl){if(!Array.isArray(pl)||pl.length!==P.ga.length||pl.some(g=>!(g>=0)))return{nudge:'Put every item in a group first.'};const marks=pl.map((g,i)=>g===P.ga[i]);return{ok:marks.every(Boolean),marks}}
 function checkMatch(P,pr){if(!Array.isArray(pr)||pr.length!==P.ml.length||pr.some(r=>!(r>=0)))return{nudge:'Match every item on the left first.'};const marks=pr.map((r,i)=>P.mt[r]===P.mw[i]);return{ok:marks.every(Boolean),marks}}
+/* slider: within tol. number line: the same points and rays (snapped). hot spot: every marker in a different right region. */
+function checkSlider(P,v){v=+v;return isFinite(v)?{ok:Math.abs(v-P.sl.answer)<=P.sl.tol+1e-9}:{nudge:'Move the slider first.'}}
+function checkNumline(P,obs){if(!Array.isArray(obs)||!obs.length)return{nudge:'Put your answer on the number line first.'};const A=P.nl.ans,t=P.nl.tol+1e-9,used=new Set();
+ const ok=obs.length===A.length&&A.every(a=>{const i=obs.findIndex((o,j)=>!used.has(j)&&o.k===a.k&&!!o.open===a.open&&Math.abs(o.v-a.v)<=t);if(i<0)return false;used.add(i);return true});return{ok}}
+function checkHot(P,pts){const R=P.hs.rs;if(!Array.isArray(pts)||!pts.length)return{nudge:'Tap the picture to place your answer.'};if(pts.length!==P.hs.pick)return{nudge:`Place exactly ${P.hs.pick} marker${P.hs.pick>1?'s':''}.`};
+ const hits=pts.map(p=>R.map((r,i)=>r.ok&&inReg(r,p[0],p[1])?i:-1).filter(i=>i>=0)),used=new Set(),go=k=>{if(k===hits.length)return true;for(const i of hits[k])if(!used.has(i)){used.add(i);if(go(k+1))return true;used.delete(i)}return false};
+ const marks=hits.map(h=>h.length>0);return{ok:go(0),marks}}
+function nlFrame(nl){const W=600,pad=30;return{W,H:110,X:v=>pad+(v-nl.min)/(nl.max-nl.min)*(W-2*pad),V:x=>nl.min+(x-pad)/(W-2*pad)*(nl.max-nl.min)}}
+function nlSVG(nl,obs,cls){const F=nlFrame(nl),y=44;let h=`<rect width="${F.W}" height="${F.H}" rx="10" class="nlbg"/><line x1="10" y1="${y}" x2="${F.W-10}" y2="${y}" class="nla"/><path d="M${F.W-10} ${y}l-10 -6v12zM10 ${y}l10 -6v12z" class="nlh"/>`;
+ for(let v=nl.min,i=0;v<=nl.max+1e-9&&i<41;v=r6(v+nl.ticks),i++){const x=f2(F.X(v));h+=`<line x1="${x}" y1="${y-10}" x2="${x}" y2="${y+10}" class="nlt"/><text x="${x}" y="${y+40}" text-anchor="middle" class="nll">${esc(String(r6(v)).replace('-','−'))}</text>`}
+ for(const o of obs){const x=f2(F.X(o.v));if(o.k!=='p')h+=`<line x1="${x}" y1="${y}" x2="${o.k==='r'?F.W-14:14}" y2="${y}" class="nlr"/><path d="${o.k==='r'?`M${F.W-6} ${y}l-14 -9v18z`:`M6 ${y}l14 -9v18z`}" class="nlrh"/>`;h+=`<circle cx="${x}" cy="${y}" r="11" class="${o.open?'nlo':'nlc'}"/>`}
+ return`<svg viewBox="0 0 ${F.W} ${F.H}" class="nl${cls?' '+cls:''}" role="img" aria-label="Number line from ${r6(nl.min)} to ${r6(nl.max)}${obs.length?': '+esc(nlText(obs)):''}">${h}</svg>`}
+const nlText=obs=>obs.map(o=>o.k==='p'?`${o.open?'open':'closed'} point at ${r6(o.v)}`:`ray from ${r6(o.v)} to the ${o.k==='r'?'right':'left'} (${o.open?'open':'closed'})`).join('; ');
 const code=(k,v)=>(k+':'+(Array.isArray(v)?v.join(''):typeof v==='object'?Object.keys(v).map(n=>n+'='+v[n]).join(','):v)).slice(0,24);
 /* the built-in headlines for sets that bring none */
 const HEAD=['MONKEY LAB FAILS TEACHER’S OWN QUIZ; TEACHER “NOT EVEN SURPRISED”','TEACHER WROTE THE ANSWER KEY. MONKEYS STILL MISSED IT.',
@@ -1796,7 +1891,7 @@ const HEAD=['MONKEY LAB FAILS TEACHER’S OWN QUIZ; TEACHER “NOT EVEN SURPRISE
  'MONKEYS DEMAND PARTIAL CREDIT; REQUEST DENIED IN UNDER A SECOND','GRADEBOOK ENTRY FOR MONKEY LAB NOW JUST A SAD FACE',
  'TEACHER’S RED PEN RUNS DRY GRADING MONKEY LAB','MONKEYS “STUDIED THE WRONG CHAPTER”; THERE IS ONE CHAPTER',
  'LAB’S ANSWER RETURNED WITH NOTE: “SEE ME AFTER CLASS”','HOMEMADE QUIZ HUMBLES WORLD-CLASS MONKEY LAB'];
-return{validate,rich,build,checkNum,checkText,checkMulti,checkBlanks,checkOrder,checkGroup,checkMatch,fx,num,label,esc,code,HEAD,KINDS,LATER,LIM}})();
+return{validate,rich,build,checkNum,checkText,checkMulti,checkBlanks,checkOrder,checkGroup,checkMatch,checkSlider,checkNumline,checkHot,figSVG,regSVG,frame,nlSVG,nlFrame,regC,inReg,sl0,fx,num,label,esc,code,HEAD,KINDS,LATER,LIM}})();
 /* ---------- end question sets ---------- */
 /* ---------- topic packs ----------
  A pack is a course: its units, its topics and their problem generators. A save belongs to one pack (S.pack): switching packs
@@ -2434,7 +2529,7 @@ function showProb(){const cor=P.cor,tp=P.tp;inp='';mode='ask';$('corb').hidden=!
  const X=xKind(),C=!!P.ch||P.qk==='multi',T=X&&!C,AR=ARR.includes(P.qk);$('qa').hidden=!AR;$('qa').dataset.k=AR?P.qk:'';if(AR){arrInit();arrUI()}else{P.as=null;$('qa').innerHTML=''}$('ansrow').hidden=C||X;$('pad').hidden=C||X;$('choices').hidden=!C;$('qx').hidden=!T;
  $('choices').innerHTML=P.ch?P.ch.map((c,i)=>`<button data-c="${i}"><span class="n">${i+1}</span>${P.chh?P.chh[i]:TeX.html(c)}</button>`).join(''):P.qk==='multi'?P.mch.map((c,i)=>`<button data-m="${i}" class="mt" aria-pressed="false"><span class="n">${i+1}</span>${c}</button>`).join('')+'<button class="nx mgo" data-go="1">Check</button>':'';
  $('qx').innerHTML=P.qk==='text'?'<input id="tin" class="tin" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" enterkeyhint="done"><button class="qgo" data-go="1">Check</button>':T?'<button class="qgo" data-go="1">Check</button>':'';
- renderStars();showInp();enterFx();if(T&&tab==='solve'&&!document.querySelector('.ov.on')){const f=$('p-solve').querySelector('#tin,.blk,#qa .ait');if(f)f.focus({preventScroll:true})}
+ renderStars();showInp();enterFx();if(T&&tab==='solve'&&!document.querySelector('.ov.on')){const f=$('p-solve').querySelector('#tin,.blk,#qa .ait,#qa .sld,#qa .ntl');if(f)f.focus({preventScroll:true})}
 }
 function renderStars(){const L=P&&P.ls,a=L?0:autoTier(),t=L?P.t:tier();$('stars').innerHTML=[1,2,3,4].map(i=>`<button data-s="${i}" class="${i<=t?'on':''}" ${i>a?'disabled':''} aria-label="Difficulty ${i}${i>a?' (locked: type faster to unlock)':''}">★</button>`).join('')+`<span class="sm" style="align-self:center;margin-left:4px">×${TM[t-1]}</span>`;$('streak').textContent=S.streak?`Streak ${S.streak} (+${Math.min(S.streak,10)*10}%)`:'';$('streak').classList.toggle('hot',S.streak>=5)}
 $('stars').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b||b.disabled||busy)return;S.sel=+b.dataset.s;if(S.sel>=autoTier())S.sel=4;newProb()});
@@ -2477,11 +2572,47 @@ function check(){
  result(ok);
 }
 /* question-set kinds that bring their own answer UI: select-all, typed words, fill in the blanks */
-const ARR=['order','group','match'],xKind=()=>!!P&&(P.qk==='multi'||P.qk==='text'||P.qk==='blanks'||ARR.includes(P.qk));
+const ARR=['order','group','match','slider','numline','hotspot'],PIX=['slider','numline','hotspot'],xKind=()=>!!P&&(P.qk==='multi'||P.qk==='text'||P.qk==='blanks'||ARR.includes(P.qk));
 /* arranging questions: tap an item, then tap where it goes. Order: tap two items to swap them (or use ▲ ▼). Groups: tap an item,
  then a group (tap the pool to take it back out). Matching: tap a left item, then its partner on the right (tap a pair to undo). */
-function arrInit(){P.as={sel:null,ord:P.qk==='order'?P.oh.map((_,i)=>i):null,pl:P.qk==='group'?P.gh.map(()=>-1):null,pr:P.qk==='match'?P.ml.map(()=>-1):null,marks:null,lock:0}}
-function arrUI(){const A=P.as,M=A.marks,dis=A.lock||M?' disabled':'',cl=(i,sel)=>(sel?' sel':'')+(M?M[i]?' ok':' bad':'');let h='';
+function arrInit(){P.as={sel:null,ord:P.qk==='order'?P.oh.map((_,i)=>i):null,pl:P.qk==='group'?P.gh.map(()=>-1):null,pr:P.qk==='match'?P.ml.map(()=>-1):null,marks:null,lock:0};const A=P.as;
+ if(P.qk==='slider'){A.v=QSET.sl0(P.sl);A.moved=0}
+ else if(P.qk==='numline'){A.obs=[];A.tool={k:'p',open:false}}
+ else if(P.qk==='hotspot'){A.pts=[];A.tab=[...P.hs.rs.keys()].sort(()=>Math.random()-.5)}}
+const r6x=v=>Math.round(v*1e6)/1e6;
+/* sliders, number lines and hot spots: a range input (redraws a graph that uses the slider's letter), tap the line to place points
+ and rays (or type a number), tap the picture to drop markers (or Tab to a spot and press Enter). Tap a mark again to remove it. */
+function pixUI(){const A=P.as,M=A.marks,dis=A.lock||M?' disabled':'',ok=M?M.every(Boolean)?' ok':' bad':'';let h='';
+ if(P.qk==='slider'){const L=P.sl;h=`<div class="sldw${ok}"><input type="range" class="sld" min="${L.min}" max="${L.max}" step="${L.step}" value="${A.v}" aria-label="Your answer"${dis}><output class="sldv"${L.show?'':' hidden'}>${A.moved?esc(String(A.v).replace('-','−'))+(P.u?' '+esc(P.u):''):'Drag me'}</output></div>`}
+ else if(P.qk==='numline'){const rays=P.nl.ans.some(a=>a.k!=='p'),T=[['p',0,'●','Closed point'],['p',1,'○','Open point']].concat(rays?[['r',0,'●→','Closed ray to the right'],['r',1,'○→','Open ray to the right'],['l',0,'←●','Closed ray to the left'],['l',1,'←○','Open ray to the left']]:[]);
+  h=`<div class="nltools" role="group" aria-label="What to place">${T.map(t=>{const on=A.tool.k===t[0]&&+A.tool.open===t[1];return`<button class="ntl${on?' sel':''}" data-tk="${t[0]}" data-op="${t[1]}" aria-pressed="${on}" aria-label="${t[3]}"${dis}>${t[2]}</button>`}).join('')}</div>
+<div class="nlbox${ok}">${QSET.nlSVG(P.nl,A.obs,M||A.lock?'':'tap')}</div><div class="nlkey"><input class="nlv" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Place at this number" placeholder="Number"${dis}><button class="amv" data-add="1"${dis}>Place</button><button class="amv" data-clr="1"${dis}>Clear</button></div>`}
+ else{const F=QSET.frame(P.fig),R=Math.max(F.W,F.H)*.025,live=!(M||A.lock);let inner='';
+  if(M)inner+=P.hs.rs.filter(r=>r.ok).map(r=>QSET.regSVG(P.fig,r,' class="hok"')).join('');
+  else if(live)inner+=A.tab.map((i,n)=>QSET.regSVG(P.fig,P.hs.rs[i],` class="hreg" tabindex="0" role="button" data-rg="${i}" aria-label="Spot ${n+1}"`)).join('');
+  inner+=A.pts.map((p,i)=>{const c=F.S(p[0],p[1]);return`<circle cx="${c[0]}" cy="${c[1]}" r="${R}" class="hm${M?M[i]?' ok':' bad':''}"/>`}).join('');
+  h=`<div class="hotw${ok}">${QSET.figSVG(P.fig,null,inner,live?'hot tap':'hot').replace('role="img"','role="group"')}</div><div class="nlkey"><span class="sm">${P.hs.pick>1?`Place ${P.hs.pick} markers (${A.pts.length} placed).`:'Tap the picture to place your marker.'}</span><button class="amv" data-clr="1"${dis}>Clear</button></div>`}
+ const f=document.activeElement&&$('qa').contains(document.activeElement)?document.activeElement:null,fk=f&&(f.dataset.rg!=null?'[data-rg="'+f.dataset.rg+'"]':f.dataset.tk?`[data-tk="${f.dataset.tk}"][data-op="${f.dataset.op}"]`:f.classList.contains('nlv')?'.nlv':f.dataset.add?'[data-add]':f.dataset.clr?'[data-clr]':null);$('qa').innerHTML=h;
+ if(fk){const e=$('qa').querySelector(fk);if(e&&!e.disabled)e.focus({preventScroll:true})}}
+function pixMsg(m){$('fb').className='fb nd';$('fb').textContent=m}
+function sldSet(v){const A=P.as,L=P.sl;A.v=r6x(+v);A.moved=1;if($('fb').classList.contains('nd')){$('fb').className='fb';$('fb').textContent=''}const o=$('qa').querySelector('.sldv');if(o)o.textContent=String(A.v).replace('-','−')+(P.u?' '+P.u:'');
+ if(L.bind&&P.fig&&P.fig.graph){$('fig').classList.remove('draw');$('fig').innerHTML=QSET.figSVG(P.fig,{[L.bind]:A.v})}}
+function nlPut(v){const A=P.as,N=P.nl;if(!isFinite(v))return pixMsg('Type a number, like 3 or −1.5.');if(v<N.min-1e-9||v>N.max+1e-9)return pixMsg(`Pick a number from ${N.min} to ${N.max}.`);
+ v=r6x(N.min+Math.round((v-N.min)/N.snap)*N.snap);const i=A.obs.findIndex(o=>Math.abs(o.v-v)<N.snap/2);
+ if(i>=0)A.obs.splice(i,1);else{if(A.obs.length>=4)return pixMsg('That’s 4 marks already. Tap one to remove it.');A.obs.push({k:A.tool.k,v,open:A.tool.open})}
+ $('fb').className='fb';$('fb').textContent='';sfx('key','5');pixUI()}
+function hotPut(x,y){const A=P.as,F=QSET.frame(P.fig),c=F.S(x,y),R=Math.max(F.W,F.H)*.05,i=A.pts.findIndex(p=>{const q=F.S(p[0],p[1]);return Math.hypot(q[0]-c[0],q[1]-c[1])<R});
+ if(i>=0)A.pts.splice(i,1);else if(A.pts.length<P.hs.pick)A.pts.push([x,y]);else if(P.hs.pick===1)A.pts=[[x,y]];else return pixMsg(`You’ve placed all ${P.hs.pick}. Tap a marker to take it back.`);
+ $('fb').className='fb';$('fb').textContent='';sfx('key','5');pixUI()}
+function svgPt(svg,e){const m=svg.getScreenCTM();if(!m)return null;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]}
+function pixTap(e){const A=P.as;if(!A||A.lock||A.marks||mode!=='ask'||busy)return false;const t=e.target;
+ if(P.qk==='numline'){const sv=t.closest('svg.nl.tap');if(sv){const p=svgPt(sv,e);if(p)nlPut(QSET.nlFrame(P.nl).V(p[0]));return true}
+  const b=t.closest('button');if(!b||b.disabled)return false;const d=b.dataset;
+  if(d.tk){A.tool={k:d.tk,open:d.op==='1'};sfx('key','5');pixUI()}else if(d.add){const u=QSET.num(($('qa').querySelector('.nlv')||{}).value||'');nlPut(u?u.v:NaN);const n=$('qa').querySelector('.nlv');if(n)n.focus({preventScroll:true})}else if(d.clr){A.obs=[];pixUI()}return true}
+ if(P.qk==='hotspot'){const b=t.closest('button');if(b&&b.dataset.clr&&!b.disabled){A.pts=[];pixUI();return true}
+  const sv=t.closest('svg.hot.tap');if(sv){const p=svgPt(sv,e);if(p){const q=QSET.frame(P.fig).M(p[0],p[1]);hotPut(q[0],q[1])}return true}}
+ return false}
+function arrUI(){if(PIX.includes(P.qk))return pixUI();const A=P.as,M=A.marks,dis=A.lock||M?' disabled':'',cl=(i,sel)=>(sel?' sel':'')+(M?M[i]?' ok':' bad':'');let h='';
  if(P.qk==='order'){h=`<p class="arl">${P.lab[0]}</p><ol class="ord">${A.ord.map((k,i)=>`<li><button class="ait${cl(i,A.sel===i)}" data-o="${i}"${dis} aria-pressed="${A.sel===i}"><span class="n">${i+1}</span>${P.oh[k]}</button><button class="amv" data-up="${i}"${dis||(i?'':' disabled')} aria-label="Move up">▲</button><button class="amv" data-dn="${i}"${dis||(i<A.ord.length-1?'':' disabled')} aria-label="Move down">▼</button></li>`).join('')}</ol><p class="arl">${P.lab[1]}</p>`}
  else if(P.qk==='group'){const it=i=>`<button class="ait${cl(i,A.sel===i)}" data-g="${i}"${dis} aria-pressed="${A.sel===i}">${P.gh[i]}</button>`;
   h=`<div class="gpool" data-to="-1" aria-label="Not sorted yet">${A.pl.map((g,i)=>g<0?it(i):'').join('')||'<span class="sm">Every item is in a group.</span>'}</div><div class="gbox">${P.gn.map((g,j)=>`<div class="gcol"><button class="ghd" data-to="${j}"${dis}>${g}</button>${A.pl.map((x,i)=>x===j?it(i):'').join('')}</div>`).join('')}</div>`}
@@ -2497,7 +2628,10 @@ function arrTap(t){const A=P.as;if(!A||A.lock||A.marks||mode!=='ask'||busy)retur
  arrUI()}
 function mToggle(b){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('pick',on);sfx('key','5')}
 function gradeX(){let r,resp;const b36=a=>a.map(x=>x<0?'-':x.toString(36)).join('');
- if(P.qk==='order'){resp=b36(P.as.ord);r=QSET.checkOrder(P,P.as.ord)}else if(P.qk==='group'){resp=b36(P.as.pl);r=QSET.checkGroup(P,P.as.pl)}else if(P.qk==='match'){resp=b36(P.as.pr);r=QSET.checkMatch(P,P.as.pr)}
+ if(P.qk==='slider'){const A=P.as;resp=A.moved?String(A.v):'';r=A.moved?QSET.checkSlider(P,A.v):{nudge:'Move the slider to your answer first.'}}
+ else if(P.qk==='numline'){const A=P.as;resp=A.obs.map(o=>o.k+o.v+(o.open?'o':'')).join(',');r=QSET.checkNumline(P,A.obs);if(r.ok!=null)r.marks=[!!r.ok]}
+ else if(P.qk==='hotspot'){const A=P.as;resp=A.pts.map(p=>{const i=P.hs.rs.findIndex(g=>QSET.inReg(g,p[0],p[1]));return i<0?'-':i.toString(36)}).join('');r=QSET.checkHot(P,A.pts)}
+ else if(P.qk==='order'){resp=b36(P.as.ord);r=QSET.checkOrder(P,P.as.ord)}else if(P.qk==='group'){resp=b36(P.as.pl);r=QSET.checkGroup(P,P.as.pl)}else if(P.qk==='match'){resp=b36(P.as.pr);r=QSET.checkMatch(P,P.as.pr)}
  else if(P.qk==='multi'){resp=[...$('choices').querySelectorAll('button[data-m][aria-pressed=true]')].map(b=>+b.dataset.m);r=QSET.checkMulti(P,resp)}
  else if(P.qk==='text'){resp=$('tin')?$('tin').value:'';r=QSET.checkText(P.tf,resp)}
  else{resp={};for(const el of $('q').querySelectorAll('.blk'))resp[el.dataset.b]=el.value;r=QSET.checkBlanks(P,resp)}
@@ -2507,7 +2641,7 @@ function checkX(){if(mode!=='ask'||busy||!xKind())return;const r=gradeX();
  if(P.ls){if(P.as){P.as.lock=1;P.as.sel=null;arrUI()}for(const el of $('p-solve').querySelectorAll('#tin,.blk,#choices button[data-m]'))el.disabled=true;for(const g of $('p-solve').querySelectorAll('.qgo,.mgo'))g.remove();return lsSubmit(!!r.ok,QSET.code(P.qk,r.resp))}
  markX(r);result(!!r.ok)}
 function markX(r){
- if(ARR.includes(P.qk)){P.as.sel=null;P.as.marks=r.marks||P.as.ord?.map(()=>false)||P.as.pl?.map(()=>false)||P.as.pr.map(()=>false);arrUI();const g=$('qx').querySelector('.qgo');if(g)g.remove()}
+ if(ARR.includes(P.qk)){P.as.sel=null;P.as.marks=PIX.includes(P.qk)?(r.marks&&r.marks.length?r.marks:[!!r.ok]):r.marks||P.as.ord?.map(()=>false)||P.as.pl?.map(()=>false)||P.as.pr.map(()=>false);arrUI();const g=$('qx').querySelector('.qgo');if(g)g.remove()}
  else if(P.qk==='multi'){$('choices').querySelectorAll('button[data-m]').forEach(b=>{b.disabled=true;const i=+b.dataset.m,want=P.ma.includes(i),got=b.getAttribute('aria-pressed')==='true';b.classList.remove('pick');if(want)b.classList.add('right');if(want&&!got)b.classList.add('miss');if(!want&&got)b.classList.add('wrong')});const g=$('choices').querySelector('.mgo');if(g)g.remove()}
  else{for(const el of $('p-solve').querySelectorAll('#tin,.blk')){el.disabled=true;const m=P.qk==='text'?r.ok:r.marks&&r.marks[el.dataset.b];el.classList.add(m?'ok':'bad')}const g=$('qx').querySelector('.qgo');if(g)g.remove()}
 }
@@ -2538,8 +2672,11 @@ function pop(t){const e=document.createElement('div');e.className='pop';e.textCo
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)key(b.dataset.k)});
 $('choices').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)return choose(+b.dataset.c);const m=e.target.closest('button[data-m]');if(m&&!m.disabled&&mode==='ask'&&!busy)return mToggle(m);if(e.target.closest('[data-go]'))checkX()});
 $('qx').addEventListener('click',e=>{if(e.target.closest('[data-go]'))checkX()});
-$('qa').addEventListener('click',e=>{const t=e.target.closest('button,[data-to]');if(t&&!t.disabled&&$('qa').contains(t))arrTap(t)});
-$('p-solve').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('#tin,.blk')||e.target.tagName==='SELECT'&&e.altKey)return;e.preventDefault();if(mode==='fb')newProb();else checkX()});
+$('qa').addEventListener('click',e=>{if(PIX.includes(P&&P.qk)){pixTap(e);return}const t=e.target.closest('button,[data-to]');if(t&&!t.disabled&&$('qa').contains(t))arrTap(t)});
+$('qa').addEventListener('input',e=>{if(e.target.classList.contains('sld')&&P&&P.as&&!P.as.lock&&!P.as.marks&&mode==='ask')sldSet(e.target.value)});
+$('qa').addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.dataset&&t.dataset.rg!=null){e.preventDefault();e.stopPropagation();const A=P.as;if(!A||A.lock||A.marks||mode!=='ask'||busy)return;const c=QSET.regC(P.hs.rs[+t.dataset.rg]);hotPut(c[0],c[1])}
+ else if(e.key==='Enter'&&t.classList.contains('nlv')){e.preventDefault();e.stopPropagation();if(!t.value.trim()&&P.as&&P.as.obs.length){checkX();return}const u=QSET.num(t.value);nlPut(u?u.v:NaN);const n=$('qa').querySelector('.nlv');if(n)n.focus({preventScroll:true})}});
+$('p-solve').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.closest('#tin,.blk,.sld')||e.target.tagName==='SELECT'&&e.altKey)return;e.preventDefault();if(mode==='fb')newProb();else checkX()});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,tg=e.target;if(tg&&tg.closest&&(tg.closest('input,textarea,select,[contenteditable]')||document.querySelector('.ov.on')))return;if((k==='Enter'||k===' ')&&tg&&tg.closest&&tg.closest('#pad')){e.preventDefault();if(k==='Enter')key('go');return}if((k==='Enter'||k===' ')&&tg&&tg!==document.body&&tg.closest('button,a,[role=button]'))return;if(/^[0-9]$/.test(k))key(k);else if(k==='.'||k===',')key('.');else if(k==='-')key('-');else if(k==='/')key('/');else if(k==='r'||k==='s')key('r');else if(k==='Backspace')key('b');else if(k==='Enter'){e.preventDefault();key('go')}else return;if(innerWidth<900&&tab!=='solve')setTab('solve')});
 /* ---------- shop ---------- */
 const row=(sw,nm_,own,ds,id,cls,lock,au)=>`<div class="row${lock?' lock':''}"><span class="sw" style="background:${sw}"></span><div class="nm">${nm_}${own!==''?`<span class="own">${fmt(own)}</span>`:''}</div><div class="ds">${ds}${au?` <button class="aut${S.auto.x[id]!==0?' on':''}" data-a="${id}" aria-pressed="${S.auto.x[id]!==0}" title="Let the administrator buy these">auto</button>`:''}</div><button class="buy ${cls}" data-b="${id}" ${lock?'disabled':''}>${cls?citI:banI}<span></span></button></div>`;
@@ -2722,7 +2859,7 @@ function closeReset(){$('rsOv').classList.remove('on');(rsPack?document.querySel
 /* ---------- importing a course (question set) ----------
  Choose a file or paste it, see the report (what's in it, what was skipped and why), then import. The raw text is saved under
  its own key; a set with the same id as the current course is an update and keeps progress, any other set is a new game. */
-const QSAMPLE={"format":"monkeys-qset","version":1,"id":"sample-set","title":"Sample question set","author":"Monkeys vs. Riemann","units":[{"id":1,"name":"Every question type","label":"Sample"}],"topics":[{"id":"types","unit":1,"name":"Question types","code":"S.1","perk":"Your monkeys can read the file format."}],"headlines":{"*":["MONKEY LAB FAILS THE SAMPLE FILE; SAMPLE FILE UNIMPRESSED"]},"questions":[{"id":"mc","kind":"mc","topic":"types","tier":1,"prompt":"Multiple choice: which is $\\frac{1}{2}$ as a decimal?","choices":["$0.5$","$0.2$","$1.2$","$2$"],"answer":0,"explain":"Divide: $1 \\div 2 = 0.5$."},{"id":"tf","kind":"tf","topic":"types","tier":1,"prompt":"True or false: $\\sqrt{9} = 3$.","answer":true},{"id":"multi","kind":"multi","topic":"types","tier":2,"prompt":"Select every even number.","choices":["$2$","$3$","$4$","$7$"],"answer":[0,2]},{"id":"num","kind":"num","topic":"types","tier":2,"prompt":"Typed number in exact form: $\\sqrt{18} = ?$","answer":"3√2","form":"exact"},{"id":"num-round","kind":"num","topic":"types","tier":3,"prompt":"Typed number, rounded: $\\pi$ to the nearest hundredth.","answer":3.14159265,"form":"hundredth"},{"id":"text","kind":"text","topic":"types","tier":2,"prompt":"Typed word: what is the longest side of a right triangle called?","accept":["hypotenuse","the hypotenuse"]},{"id":"blanks","kind":"blanks","topic":"types","tier":3,"prompt":"Fill in the blanks: a $3$-$4$-$5$ triangle is a {{1}} triangle, its area is {{2}}, and its longest side is the {{3}}.","blanks":{"1":{"choices":["right","acute","obtuse"],"answer":0},"2":{"answer":6},"3":{"accept":["hypotenuse"]}}},{"id":"order","kind":"order","topic":"types","tier":2,"prompt":"Put in order: smallest first.","items":["$\\frac{1}{4}$","$0.3$","$\\frac{1}{2}$","$0.75$"],"labels":["smallest","largest"]},{"id":"group","kind":"group","topic":"types","tier":3,"prompt":"Sort each number into its group.","groups":["Rational","Irrational"],"items":[{"text":"$\\sqrt{9}$","group":0},{"text":"$\\pi$","group":1},{"text":"$0.5$","group":0},{"text":"$\\sqrt{2}$","group":1}]},{"id":"match","kind":"match","topic":"types","tier":3,"prompt":"Match each expression to its value.","pairs":[["$\\sin 30^\\circ$","$\\frac{1}{2}$"],["$\\cos 0^\\circ$","$1$"],["$\\tan 45^\\circ$","$1$"]],"extra":["$0$"]}]};
+const QSAMPLE={"format":"monkeys-qset","version":1,"id":"sample-set","title":"Sample question set","author":"Monkeys vs. Riemann","units":[{"id":1,"name":"Every question type","label":"Sample"}],"topics":[{"id":"types","unit":1,"name":"Question types","code":"S.1","perk":"Your monkeys can read the file format."}],"headlines":{"*":["MONKEY LAB FAILS THE SAMPLE FILE; SAMPLE FILE UNIMPRESSED"]},"questions":[{"id":"mc","kind":"mc","topic":"types","tier":1,"prompt":"Multiple choice: which is $\\frac{1}{2}$ as a decimal?","choices":["$0.5$","$0.2$","$1.2$","$2$"],"answer":0,"explain":"Divide: $1 \\div 2 = 0.5$."},{"id":"tf","kind":"tf","topic":"types","tier":1,"prompt":"True or false: $\\sqrt{9} = 3$.","answer":true},{"id":"multi","kind":"multi","topic":"types","tier":2,"prompt":"Select every even number.","choices":["$2$","$3$","$4$","$7$"],"answer":[0,2]},{"id":"num","kind":"num","topic":"types","tier":2,"prompt":"Typed number in exact form: $\\sqrt{18} = ?$","answer":"3√2","form":"exact"},{"id":"num-round","kind":"num","topic":"types","tier":3,"prompt":"Typed number, rounded: $\\pi$ to the nearest hundredth.","answer":3.14159265,"form":"hundredth"},{"id":"text","kind":"text","topic":"types","tier":2,"prompt":"Typed word: what is the longest side of a right triangle called?","accept":["hypotenuse","the hypotenuse"]},{"id":"blanks","kind":"blanks","topic":"types","tier":3,"prompt":"Fill in the blanks: a $3$-$4$-$5$ triangle is a {{1}} triangle, its area is {{2}}, and its longest side is the {{3}}.","blanks":{"1":{"choices":["right","acute","obtuse"],"answer":0},"2":{"answer":6},"3":{"accept":["hypotenuse"]}}},{"id":"order","kind":"order","topic":"types","tier":2,"prompt":"Put in order: smallest first.","items":["$\\frac{1}{4}$","$0.3$","$\\frac{1}{2}$","$0.75$"],"labels":["smallest","largest"]},{"id":"group","kind":"group","topic":"types","tier":3,"prompt":"Sort each number into its group.","groups":["Rational","Irrational"],"items":[{"text":"$\\sqrt{9}$","group":0},{"text":"$\\pi$","group":1},{"text":"$0.5$","group":0},{"text":"$\\sqrt{2}$","group":1}]},{"id":"match","kind":"match","topic":"types","tier":3,"prompt":"Match each expression to its value.","pairs":[["$\\sin 30^\\circ$","$\\frac{1}{2}$"],["$\\cos 0^\\circ$","$1$"],["$\\tan 45^\\circ$","$1$"]],"extra":["$0$"]},{"id":"slider","kind":"slider","topic":"types","tier":2,"prompt":"Slider: drag $a$ until the parabola $y = ax^2$ passes through the point $(1, 2)$.","min":-3,"max":3,"step":0.5,"answer":2,"bind":"a","figure":{"graph":{"window":{"x":[-3,3],"y":[-4,4]},"fns":["a*x^2"],"points":[[1,2,"(1, 2)"]]},"alt":"The parabola y = a x squared and the point (1, 2)"},"explain":"At $x = 1$, $y = a$, so $a = 2$."},{"id":"numline","kind":"numline","topic":"types","tier":3,"prompt":"Number line: graph $x > 2$ or $x = -1$.","min":-5,"max":5,"ticks":1,"answer":[{"from":2,"dir":"right","open":true},{"at":-1}],"explain":"An open circle at $2$ with a ray to the right, plus a closed dot at $-1$."},{"id":"hotspot","kind":"hotspot","topic":"types","tier":2,"prompt":"Hot spot: tap the vertex of the parabola.","figure":{"graph":{"window":{"x":[-4,4],"y":[-3,5]},"fns":["(x-1)^2-2"]},"alt":"A parabola that opens upward"},"regions":[{"shape":"circle","x":1,"y":-2,"r":0.6,"right":true},{"shape":"circle","x":-0.41,"y":0,"r":0.5},{"shape":"circle","x":2.41,"y":0,"r":0.5},{"shape":"circle","x":0,"y":-1,"r":0.5}],"explain":"The vertex of $y = (x-1)^2 - 2$ is $(1, -2)$, the lowest point."}]};
 let impRaw='',impR=null,impBack=null;
 function openImp(){impBack=document.activeElement;impRaw='';impR=null;$('impRep').innerHTML='';$('impYes').disabled=true;$('impYes').textContent='Import';$('impCopy').hidden=true;$('impPb').hidden=true;$('impPaste').setAttribute('aria-expanded','false');$('impTxt').value='';$('impOv').classList.add('on');setTimeout(()=>$('impPick').focus(),30)}
 function closeImp(){$('impOv').classList.remove('on');if(impBack&&impBack.focus)impBack.focus()}

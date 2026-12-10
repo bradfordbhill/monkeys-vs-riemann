@@ -189,6 +189,118 @@
       "extra": [
         "$0$"
       ]
+    },
+    {
+      "id": "slider",
+      "kind": "slider",
+      "topic": "types",
+      "tier": 2,
+      "prompt": "Slider: drag $a$ until the parabola $y = ax^2$ passes through the point $(1, 2)$.",
+      "min": -3,
+      "max": 3,
+      "step": 0.5,
+      "answer": 2,
+      "bind": "a",
+      "figure": {
+        "graph": {
+          "window": {
+            "x": [
+              -3,
+              3
+            ],
+            "y": [
+              -4,
+              4
+            ]
+          },
+          "fns": [
+            "a*x^2"
+          ],
+          "points": [
+            [
+              1,
+              2,
+              "(1, 2)"
+            ]
+          ]
+        },
+        "alt": "The parabola y = a x squared and the point (1, 2)"
+      },
+      "explain": "At $x = 1$, $y = a$, so $a = 2$."
+    },
+    {
+      "id": "numline",
+      "kind": "numline",
+      "topic": "types",
+      "tier": 3,
+      "prompt": "Number line: graph $x > 2$ or $x = -1$.",
+      "min": -5,
+      "max": 5,
+      "ticks": 1,
+      "answer": [
+        {
+          "from": 2,
+          "dir": "right",
+          "open": true
+        },
+        {
+          "at": -1
+        }
+      ],
+      "explain": "An open circle at $2$ with a ray to the right, plus a closed dot at $-1$."
+    },
+    {
+      "id": "hotspot",
+      "kind": "hotspot",
+      "topic": "types",
+      "tier": 2,
+      "prompt": "Hot spot: tap the vertex of the parabola.",
+      "figure": {
+        "graph": {
+          "window": {
+            "x": [
+              -4,
+              4
+            ],
+            "y": [
+              -3,
+              5
+            ]
+          },
+          "fns": [
+            "(x-1)^2-2"
+          ]
+        },
+        "alt": "A parabola that opens upward"
+      },
+      "regions": [
+        {
+          "shape": "circle",
+          "x": 1,
+          "y": -2,
+          "r": 0.6,
+          "right": true
+        },
+        {
+          "shape": "circle",
+          "x": -0.41,
+          "y": 0,
+          "r": 0.5
+        },
+        {
+          "shape": "circle",
+          "x": 2.41,
+          "y": 0,
+          "r": 0.5
+        },
+        {
+          "shape": "circle",
+          "x": 0,
+          "y": -1,
+          "r": 0.5
+        }
+      ],
+      "explain": "The vertex of $y = (x-1)^2 - 2$ is $(1, -2)$, the lowest point."
     }
   ]
 }
