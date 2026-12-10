@@ -345,6 +345,16 @@
         "ineq": "y < 2x + 1"
       },
       "explain": "Dashed line (the line itself is not included), shaded below."
+    },
+    {
+      "id": "expr",
+      "kind": "expr",
+      "topic": "types",
+      "tier": 3,
+      "prompt": "Typed expression: factor $x^2 + x - 6$.",
+      "answer": "(x+3)(x-2)",
+      "form": "factored",
+      "explain": "Find two numbers that multiply to $-6$ and add to $1$: $3$ and $-2$."
     }
   ]
 }

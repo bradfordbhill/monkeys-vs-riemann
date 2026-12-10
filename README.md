@@ -57,7 +57,7 @@ students' games download the set when they join. Question types so far: multiple
 select all that apply, typed words, fill in the blanks, put in order, sort into groups, matching, sliders (which can
 drive a drawn graph), number lines (points and rays), hot spots (tap the right place on a picture or graph) and graphing (students
 draw points, lines, segments, rays, parabolas, absolute value, square root, sine, exponential and log curves, or shade
-an inequality). Any
+an inequality) and typed expressions (equal values, optionally expanded, factored or simplified). Any
 question can show a picture or a graph the game draws from numbers. Duels use the built-in courses only.
 
 ## Problem bank, units 1–3

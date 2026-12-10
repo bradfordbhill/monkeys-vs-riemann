@@ -1,6 +1,6 @@
 # Importing your own questions: specification
 
-Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Steps 2 (solo import), 3 (class games), 4 (`order`, `group`, `match`) 5 (`slider`, `numline`, `hotspot`, drawn graph figures) and 6 (`graph`) of the build order are in; the `expr` question type is not built yet. Drag and drop is not built: the three arranging types work by tapping (and ▲ ▼ for order), which also covers keyboards. Duels stay on the built-in courses for now: the server turns them off in a game that uses an imported set. This document defines a file format that lets a
+Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Steps 2 (solo import), 3 (class games), 4 (`order`, `group`, `match`) 5 (`slider`, `numline`, `hotspot`, drawn graph figures), 6 (`graph`) and 7 (`expr`) of the build order are in: every question type in section 4 can be imported. Drag and drop is not built: the three arranging types work by tapping (and ▲ ▼ for order), which also covers keyboards. Duels stay on the built-in courses for now: the server turns them off in a game that uses an imported set. This document defines a file format that lets a
 teacher bring their own question set into Monkeys vs. Riemann, solo or in a class game, and the new question types
 that format can carry. It does not include any actual questions: the samples below only show the format.
 
@@ -326,12 +326,25 @@ Each tool's family is fixed, so a student can only draw curves of that shape.
 { "kind": "expr", "answer": "(x+3)(x-2)", "vars": ["x"], "form": "factored" }
 ```
 
-The student types an expression with an expanded keypad (x, y, ^, parentheses, √) or a keyboard. Right if it is
-equal to `answer` at 8 random points (and at the points in `at` if given; values that make either side undefined are
-skipped). `form` adds a shape requirement checked on the parsed expression: `"any"` (default), `"expanded"` (no
-parentheses multiplied together), `"factored"` (a product at the top), `"simplified"` (no like terms left).
-A right value in the wrong form gets a nudge, like an unsimplified radical does today. This type comes last
-(section 10) because the keypad needs a second layout.
+The student types an expression in a text box, with a row of keys for the parts phone keyboards make hard: each
+variable, `^`, `x²`, parentheses, `√` and `/`, plus delete. A typeset preview under the box shows how the game reads
+what they typed. Capitals, spaces, `×`, `·`, `−`, `²` and `³` are all accepted; implicit products (`2x`, `3(x+1)`,
+`(x+1)(x-1)`) work.
+
+Right if it equals `answer` at 16 fixed test points (plus the points in `at`, up to 8, like `[{"x": 1.5}]`); points
+where either side is undefined are skipped, and at least 3 must be usable. `vars` is 1–3 single letters (not `e`),
+default `["x"]`. `"deg": true` reads trig in degrees. `form` adds a shape requirement checked on what the student
+typed, and a right value in the wrong form gets a nudge (not a wrong answer), like an unsimplified radical:
+
+| form | Means | Nudge |
+| --- | --- | --- |
+| `any` (default) | any equal expression | |
+| `expanded` | no sum with a variable is multiplied, raised to a power, negated, or added in parentheses | "multiply out the parentheses" |
+| `factored` | a product (or a power of a sum) at the top, after any minus sign | "write it factored, as a product" |
+| `simplified` | no two terms alike (`3x + 2x`, `1 + 1`), and no variable twice in one term (`x·x²`) | "combine like terms" |
+
+The file's own `answer` must be in its `form`, or the question is refused. On the class board the answer is
+typeset at the reveal, and the spread of typed answers shows like typed words.
 
 ### 4.15 Types considered and left out
 

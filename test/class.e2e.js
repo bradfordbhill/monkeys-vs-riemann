@@ -435,13 +435,14 @@ test('a teacher\'s own question set: import on the teacher screen, students down
   const srv = await startServer(); t.after(() => srv.stop());
   const browser = await chromium.launch(); t.after(() => browser.close());
   const set = { format: 'monkeys-qset', version: 1, id: 'e2e-set', title: 'E2E Review', units: [{ id: 1, name: 'Only unit' }],
-    topics: [{ id: 'm', unit: 1, name: 'Evens' }, { id: 'w', unit: 1, name: 'Words' }, { id: 'o', unit: 1, name: 'Ordering' }, { id: 'n', unit: 1, name: 'Lines' }, { id: 'h', unit: 1, name: 'Spots' }, { id: 'g', unit: 1, name: 'Graphs' }],
+    topics: [{ id: 'm', unit: 1, name: 'Evens' }, { id: 'w', unit: 1, name: 'Words' }, { id: 'o', unit: 1, name: 'Ordering' }, { id: 'n', unit: 1, name: 'Lines' }, { id: 'h', unit: 1, name: 'Spots' }, { id: 'g', unit: 1, name: 'Graphs' }, { id: 'x', unit: 1, name: 'Algebra' }],
     questions: [
       { id: 'm1', kind: 'multi', topic: 'm', prompt: 'Which are even?', choices: ['2', '3', '4', '5'], answer: [0, 2], shuffle: false },
       { id: 'o1', kind: 'order', topic: 'o', prompt: 'Smallest first.', items: ['1', '2', '3'] },
       { id: 'n1', kind: 'numline', topic: 'n', prompt: 'Graph x = -1.', min: -3, max: 3, answer: [{ at: -1 }] },
       { id: 'h1', kind: 'hotspot', topic: 'h', prompt: 'Tap the origin.', figure: { graph: { window: { x: [-2, 2], y: [-2, 2] } }, alt: 'axes' },
         regions: [{ shape: 'circle', x: 0, y: 0, r: 0.3, right: true }, { shape: 'circle', x: 1, y: 1, r: 0.3 }] },
+      { id: 'x1', kind: 'expr', topic: 'x', prompt: 'Factor x^2 - 1.', answer: '(x-1)(x+1)', form: 'factored' },
       { id: 'g1', kind: 'graph', topic: 'g', prompt: 'Graph y = 2x + 1.', window: { x: [-5, 5], y: [-5, 5] }, tool: 'line', answer: { fn: '2x+1' } },
       { id: 'w1', kind: 'text', topic: 'w', tier: 1, prompt: 'Spell the shape with three sides.', accept: ['triangle'] }] };
   const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
@@ -477,7 +478,7 @@ test('a teacher\'s own question set: import on the teacher screen, students down
     }, [code, j, name]);
     const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
     await pg.goto(`${srv.base}/?c=${code}`);
-    await pg.waitForFunction(() => /Evens|Words|Ordering|Lines|Spots|Graphs/.test(document.getElementById('topic').textContent), null, { timeout: 15e3 });
+    await pg.waitForFunction(() => /Evens|Words|Ordering|Lines|Spots|Graphs|Algebra/.test(document.getElementById('topic').textContent), null, { timeout: 15e3 });
     kids.push({ pg, j, errors });
   }
   assert.equal((await post(srv.base, 'duel', { code, id: kids[0].j.id, token: kids[0].j.token, act: 'list' })).status, 400, 'no duels with an imported course');
@@ -540,6 +541,18 @@ test('a teacher\'s own question set: import on the teacher screen, students down
   assert.match(await teacher.innerHTML('#lsP .ans'), /class="gans"/, 'the board draws the right graph');
   await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
   await B.pg.waitForFunction(() => !!document.querySelector('#qa .hotw.bad .gans'), null, { timeout: 10e3 });
+
+  // lockstep typed expression: the expanded form gets a nudge (not an answer), then A factors it; B types a wrong product
+  assert.equal((await post(srv.base, 'host/cmd', { code, key, cmd: 'ls', on: true, topic: 'e2e-set/x', tier: 2, dur: 0 })).status, 200);
+  for (const k of kids) await k.pg.waitForFunction(() => !document.getElementById('lsb').hidden && document.querySelector('#qa .exin:not(:disabled)'), null, { timeout: 10e3 });
+  await A.pg.fill('#qa .exin', 'x^2-1'); await A.pg.press('#qa .exin', 'Enter');
+  await A.pg.waitForFunction(() => /factored/.test(document.getElementById('fb').textContent), null, { timeout: 5e3 });
+  await A.pg.fill('#qa .exin', '(x+1)(x-1)'); await A.pg.press('#qa .exin', 'Enter');
+  await B.pg.fill('#qa .exin', '(x+1)(x+1)'); await B.pg.click('#qx .qgo');
+  await teacher.waitForFunction(() => /50%/.test((document.querySelector('#lsR') || {}).textContent || ''), null, { timeout: 15e3 });
+  assert.match(await teacher.innerHTML('#lsP .ans'), /katex/, 'the board typesets the answer');
+  await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
+  await B.pg.waitForFunction(() => !!document.querySelector('#qa .exw.bad'), null, { timeout: 10e3 });
 
   // back to free play: the typed-word question works from the downloaded set
   await post(srv.base, 'host/cmd', { code, key, cmd: 'topics', topics: ['e2e-set/w'] });

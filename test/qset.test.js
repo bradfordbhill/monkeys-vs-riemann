@@ -51,7 +51,7 @@ test('a broken question is skipped with its reason; the rest import', () => {
     { ...base, kind: 'text', accept: [] },
     { ...base, kind: 'blanks', prompt: 'x {{1}} {{2}}', blanks: { 1: { accept: ['y'] } } },
     { ...base, kind: 'sorting' },
-    { ...base, kind: 'expr' },
+    { ...base, kind: 'expr', answer: 'x+' },
     { ...base, kind: 'tf', answer: true, topic: 'nope' },
     { ...base, kind: 'tf', answer: true, tier: 7 },
     { ...base, kind: 'tf', answer: true, id: 'same' }, { ...base, kind: 'tf', answer: false, id: 'same' },
@@ -60,7 +60,7 @@ test('a broken question is skipped with its reason; the rest import', () => {
   assert.equal(r.set.qs.length, 2);
   const s = r.skipped.join('\n');
   for (const re of [/not a choice number/, /two choices are the same/, /right choice numbers/, /must be a number/, /accepted answers/, /blanks\.2: is missing/,
-    /must be one of/, /later update/, /not one of the topics/, /tier: must be/, /"same" is used twice/]) assert.match(s, re);
+    /must be one of/, /ends too soon/, /not one of the topics/, /tier: must be/, /"same" is used twice/]) assert.match(s, re);
 });
 test('hostile text stays text: HTML is escaped, KaTeX cannot link or add classes', () => {
   const html = Q.rich('<script>alert(1)</script><img src=x onerror=alert(1)> "q" \'r\' & $\\href{javascript:alert(1)}{x}$ $\\htmlClass{x}{y}$');
@@ -321,4 +321,34 @@ test('graph questions: bad answers are refused with a reason', () => {
   assert.match(sk({ tool: 'region', answer: { ineq: '2 < 3' } }), /must be like/);
   assert.match(sk({ tool: 'line', answer: { fn: 'x' }, figure: { graph: { window: { x: [0, 1], y: [0, 1] } }, alt: 'g' } }), /leave it out/);
   assert.match(sk({ tool: 'line', answer: { fn: 'x' }, snap: 0.001 }), /200 steps/);
+});
+test('typed expressions: equal values, forms, nudges', () => {
+  const mk = q => { const r = Q.validate(withQ({ ...base, kind: 'expr', ...q })); assert.deepEqual(r.skipped, [], JSON.stringify(q)); return Q.build(r.set.qs[0], r.set); };
+  let p = mk({ answer: '(x+3)(x-2)', form: 'factored' });
+  assert.ok(Q.checkExpr(p, '(x-2)(x+3)').ok); assert.ok(Q.checkExpr(p, '(X + 3)*(x − 2)').ok, 'capitals, spaces, unicode minus');
+  assert.match(Q.checkExpr(p, 'x^2+x-6').nudge, /factored/); assert.equal(Q.checkExpr(p, '(x+3)(x+2)').ok, false);
+  assert.match(Q.checkExpr(p, '(x+3)(x-').nudge, /can’t read/); assert.match(Q.checkExpr(p, 'z').nudge, /unknown name "z"/); assert.match(Q.checkExpr(p, ' ').nudge, /Type/);
+  assert.match(p.ah, /katex/);
+  p = mk({ answer: 'x^2 + x - 6', form: 'expanded' });
+  assert.ok(Q.checkExpr(p, '-6 + x + x²').ok); assert.match(Q.checkExpr(p, '(x+3)(x-2)').nudge, /multiply out/); assert.match(Q.checkExpr(p, 'x^2 - (2 - x) - 4').nudge, /multiply out/);
+  p = mk({ answer: '5x - 2', form: 'simplified' });
+  assert.ok(Q.checkExpr(p, '-2 + 5x').ok); assert.match(Q.checkExpr(p, '3x + 2x - 2').nudge, /like terms/); assert.match(Q.checkExpr(p, '5x - 1 - 1').nudge, /like terms/);
+  p = mk({ answer: '6x^5', form: 'simplified' }); assert.ok(Q.checkExpr(p, '6x^5').ok); assert.match(Q.checkExpr(p, '2x^2 * 3x^3').nudge, /like terms/);
+  p = mk({ answer: 'sqrt(x^2)' }); assert.ok(Q.checkExpr(p, '|x|').ok); assert.equal(Q.checkExpr(p, 'x').ok, false, 'differs for negative x');
+  p = mk({ answer: 'x/(x-1)', at: [{ x: 1.5 }] }); assert.ok(Q.checkExpr(p, '1 + 1/(x-1)').ok);
+  p = mk({ answer: '2xy + y', vars: ['x', 'y'] }); assert.ok(Q.checkExpr(p, 'y(2x+1)').ok); assert.equal(Q.checkExpr(p, 'x(2y+1)').ok, false);
+  assert.equal(Q.texOf(Q.parseX('3x^2 - (x+1)/2 + √(x)')), '3x^{2} - \\dfrac{x + 1}{2} + \\sqrt{x}');
+  assert.equal(Q.exTeX('(x+3)(x-2', ['x']), null);
+  const sk = q => Q.validate(withQ({ ...base, kind: 'expr', ...q })).skipped.join('\n');
+  assert.match(sk({ answer: 'x^2+x-6', form: 'factored' }), /isn’t in factored form itself/);
+  assert.match(sk({ answer: 'x', vars: ['e'] }), /single letters/);
+  assert.match(sk({ answer: 'x', form: 'tidy' }), /form: must be one of/);
+  assert.match(sk({ answer: 'sqrt(-1-x^2)' }), /undefined at almost every/);
+  assert.match(sk({ answer: 'alert(1)' }), /unknown name/);
+});
+test('typed expressions: the preview keeps the student’s parentheses, once', () => {
+  assert.equal(Q.texOf(Q.parseX('(x+3)(x-2)')), '\\left(x + 3\\right)\\left(x - 2\\right)');
+  assert.equal(Q.texOf(Q.parseX('2(x+1)^2')), '2\\left(x + 1\\right)^{2}');
+  assert.equal(Q.texOf(Q.parseX('-(x-1)')), '-\\left(x - 1\\right)');
+  assert.equal(Q.texOf(Q.parseX('x - (2 - x)')), 'x - \\left(2 - x\\right)');
 });
