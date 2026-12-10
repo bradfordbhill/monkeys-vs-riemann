@@ -7,7 +7,7 @@ const PORT = +process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
 const MAX_PLAYERS = 36, MAX_ROOMS = 300, ROOM_IDLE_MS = 6 * 3600e3, PLAYER_STALE_MS = 20e3;
 const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ'; // no vowels: codes never spell words
-const STAGES = 8, AVATARS = 17 * 6; // avatar = icon (0-16: 7 monkeys, then banana, palm tree, coconut, math emoji) * 6 + colour (0-5); keep in step with AV_M in public/*.html
+const STAGES = 8, AVATARS = 18 * 6; // avatar = icon (0-17: 7 monkeys, then banana, palm tree, coconut, math emoji, then the 🐈 easter egg) * 6 + colour (0-5); keep in step with AV_M in public/*.html
 // Topic packs (courses): each one's topic ids in the game's order, and its unit numbers. Keep in step with PACKS in
 // public/index.html and public/host.html (test/packs.test.js checks). The teacher picks one when starting a game; 'geo' is the default.
 const PACKS = {
@@ -169,6 +169,8 @@ const routes = {
     const p = r.players.get(String(b.id));
     if (!p || p.token !== b.token) return [403, { error: r.banned.has(b.token) ? 'kicked' : 'unknown player', gone: true }];
     p.seen = r.touched = now(); p.st = cleanState(b.st, packOf(r).ids.length); record(p);
+    // pet-the-cat easter egg: a player may switch to the cat avatar (icon 17), and only to that
+    if (Number.isInteger(b.av) && b.av >= 0 && b.av < AVATARS && Math.floor(b.av / 6) === 17) p.av = b.av;
     return { room: roomMeta(r), rank: ranks(r).get(p.id), ...DUELS.forSync(r, p, b.dk) };
   },
 

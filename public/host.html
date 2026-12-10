@@ -490,7 +490,7 @@ const EMOTES=[
 const EMOTE_MS=6000;
 // Avatar icons: av = icon*6 + colour. Monkeys first, then banana, palm tree, coconut and math emoji. Only ever append
 // (saved avatars are indexes). server.js AVATARS = AV_M.length*6 (test/packs.test.js checks).
-const AV_M=['🐵','🐒','🙈','🙉','🙊','🦍','🦧','🍌','🌴','🥥','🧮','📐','📏','🔢','➗','♾️','🥧'],AV_C=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#b79cff','#ff8f6b'];
+const AV_M=['🐵','🐒','🙈','🙉','🙊','🦍','🦧','🍌','🌴','🥥','🧮','📐','📏','🔢','➗','♾️','🥧','🐈'],AV_C=['#ffd23f','#ff7bb0','#5cc8ff','#86e3a6','#b79cff','#ff8f6b'];
 function avEl(av){const e=document.createElement('span');e.className='avt';e.setAttribute('aria-hidden','true');av=Number.isInteger(av)&&av>=0&&av<AV_M.length*6?av:0;e.style.background=AV_C[av%6];e.textContent=AV_M[av/6|0];return e}
 const acc=st=>st.solved+st.wrong?st.solved/(st.solved+st.wrong):0;
 /* throughput balance, as on the server: the slowest of typing, ferrying and sifting over the fastest. 1 = all three keep pace. */
@@ -896,7 +896,7 @@ function gDraw(){if(!gOn())return;const V=GV[gView],cv=$('gc'),W=cv.clientWidth,
   s.pts.forEach(([t,y],i)=>i?c.lineTo(X(t),Y(y)):c.moveTo(X(t),Y(y)));c.stroke();
   const k=on?fs*.55:fs*.38;c.fillStyle=avCol(s.p.av);c.strokeStyle='#0c1511';c.lineWidth=on?2.5:1.5;
   for(const[t,y]of s.pips){const x=X(t),yy=Y(y);c.beginPath();c.moveTo(x,yy-k*1.1);c.lineTo(x+k,yy+k*.6);c.lineTo(x-k,yy+k*.6);c.closePath();c.fill();c.stroke()}
-  const[lt,ly]=s.pts[s.pts.length-1],r=on?fs*.85:fs*.6;c.beginPath();c.arc(X(lt),Y(ly),r,0,7);c.fillStyle=avCol(s.p.av);c.fill();c.font=`${r*1.3}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(AV_M[(s.p.av/6|0)%7],X(lt),Y(ly)+1);
+  const[lt,ly]=s.pts[s.pts.length-1],r=on?fs*.85:fs*.6;c.beginPath();c.arc(X(lt),Y(ly),r,0,7);c.fillStyle=avCol(s.p.av);c.fill();c.font=`${r*1.3}px system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText((s.p.av/6|0)===AV_M.indexOf('🐈')?'🐈':AV_M[(s.p.av/6|0)%7],X(lt),Y(ly)+1);
   if(on){c.font=`700 ${fs*1.1}px Rubik,system-ui,sans-serif`;c.textAlign='right';c.fillStyle='#000a';const tx=X(lt)-r-8,w=c.measureText(s.p.name).width;c.fillRect(tx-w-6,Y(ly)-fs*.8,w+12,fs*1.6);c.fillStyle=avCol(s.p.av);c.fillText(s.p.name,tx,Y(ly))}}
  c.globalAlpha=1;gGeo={S,X,Y,V};
  $('gc').setAttribute('aria-label',`${V.t} over time for ${S.length} students`);
