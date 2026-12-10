@@ -430,3 +430,73 @@ test('petting the cat 20 times turns a student into 🐈 on the teacher board, a
   await sync(17 * 6 + 3); // the cat (icon 17), same colour
   assert.equal(await avOf(), 17 * 6 + 3);
 });
+
+test('a teacher\'s own question set: import on the teacher screen, students download it, lockstep select-all', { timeout: 90e3 }, async t => {
+  const srv = await startServer(); t.after(() => srv.stop());
+  const browser = await chromium.launch(); t.after(() => browser.close());
+  const set = { format: 'monkeys-qset', version: 1, id: 'e2e-set', title: 'E2E Review', units: [{ id: 1, name: 'Only unit' }],
+    topics: [{ id: 'm', unit: 1, name: 'Evens' }, { id: 'w', unit: 1, name: 'Words' }],
+    questions: [
+      { id: 'm1', kind: 'multi', topic: 'm', prompt: 'Which are even?', choices: ['2', '3', '4', '5'], answer: [0, 2], shuffle: false },
+      { id: 'w1', kind: 'text', topic: 'w', tier: 1, prompt: 'Spell the shape with three sides.', accept: ['triangle'] }] };
+  const teacher = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const terr = []; teacher.on('pageerror', e => terr.push(e.message));
+  await teacher.goto(srv.base + '/host');
+  await teacher.waitForSelector('#sTmL:not([hidden])');
+  await teacher.uncheck('#sTut');
+  await teacher.selectOption('#sPack', '__imp');
+  await teacher.fill('#sImpT', JSON.stringify(set)); await teacher.click('#sImpR');
+  await teacher.waitForFunction(() => /Ready: E2E Review/.test(document.getElementById('sImpRep').textContent));
+  assert.equal(await teacher.inputValue('#sPack'), 'x-e2e-set');
+  assert.ok(await teacher.isHidden('#sDuL'), 'duels are not offered with an imported course');
+  await teacher.click('#sLive');
+  await teacher.waitForFunction(() => /^[A-Z]{4}$/.test(document.getElementById('jCode').textContent));
+  const { code, key } = await teacher.evaluate(() => JSON.parse(localStorage.getItem('monkeys-host')));
+
+  // the server checks sets with the game's own validator
+  assert.equal((await post(srv.base, 'host/set', { code, key, set: '{"format":"nope"}' })).status, 400);
+  assert.equal((await post(srv.base, 'host/set', { code, key: 'wrong', set: JSON.stringify(set) })).status, 403);
+  const got = await post(srv.base, 'set', { code });
+  assert.equal(got.status, 200); assert.deepEqual(JSON.parse(got.body.set), set);
+
+  const taken = new Set(), kids = [];
+  for (let i = 0; i < 2; i++) {
+    const name = NAMES.freeName(taken); taken.add(name);
+    const j = (await post(srv.base, 'join', { code, name, av: i * 6 })).body;
+    assert.equal(j.room.pack, 'x-e2e-set'); assert.equal(j.room.du, false);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(([c, j, name]) => {
+      if (localStorage.getItem('monkeys-class')) return;
+      localStorage.setItem('monkeys-intro', '1'); localStorage.setItem('monkeys-opts', JSON.stringify({ tut: 0 }));
+      localStorage.setItem('monkeys-class', JSON.stringify({ code: c, id: j.id, token: j.token, name, av: j.av }));
+    }, [code, j, name]);
+    const pg = await ctx.newPage(); const errors = []; pg.on('pageerror', e => errors.push(e.message));
+    await pg.goto(`${srv.base}/?c=${code}`);
+    await pg.waitForFunction(() => /Evens|Words/.test(document.getElementById('topic').textContent), null, { timeout: 15e3 });
+    kids.push({ pg, j, errors });
+  }
+  assert.equal((await post(srv.base, 'duel', { code, id: kids[0].j.id, token: kids[0].j.token, act: 'list' })).status, 400, 'no duels with an imported course');
+
+  // lockstep: the teacher sends the select-all question; the board shows it, both phones get the same one
+  assert.equal((await post(srv.base, 'host/cmd', { code, key, cmd: 'ls', on: true, topic: 'e2e-set/m', tier: 2, dur: 0 })).status, 200);
+  await teacher.waitForFunction(() => /Which are even/.test((document.querySelector('#lsP .lsq') || {}).textContent || ''), null, { timeout: 10e3 });
+  for (const k of kids) await k.pg.waitForFunction(() => !document.getElementById('lsb').hidden && /Which are even/.test(document.getElementById('q').textContent) && document.querySelector('#choices button[data-m]:not(:disabled)'), null, { timeout: 10e3 }); // the class problem, not a free-play copy of it
+  const [A, B] = kids;
+  await A.pg.click('#choices button[data-m="0"]'); await A.pg.click('#choices button[data-m="2"]'); await A.pg.click('#choices .mgo');
+  await B.pg.click('#choices button[data-m="1"]'); await B.pg.click('#choices .mgo');
+  assert.equal(await A.pg.locator('#choices button.right').count(), 0, 'no marks before the reveal');
+  await teacher.waitForFunction(() => /50%/.test((document.querySelector('#lsR') || {}).textContent || ''), null, { timeout: 15e3 });
+  assert.equal(await teacher.locator('#lsP .lsch div.ok').count(), 2, 'the board marks both right choices');
+  await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
+  await B.pg.waitForFunction(() => /Not quite/.test(document.getElementById('fb').textContent), null, { timeout: 10e3 });
+  assert.equal(await B.pg.locator('#choices button.wrong').count(), 1);
+
+  // back to free play: the typed-word question works from the downloaded set
+  await post(srv.base, 'host/cmd', { code, key, cmd: 'topics', topics: ['e2e-set/w'] });
+  await post(srv.base, 'host/cmd', { code, key, cmd: 'ls', on: false });
+  await A.pg.waitForFunction(() => /Spell the shape/.test(document.getElementById('q').textContent), null, { timeout: 15e3 });
+  await A.pg.fill('#tin', 'Triangle'); await A.pg.press('#tin', 'Enter');
+  await A.pg.waitForFunction(() => /Correct/.test(document.getElementById('fb').textContent), null, { timeout: 5e3 });
+  for (const k of kids) assert.deepEqual(k.errors, []);
+  assert.deepEqual(terr, []);
+});

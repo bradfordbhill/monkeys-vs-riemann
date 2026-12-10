@@ -1,6 +1,6 @@
 # Importing your own questions: specification
 
-Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Step 2 of the build order is in; the rest is not built yet. This document defines a file format that lets a
+Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Steps 2 (solo import) and 3 (class games) of the build order are in; the other question types are not built yet. Duels stay on the built-in courses for now: the server turns them off in a game that uses an imported set. This document defines a file format that lets a
 teacher bring their own question set into Monkeys vs. Riemann, solo or in a class game, and the new question types
 that format can carry. It does not include any actual questions: the samples below only show the format.
 

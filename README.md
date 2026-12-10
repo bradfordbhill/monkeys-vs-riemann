@@ -48,6 +48,14 @@ In solo play, the course is picked on the Mastery tab. **Switching course erases
 
 A course lives in three places that must agree: `PACKS` in `public/index.html` (with the generators), `public/host.html` and `server.js`. `npm test` checks they match, and runs every generator 6,000 times through an independent evaluator to check that typed answers are right and simplified and that each multiple-choice problem has exactly one right choice.
 
+## Your own questions
+
+Teachers can bring their own question sets: one JSON file with units, topics and questions (format and rules in
+[docs/question-import-spec.md](docs/question-import-spec.md), a sample in [docs/sample-set.mvr.json](docs/sample-set.mvr.json)).
+Solo: Mastery tab → **Import a course…**. Class games: on the teacher screen pick **Import a course…** in the Course list;
+students' games download the set when they join. Question types so far: multiple choice, true/false, typed numbers,
+select all that apply, typed words and fill in the blanks. Duels use the built-in courses only.
+
 ## Problem bank, units 1–3
 
 Each topic in units 1–3 mixes its original problems with new problem types (about half the time), modelled on the Semester 1 practice final and the 1B, 1C–1D, 2A–2B and 2A–2D unit exams. They are spread across the difficulty tiers.

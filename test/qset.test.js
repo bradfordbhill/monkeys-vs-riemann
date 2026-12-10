@@ -15,6 +15,11 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const withQ = (...qs) => Object.assign(clone(sample), { questions: qs });
 const base = { topic: 'types', prompt: 'Q?' };
 
+test('the game, the teacher screen and the server read sets with the same code', () => {
+  const host = read('public/host.html').match(BLOCK); assert.ok(host, 'QSET block missing from host.html');
+  assert.equal(host[0], grab(BLOCK));
+  assert.match(read('server.js'), /question sets\[\\s\\S\]\*\?/, 'server.js reads the block from index.html');
+});
 test('the sample file imports cleanly, every question, no warnings', () => {
   const r = Q.validate(JSON.stringify(sample));
   assert.deepEqual(r.errors, []); assert.deepEqual(r.skipped, []); assert.deepEqual(r.warnings, []);
