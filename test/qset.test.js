@@ -51,7 +51,7 @@ test('a broken question is skipped with its reason; the rest import', () => {
     { ...base, kind: 'text', accept: [] },
     { ...base, kind: 'blanks', prompt: 'x {{1}} {{2}}', blanks: { 1: { accept: ['y'] } } },
     { ...base, kind: 'sorting' },
-    { ...base, kind: 'graph' },
+    { ...base, kind: 'expr' },
     { ...base, kind: 'tf', answer: true, topic: 'nope' },
     { ...base, kind: 'tf', answer: true, tier: 7 },
     { ...base, kind: 'tf', answer: true, id: 'same' }, { ...base, kind: 'tf', answer: false, id: 'same' },
@@ -281,4 +281,44 @@ test('hot spots: shapes on a picture or a graph, one marker per right region', (
   assert.match(sk({ regions: [{ shape: 'circle', x: 1, y: 1, r: 1, right: true }] }), /picture to tap on/);
   assert.match(sk({ figure: { image: png, alt: 'x' }, regions: [{ shape: 'blob' }] }), /circle/);
   assert.match(sk({ figure: { image: png, alt: 'x' }, regions: [{ shape: 'circle', x: 1, y: 1, r: 1 }] }), /pick/);
+});
+test('graph questions: each tool builds its family from the handles and is checked against the answer', () => {
+  const W = { x: [-10, 10], y: [-10, 10] };
+  const mk = (tool, answer, extra = {}) => { const r = Q.validate(withQ({ ...base, kind: 'graph', window: W, tool, answer, ...extra })); assert.deepEqual(r.skipped, [], tool); return Q.build(r.set.qs[0], r.set); };
+  const ok = (p, H, ex) => Q.checkGraph(p, H, ex).ok;
+  let p = mk('line', { fn: '2x + 1' });
+  assert.ok(ok(p, [[0, 1], [1, 3]])); assert.ok(ok(p, [[-2, -3], [3, 7]])); assert.equal(ok(p, [[0, 1], [1, 4]]), false);
+  assert.match(Q.checkGraph(p, [[0, 1]]).nudge, /Place 2 points/);
+  p = mk('line', { x: 3 }); assert.ok(ok(p, [[3, 0], [3, 5]])); assert.equal(ok(p, [[3, 0], [4, 5]]), false);
+  p = mk('line', { points: [[0, 1], [2, 2]] }); assert.ok(ok(p, [[4, 3], [-2, 0]]));
+  p = mk('points', { points: [[1, 2], [-3, 4]] }); assert.ok(ok(p, [[-3, 4], [1, 2]])); assert.equal(ok(p, [[1, 2]]), false); assert.equal(ok(p, [[1, 2], [-3, 4], [0, 0]]), false);
+  p = mk('segment', { points: [[0, 0], [4, 2]] }); assert.ok(ok(p, [[4, 2], [0, 0]])); assert.equal(ok(p, [[0, 0], [8, 4]]), false);
+  p = mk('ray', { points: [[0, 0], [4, 2]] }); assert.ok(ok(p, [[0, 0], [2, 1]])); assert.equal(ok(p, [[0, 0], [-2, -1]]), false, 'opposite way'); assert.equal(ok(p, [[4, 2], [0, 0]]), false);
+  p = mk('parabola', { fn: '(x-1)^2 - 3' }); assert.ok(ok(p, [[1, -3], [2, -2]])); assert.ok(ok(p, [[1, -3], [-1, 1]])); assert.equal(ok(p, [[1, -3], [2, -1]]), false);
+  assert.match(Q.checkGraph(p, [[1, -3], [1, 2]]).nudge, /can’t make/);
+  p = mk('abs', { fn: '-2abs(x+3) + 4' }); assert.ok(ok(p, [[-3, 4], [-2, 2]])); assert.equal(ok(p, [[-3, 4], [-2, 6]]), false);
+  p = mk('sqrt', { fn: 'sqrt(x-2) + 1' }); assert.ok(ok(p, [[2, 1], [6, 3]])); assert.equal(ok(p, [[2, 1], [-2, 3]]), false, 'reflected the wrong way');
+  p = mk('sqrt', { fn: '-sqrt(-x)' }); assert.ok(ok(p, [[0, 0], [-4, -2]]));
+  p = mk('sin', { fn: '3sin(x)', snap: Math.PI / 2, window: { x: [-2 * Math.PI, 2 * Math.PI], y: [-4, 4] } });
+  assert.ok(ok(p, [[0, 0], [Math.PI / 2, 3]])); assert.ok(ok(p, [[Math.PI, 0], [3 * Math.PI / 2, -3]]), 'any midline start works'); assert.equal(ok(p, [[0, 0], [Math.PI, 3]]), false);
+  p = mk('exp', { fn: '2^x - 3' }); assert.ok(ok(p, [[5, -3], [0, -2], [1, -1]])); assert.equal(ok(p, [[5, -4], [0, -2], [1, -1]]), false);
+  assert.match(Q.checkGraph(p, [[5, -3], [0, -4], [1, -1]]).nudge, /same side of the asymptote/);
+  p = mk('log', { fn: 'log(x+1)/log(2)' }); assert.ok(ok(p, [[-1, 5], [0, 0], [1, 1]])); assert.ok(ok(p, [[-1, -7], [3, 2], [7, 3]]));
+  p = mk('region', { ineq: 'y < 2x + 1' });
+  assert.ok(ok(p, [[0, 1], [1, 3]], { side: 'b', dash: true })); assert.equal(ok(p, [[0, 1], [1, 3]], { side: 'b', dash: false }), false, 'solid is ≤');
+  assert.equal(ok(p, [[0, 1], [1, 3]], { side: 'a', dash: true }), false); assert.match(Q.checkGraph(p, [[0, 1], [1, 3]], {}).nudge, /side to shade/);
+  p = mk('region', { ineq: 'x >= -2' }); assert.ok(ok(p, [[-2, 0], [-2, 5]], { side: 'a' }));
+  assert.match(p.ah, /class="gans gshade"/); assert.match(p.bh, /class="qfig gq"/);
+});
+test('graph questions: bad answers are refused with a reason', () => {
+  const sk = q => Q.validate(withQ({ ...base, kind: 'graph', window: { x: [-5, 5], y: [-5, 5] }, ...q })).skipped.join('\n');
+  assert.match(sk({ tool: 'spiral', answer: {} }), /tool: must be one of/);
+  assert.match(sk({ tool: 'line', answer: { fn: 'alert(1)' } }), /answer\.fn/);
+  assert.match(sk({ tool: 'point', answer: { points: [[0.5, 1]] } }), /snap grid/);
+  assert.match(sk({ tool: 'point', answer: { points: [[9, 1]] } }), /outside the window/);
+  assert.match(sk({ tool: 'parabola', answer: { fn: 'x^2 + 100' } }), /not drawn anywhere/);
+  assert.match(sk({ tool: 'region', answer: { ineq: 'y < x^2' } }), /straight line/);
+  assert.match(sk({ tool: 'region', answer: { ineq: '2 < 3' } }), /must be like/);
+  assert.match(sk({ tool: 'line', answer: { fn: 'x' }, figure: { graph: { window: { x: [0, 1], y: [0, 1] } }, alt: 'g' } }), /leave it out/);
+  assert.match(sk({ tool: 'line', answer: { fn: 'x' }, snap: 0.001 }), /200 steps/);
 });

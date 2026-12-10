@@ -301,6 +301,50 @@
         }
       ],
       "explain": "The vertex of $y = (x-1)^2 - 2$ is $(1, -2)$, the lowest point."
+    },
+    {
+      "id": "graph",
+      "kind": "graph",
+      "topic": "types",
+      "tier": 3,
+      "prompt": "Graph: draw $y = (x - 1)^2 - 3$.",
+      "window": {
+        "x": [
+          -5,
+          5
+        ],
+        "y": [
+          -5,
+          5
+        ]
+      },
+      "tool": "parabola",
+      "answer": {
+        "fn": "(x-1)^2 - 3"
+      },
+      "explain": "The vertex is $(1, -3)$; one step right, the graph goes up $1$."
+    },
+    {
+      "id": "graph-region",
+      "kind": "graph",
+      "topic": "types",
+      "tier": 4,
+      "prompt": "Graph the inequality $y < 2x + 1$.",
+      "window": {
+        "x": [
+          -5,
+          5
+        ],
+        "y": [
+          -5,
+          5
+        ]
+      },
+      "tool": "region",
+      "answer": {
+        "ineq": "y < 2x + 1"
+      },
+      "explain": "Dashed line (the line itself is not included), shaded below."
     }
   ]
 }
