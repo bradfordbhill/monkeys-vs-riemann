@@ -16,6 +16,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #setup{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,#24463a,var(--bg) 70%)}
 /* setup card fits the screen: the intro and options scroll, the start buttons stay in view */
 #setup>.card{display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);box-sizing:border-box;min-height:0}
+.evopt[hidden],.simp[hidden]{display:none}.simp{max-width:560px;margin:0 auto 10px;text-align:left;color:var(--dim);font-size:15px}.simp p{margin:4px 0}.simpb{display:flex;gap:10px;margin:6px 0}#sImpT{width:100%;font:13px monospace;background:#0004;color:var(--chalk);border:1px solid #ffffff33;border-radius:6px;padding:6px}#sImpRep ul{margin:4px 0;padding-left:20px;max-height:140px;overflow-y:auto}#sImpRep .bad{color:#ff8a7a}#sImpRep .ok{color:var(--ok)}
+.lsq .lsblank{display:inline-block;min-width:3em;border-bottom:3px solid var(--chalk);margin:0 .2em;text-align:center;font-size:.7em;color:var(--dim)}.lsq .qall{font-size:.6em;color:var(--dim)}.lsfig .qimg{max-height:30vh;max-width:100%;width:auto;height:auto}
 .sScroll{flex:1 1 auto;min-height:0;overflow-y:auto;border:1px solid #ffffff22;border-radius:10px;padding:0 10px;margin:6px 0 10px;background:#0002}
 #sBtns{flex:none}
 .card{background:var(--board);border:6px solid var(--wood);border-radius:12px;padding:28px;max-width:560px;text-align:center;box-shadow:0 10px 0 #0006}
@@ -69,7 +71,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* lockstep panel */
 #lsP{display:flex;flex-direction:column;gap:10px;padding:14px 18px;background:var(--deep);border-right:3px solid #000;overflow:auto;min-height:0}
 .lsh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:700 13px 'Departure Mono',monospace;color:var(--rev)}
-.lsh .st{color:var(--ban);font-size:16px}
+.lsh .st{color:var(--ban);font-size:16px}.lsh .tp{display:inline;font:inherit;margin:0;color:inherit}/* not the card's .tp */
 .lsq{font:500 clamp(20px,2.1vw,34px)/1.3 Rubik;margin:0}.lsq.big{font:600 clamp(48px,6vw,110px)/1.1 Rubik;text-align:center;margin:10px 0}.lsq.mid{font-size:clamp(30px,3.2vw,54px)}
 .lsfig{height:clamp(100px,26vh,320px);transition:height .4s;display:flex;justify-content:center}.lsfig svg{height:100%;width:auto;max-width:100%}
 .fg line,.fg polygon,.fg circle,.fg path,.fg ellipse{stroke:var(--chalk);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -303,6 +305,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  <div class="sScroll">
  <p id="sIntro">Start a class game, then put this screen on the projector. Students go to the link on the board (the site address followed by the code), or open the game, tap <b>Join class</b> and type the code. Up to 36 players.</p>
  <label class="evopt" id="sPackL" hidden>Course <select id="sPack"></select></label>
+ <div class="simp" id="sImp" hidden><p>Load your own question set: a <b>.json</b> file in the Monkeys vs. Riemann format (see <code>docs/question-import-spec.md</code>). Students' games download it when they join.</p><div class="simpb"><button class="ghost" id="sImpF">Choose file</button><button class="ghost" id="sImpR">Read pasted text</button></div><input type="file" id="sImpFile" accept=".json,application/json,text/plain" hidden><textarea id="sImpT" rows="4" spellcheck="false" aria-label="Paste the question set here" placeholder="…or paste the whole file here"></textarea><div id="sImpRep" role="status" aria-live="polite"></div></div>
  <fieldset class="tmr" id="sTmL" hidden><legend>Timers · students can't change these</legend>
   <label class="evopt"><input type="checkbox" id="sNt"> <span><b>No time limits.</b> Nothing happens just because time passed: no distraction, no runaway monkeys, no momentum clock, no events. Students take as long as they need.</span></label>
   <label class="evopt" data-t>Pace <select id="sPace"><option value="1">Brisk: distracted after 1 min, momentum within 20 s</option><option value="2.5">Normal: 2½ minutes, 50 s</option><option value="5">Relaxed: 5 minutes, 100 s</option></select></label>
@@ -452,6 +455,226 @@ return{html,split,conv,kind}})();
 /* ---------- end math typesetting ---------- */
 const $=id=>document.getElementById(id);
 const escH=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));/* TeX's esc is private to TeX */
+/* ---------- question sets: teachers' own questions (docs/question-import-spec.md) ----------
+ A set is JSON: units, topics and a bank of questions. validate() turns a parsed file into a clean set (or errors), rich()
+ renders its text safely (everything escaped; **bold**, *italic*, line breaks and $LaTeX$ through KaTeX with trust off),
+ build() turns one question into a problem for the Solve tab, and check*() grade answers. fx() is a small expression parser
+ (no eval) for graphs and typed expressions. Nothing in a set is ever inserted as markup or run as code.
+ The teacher screen and the class server use this same block (tests check the copies match). */
+const QSET=(()=>{
+const KINDS=['mc','tf','multi','num','text','blanks'],LATER=['order','group','match','slider','numline','hotspot','graph','expr'];
+const LIM={units:12,topics:60,questions:2000,prompt:600,choice:200,img:300*1024,imgAll:3*1024*1024,tex:300,head:90};
+const BAD=/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‎‏‪-‮⁦-⁩]/g;
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const clean=s=>String(s).replace(/\r\n?/g,'\n').replace(BAD,'');
+/* names, titles, labels and headlines go into buttons and attributes: plain words only */
+const label=s=>clean(s).replace(/\s+/g,' ').replace(/&/g,' and ').replace(/[<>]/g,'').replace(/"/g,"'").replace(/ {2,}/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KOPT={throwOnError:true,trust:false,strict:'ignore',maxSize:10,maxExpand:200};
+/* ---- text: split out $math$ and $$display math$$; \$ is a dollar sign ---- */
+function splitMath(s){const out=[];let buf='',i=0;
+ while(i<s.length){const c=s[i];
+  if(c==='\\'&&s[i+1]==='$'){buf+='$';i+=2;continue}
+  if(c==='$'){const d=s[i+1]==='$',o=d?'$$':'$';let j=i+o.length,end=-1;while(j<s.length){if(s[j]==='\\'){j+=2;continue}if(s.startsWith(o,j)){end=j;break}j++}
+   if(end>i+o.length-1&&end>=0&&s.slice(i+o.length,end).trim()){if(buf)out.push({m:0,s:buf});buf='';out.push({m:d?2:1,s:s.slice(i+o.length,end)});i=end+o.length;continue}}
+  buf+=c;i++}
+ if(buf)out.push({m:0,s:buf});return out}
+function texHTML(src,disp){if(src.length>LIM.tex)throw new Error('formula longer than '+LIM.tex+' characters');if(typeof katex==='undefined')throw new Error('no KaTeX');return katex.renderToString(src,Object.assign({displayMode:!!disp},KOPT))}
+/* prose: **bold**, *italic*, line breaks; in "auto" mode the game's own plain-math converter (√24, x², 3/4) runs on it too */
+function prose(s,auto){let h='';for(const line of s.split('\n').map((l,i)=>[l,i])){if(line[1])h+='<br>';
+  for(const m of line[0].split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/)){if(!m)continue;const b=/^\*\*[^*]+\*\*$/.test(m),it=!b&&/^\*[^*]+\*$/.test(m),t=b?m.slice(2,-2):it?m.slice(1,-1):m;
+   const x=auto&&typeof TeX!=='undefined'?TeX.html(t):esc(t);h+=b?`<b>${x}</b>`:it?`<i>${x}</i>`:x}}
+ return h}
+const cache=new Map();
+function rich(s,mode){s=clean(s==null?'':s);const key=(mode||'')+'\u0001'+s;if(cache.has(key))return cache.get(key);let h='';
+ for(const p of splitMath(s)){if(!p.m){h+=prose(p.s,mode==='auto');continue}try{h+=texHTML(p.s,p.m===2)}catch(e){h+=esc(p.m===2?'$$'+p.s+'$$':'$'+p.s+'$')}}
+ if(cache.size>800)cache.clear();cache.set(key,h);return h}
+/* the formulas in a text that KaTeX can't typeset (for the import report) */
+function badTeX(s){const bad=[];for(const p of splitMath(clean(s)))if(p.m)try{texHTML(p.s,p.m===2)}catch(e){bad.push(p.s.slice(0,40)+': '+String(e.message||e).replace(/^KaTeX parse error: /,'').slice(0,80))}return bad}
+/* ---- numbers in the keypad's forms: 12, -3/4, 0.25, 5√2, 3√2/2 ---- */
+function num(s){s=String(s).trim().replace(/^[−–]/,'-');const m=s.match(/^(-)?(\d*\.?\d*)(?:√(\d+))?(?:\/(\d+))?$/);if(!m)return null;const[,ng,cs,rs,ds]=m;if((!cs&&!rs)||cs==='.')return null;
+ const c=cs===''?1:parseFloat(cs),r=rs?+rs:1,d=ds?+ds:1;if(!d||isNaN(c))return null;return{v:(ng?-1:1)*c*Math.sqrt(r)/d,c,r,d,rad:!!rs,dec:cs.includes('.')}}
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a};
+const sqfree=n=>{for(let k=Math.floor(Math.sqrt(n));k>1;k--)if(n%(k*k)===0)return false;return true};
+const FORMS={any:1,exact:1,tenth:1,hundredth:1,whole:1},RND={tenth:1,hundredth:2,whole:0};
+/* grade a typed number against a num field {v, acc:[values], tol, tolPct, form}: {ok} or {nudge} */
+function checkNum(f,s){const u=num(s);if(!u)return{nudge:'That isn’t a number the checker can read. Try forms like 12, −3/4, 5√2 or 3√2/2.'};
+ const v=u.v,targets=[f.v].concat(f.acc||[]),d=f.form in RND?RND[f.form]:null,rd=x=>d==null?x:Math.round(x*10**d)/10**d;
+ const tol=Math.max(f.tol||0,f.tolPct?Math.abs(f.v)*f.tolPct/100:0),hit=t=>{const r=rd(t);return Math.abs(v-r)<=Math.max(tol,1e-6*Math.max(1,Math.abs(r)))};
+ const ok=targets.some(hit);
+ if(ok&&f.form==='exact'&&u.rad&&!sqfree(u.r))return{nudge:`Right value, but simplify: √${u.r} has a perfect-square factor.`};
+ if(ok&&f.form==='exact'&&u.d>1&&Number.isInteger(u.c)&&gcd(u.c,u.d)>1)return{nudge:'Right value, but reduce the fraction.'};
+ if(!ok&&f.form==='exact'&&!u.rad&&u.dec&&Math.abs(v-f.v)<.06*Math.max(1,Math.abs(f.v)))return{nudge:'Close: that’s a decimal approximation. Give the exact answer (simplest radical form or a fraction).'};
+ if(!ok&&d!=null&&Math.abs(v-f.v)<.06*Math.max(1,Math.abs(f.v)))return{nudge:`Close. Check your rounding: ${f.form==='whole'?'round to a whole number':f.form==='tenth'?'nearest tenth means one decimal place':'nearest hundredth means two decimal places'}.`};
+ return{ok}}
+/* ---- typed words: trimmed, spaces collapsed, case ignored unless asked; one slip in a long word is a nudge ---- */
+const norm=(s,cs)=>{s=clean(s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();return cs?s:s.toLowerCase()};
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function checkText(f,s){const g=norm(s,f.cs);if(!g)return{nudge:'Type an answer first.'};if(f.acc.some(a=>norm(a,f.cs)===g))return{ok:true};
+ if(f.near&&f.acc.some(a=>{const w=norm(a,f.cs);return w.replace(/[^a-z]/gi,'').length>=6&&lev1(w,g)}))return{nudge:'Very close. Check your spelling.'};return{ok:false}}
+/* ---- the expression parser: numbers, declared variables, + − × ÷ ^, implicit multiplication, pi, e and a few functions ---- */
+const FNS={sqrt:Math.sqrt,abs:Math.abs,sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,ln:Math.log,log:Math.log10,exp:Math.exp,floor:Math.floor};
+const FNAMES=Object.keys(FNS).sort((a,b)=>b.length-a.length);
+function fx(src,vars,deg){src=clean(src).replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/π/g,'pi');vars=vars||['x'];
+ if(src.length>200)throw new Error('expression longer than 200 characters');
+ const T=[];let i=0;
+ while(i<src.length){const c=src[i];if(/\s/.test(c)){i++;continue}
+  const n=src.slice(i).match(/^(\d+\.?\d*|\.\d+)/);if(n){T.push({t:'n',v:+n[1]});i+=n[1].length;continue}
+  if(/[a-z]/i.test(c)){const r=src.slice(i);const f=FNAMES.find(k=>r.startsWith(k));if(f){T.push({t:'f',v:f});i+=f.length;continue}
+   if(r.startsWith('pi')){T.push({t:'n',v:Math.PI});i+=2;continue}if(vars.includes(c)){T.push({t:'v',v:c});i++;continue}if(c==='e'){T.push({t:'n',v:Math.E});i++;continue}
+   throw new Error(`unknown name "${r.match(/^[a-z]+/i)[0]}"`)}
+  if('+-*/^()|√'.includes(c)){T.push({t:c});i++;continue}throw new Error(`unexpected "${c}"`)}
+ let p=0,depth=0;const pk=()=>T[p]&&T[p].t,need=t=>{if(pk()!==t)throw new Error(`expected "${t}"`);p++};
+ const deep=f=>{if(++depth>20)throw new Error('expression nested too deeply');try{return f()}finally{depth--}};
+ const startsAtom=()=>['n','v','f','(','√'].includes(pk());
+ function expr(){return deep(()=>{let a=term();while(pk()==='+'||pk()==='-'){const o=T[p++].t,b=term(),l=a;a=o==='+'?e=>l(e)+b(e):e=>l(e)-b(e)}return a})}
+ function term(){let a=unary();for(;;){if(pk()==='*'||pk()==='/'){const o=T[p++].t,b=unary(),l=a;a=o==='*'?e=>l(e)*b(e):e=>l(e)/b(e)}else if(startsAtom()){const b=power(),l=a;a=e=>l(e)*b(e)}else return a}}
+ function unary(){if(pk()==='-'){p++;const a=unary();return e=>-a(e)}if(pk()==='+'){p++;return unary()}return power()}
+ function power(){const a=atom();if(pk()==='^'){p++;const b=deep(unary);return e=>Math.pow(a(e),b(e))}return a}
+ function atom(){const k=T[p];if(!k)throw new Error('expression ends too soon');p++;
+  if(k.t==='n'){const v=k.v;return()=>v}
+  if(k.t==='v'){const v=k.v;return e=>e[v]}
+  if(k.t==='('){const a=expr();need(')');return a}
+  if(k.t==='|'){const a=expr();need('|');return e=>Math.abs(a(e))}
+  if(k.t==='√'){const a=power();return e=>Math.sqrt(a(e))}
+  if(k.t==='f'){const f=FNS[k.v],trig=deg&&/^(sin|cos|tan)$/.test(k.v),inv=deg&&/^a(sin|cos|tan)$/.test(k.v);need('(');const a=expr();need(')');
+   return trig?e=>f(a(e)*Math.PI/180):inv?e=>f(a(e))*180/Math.PI:e=>f(a(e))}
+  throw new Error(`unexpected "${k.t}"`)}
+ const f=expr();if(p<T.length)throw new Error(`unexpected "${T[p].t==='n'?T[p].v:T[p].v||T[p].t}"`);
+ return env=>{try{const v=f(env||{});return typeof v==='number'?v:NaN}catch(e){return NaN}}}
+/* ---- validation ---- */
+const ID=/^[a-z0-9-]{3,40}$/,TID=/^[a-z0-9-]{1,24}$/,QID=/^[a-z0-9_-]{1,24}$/i,IMG=/^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,([A-Za-z0-9+/=\s]+)$/;
+const TOPKEYS=['format','version','id','title','author','math','units','topics','defaultUnits','headlines','questions'];
+const QKEYS={'*':['id','kind','topic','tier','prompt','figure','explain','unit'],mc:['choices','answer','shuffle'],tf:['answer'],multi:['choices','answer','shuffle'],
+ num:['answer','tol','tolPct','form','accept'],text:['accept','case','near'],blanks:['blanks']};
+let QUICK=false;
+function validate(raw,opt){QUICK=!!(opt&&opt.quick);
+ const errors=[],warnings=[],skipped=[];const E=(p,m)=>errors.push(p+': '+m),W=(p,m)=>warnings.push(p+': '+m);
+ if(typeof raw==='string'){try{raw=JSON.parse(raw)}catch(e){return{errors:['This is not valid JSON: '+String(e.message).slice(0,160)],warnings,skipped}}}
+ if(!isObj(raw))return{errors:['The file must be one JSON object { … }.'],warnings,skipped};
+ const str=(v,p,max,req)=>{if(v==null||v===''){if(req)E(p,'is required');return''}if(typeof v!=='string'&&typeof v!=='number'){E(p,'must be text');return''}v=clean(v);if(v.length>max){E(p,`is ${v.length} characters; the limit is ${max}`);return v.slice(0,max)}return v};
+ if(raw.format!=='monkeys-qset')E('format','must be "monkeys-qset"');
+ if(raw.version!==1)E('version',typeof raw.version==='number'&&raw.version>1?'this set needs a newer copy of the game':'must be 1');
+ if(typeof raw.id!=='string'||!ID.test(raw.id))E('id','must be 3–40 characters: lowercase letters, digits and hyphens');
+ for(const k of Object.keys(raw))if(!TOPKEYS.includes(k))W(k,'unknown field, ignored');
+ const set={id:String(raw.id||''),title:label(str(raw.title,'title',60,1)),author:label(str(raw.author,'author',60)),math:raw.math==null?'dollars':raw.math,units:[],topics:[],def:[],head:{},qs:[],imgBytes:0};
+ if(!['dollars','auto'].includes(set.math)){E('math','must be "dollars" or "auto"');set.math='dollars'}
+ if(!set.title&&raw.title)E('title','has no letters left after removing < and >');
+ if(!Array.isArray(raw.units)||!raw.units.length||raw.units.length>LIM.units)E('units',`must be a list of 1–${LIM.units} units`);
+ else raw.units.forEach((u,i)=>{const p=`units[${i}]`;if(!isObj(u))return E(p,'must be an object');const id=u.id;
+  if(!Number.isInteger(id)||id<1||id>99)return E(p+'.id','must be a whole number from 1 to 99');if(set.units.some(x=>x.id===id))return E(p+'.id',`${id} is used twice`);
+  set.units.push({id,name:label(str(u.name,p+'.name',80,1)),label:label(str(u.label,p+'.label',12))})});
+ if(!Array.isArray(raw.topics)||!raw.topics.length||raw.topics.length>LIM.topics)E('topics',`must be a list of 1–${LIM.topics} topics`);
+ else raw.topics.forEach((t,i)=>{const p=`topics[${i}]`;if(!isObj(t))return E(p,'must be an object');
+  if(typeof t.id!=='string'||!TID.test(t.id))return E(p+'.id','must be 1–24 characters: lowercase letters, digits and hyphens');
+  if(set.topics.some(x=>x.id===t.id))return E(p+'.id',`"${t.id}" is used twice`);
+  if(!set.units.some(u=>u.id===t.unit))return E(p+'.unit',`${JSON.stringify(t.unit)} is not one of the units`);
+  set.topics.push({id:t.id,unit:t.unit,name:label(str(t.name,p+'.name',40,1)),code:label(str(t.code,p+'.code',12)),perk:label(str(t.perk,p+'.perk',80))})});
+ if(raw.defaultUnits!=null){if(!Array.isArray(raw.defaultUnits))E('defaultUnits','must be a list of unit ids');else for(const u of raw.defaultUnits){if(set.units.some(x=>x.id===u))set.def.includes(u)||set.def.push(u);else W('defaultUnits',`${JSON.stringify(u)} is not a unit, ignored`)}}
+ if(raw.headlines!=null){if(!isObj(raw.headlines))E('headlines','must be an object of lists');else for(const k of Object.keys(raw.headlines)){const p=`headlines.${k}`,L=raw.headlines[k];
+  if(k!=='*'&&!set.topics.some(t=>t.id===k)){W(p,'is not a topic id, ignored');continue}if(!Array.isArray(L)){E(p,'must be a list of headlines');continue}
+  const out=L.map((h,j)=>label(str(h,`${p}[${j}]`,LIM.head)).toUpperCase()).filter(Boolean);if(out.length)set.head[k]=out}}
+ if(!Array.isArray(raw.questions)||!raw.questions.length)E('questions','must be a list with at least one question');
+ else if(raw.questions.length>LIM.questions)E('questions',`has ${raw.questions.length} questions; the limit is ${LIM.questions}`);
+ if(errors.length)return{errors,warnings,skipped};
+ const ids=new Set();
+ raw.questions.forEach((q,i)=>{const qe=[],P=`questions[${i}]`+(isObj(q)&&typeof q.id==='string'?` (id "${q.id.slice(0,24)}")`:''),QE=(p,m)=>qe.push((p?p+': ':'')+m);
+  const out=one(q,i,QE,(p,m)=>W(P+(p?'.'+p:''),m),set,ids);
+  if(qe.length||!out)skipped.push(P+' skipped: '+qe.join('; '));else{set.qs.push(out);ids.add(out.id)}});
+ if(set.imgBytes>LIM.imgAll)return{errors:[`The pictures add up to ${Math.round(set.imgBytes/1024)} KB; the limit for a set is ${LIM.imgAll/1024/1024} MB.`],warnings,skipped};
+ /* the bank: topic → tier → question indexes. Topics with no questions drop out. */
+ set.byId=Object.create(null);for(const q of set.qs)set.byId[q.id]=q;
+ set.bank={};for(const[i,q]of set.qs.entries()){const b=set.bank[q.topic]||(set.bank[q.topic]={1:[],2:[],3:[],4:[]});b[q.tier].push(i)}
+ const empty=set.topics.filter(t=>!set.bank[t.id]);for(const t of empty)W(`topics "${t.id}"`,'has no questions, left out');
+ set.topics=set.topics.filter(t=>set.bank[t.id]);
+ for(const t of set.topics){const n=[1,2,3,4].reduce((a,k)=>a+set.bank[t.id][k].length,0);if(n<5)W(`topic "${t.id}"`,`has only ${n} question${n>1?'s':''}; students will see them often`)}
+ set.units=set.units.filter(u=>set.topics.some(t=>t.unit===u.id));set.def=set.def.filter(u=>set.units.some(x=>x.id===u));if(!set.def.length)set.def=set.units.map(u=>u.id);
+ if(!set.qs.length)return{errors:['No question could be read, so there is nothing to import.'],warnings,skipped};
+ return{set,errors:[],warnings,skipped}}
+/* one question → a clean object, or null (problems reported through E) */
+function one(q,i,E,W,set,ids){
+ if(!isObj(q)){E('','must be an object');return null}
+ const kind=q.kind;if(LATER.includes(kind)){E('kind',`"${kind}" questions arrive in a later update of the game`);return null}
+ if(!KINDS.includes(kind)){E('kind',`must be one of ${KINDS.join(', ')}`);return null}
+ for(const k of Object.keys(q))if(!QKEYS['*'].includes(k)&&!QKEYS[kind].includes(k))W(k,'unknown field, ignored');
+ const id=q.id==null?'q'+(i+1):String(q.id);if(!QID.test(id))E('id','must be 1–24 letters, digits, - or _');else if(ids.has(id))E('id',`"${id}" is used twice`);
+ if(!set.topics.some(t=>t.id===q.topic))E('topic',`${JSON.stringify(q.topic)} is not one of the topics`);
+ const tier=q.tier==null?2:q.tier;if(![1,2,3,4].includes(tier))E('tier','must be 1, 2, 3 or 4');
+ const txt=(v,p,max,req)=>{if(v==null||v===''){if(req)E(p,'is required');return''}if(typeof v!=='string'&&typeof v!=='number'){E(p,'must be text');return''}v=clean(v);
+  if(v.length>max)E(p,`is ${v.length} characters; the limit is ${max}`);if(!QUICK)for(const b of badTeX(v))W(p,'KaTeX cannot typeset $'+b+'; it will show as typed');return v};
+ const o={id,kind,topic:q.topic,tier,prompt:txt(q.prompt,'prompt',LIM.prompt,1),explain:txt(q.explain,'explain',LIM.prompt),unit:label(txt(q.unit,'unit',12)),fig:null};
+ if(q.figure!=null){const f=q.figure;
+  if(!isObj(f))E('figure','must be an object');
+  else if(f.graph!=null)E('figure.graph','drawn graphs arrive in a later update of the game');
+  else if(typeof f.image!=='string')E('figure.image','must be a data: URL (web links are not allowed)');
+  else{const m=f.image.match(IMG);if(!m)E('figure.image',/^https?:/i.test(f.image)?'web links are not allowed: put the picture in the file as a data:image/…;base64 URL':'must be a data:image/png, jpeg, webp, gif or svg+xml base64 URL');
+   else{const bytes=Math.floor(m[2].replace(/\s/g,'').length*3/4);set.imgBytes+=bytes;if(bytes>LIM.img)E('figure.image',`is ${Math.round(bytes/1024)} KB; the limit is ${LIM.img/1024} KB`);
+    const w=f.w==null?400:f.w,h=f.h==null?300:f.h;if(!(w>0&&w<=4000&&h>0&&h<=4000))E('figure','w and h must be numbers from 1 to 4000');
+    const alt=label(txt(f.alt,'figure.alt',200));if(!alt)E('figure.alt','is required: describe the picture for students who can’t see it');
+    o.fig={src:f.image.replace(/\s/g,''),w,h,alt}}}}
+ const choices=(L,p,min,max)=>{if(!Array.isArray(L)||L.length<min||L.length>max){E(p,`must be a list of ${min}–${max} choices`);return[]}return L.map((c,j)=>txt(c,`${p}[${j}]`,LIM.choice,1))};
+ const idx=(a,n,p)=>{if(!Number.isInteger(a)||a<0||a>=n){E(p,`${JSON.stringify(a)} is not a choice number (0 to ${n-1}; the first choice is 0)`);return false}return true};
+ if(kind==='mc'){o.choices=choices(q.choices,'choices',2,6);if(idx(q.answer,o.choices.length,'answer'))o.answer=q.answer;o.shuffle=q.shuffle!==false;
+  if(new Set(o.choices.map(c=>c.trim())).size<o.choices.length)E('choices','two choices are the same')}
+ else if(kind==='tf'){if(typeof q.answer!=='boolean')E('answer','must be true or false');o.answer=!!q.answer}
+ else if(kind==='multi'){o.choices=choices(q.choices,'choices',2,8);const A=q.answer;
+  if(!Array.isArray(A)||!A.length)E('answer','must be a list of the right choice numbers, like [0, 2]');else{if(A.every((a,j)=>idx(a,o.choices.length,`answer[${j}]`)))o.answer=[...new Set(A)].sort((a,b)=>a-b)}
+  o.shuffle=q.shuffle!==false;if(new Set(o.choices.map(c=>c.trim())).size<o.choices.length)E('choices','two choices are the same')}
+ else if(kind==='num')o.num=numField(q,'',E);
+ else if(kind==='text')o.text=textField(q,'',E);
+ else if(kind==='blanks'){const marks=[...o.prompt.matchAll(/\{\{(\d+)\}\}/g)].map(m=>m[1]);
+  if(!marks.length||marks.length>6)E('prompt','needs 1–6 blanks written {{1}}, {{2}}, …');if(new Set(marks).size<marks.length)E('prompt','uses the same blank twice');
+  if(!isObj(q.blanks))E('blanks','must be an object like {"1": {...}}');
+  else{o.blanks={};for(const k of Object.keys(q.blanks))if(!marks.includes(k))E(`blanks.${k}`,`there is no {{${k}}} in the prompt`);
+   for(const k of marks){const b=q.blanks[k],p=`blanks.${k}`;if(!isObj(b)){E(p,'is missing');continue}
+    if(b.choices!=null){const L=b.choices;if(!Array.isArray(L)||L.length<2||L.length>8){E(p+'.choices','must be a list of 2–8 choices');continue}
+     const cs=L.map((c,j)=>label(txt(c,`${p}.choices[${j}]`,60,1)));if(idx(b.answer,cs.length,p+'.answer'))o.blanks[k]={t:'choice',choices:cs,answer:b.answer}}
+    else if(b.accept!=null)o.blanks[k]={t:'text',text:textField(b,p+'.',E)};
+    else if(b.answer!=null)o.blanks[k]={t:'num',num:numField(b,p+'.',E)};
+    else E(p,'needs "choices" (a drop-down), "accept" (typed words) or "answer" (a number)')}}}
+ return o}
+function numField(q,p,E){const a=q.answer;let v=null,as='';
+ if(typeof a==='number'&&isFinite(a)){v=a;as=String(a)}else if(typeof a==='string'){const u=num(a);if(u){v=u.v;as=a.trim()}}
+ if(v==null){E(p+'answer','must be a number, or text like "3√2/2" or "-3/4"');v=0}
+ const form=q.form==null?'any':q.form;if(!FORMS[form])E(p+'form','must be any, exact, tenth, hundredth or whole');
+ const tol=q.tol==null?0:q.tol,tolPct=q.tolPct==null?0:q.tolPct;if(!(typeof tol==='number'&&tol>=0&&isFinite(tol)))E(p+'tol','must be a number 0 or more');if(!(typeof tolPct==='number'&&tolPct>=0&&tolPct<=100))E(p+'tolPct','must be a percent from 0 to 100');
+ const acc=[];if(q.accept!=null){if(!Array.isArray(q.accept))E(p+'accept','must be a list');else q.accept.forEach((x,j)=>{const u=typeof x==='number'?{v:x}:num(x);if(u&&isFinite(u.v))acc.push(u.v);else E(`${p}accept[${j}]`,'is not a number the keypad can type')})}
+ return{v,as:as.replace(/^-/,'−'),form,tol,tolPct,acc}}
+function textField(q,p,E){const A=q.accept;if(!Array.isArray(A)||!A.length||A.length>10){E(p+'accept','must be a list of 1–10 accepted answers');return{acc:[],cs:false,near:true}}
+ const acc=A.map((a,j)=>{if(typeof a!=='string'&&typeof a!=='number'){E(`${p}accept[${j}]`,'must be text');return''}const s=clean(a).trim();if(!s||s.length>40)E(`${p}accept[${j}]`,'must be 1–40 characters');return s});
+ return{acc,cs:q.case===true,near:q.near!==false}}
+/* ---- a question → a problem for the Solve tab. rnd: Math.random (seeded in lockstep games). ---- */
+function shuffled(n,rnd,avoidSorted){const o=[...Array(n).keys()];for(let k=0;k<6;k++){for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[o[i],o[j]]=[o[j],o[i]]}if(!avoidSorted||o.some((v,i)=>v!==i))break}return o}
+function build(q,set,rnd){rnd=rnd||Math.random;const M=set.math,R=s=>rich(s,M);
+ const P={q:q.prompt,qid:q.id,qk:q.kind,qh:R(q.prompt),ex:q.explain,exh:R(q.explain),u:q.unit||'',f:q.fig?`<img class="qimg" src="${esc(q.fig.src)}" width="${+q.fig.w}" height="${+q.fig.h}" alt="${esc(q.fig.alt)}">`:''};
+ if(q.kind==='tf'){P.qk='mc';P.ch=['True','False'];P.chh=P.ch.slice();P.a=q.answer?0:1;P.ah=P.ch[P.a]}
+ else if(q.kind==='mc'){const o=q.shuffle?shuffled(q.choices.length,rnd):[...q.choices.keys()];P.ch=o.map(k=>q.choices[k]);P.chh=P.ch.map(R);P.a=o.indexOf(q.answer);P.ah=P.chh[P.a]}
+ else if(q.kind==='multi'){const o=q.shuffle?shuffled(q.choices.length,rnd):[...q.choices.keys()];P.mch=o.map(k=>R(q.choices[k]));P.ma=q.answer.map(a=>o.indexOf(a)).sort((a,b)=>a-b);
+  if(!/(select|choose|pick|mark) (all|every)/i.test(q.prompt))P.qh+=' <span class="qall">(select all that apply)</span>';P.ah=q.answer.map(a=>R(q.choices[a])).join(', ')}
+ else if(q.kind==='num'){P.nf=q.num;P.a=q.num.v;P.ah=R(q.num.as)}
+ else if(q.kind==='text'){P.tf=q.text;P.ah=esc(q.text.acc[0])}
+ else if(q.kind==='blanks'){P.bl=q.blanks;let h='';const parts=q.prompt.split(/\{\{(\d+)\}\}/),ans=[];
+  parts.forEach((s,j)=>{if(j%2===0){h+=R(s);return}const b=q.blanks[s];
+   if(b.t==='choice'){h+=`<select class="blk" data-b="${s}" aria-label="Blank ${s}"><option value="">…</option>${b.choices.map((c,k)=>`<option value="${k}">${esc(c)}</option>`).join('')}</select>`;ans.push(esc(b.choices[b.answer]))}
+   else{h+=`<input class="blk" data-b="${s}" aria-label="Blank ${s}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" ${b.t==='num'?'inputmode="decimal" size="6"':'size="10"'}>`;ans.push(b.t==='num'?R(b.num.as):esc(b.text.acc[0]))}});
+  P.qh=h;P.ah=ans.join(' · ')}
+ return P}
+/* grade structured answers: multi → indexes picked; text → string; blanks → {n: value}. Returns {ok, nudge?, marks?} */
+function checkMulti(P,picked){const a=[...new Set(picked)].sort((x,y)=>x-y);if(!a.length)return{nudge:'Pick at least one choice.'};return{ok:a.length===P.ma.length&&a.every((v,i)=>v===P.ma[i])}}
+function checkBlanks(P,vals){const marks={};let nudge='';
+ for(const k of Object.keys(P.bl)){const b=P.bl[k],v=vals[k]==null?'':String(vals[k]);if(!v.trim())return{nudge:'Fill in every blank first.'};
+  if(b.t==='choice')marks[k]=+v===b.answer;else{const r=b.t==='num'?checkNum(b.num,v):checkText(b.text,v);if(r.nudge){nudge=r.nudge;marks[k]=null}else marks[k]=!!r.ok}}
+ if(nudge&&Object.values(marks).every(m=>m!==false))return{nudge};return{ok:Object.values(marks).every(m=>m===true),marks}}
+/* a short code for a structured answer (class games send at most 24 characters) */
+const code=(k,v)=>(k+':'+(Array.isArray(v)?v.join(''):typeof v==='object'?Object.keys(v).map(n=>n+'='+v[n]).join(','):v)).slice(0,24);
+/* the built-in headlines for sets that bring none */
+const HEAD=['MONKEY LAB FAILS TEACHER’S OWN QUIZ; TEACHER “NOT EVEN SURPRISED”','TEACHER WROTE THE ANSWER KEY. MONKEYS STILL MISSED IT.',
+ 'LAB BLAMES “TRICK QUESTION”; QUESTION WAS NOT A TRICK','MONKEYS ASK “WILL THIS BE ON THE TEST?” IT WAS THE TEST',
+ 'MONKEYS DEMAND PARTIAL CREDIT; REQUEST DENIED IN UNDER A SECOND','GRADEBOOK ENTRY FOR MONKEY LAB NOW JUST A SAD FACE',
+ 'TEACHER’S RED PEN RUNS DRY GRADING MONKEY LAB','MONKEYS “STUDIED THE WRONG CHAPTER”; THERE IS ONE CHAPTER',
+ 'LAB’S ANSWER RETURNED WITH NOTE: “SEE ME AFTER CLASS”','HOMEMADE QUIZ HUMBLES WORLD-CLASS MONKEY LAB'];
+return{validate,rich,build,checkNum,checkText,checkMulti,checkBlanks,fx,num,label,esc,code,HEAD,KINDS,LATER,LIM}})();
+/* ---------- end question sets ---------- */
 /* Topic packs (courses): [id, name, unit, curriculum code] per topic, in the game's order. Keep in step with PACKS in index.html
  and server.js (test/packs.test.js checks). quick: shortcut buttons in the topic picker, as [label, unit test]. ul: the unit names already say
  which lesson they are, so the picker shows them without "Unit n". */
@@ -473,6 +696,11 @@ const PACKS={
   quick:[]}};
 /* the pack this game uses: TOP is [name, unit] per topic, TIDS the ids, CODES the curriculum codes */
 let PK='',TOP,UNITS,TIDS,CODES,QUICK;
+/* the teacher's own question set (one at a time, kept on this computer): a course 'x-<set id>' whose topic ids are '<set id>/<topic id>' */
+const HSETKEY='monkeys-host-set';let hSet=null;/* {raw, set} */
+function useHostSet(raw,v){const st=v.set,pk='x-'+st.id;for(const k of Object.keys(PACKS))if(PACKS[k].imp&&k!==pk)delete PACKS[k];
+ PACKS[pk]={n:st.title,imp:1,units:Object.fromEntries(st.units.map(u=>[u.id,u.name])),top:st.topics.map(t=>[st.id+'/'+t.id,t.name,t.unit,t.code||''])};hSet={raw,set:st,pk};try{sendSet()}catch(e){}return pk}
+try{const raw=localStorage.getItem(HSETKEY),v=raw&&QSET.validate(raw,{quick:1});if(v&&v.set)useHostSet(raw,v)}catch(e){}
 function setPack(id){PK=PACKS[id]?id:'geo';const p=PACKS[PK];TOP=p.top.map(t=>[t[1],t[2]]);TIDS=p.top.map(t=>t[0]);CODES=p.top.map(t=>t[3]);UNITS=p.units;QUICK=p.quick||[];$('uPk').textContent=Object.keys(PACKS).length>1?': '+p.n:''}
 const ST=[['Bang on the keys','the quick brown fox jumps over the lazy dog'],['A real word','to be or not to be that is the question'],['Euclid, Book I','things equal to the same thing are equal to each other'],['Pythagoras, typed by monkeys','the square on the hypotenuse equals the sum of the squares on the legs'],["Euler's product formula",'zeta of s equals the product over all primes of one over one minus p to the minus s'],['Analytic continuation','zeta extends to the whole complex plane except for a pole at s equals one'],['The critical strip','every nontrivial zero lies in the strip where the real part is between zero and one'],['The Riemann Hypothesis','every nontrivial zero of zeta has real part one half q e d']];
 const SCOL=['#9fb8a8','#86e3a6','#5cc8ff','#b79cff','#ff7bb0','#ff8f6b','#ffd23f','#fff3a8','#ffffff'];
@@ -791,6 +1019,7 @@ let LSP=null,lsLoading=0,lsShown=0,revealSent=0,srvOff=0,lastTick=-1,gReady,genF
 const srvNow=()=>Date.now()+srvOff;
 gReady=new Promise(r=>addEventListener('message',e=>{if(genF&&e.source===genF.contentWindow&&e.data&&e.data.genReady)r()}));
 genF=document.createElement('iframe');genF.src='index.html?gen';genF.hidden=true;genF.title='problem generator';genF.setAttribute('aria-hidden','true');document.body.append(genF);
+function sendSet(){if(hSet&&genF)gReady.then(()=>genF.contentWindow.postMessage({qset:hSet.raw},'*'))}sendSet();
 const gen=(id,t,seed)=>new Promise((res,rej)=>{const rid=Math.random();const h=e=>{if(e.source===genF.contentWindow&&e.data&&e.data.rid===rid){removeEventListener('message',h);res(e.data.p)}};addEventListener('message',h);
  gReady.then(()=>genF.contentWindow.postMessage({gen:[id,t,seed],rid},'*'));setTimeout(()=>rej(new Error('generator timeout')),8000)});
 const lsCfg=Object.assign({topics:null,tier:2,dur:60},JSON.parse(localStorage.getItem('monkeys-host-ls')||'{}'));
@@ -821,9 +1050,9 @@ async function lsSync(){const L=R.ls;$('board').classList.toggle('ls',!!L);$('bL
  if(!LSP||LSP.n!==L.n){if(lsLoading===L.n)return;lsLoading=L.n;try{const p=await gen(L.topic,L.tier,L.seed);p.n=L.n;LSP=p;SND.join()}catch(e){feed('Could not build the class problem. Reload this page.','','#ff8a7a')}lsLoading=0;renderLsQ()}
  lsStatus()}
 function renderLsQ(){const p=LSP,L=R.ls;if(!p||!L)return;const P=$('lsP');
- P.innerHTML=`<div class="lsh"><span>Class problem ${L.n}</span><span class="tp"></span><span class="st">${'★'.repeat(L.tier)}</span></div><p class="lsq"></p>${p.f?`<div class="lsfig">${p.f}</div>`:''}${p.ch?`<div class="lsch">${p.ch.map((c,i)=>`<div data-i="${i}"><i style="width:0"></i><span class="ct"></span><b>${i+1}</b>${TeX.html(c)}</div>`).join('')}</div>`:''}
+ P.innerHTML=`<div class="lsh"><span>Class problem ${L.n}</span><span class="tp"></span><span class="st">${'★'.repeat(L.tier)}</span></div><p class="lsq"></p>${p.f?`<div class="lsfig">${p.f}</div>`:''}${p.ch||(p.imp&&p.imp.mch)?`<div class="lsch">${(p.ch||p.imp.mch).map((c,i)=>`<div data-i="${i}"><i style="width:0"></i><span class="ct"></span><b>${i+1}</b>${p.imp?(p.imp.chh||p.imp.mch)[i]:TeX.html(c)}</div>`).join('')}</div>`:''}
   <div class="lsclock"><span class="t" id="lsT"></span><div class="ab"><span id="lsA"></span><div class="bar"><i id="lsAB" style="width:0"></i></div></div></div><div class="lsbtn" id="lsB"></div><div id="lsR"></div>`;
- P.querySelector('.tp').textContent=p.tp.c+' · '+p.tp.n;{const q=P.querySelector('.lsq'),L=p.f?99:p.q.length;q.innerHTML=TeX.html(p.q);q.classList.toggle('big',L<=24);q.classList.toggle('mid',L>24&&L<=56)}revealSent=0;lsStatus()}
+ P.querySelector('.tp').textContent=p.tp.c+' · '+p.tp.n;{const q=P.querySelector('.lsq'),L=p.f?99:p.q.length;q.innerHTML=p.imp?p.imp.qh.replace(/<select[^>]*data-b="(\d+)"[\s\S]*?<\/select>|<input[^>]*data-b="(\d+)"[^>]*>/g,(m,a,b)=>`<span class="lsblank">${a||b}</span>`):TeX.html(p.q);q.classList.toggle('big',L<=24);q.classList.toggle('mid',L>24&&L<=56)}revealSent=0;lsStatus()}
 function lsStatus(){const L=R.ls,p=LSP;if(!L||!p||p.n!==L.n||!$('lsT'))return;
  const on=players.filter(q=>q.online),ans=players.filter(q=>q.st.ls&&q.st.ls.n===L.n),left=L.dur?L.start+L.dur*1000-srvNow():Infinity,sec=Math.max(0,Math.ceil(left/1000));
  $('lsP').classList.toggle('lsP-rev',!!L.reveal);const T=$('lsT');T.textContent=L.reveal?'✓':L.dur?`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`:'∞';T.classList.toggle('low',!L.reveal&&L.dur>0&&sec<=5);
@@ -836,9 +1065,10 @@ function lsStatus(){const L=R.ls,p=LSP;if(!L||!p||p.n!==L.n||!$('lsT'))return;
  else if(L.reveal&&+$('lsR').dataset.c!==ans.length)showResults(L,p,ans,true)}
 function showResults(L,p,ans,quiet){const ok=ans.filter(q=>q.st.ls.ok),pc=ans.length?Math.round(ok.length/ans.length*100):0,fast=[...ok].sort((a,b)=>a.st.ls.ms-b.st.ls.ms).slice(0,3),avg=ok.length?ok.reduce((a,q)=>a+q.st.ls.ms,0)/ok.length/1000:0;
  const box=$('lsR');box.dataset.c=ans.length;box.innerHTML=`<div class="lsres"${quiet?' style="animation:none"':''}><div class="ans"></div><div class="ex"></div><div class="nums"><span><b>${pc}%</b>correct</span><span><b>${ok.length}/${ans.length}</b>right / answered</span><span><b>${ok.length?avg.toFixed(1)+'s':'–'}</b>avg time</span><span><b class="fast"></b>fastest</span></div><div class="dist"></div></div>`;
- box.querySelector('.ans').innerHTML=TeX.html(p.ans);box.querySelector('.ex').innerHTML=TeX.html(p.ex);box.querySelector('.fast').textContent=fast.length?fast.map(q=>q.name).join(', '):'–';box.querySelector('.fast').style.fontSize='20px';
- if(p.ch){document.querySelectorAll('#lsP .lsch div').forEach(d=>{const i=+d.dataset.i,n=ans.filter(q=>+q.st.ls.a===i).length;d.classList.toggle('ok',i===p.a);d.querySelector('.ct').textContent=n;d.querySelector('i').style.width=(ans.length?n/ans.length*100:0)+'%'})}
- else{const g=new Map();for(const q of ans){const k=q.st.ls.a.trim()||'(blank)',e=g.get(k)||{n:0,ok:q.st.ls.ok};e.n++;g.set(k,e)}const rows=[...g].sort((a,b)=>b[1].n-a[1].n).slice(0,6);const D=box.querySelector('.dist');
+ box.querySelector('.ans').innerHTML=p.imp?p.imp.ah:TeX.html(p.ans);box.querySelector('.ex').innerHTML=p.imp?p.imp.exh:TeX.html(p.ex);box.querySelector('.fast').textContent=fast.length?fast.map(q=>q.name).join(', '):'–';box.querySelector('.fast').style.fontSize='20px';
+ if(p.imp&&p.imp.mch){const picks=q=>(q.st.ls.a.match(/^multi:(\d*)/)||[0,''])[1].split('').map(Number);document.querySelectorAll('#lsP .lsch div').forEach(d=>{const i=+d.dataset.i,n=ans.filter(q=>picks(q).includes(i)).length;d.classList.toggle('ok',p.imp.ma.includes(i));d.querySelector('.ct').textContent=n;d.querySelector('i').style.width=(ans.length?n/ans.length*100:0)+'%'})}
+ else if(p.ch){document.querySelectorAll('#lsP .lsch div').forEach(d=>{const i=+d.dataset.i,n=ans.filter(q=>+q.st.ls.a===i).length;d.classList.toggle('ok',i===p.a);d.querySelector('.ct').textContent=n;d.querySelector('i').style.width=(ans.length?n/ans.length*100:0)+'%'})}
+ else{const g=new Map();for(const q of ans){const k=q.st.ls.a.replace(/^(text|blanks):/,'').trim()||'(blank)',e=g.get(k)||{n:0,ok:q.st.ls.ok};e.n++;g.set(k,e)}const rows=[...g].sort((a,b)=>b[1].n-a[1].n).slice(0,6);const D=box.querySelector('.dist');
   for(const [k,e] of rows){const d=document.createElement('div');if(e.ok)d.className='ok';d.innerHTML=`<span></span><div class="bar"><i style="width:${e.n/ans.length*100}%"></i></div><span>${e.n}</span>`;d.firstChild.textContent=k+(p.u&&p.u!=='rad'?(p.u==='π'?'π':p.u):'');D.append(d)}}
  if(!quiet){SND.pub();if(pc>=90&&ans.length>=3)confetti(120)}}
 setInterval(()=>{if(R.ls)lsStatus()},250);
@@ -933,13 +1163,20 @@ $('sNt').onchange=tmForm;
 
 /* ---------- start ---------- */
 $('sDemo').onclick=()=>{setPack($('sPack').value);startBoard(Demo())};
-$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const o=tmOpts();try{localStorage.setItem('monkeys-host-opts',JSON.stringify({...o,ev:$('sEv').checked,tut:$('sTut').checked,du:$('sDu').checked,pack:$('sPack').value}))}catch(e){}const j=await api('host/create',{ev:$('sEv').checked&&!o.nt,tut:$('sTut').checked,du:$('sDu').checked,pack:$('sPack').value,opts:o});localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
-$('sPack').innerHTML=Object.entries(PACKS).map(([k,p])=>`<option value="${k}">${p.n}</option>`).join('');setPack('geo');$('sPackL').hidden=Object.keys(PACKS).length<2;
-{let o={};try{o=JSON.parse(localStorage.getItem('monkeys-host-opts')||'{}')||{}}catch(e){}if(Object.hasOwn(PACKS,o.pack||'')){$('sPack').value=o.pack;setPack(o.pack)}
+$('sLive').onclick=async()=>{$('sLive').disabled=true;$('sErr').textContent='';try{const o=tmOpts();try{localStorage.setItem('monkeys-host-opts',JSON.stringify({...o,ev:$('sEv').checked,tut:$('sTut').checked,du:$('sDu').checked,pack:$('sPack').value}))}catch(e){}const xs=$('sPack').value.startsWith('x-')&&hSet,j=await api('host/create',{ev:$('sEv').checked&&!o.nt,tut:$('sTut').checked,du:$('sDu').checked&&!xs,pack:xs?'geo':$('sPack').value,opts:o});if(xs){try{const k=await api('host/set',{code:j.code,key:j.key,set:hSet.raw});j.pack=k.room.pack}catch(e){api('host/cmd',{code:j.code,key:j.key,cmd:'close'}).catch(()=>{});throw e}}localStorage.setItem('monkeys-host',JSON.stringify(j));startBoard(Live(j))}catch(e){$('sErr').textContent=e.message;$('sLive').disabled=false}};
+function packOpts(){$('sPack').innerHTML=Object.entries(PACKS).map(([k,p])=>`<option value="${k}">${QSET.esc(p.n)}${p.imp?' (your questions)':''}</option>`).join('')+'<option value="__imp">Import a course…</option>'}packOpts();setPack('geo');
+let sPrev='geo';function packPick(){const v=$('sPack').value;$('sImp').hidden=v!=='__imp';$('sDuL').hidden=$('sLive').hidden||v.startsWith('x-')||v==='__imp';if(v!=='__imp'){sPrev=v;setPack(v)}}
+$('sPack').onchange=packPick;
+function hostImport(raw){let v;try{v=raw.length>QSET.LIM.imgAll+1024*1024?{errors:['This file is larger than 4 MB.'],warnings:[],skipped:[]}:QSET.validate(raw)}catch(e){v={errors:['The file could not be read.'],warnings:[],skipped:[]}}const E=QSET.esc,L=(h,a,c)=>a.length?`<p class="${c}">${h} (${a.length})</p><ul>${a.slice(0,30).map(x=>`<li>${E(x)}</li>`).join('')}${a.length>30?`<li>…and ${a.length-30} more</li>`:''}</ul>`:'';
+ let h='';if(v.set){try{localStorage.setItem(HSETKEY,raw)}catch(e){}const pk=useHostSet(raw,v);packOpts();$('sPack').value=pk;packPick();$('sImp').hidden=false;h+=`<p class="ok">Ready: <b>${E(v.set.title)}</b>, ${v.set.qs.length} question${v.set.qs.length>1?'s':''} in ${v.set.topics.length} topic${v.set.topics.length>1?'s':''}. It is now picked as the course.</p>`}
+ $('sImpRep').innerHTML=h+L('Problems that stop the import',v.errors,'bad')+L('Questions skipped',v.skipped,'bad')+L('Warnings',v.warnings,'')}
+$('sImpF').onclick=()=>$('sImpFile').click();$('sImpFile').onchange=()=>{const f=$('sImpFile').files[0];$('sImpFile').value='';if(!f)return;if(f.size>5*1024*1024)return hostImport('x'.repeat(5*1024*1024));const rd=new FileReader();rd.onload=()=>hostImport(String(rd.result));rd.readAsText(f)};
+$('sImpR').onclick=()=>hostImport($('sImpT').value);$('sPackL').hidden=Object.keys(PACKS).length<2;
+{let o={};try{o=JSON.parse(localStorage.getItem('monkeys-host-opts')||'{}')||{}}catch(e){}if(Object.hasOwn(PACKS,o.pack||'')){$('sPack').value=o.pack;setPack(o.pack);sPrev=o.pack}
  let rc=null;try{rc=sessionStorage.getItem('monkeys-host-restarted');sessionStorage.removeItem('monkeys-host-restarted')}catch(e){}
  if(rc)$('sIntro').textContent=`Game ${rc} is closed and everyone was sent out. Pick the course and timers, then start a new game to get a new join code.`}
 if(/[?&]demo\b/.test(location.search))startBoard(Demo());
-else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sTmL').hidden=$('sTutL').hidden=$('sDuL').hidden=false;
+else (/^https?:$/.test(location.protocol)?api('ping'):Promise.reject()).then(async j=>{if(j.app!=='monkeys-riemann')throw 0;$('sLive').hidden=false;$('sTmL').hidden=$('sTutL').hidden=$('sDuL').hidden=false;packPick();
   const s=JSON.parse(localStorage.getItem('monkeys-host')||'null');
   if(s)try{await api('host/state',{code:s.code,key:s.key});$('sIntro').textContent=`You have a game running with code ${s.code}.`;$('sTmL').hidden=$('sTutL').hidden=$('sDuL').hidden=$('sPackL').hidden=true;$('sLive').textContent='Back to game '+s.code;$('sLive').onclick=()=>startBoard(Live(s));
    const nb=document.createElement('button');nb.className='big alt';nb.textContent='New game';nb.onclick=async()=>{if(!confirm(`Close game ${s.code} and send everyone out?`))return;try{await api('host/cmd',{code:s.code,key:s.key,cmd:'close'})}catch(e){}localStorage.removeItem('monkeys-host');location.reload()};$('sBtns').insertBefore(nb,$('sDemo'));$('sDemo').hidden=true}catch(e){localStorage.removeItem('monkeys-host')}})

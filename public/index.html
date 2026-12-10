@@ -1774,19 +1774,24 @@ const PACKS={
  facts:{n:'Basic Math Facts',units:{1:'Adding and subtracting',2:'Multiplying and dividing',3:'Integers (negative numbers)',4:'Order of operations'},def:[1,2],top:FACT_TOP},
  palg:{n:'Pre-Algebra',units:{1:'Fractions and percents',2:'Decimals',3:'Square roots and radicals'},ul:{1:'Fractions',2:'Decimals',3:'Radicals'},def:[1,2,3],top:PALG_TOP},
  vc:{n:'Vector Calculus',units:{1:'Vocabulary and operators',2:'Derivatives and fields',3:'Integrals and theorems'},ul:{1:'Vocab',2:'Derivatives',3:'Integrals'},def:[1,2,3],top:VC_TOP}};
-const ALLTOP=Object.values(PACKS).flatMap(p=>p.top),topOf=id=>ALLTOP.find(t=>t.id===id);
+const ALLTOP=Object.values(PACKS).flatMap(p=>p.top),topOf=id=>ALLTOP.find(t=>t.id===id)||(id.includes('/')&&PACKS['x-'+id.split('/')[0]]||{top:[]}).top.find(t=>t.id===id);
 let TOP=PACKS.geo.top,UNITS=PACKS.geo.units;
 /* imported courses: every question set saved on this device is a pack 'x-<set id>' whose topics ('<set id>/<topic id>') draw from
  the set's bank. The set is kept under its own localStorage key, so the save stays small. */
 const SETKEY='monkeys-qset:';
-function setPack(set){const pk='x-'+set.id,u={},ul={};for(const x of set.units){u[x.id]=x.name;ul[x.id]=x.label||'Unit '+x.id}
- PACKS[pk]={n:set.title,units:u,ul:set.units.some(x=>x.label)?ul:undefined,def:set.def.slice(),set,imp:1,
+let QDET=/[?&]gen\b/.test(location.search);/* lockstep: the question comes from the seed alone, not this phone's deck */
+function setPack(set,cls){const pk='x-'+set.id,u={},ul={};for(const x of set.units){u[x.id]=x.name;ul[x.id]=x.label||'Unit '+x.id}
+ PACKS[pk]={n:set.title,units:u,ul:set.units.some(x=>x.label)?ul:undefined,def:set.def.slice(),set,imp:1,cls:!!cls,
   top:set.topics.map(t=>({id:set.id+'/'+t.id,u:t.unit,c:t.code,n:t.name,pk:t.perk||`Your monkeys finally get ${t.name}.`,imp:1,f:tr=>setQ(pk,t.id,tr)}))};return pk}
 function savedSets(){const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(SETKEY))o.push(k)}}catch(e){}return o.sort()}
 for(const k of savedSets()){try{const r=QSET.validate(localStorage.getItem(k),{quick:1});if(r.set)setPack(r.set)}catch(e){}}
+const CSETKEY='monkeys-class-set';let cSet=null;/* {hash, pk}: the teacher's set this phone has */
+if(/[?&](c=|join)/.test(location.search)||localStorage.getItem('monkeys-class'))try{const c=JSON.parse(localStorage.getItem(CSETKEY)||'null'),r=c&&QSET.validate(c.raw,{quick:1});if(r&&r.set)cSet={hash:c.hash,pk:setPack(r.set,1)}}catch(e){}
 /* the next question of a topic: a missed one that is due again, else the next card of the topic's shuffled deck at this tier
  (nearest tier below, then above, when there is none). Nothing repeats until the deck is used up. */
-function setQ(pk,tid,t){const set=PACKS[pk].set,b=set.bank[tid],ft=set.id+'/'+tid,n=(S.solved||0)+(S.wrong||0),M=S.qmiss||(S.qmiss=[]);let q=null;
+function setQ(pk,tid,t){const set=PACKS[pk].set,b=set.bank[tid],ft=set.id+'/'+tid;
+ if(QDET){const tt=[t,t-1,t-2,t-3,t+1,t+2,t+3].find(x=>x>=1&&x<=4&&b[x].length),L=b[tt];return QSET.build(set.qs[L[Math.floor(Math.random()*L.length)]],set)}
+ const n=(S.solved||0)+(S.wrong||0),M=S.qmiss||(S.qmiss=[]);let q=null;
  const mi=M.findIndex(m=>m.t===ft&&m.at<=n);if(mi>=0){q=set.byId[M[mi].q]||null;M.splice(mi,1)}
  if(!q){const tt=[t,t-1,t-2,t-3,t+1,t+2,t+3].find(x=>x>=1&&x<=4&&b[x].length),key=ft+'#'+tt,D=S.deck||(S.deck={});let d=D[key];
   if(!Array.isArray(d)||!d.length){d=b[tt].map(i=>set.qs[i].id);for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}if(d.length>1&&d[0]===D[key+'!'])d.push(d.shift());D[key]=d}
@@ -1796,8 +1801,8 @@ const impHead=id=>{const i=id.indexOf('/'),p=i>0&&PACKS['x-'+id.slice(0,i)];if(!
 const seeded=(seed,f)=>{const r0=Math.random;let a=seed>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=r0}};
 const ansOf=p=>p.ch?p.ch[p.a]:(p.round?nm(r1(p.a)):p.as||nm(+p.a.toFixed(4)))+(p.u==='π'?'π':p.u==='rad'?' rad':p.u||'');
 if(/[?&]gen\b/.test(location.search)){/* teacher screen builds lockstep problems through this hidden copy */
- addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.gen)return;const[id,t,seed]=e.data.gen,tp=topOf(id)||TOP[0],p=seeded(seed,()=>tp.f(t));
-  parent.postMessage({rid:e.data.rid,p:{q:p.q,f:p.f||'',ch:p.ch||null,a:p.a,ans:ansOf(p),ex:String(p.ex||''),u:p.u||'',round:!!p.round,exact:!!p.exact,tp:{id:tp.id,n:tp.n,c:tp.c,u:tp.u},t}},'*')});
+ addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(typeof e.data.qset==='string'){try{const r=QSET.validate(e.data.qset,{quick:1});if(r.set)setPack(r.set,1)}catch(x){}return}if(!e.data.gen)return;const[id,t,seed]=e.data.gen,tp=topOf(id)||TOP[0],p=seeded(seed,()=>tp.f(t));
+  parent.postMessage({rid:e.data.rid,p:{q:p.q,f:p.f||'',ch:p.ch||null,a:p.qk?p.a??null:p.a,ans:p.qk?'':ansOf(p),imp:p.qk?{qk:p.qk,qh:p.qh,chh:p.chh||null,mch:p.mch||null,ma:p.ma||null,ah:p.ah,exh:p.exh}:null,ex:String(p.ex||''),u:p.u||'',round:!!p.round,exact:!!p.exact,tp:{id:tp.id,n:tp.n,c:tp.c,u:tp.u},t}},'*')});
  parent.postMessage({genReady:1},'*');break main}
 /* ---------- economy ---------- */
 const GENS=[
@@ -2438,15 +2443,19 @@ function check(){
 /* question-set kinds that bring their own answer UI: select-all, typed words, fill in the blanks */
 const xKind=()=>!!P&&(P.qk==='multi'||P.qk==='text'||P.qk==='blanks');
 function mToggle(b){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('pick',on);sfx('key','5')}
-function checkX(){if(mode!=='ask'||busy||!xKind())return;let r,resp;
+function gradeX(){let r,resp;
  if(P.qk==='multi'){resp=[...$('choices').querySelectorAll('button[data-m][aria-pressed=true]')].map(b=>+b.dataset.m);r=QSET.checkMulti(P,resp)}
- else if(P.qk==='text'){resp=$('tin').value;r=QSET.checkText(P.tf,resp)}
+ else if(P.qk==='text'){resp=$('tin')?$('tin').value:'';r=QSET.checkText(P.tf,resp)}
  else{resp={};for(const el of $('q').querySelectorAll('.blk'))resp[el.dataset.b]=el.value;r=QSET.checkBlanks(P,resp)}
+ return Object.assign(r,{resp})}
+function checkX(){if(mode!=='ask'||busy||!xKind())return;const r=gradeX();
  if(r.nudge){sfx('nudge');$('fb').className='fb nd';$('fb').textContent=r.nudge;return}
+ if(P.ls){for(const el of $('p-solve').querySelectorAll('#tin,.blk,#choices button[data-m]'))el.disabled=true;for(const g of $('p-solve').querySelectorAll('.qgo,.mgo'))g.remove();return lsSubmit(!!r.ok,QSET.code(P.qk,r.resp))}
+ markX(r);result(!!r.ok)}
+function markX(r){
  if(P.qk==='multi'){$('choices').querySelectorAll('button[data-m]').forEach(b=>{b.disabled=true;const i=+b.dataset.m,want=P.ma.includes(i),got=b.getAttribute('aria-pressed')==='true';b.classList.remove('pick');if(want)b.classList.add('right');if(want&&!got)b.classList.add('miss');if(!want&&got)b.classList.add('wrong')});const g=$('choices').querySelector('.mgo');if(g)g.remove()}
  else{for(const el of $('p-solve').querySelectorAll('#tin,.blk')){el.disabled=true;const m=P.qk==='text'?r.ok:r.marks&&r.marks[el.dataset.b];el.classList.add(m?'ok':'bad')}const g=$('qx').querySelector('.qgo');if(g)g.remove()}
- if(P.ls)return lsSubmit(!!r.ok,QSET.code(P.qk,resp));
- result(!!r.ok)}
+}
 function result(ok,skip){
  const id=P.tp.id,before=lvl(id);evAnswer(ok);
  if(ok){
@@ -2594,7 +2603,7 @@ $('rail').addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowU
 function usePack(id){if(!PACKS[id]||id===S.pack)return false;S.pack=id;TOP=PACKS[id].top;UNITS=PACKS[id].units;S.units=PACKS[id].def.slice();
  if(S.cor&&!TOP.some(t=>t.id===S.cor.id))S.cor=null;if(S.focus!=='mix'&&!TOP.some(t=>t.id===S.focus))S.focus='mix';S.recent=[];save();return true}
 function renderMast(){
- {const ks=Object.keys(PACKS);$('packBox').hidden=ks.length<2;if(ks.length>1)$('packs').innerHTML=ks.map(k=>`<button class="uchip${S.pack===k?' on':''}" data-p="${k}" aria-pressed="${S.pack===k}">${PACKS[k].n}</button>`).join('')+'<button class="uchip impchip" data-imp="1">Import a course…</button>'}
+ {const ks=Object.keys(PACKS).filter(k=>!PACKS[k].cls||k===S.pack);$('packBox').hidden=ks.length<2;if(ks.length>1)$('packs').innerHTML=ks.map(k=>`<button class="uchip${S.pack===k?' on':''}" data-p="${k}" aria-pressed="${S.pack===k}">${PACKS[k].n}</button>`).join('')+'<button class="uchip impchip" data-imp="1">Import a course…</button>'}
  $('units').classList.toggle('named',!!PACKS[S.pack].ul);$('units').innerHTML=Object.entries(UNITS).map(([u,n])=>`<button class="uchip${S.units.includes(+u)?' on':''}" data-u="${u}" aria-pressed="${S.units.includes(+u)}" title="${n}">${(PACKS[S.pack].ul||{})[u]||'Unit '+u}</button>`).join('');
  $('mast').innerHTML=`<button class="mrow${S.focus==='mix'?' on':''}" data-f="mix"><span>Mixed practice (active units)</span><span class="lv">${enL()} / ${5*enT().length}</span><span class="pk">Weighted toward your weakest active topics${S.prob>0?' and any due for review':''}.${era2()?' Full Insight credit; a single topic earns half.':''}</span></button>`+TOP.map(t=>{const l=lvl(t.id),x=S.xp[t.id]||0,lo=l?LV[l-1]:0,hi=LV[Math.min(l,4)],pc=l>=5?100:Math.round((x-lo)/(hi-lo)*100);
  return`<button class="mrow${S.focus===t.id?' on':''}${enT().includes(t)?'':' off'}" data-f="${t.id}"><span>${t.n} <span class="cd">${t.c}</span>${due(t.id)&&enT().includes(t)?' <span class="due">⏰ review due</span>':''}</span><span class="lv">${LVN[l]}</span><div class="bar m"><i style="width:${pc}%"></i></div><span class="pk">${l>=5?'Perk: '+t.pk:`${x} xp · next level at ${hi}. Harder stars give more xp.`}</span></button>`}).join('');
@@ -3764,7 +3773,7 @@ function tickText(dt){
 var cRoom=null;let cRank=0,cN=0,cFail=0,cEndSeen=0,LS=null,srvOff=0;
 /* lockstep: the teacher sends one seeded problem; every phone builds the same one, answers lock in, results show on reveal */
 const srvNow=()=>Date.now()+srvOff,lsLeft=()=>LS&&LS.dur?LS.start+LS.dur*1000-srvNow():Infinity;
-function lsProb(){const tp=topOf(LS.topic)||TOP[0];P=seeded(LS.seed,()=>tp.f(LS.tier));P.tp=tp;P.t=LS.tier;P.cor=false;P.ls=LS.n;showProb();
+function lsProb(){if(LS.topic.includes('/')&&!topOf(LS.topic)){$('q').textContent='Loading your teacher’s questions…';return}const tp=topOf(LS.topic)||TOP[0];P=seeded(LS.seed,()=>{const q0=QDET;QDET=true;try{return tp.f(LS.tier)}finally{QDET=q0}});P.tp=tp;P.t=LS.tier;P.cor=false;P.ls=LS.n;showProb();
  const A=S.lsA&&S.lsA.n===LS.n?S.lsA:null;
  if(S.lsR===LS.n)mode='lswait';else if(A){mode='locked';if(P.ch){const bs=$('choices').querySelectorAll('button');bs.forEach(b=>b.disabled=true);if(bs[+A.a])bs[+A.a].classList.add('pick')}else{inp=A.a;showInp()}}
  else{sfx('tier');big('CLASS PROBLEM','#5cc8ff',tp.n)}
@@ -3772,7 +3781,8 @@ function lsProb(){const tp=topOf(LS.topic)||TOP[0];P=seeded(LS.seed,()=>tp.f(LS.
 function lsSubmit(ok,a){if(!LS||LS.reveal||P.ls!==LS.n||lsLeft()<=0)return;S.lsA={n:P.ls,ok,a:String(a).slice(0,24),ms:Math.max(0,srvNow()-LS.start)};mode='locked';save();sfx('buy');bump($('inp'));lsUI();sync()}
 function lsReveal(){S.lsR=LS.n;$('p-solve').classList.remove('lock');const A=S.lsA&&S.lsA.n===LS.n?S.lsA:null;
  if(P.ch){const bs=$('choices').querySelectorAll('button');bs.forEach(b=>b.disabled=true);bs[P.a].classList.add('right');if(A&&!A.ok&&bs[+A.a])bs[+A.a].classList.add('wrong')}
- if(A){mode='ask';busy=0;if(!P.ch){inp=A.a;showInp()}result(A.ok)}
+ if(xKind())markX(gradeX());
+ if(A){mode='ask';busy=0;if(!P.ch&&!xKind()){inp=A.a;showInp()}result(A.ok)}
  else{mode='lswait';$('fb').className='fb bad';$('fb').innerHTML=`Time's up. The answer was <b>${P.ah!=null?P.ah:TeX.html(ansStr())}</b>. `+(P.exh!=null?P.exh:TeX.html(P.ex||''))}
  save();lsUI()}
 function lsUI(){const b=$('lsb');if(!LS||!P||P.ls!==LS.n){b.hidden=true;return}b.hidden=false;
@@ -3833,9 +3843,15 @@ $('duelB').onclick=()=>openCls(DU&&DU.st!=='done'?DU.me==='b'&&DU.st==='ask'?'du
 function meSay(t){const m=$('me');let b=m.querySelector('.mesay');if(!b){b=document.createElement('span');b.className='mesay';b.setAttribute('aria-hidden','true');m.append(b)}b.textContent=t;b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(emoT);emoT=setTimeout(()=>b.remove(),3500)}
 async function sendEmote(i){if(!CLS||cGone)return;try{const j=await api('emote',{code:CLS.code,id:CLS.id,token:CLS.token,i});emoNext=Date.now()+5000;$('clsOv').classList.remove('on');meSay(EMOTES[i]);sfx('tab')}catch(e){toast(e.message);sfx('nudge')}}
 function clsChip(){const b=$('cls');if(CLS){b.hidden=false;b.classList.add('in');b.classList.toggle('off',cFail>2);$('clsT').textContent=cFail>2?'offline':cRank?`#${cRank}/${cN}`:CLS.code}else{$('clsT').textContent='Join class';b.classList.add('join')}}
+/* the teacher's own question set: fetched once per version (hash), checked again here, kept for reloads */
+let cSetBusy=0;async function loadClsSet(r){if(cSetBusy)return;cSetBusy=1;try{const j=await api('set',{code:CLS.code,hash:r.set.hash}),v=QSET.validate(j.set,{quick:1});if(!v.set)throw new Error(v.errors[0]);
+  const pk=setPack(v.set,1);cSet={hash:j.hash,pk};try{localStorage.setItem(CSETKEY,JSON.stringify({hash:j.hash,raw:j.set}))}catch(e){}
+  if(S.pack===pk){TOP=PACKS[pk].top;UNITS=PACKS[pk].units}applyRoom(r);if(LS&&P&&P.ls===LS.n&&!topOf(P.tp.id))lsProb();else if(LS&&(!P||P.ls!==LS.n))newProb()}
+ catch(e){toast('Could not load your teacher’s questions: '+e.message,1)}finally{cSetBusy=0}}
 function applyRoom(r){const ok=JSON.stringify(GO()),had=!!cRoom,eo=emoOn(),du=!!(cRoom&&cRoom.du);cRoom=r;duelBtn();if(had&&du!==!!r.du)toast(r.du?'⚔️ Your teacher turned duels on. Tap ⚔️ to challenge a classmate.':'Your teacher turned duels off.');if(emoOn()!==eo){meBadge();if(had)toast(emoOn()?'Your teacher turned emotes on. Tap your name to send one.':'Your teacher turned emotes off.')}if(r.tut)tutClass(r.code);cN=r.n;if(JSON.stringify(GO())!==ok){applyOpts();if(had)toast('Your teacher changed the timer options.')}if(r.now)srvOff=r.now-Date.now();
  if(!r.ls){if(LS){LS=null;$('lsb').hidden=true;$('p-solve').classList.remove('lock');if(P&&P.ls&&!busy)newProb()}}
  else{const fresh=!LS||LS.n!==r.ls.n;LS=r.ls;if(fresh){if(tab!=='solve')setTab('solve');busy=0;newProb()}if(LS.reveal&&S.lsR!==LS.n&&P&&P.ls===LS.n)lsReveal();lsUI()}$('clsPause').classList.toggle('on',!!r.paused&&!r.ended);
+ if(r.set&&(!cSet||cSet.hash!==r.set.hash))return void loadClsSet(r);
  if(r.pack&&r.pack!==S.pack){if(!PACKS[r.pack])toast('This class game uses a course this copy of the game does not have. Reload the page.',1);else{usePack(r.pack);cTop=null;if(tab==='mastery')renderMast();if(mode==='ask'&&!busy&&!inp&&!LS)newProb();toast(`This class game practises ${PACKS[r.pack].n}.`)}}
  {const nt=r.topics||null;if((nt||[]).join()!==(cTop||[]).join()){cTop=nt;if(nt)S.units=[...new Set(nt.map(id=>(TOP.find(t=>t.id===id)||TOP[0]).u))].sort();
   if(S.cor&&!enT().some(t=>t.id===S.cor.id))S.cor=null;if(S.focus!=='mix'&&!enT().some(t=>t.id===S.focus))S.focus='mix';save();if(tab==='mastery')renderMast();if(mode==='ask'&&!busy&&!inp)newProb();

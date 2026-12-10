@@ -1,7 +1,7 @@
 // Monkeys vs. Riemann: class server. No dependencies: `node server.js`.
 // Serves ./public and a small JSON API. All game state lives in memory; rooms vanish when idle or on restart.
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), vm = require('vm');
 
 const PORT = +process.env.PORT || 8080;
 const PUB = path.join(__dirname, 'public');
@@ -17,7 +17,18 @@ const PACKS = {
   palg: { ids: ['pafr', 'pazero', 'paof', 'paconv', 'padm', 'padd', 'pasq', 'parad'], units: [1, 2, 3] },
   vc: { ids: ['vcvoc', 'vcops', 'vcfield', 'vcderiv', 'vcint', 'vcthm'], units: [1, 2, 3] },
 };
-const packOf = r => PACKS[r.pack] || PACKS.geo;
+const packOf = r => r.xp || PACKS[r.pack] || PACKS.geo;
+// Teachers' own question sets (docs/question-import-spec.md). The validator is the QSET block of public/index.html, run here in a
+// sandbox, so the game, the teacher screen and the server all read a set the same way. A room holds at most one set.
+const SET_MAX = 4.5 * 1024 * 1024;
+let QSET = null;
+function qset() {
+  if (QSET) return QSET;
+  const h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), m = h.match(/\/\* -{10} question sets[\s\S]*?\/\* -{10} end question sets -{10} \*\//);
+  if (!m) throw new Error('question-set code not found in index.html');
+  const ctx = {}; vm.createContext(ctx); vm.runInContext(m[0] + ';globalThis.QSET=QSET', ctx, { timeout: 5000 });
+  return (QSET = ctx.QSET);
+}
 // Emotes: students tap their name badge to pop one of these up on the teacher's board. Only this fixed list can be sent
 // (no typed text), by its index. Keep in step with EMOTES in public/index.html and public/host.html (test/packs.test.js checks).
 const EMOTES = [
@@ -91,7 +102,7 @@ const score = st => (st.prob || 0) * (STAGES + 1) + st.stage + st.prog; // each 
 function roomMeta(r) {
   let ls = null;
   if (r.ls) { let answered = 0; for (const p of r.players.values()) if (p.st.ls && p.st.ls.n === r.ls.n) answered++; ls = { ...r.ls, answered }; }
-  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, tut: !!r.tut, du: r.du === true, emo: r.emo !== false, opts: r.opts || cleanOpts(), n: r.players.size, ls, now: now() };
+  return { code: r.code, locked: r.locked, paused: r.paused, ended: r.ended, pack: r.pack, units: r.units, topics: r.topics || null, ev: !!r.ev, tut: !!r.tut, du: r.du === true && !r.set, set: r.set ? { id: r.set.id, title: r.set.title, hash: r.set.hash, bytes: r.set.raw.length } : null, emo: r.emo !== false, opts: r.opts || cleanOpts(), n: r.players.size, ls, now: now() };
 }
 function ranks(r) {
   const ps = [...r.players.values()].sort((a, b) => score(b.st) - score(a.st) || b.st.solved - a.st.solved);
@@ -121,13 +132,34 @@ const routes = {
     return { now: now(), start: r.created, players: [...r.players.values()].map(p => ({ id: p.id, h: p.h || [] })) };
   },
 
+  // the teacher's own question set: checked with the game's validator, kept in the room, fetched once by each student
+  'POST /api/host/set': (b, r) => {
+    r.touched = now();
+    if (r.players.size && !r.paused) return [409, { error: 'Pause the game before changing the course.' }];
+    const raw = typeof b.set === 'string' ? b.set : '';
+    if (!raw || raw.length > SET_MAX) return [413, { error: 'The question set is missing or larger than 4 MB.' }];
+    let v; try { v = qset().validate(raw, { quick: true }); } catch (e) { v = { errors: ['The question set could not be read.'] }; }
+    if (!v.set) return [400, { error: v.errors[0] || 'The question set could not be read.' }];
+    const st = v.set;
+    r.set = { id: st.id, title: st.title, raw, hash: crypto.createHash('sha256').update(raw).digest('hex').slice(0, 16) };
+    r.pack = 'x-' + st.id; r.xp = { ids: st.topics.map(t => st.id + '/' + t.id), units: st.units.map(u => u.id) }; r.packIds = r.xp.ids;
+    r.units = null; r.topics = null; r.ls = null; r.du = false;
+    for (const p of r.players.values()) p.st = cleanState(p.st, r.xp.ids.length);
+    return { room: roomMeta(r) };
+  },
+  'POST /api/set': (b, r) => {
+    if (!r.set) return [404, { error: 'This game uses a built-in course.' }];
+    if (b.hash && b.hash !== r.set.hash) return [409, { error: 'The course changed. Try again.', hash: r.set.hash }];
+    return { hash: r.set.hash, set: r.set.raw };
+  },
+
   'POST /api/host/cmd': (b, r) => {
     r.touched = now();
     switch (b.cmd) {
       case 'lock': r.locked = !!b.on; break;
       case 'pause': r.paused = !!b.on; break;
       case 'emo': r.emo = !!b.on; break;
-      case 'duel': r.du = !!b.on; DUELS.tick(r); break; // turning duels off calls off any that are running (wagers go back)
+      case 'duel': r.du = !!b.on && !r.set; DUELS.tick(r); break; // turning duels off calls off any that are running (wagers go back)
       case 'end': r.ended = !!b.on; r.paused = false; break;
       case 'units': r.units = Array.isArray(b.units) ? [...new Set(b.units.map(u => Math.round(num(u, 1, 99))))].filter(u => packOf(r).units.includes(u)).sort((x, y) => x - y) : null; if (r.units && !r.units.length) r.units = null; r.topics = null; break;
       case 'topics': r.topics = Array.isArray(b.topics) ? packOf(r).ids.filter(id => b.topics.includes(id)) : null; if (r.topics && !r.topics.length) r.topics = null; r.units = null; break;
@@ -174,7 +206,7 @@ const routes = {
     return { room: roomMeta(r), rank: ranks(r).get(p.id), ...DUELS.forSync(r, p, b.dk) };
   },
 
-  'POST /api/duel': (b, r) => DUELS.api(b, r),
+  'POST /api/duel': (b, r) => r.set ? [400, { error: 'Duels use the built-in courses for now.' }] : DUELS.api(b, r),
 
   'POST /api/emote': (b, r) => {
     const p = r.players.get(String(b.id));
@@ -219,7 +251,8 @@ http.createServer((req, res) => {
   if (!u.pathname.startsWith('/api/')) return req.method === 'GET' || req.method === 'HEAD' ? serveStatic(req, res) : (res.writeHead(405), res.end());
   if (!route) return send(res, 404, { error: 'not found' });
   let body = '';
-  req.on('data', c => { body += c; if (body.length > 16384) { send(res, 413, { error: 'too large' }); req.destroy(); } });
+  const cap = u.pathname === '/api/host/set' ? SET_MAX + 4096 : 16384;
+  req.on('data', c => { body += c; if (body.length > cap) { send(res, 413, { error: 'too large' }); req.destroy(); } });
   req.on('end', () => {
     if (res.writableEnded) return;
     let b = {};
@@ -236,6 +269,7 @@ http.createServer((req, res) => {
     } catch (e) { console.error(e); send(res, 500, { error: 'server error' }); }
   });
 }).listen(PORT, () => {
+  try { qset(); } catch (e) { console.error('Question sets unavailable:', e.message); }
   try { DUELS.gen(); } catch (e) { console.error('Duel problems unavailable:', e.message); }
   console.log(`Monkeys vs. Riemann on http://localhost:${PORT}  (teacher screen: /host)`);
 });
