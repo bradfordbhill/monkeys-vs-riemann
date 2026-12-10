@@ -148,3 +148,37 @@ for (const tp of G.VC_TOP) test(`vc · ${tp.n}`, () => {
   assert.ok(qs.size >= 14, `${tp.id}: only ${qs.size} different problems`);
   if (/vcfield|vcderiv|vcint/.test(tp.id)) assert.equal(signs, n, `${tp.id}: only ${signs} of ${n} sign questions checked`);
 });
+
+/* ---- Geometry units 1-3 vocabulary: term ↔ definition matching. Every question has 4 different choices, the right one is the
+   asked term's own term or definition, and no distractor is a term listed as also fitting (both directions). ---- */
+const GV = new Function([/const ri=\(a,b\)=>[^\n]*/, /const r1=x=>[^\n]*/, /const chq=[^\n]*/, /\/\* -{10} geometry vocabulary[\s\S]*?\/\* -{10} end of geometry vocabulary -{10} \*\//]
+  .map(grab).join('\n') + ';return {GVOC,GVU,gVoc,vocG}')();
+test('geometry vocabulary banks', () => {
+  const all = Object.values(GV.GVOC).flat(), terms = all.map(e => e[0]), defs = all.map(e => e[1]);
+  assert.equal(new Set(terms).size, terms.length, 'a term is listed twice'); assert.equal(new Set(defs).size, defs.length, 'a definition is listed twice');
+  for (const e of all) { for (const x of e[2] || []) assert.ok(terms.includes(x), `${e[0]} excludes unknown term ${x}`);
+    assert.ok(e[1].length <= 90, `${e[0]}: definition too long for a projector`); assert.ok(!/[:.]$|^[A-Z]/.test(e[1]), `${e[0]}: definition should start lowercase with no end punctuation`); }
+  assert.deepEqual(Object.keys(GV.GVOC).sort(), ['ang', 'cong', 'pyt', 'quad', 'sim']);
+});
+for (const id of Object.keys(GV.GVOC)) test(`geometry vocabulary · ${id}`, () => {
+  const B = GV.GVOC[id], byT = new Map(), byD = new Map(), seen = new Set();
+  for (const u of GV.GVU[id]) for (const e of GV.GVOC[u]) { byT.set(e[0], e); byD.set(e[1][0].toUpperCase() + e[1].slice(1), e); }
+  const clash = (a, b) => (a[2] || []).includes(b[0]) || (b[2] || []).includes(a[0]);
+  for (let k = 0; k < 3000; k++) {
+    const p = GV.gVoc(id), tag = `${id} "${p.q}"`;
+    assert.equal(p.ch.length, 4, tag); assert.equal(new Set(p.ch).size, 4, `${tag}: repeated choice`); assert.ok(p.ex, tag);
+    assert.ok(!/[:]/.test(p.q.replace(/“.*”/, '')), `${tag}: a colon would confuse the expression checker`);
+    const m = p.q.match(/^Which term means “(.*)”\?$/), n = p.q.match(/^What does “(.*)” mean\?$/); assert.ok(m || n, tag);
+    const right = m ? [...byT.values()].find(e => e[1] === m[1]) : byT.get(n[1]); assert.ok(right && B.includes(right), `${tag}: asks a term outside ${id}`);
+    seen.add(right[0]);
+    const pick = c => m ? byT.get(c) : byD.get(c);
+    assert.equal(pick(p.ch[p.a]), right, `${tag}: wrong answer key`);
+    for (const c of p.ch) { const o = pick(c); assert.ok(o, `${tag}: unknown choice ${c}`); if (o !== right) assert.ok(!clash(right, o), `${tag}: ${o[0]} also fits`); }
+  }
+  assert.equal(seen.size, B.length, `${id}: some terms never asked`);
+});
+test('geometry topics mix in vocabulary about one time in five', () => {
+  let v = 0; const f = GV.vocG('ang', () => ({ q: 'other' }));
+  for (let k = 0; k < 5000; k++) if (f(1).q !== 'other') v++;
+  assert.ok(v > 800 && v < 1200, `${v} of 5000`);
+});
