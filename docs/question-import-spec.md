@@ -1,6 +1,6 @@
 # Importing your own questions: specification
 
-Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Steps 2 (solo import), 3 (class games), 4 (`order`, `group`, `match`) and 5 (`slider`, `numline`, `hotspot`, drawn graph figures) of the build order are in; the `graph` and `expr` question types are not built yet. Drag and drop is not built: the three arranging types work by tapping (and ▲ ▼ for order), which also covers keyboards. Duels stay on the built-in courses for now: the server turns them off in a game that uses an imported set. This document defines a file format that lets a
+Status: **approved by Bren** (2026-12-09), defaults in section 11 accepted. Steps 2 (solo import), 3 (class games), 4 (`order`, `group`, `match`) 5 (`slider`, `numline`, `hotspot`, drawn graph figures) and 6 (`graph`) of the build order are in; the `expr` question type is not built yet. Drag and drop is not built: the three arranging types work by tapping (and ▲ ▼ for order), which also covers keyboards. Duels stay on the built-in courses for now: the server turns them off in a game that uses an imported set. This document defines a file format that lets a
 teacher bring their own question set into Monkeys vs. Riemann, solo or in a class game, and the new question types
 that format can carry. It does not include any actual questions: the samples below only show the format.
 
@@ -286,22 +286,39 @@ without a pointer (the order is shuffled so Tab order gives nothing away).
   "show": [ { "fn": "x^2", "dash": true } ] }
 ```
 
-A coordinate grid the student draws on. Handles snap to the grid (or to `snap`). `tool` decides what they place:
+A coordinate grid the student draws on. They tap the grid to place handles, which snap to `snap` (default: the grid
+spacing) and stay inside the window. A placed handle can be dragged, or tapped and then tapped somewhere else. From
+the keyboard, the grid takes focus: arrow keys move a cursor one snap step and Enter places (or picks up) a handle.
+The student's shape is drawn live as a full line or curve. `tool` decides what they place:
 
 | tool | Student places | Answer given as | Right when |
 | --- | --- | --- | --- |
-| `point` / `points` | 1 or 1–6 points | `{"points": [[1,2], ...]}` | same set of points (order free), within `tol` (default 0) |
-| `line` | 2 points on the line | `{"fn": "2x + 1"}` or `{"points": [[0,1],[1,3]]}`; vertical lines as `{"x": 3}` | both points lie on the target line |
-| `segment` / `ray` | 2 points | `{"points": [[a,b],[c,d]]}` | same endpoints (ray: start point and direction) |
-| `parabola` | vertex, then one more point | `{"fn": "(x-1)^2 - 3"}` | vertex and the second point lie on the target |
-| `abs`, `sqrt`, `exp`, `log`, `sin` | the family's key point, then one more point | `{"fn": ...}` | the student's curve equals the target at 9 sample points across the window |
-| `region` | a boundary line plus a shaded side, solid or dashed | `{"ineq": "y < 2x + 1"}` | same line, same side, same solid/dashed |
+| `point` | 1 point | `{"points": [[1,2]]}` | same point |
+| `points` | 1–6 points (tap one to remove it) | `{"points": [[1,2], ...]}` (1–6) | same set of points, any order |
+| `line` | 2 points | `{"fn": "2x + 1"}`, `{"points": [[0,1],[1,3]]}`, or `{"x": 3}` for a vertical line | the same line |
+| `segment` | 2 endpoints | `{"points": [[a,b],[c,d]]}` | same endpoints, either order |
+| `ray` | the endpoint, then a point it passes through | `{"points": [[a,b],[c,d]]}` | same endpoint and direction |
+| `parabola` | vertex, then one more point | `{"fn": "(x-1)^2 - 3"}` | same curve |
+| `abs` | vertex (corner), then one more point | `{"fn": "-2abs(x+3) + 4"}` | same curve |
+| `sqrt` | starting point, then one more point (left of the start flips it) | `{"fn": "sqrt(x-2) + 1"}` | same curve |
+| `sin` | a midline crossing, then the next high or low point | `{"fn": "3sin(x)"}` | same curve |
+| `exp` | a point on the horizontal asymptote, then 2 points on the curve | `{"fn": "2^x - 3"}` | same curve |
+| `log` | a point on the vertical asymptote, then 2 points on the curve | `{"fn": "log(x+1)/log(2)"}` | same curve |
+| `region` | 2 points on the boundary, then Shade above/below (left/right for a vertical line) and Solid/Dashed | `{"ineq": "y < 2x + 1"}`, `"y >= -x"`, `"x > 3"` | same line, same side, dashed for `<` `>`, solid for `≤` `≥` |
 
-The student's shape is shown live as they move the handles (a full line or curve, not just the points). `show`
-draws given functions for context (dashed, not movable). A wrong answer draws the right graph on top in green.
+"Same curve" means the student's curve and the answer agree at 17 points spread across the window (both defined or
+both undefined, and within `tol`, default 0, plus rounding). That makes any correct choice of handles count: for a
+sine, any midline crossing works. Points in an answer must be inside the window and on the snap grid, or the
+question is refused (it could never be answered). A `fn` answer must show somewhere in the window. A region's
+boundary must be a straight line. `exp` and `log` take three handles because two points alone don't fix the
+asymptote. `show` draws up to 4 given functions for context (dashed unless `"dash": false`). `"deg": true` reads trig
+in degrees. A graph question draws its own grid, so it takes no `figure`.
 
-Checking uses the safe expression evaluator (5.4) on the answer `fn`; nothing typed by the student is evaluated as
-code. Each tool's family is fixed, so a student can only draw curves of that shape.
+After Check, a wrong answer draws the right graph in green under the student's. On the class board, the empty grid
+shows during the question and the right graph at the reveal.
+
+Checking uses the safe expression evaluator (5.4) on the answer `fn`; nothing the student does is evaluated as code.
+Each tool's family is fixed, so a student can only draw curves of that shape.
 
 ### 4.14 `expr`: type an expression
 
